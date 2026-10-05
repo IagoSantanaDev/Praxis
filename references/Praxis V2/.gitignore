@@ -1,0 +1,84 @@
+# Artefatos de IA / agentes
+.gsd/
+.bg-shell/
+.claude/
+.cursor/
+.windsurf/
+.continue/
+.codex/
+.aider*
+.ai/
+.roo/
+.kilocode/
+.copilot/
+.mcp.json
+.artifacts/
+.agents/
+
+# Debug e evidências locais
+Imagens_Debug/
+test_macros/ultimo_resultado.txt
+test_macros/ultimo_ocr.txt
+*.trace.zip
+*.har
+*.log
+*.dump
+*.xml
+logs/
+*.mp4
+*.avi
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+Fluxos/
+
+# Material de referencia do TO-DO: versiona-se apenas os .ahk validados.
+# As capturas sao evidencia local do operador (1.7 MB) e os .txt viraram
+# docs/analise-causa-raiz/. Nao versionar.
+Praxis_TO-DO.zip
+Praxis_TO-DO/**/*.png
+Praxis_TO-DO/**/*.txt
+Praxis_TO-DO/**/log.txt
+Praxis_TO-DO/**/Erro.txt
+
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+config.ini
+*.local.ini
+secrets.*
+*.key
+*.pem
+*.pfx
+*.p12
+
+# AutoHotkey / build local
+*.exe
+*.ahk2exe
+*.bin
+*.obj
+*.pdb
+
+# WebView2 / runtime local
+EBWebView/
+WebView2Cache/
+User Data/
+Crashpad/
+
+# Sistema operacional e IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependências/cache comuns
+node_modules/
+.cache/
+dist/
+build/
+out/
+coverage/
