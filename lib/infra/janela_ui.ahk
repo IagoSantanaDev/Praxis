@@ -1,0 +1,136 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Dono do host e do controller WebView2: criacao, medidas, visibilidade,
+; recarga e limpeza. O Map ponte_ui permanece compartilhado com a fachada.
+
+CriarControllerPonteUI(caminhoWebViewLoader) {
+    global ponte_ui
+
+    ; O wrapper expira sozinho em 60 s: e o mesmo prazo do handshake, e o
+    ; prazo unico do Anexo D.
+    controller := WebView2.CreateControllerAsync(
+        ponte_ui["host"].Hwnd, 0, "", "", caminhoWebViewLoader
+    ).await(Configuracao.TimeoutControllerWebViewMs)
+    if !(controller is WebView2.Controller)
+        throw ErroFatal("O controller do WebView2 nao foi criado", "IniciarPonteUI")
+    return controller
+}
+
+; Monta controller e core, aplica settings e handlers e guarda os dois no Map.
+; IniciarPonteUI e TimeoutRecargaPonteUI chamam a mesma peca; a ordem de
+; navegar, ocultar e armar timer e de cada caminho.
+MontarCorePonteUI(caminhoWebViewLoader) {
+    global ponte_ui
+
+    ponte_ui["controller"] := CriarControllerPonteUI(caminhoWebViewLoader)
+    ponte_ui["core"] := ponte_ui["controller"].CoreWebView2
+    ConfigurarCorePonteUI(ponte_ui["core"])
+    ponte_ui["core"].add_WebMessageReceived(ReceberMensagemPonteUI)
+    ponte_ui["core"].add_NavigationStarting(BloquearNavegacaoPonteUI)
+    return ponte_ui["core"]
+}
+
+ObterClientRectPonteUI() {
+    global ponte_ui
+
+    ; Controller.Bounds e um RECT em pixels do cliente do host. O wrapper
+    ; tem Fill() para isso, mas ele le o tamanho no instante da criacao do
+    ; controller — antes de a janela existir.
+    rect := Buffer(16)
+    DllCall("user32\GetClientRect", "ptr", ponte_ui["host"].Hwnd, "ptr", rect)
+    return rect
+}
+
+ConfigurarCorePonteUI(core) {
+    settings := core.Settings
+
+    ; IsWebMessageEnabled e contrato, nao redundancia: PostWebMessageAsString
+    ; falha com E_INVALIDARG quando o canal esta desligado.
+    settings.IsWebMessageEnabled := true
+    settings.AreDefaultContextMenusEnabled := false
+    settings.AreDevToolsEnabled := false
+}
+
+FalharPonteUI(mensagem) {
+    MsgBox(mensagem, Configuracao.TituloJanela, "Iconx")
+    ExitApp(Configuracao.CodigoSaidaFalhaPartida)
+}
+
+TimeoutRecargaPonteUI() {
+    global ponte_ui, ponte_ui_html, ponte_ui_caminho_loader
+
+    if ponte_ui["pronta"]
+        return
+
+    try {
+        ponte_ui["core"].Stop()
+        ponte_ui["controller"].Close()
+        ponte_ui["core"] := ""
+        MontarCorePonteUI(ponte_ui_caminho_loader)
+        ponte_ui["controller"].IsVisible := false
+        SetTimer(TimeoutRecuperacaoPonteUI, -Configuracao.TimeoutHandshakeMs)
+        ponte_ui["core"].NavigateToString(ponte_ui_html)
+    } catch as erro {
+        FalharPonteUI("A reconstrucao da interface falhou: " erro.Message)
+    }
+}
+
+TimeoutRecuperacaoPonteUI() {
+    global ponte_ui
+
+    if !ponte_ui["pronta"]
+        FalharPonteUI("A interface nao respondeu apos a reconstrucao.")
+}
+
+; Restaura se minimizada e ativa se estiver atras de outra janela; ja visivel
+; e em primeiro plano, nao faz nada. Se o Windows recusar o foco, a janela
+; pisca na barra de tarefas e a recusa nao e contornada.
+TrazerPonteUIParaFrente() {
+    global ponte_ui
+
+    if !ponte_ui["host"]
+        return
+
+    janela := "ahk_id " ponte_ui["host"].Hwnd
+    minimizada := WinGetMinMax(janela) = -1
+    if (!minimizada && WinActive(janela))
+        return
+
+    if minimizada
+        WinRestore(janela)
+    WinActivate(janela)
+}
+
+RevelarPonteUI() {
+    global ponte_ui
+
+    ponte_ui["host"].Show("w" Configuracao.LarguraJanela " h" Configuracao.AlturaJanela)
+    ponte_ui["controller"].Bounds := ObterClientRectPonteUI()
+    ponte_ui["controller"].IsVisible := true
+}
+
+SolicitarSaidaPraxis(gui, *) {
+    ExitApp()
+}
+
+FecharPonteUI() {
+    global ponte_ui, ponte_ui_html, ponte_ui_caminho_loader, ponte_ui_inicializando
+
+    controller := ponte_ui["controller"]
+    falhas := []
+    if controller {
+        try controller.CoreWebView2.Stop()
+        catch Any as erro
+            falhas.Push("CoreWebView2.Stop: " erro.Message)
+
+        try controller.Close()
+        catch Any as erro
+            falhas.Push("Controller.Close: " erro.Message)
+    }
+    ponte_ui := CriarPonteUI()
+    ponte_ui_html := ""
+    ponte_ui_caminho_loader := ""
+    ponte_ui_inicializando := false
+
+    if falhas.Length
+        throw Error("Falha ao fechar WebView2: " JoinTextos(falhas, "; "), "FecharPonteUI", falhas)
+}
