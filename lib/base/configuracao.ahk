@@ -1,0 +1,61 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Gerado por tools/gerar-configuracao.ps1 a partir de configuracao.json.
+class Configuracao {
+    ; Caminhos resolvidos: segmentos relativos ficam no JSON para o build.
+    static PastaTrabalho => A_MyDocuments "\" "Praxis"
+    static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
+    static PastaTemporarios => A_Temp "\" "Praxis"
+    static PastaAplicacao => A_ScriptDir
+    static CaminhoUi => Configuracao.PastaAplicacao "\" "lib\ui\index.html"
+    static CaminhoLoaderDistribuicao => Configuracao.PastaAplicacao "\" "WebView2Loader\WebView2Loader-x64.dll"
+    static CaminhoLoaderSource => Configuracao.PastaAplicacao "\" "vendor\WebView2Loader\WebView2Loader-x64.dll"
+    static CaminhoLogIntegridade => Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade
+    static ArquivoLogIntegridade => "integridade.txt"
+    static TimeoutHandshakeMs => 60000
+    static TimeoutControllerWebViewMs => 60000
+    static IntervaloHandshakeMs => 20
+    static ConfirmacaoEncerramentoFilhoMs => 5000
+    static LimiteHtmlWebViewBytes => 2097152
+    static LimiteProfundidadeValorRecusado => 8
+    static LimiteUnidadesUtf16ValorRecusado => 256
+    static TituloJanela => "Praxis"
+    static LarguraJanela => 920
+    static AlturaJanela => 640
+    static LarguraMinimaJanela => 640
+    static CorFundoJanela => "0xD4D0C8"
+    static TeclaPararMacro => "$F3"
+    static CodigoSaidaSucesso => 0
+    static CodigoSaidaFalhaPartida => 1
+    static CodigoSaidaArgumentoInvalido => 2
+    static CodigoSaidaFalhaIntegridade => 70
+    static Idioma => "pt-BR"
+    static EscalaOcr => 2
+    static CodificacaoUtf8 => "UTF-8"
+    static EstadoOciosa => "ociosa"
+    static EstadoRodando => "rodando"
+    static EstadoParando => "parando"
+    static EstadoParado => "parado"
+    static EstadoErro => "erro"
+    static CategoriaOk => "ok"
+    static CategoriaOkComAvisos => "ok_com_avisos"
+    static CategoriaErro => "erro"
+    static CategoriaParado => "parado"
+    static NivelRegistroDetalhe => "detalhe"
+    static NivelRegistroEtapa => "etapa"
+    static NivelRegistroAviso => "aviso"
+    static NivelRegistroErro => "erro"
+    static NivelItemInformativo => "informativo"
+    static NivelItemAviso => "aviso"
+    static NivelItemExigeAcao => "exige_acao"
+    static TipoParametroNumeros => "numeros"
+    static TipoParametroData => "date"
+    static TipoParametroSelect => "select"
+    static TipoParametroCheckbox => "checkbox"
+    static MensagemInterfacePronta => "interface_pronta"
+    static MensagemExecutarMacro => "executar_macro"
+    static MensagemPararMacro => "parar_macro"
+    static MensagemCatalogo => "catalogo"
+    static MensagemEstado => "estado"
+    static MensagemRegistro => "registro"
+    static MensagemFim => "fim"
+}

@@ -1,0 +1,98 @@
+{
+  "pastas": {
+    "trabalho": "Praxis",
+    "logs": "logs",
+    "temporarios": "Praxis"
+  },
+  "arquivos": {
+    "ui": "lib\\ui\\index.html",
+    "icone": "assets\\icon.ico",
+    "log_integridade": "integridade.txt",
+    "webview_loader": {
+      "distribuicao": "WebView2Loader\\WebView2Loader-x64.dll",
+      "source": "vendor\\WebView2Loader\\WebView2Loader-x64.dll"
+    }
+  },
+  "tempos_ms": {
+    "handshake_ui": 60000,
+    "controller_webview": 60000,
+    "poll_handshake": 20,
+    "confirmacao_filho": 5000
+  },
+  "limites": {
+    "html_webview_bytes": 2097152,
+    "linhas_log_ui": 2000,
+    "profundidade_valor_recusado": 8,
+    "unidades_utf16_valor_recusado": 256
+  },
+  "janela": {
+    "titulo": "Praxis",
+    "largura": 920,
+    "altura": 640,
+    "largura_minima": 640,
+    "cor_fundo": "0xD4D0C8"
+  },
+  "teclas": {
+    "parada_macro": "$F3"
+  },
+  "codigos_saida": {
+    "sucesso": 0,
+    "falha_partida": 1,
+    "argumento_invalido": 2,
+    "falha_integridade": 70
+  },
+  "idioma": "pt-BR",
+  "ocr": {
+    "escala": 2
+  },
+  "codificacao": {
+    "utf8": "UTF-8"
+  },
+  "contrato": {
+    "estados": {
+      "ociosa": "ociosa",
+      "rodando": "rodando",
+      "parando": "parando",
+      "parado": "parado",
+      "erro": "erro"
+    },
+    "categorias_fim": {
+      "ok": "ok",
+      "ok_com_avisos": "ok_com_avisos",
+      "erro": "erro",
+      "parado": "parado"
+    },
+    "niveis_registro": {
+      "detalhe": "detalhe",
+      "etapa": "etapa",
+      "aviso": "aviso",
+      "erro": "erro"
+    },
+    "niveis_item": {
+      "informativo": "informativo",
+      "aviso": "aviso",
+      "exige_acao": "exige_acao"
+    },
+    "ordem_severidade": [
+      "exige_acao",
+      "aviso",
+      "informativo"
+    ],
+    "tipos_parametro": {
+      "numeros": "numeros",
+      "data": "date",
+      "select": "select",
+      "checkbox": "checkbox"
+    },
+    "mensagens": {
+      "interface_pronta": "interface_pronta",
+      "executar_macro": "executar_macro",
+      "parar_macro": "parar_macro",
+      "catalogo": "catalogo",
+      "estado": "estado",
+      "registro": "registro",
+      "etapa": "etapa",
+      "fim": "fim"
+    }
+  }
+}

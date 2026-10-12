@@ -1,0 +1,61 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Lista explícita de includes do projeto, em ordem de camadas: dependência
+; só para baixo (1.9). Este é o único arquivo do projeto que faz #Include.
+;
+; Os artefatos gerados vêm primeiro porque são fonte única de dados que muda
+; entre source e executável (versão, UI embutida, allowlist de integridade).
+; São opcionais no source, onde a versão ausente vira "versão desconhecida" na
+; tela e a integridade pode ser ignorada. O build exige que existam antes de
+; compilar.
+
+; ─── Artefatos gerados ─────────────────────────────────────────────────────
+#Include *i ..\build\generated\Praxis_Version.ahk
+#Include *i ..\build\generated\Praxis_Ui.ahk
+#Include *i ..\build\generated\Praxis_IntegrityManifest.ahk
+
+; ─── vendor ───────────────────────────────────────────────────────────────
+; WebView2.ahk traz ComVar e Promise por include próprio, com caminho irmão.
+#Include ..\vendor\WebView2.ahk
+#Include ..\vendor\JSON.ahk
+#Include ..\vendor\OCR.ahk
+
+; Configuracao gerada a partir de lib\base\configuracao.json.
+#Include base\configuracao.ahk
+
+; ─── base/execucao ────────────────────────────────────────────────────────
+; Erros vem antes de utilitarios porque DecodificarBase64Utf8 lanca ErroFatal.
+; O dono do estado vem antes do log porque o log lê o id da execução vigente.
+#Include base\execucao\erros.ahk
+#Include base\execucao\estado.ahk
+
+; A mesma regra de id protege o manifesto e o nome do arquivo de log.
+#Include base\execucao\identificadores.ahk
+
+; Utilitarios compartilhados. Ficam antes de base/mv porque ocr.ahk usa
+; DescreverValorRecusado: o #Include e textual, entao um simbolo usado por um
+; arquivoincluded antes nao existe ainda e vira variavel.
+#Include base\utilitarios.ahk
+
+; ─── base/mv ──────────────────────────────────────────────────────────────
+#Include base\mv\ocr\ocr.ahk
+
+#Include base\execucao\registro.ahk
+#Include base\execucao\parada.ahk
+#Include base\execucao\processos.ahk
+
+; ─── infra ────────────────────────────────────────────────────────────────
+; Única camada que conhece os macros e a ponte. A partida fica por último:
+; é ela que executa a ordem de partida do Anexo D.
+#Include infra\validacao_catalogo.ahk
+#Include infra\catalogo.ahk
+#Include infra\integridade.ahk
+#Include infra\janela_ui.ahk
+#Include infra\encerramento.ahk
+#Include infra\erros.ahk
+#Include infra\execucao_macro.ahk
+#Include infra\mensagens_ui.ahk
+#Include infra\contrato_ui.ahk
+#Include infra\aplicacao_ui.ahk
+#Include infra\recepcao_ui.ahk
+#Include infra\ponte_ui.ahk
+#Include infra\partida.ahk
