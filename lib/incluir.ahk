@@ -37,11 +37,18 @@
 #Include base\utilitarios.ahk
 
 ; ─── base/mv ──────────────────────────────────────────────────────────────
+#Include base\mv\constantes.ahk
 #Include base\mv\ocr\ocr.ahk
 
 #Include base\execucao\registro.ahk
 #Include base\execucao\parada.ahk
 #Include base\execucao\processos.ahk
+#Include base\mv\esperas.ahk
+#Include base\mv\janelas.ahk
+#Include base\mv\modulos.ahk
+#Include base\mv\controles.ahk
+#Include base\mv\imagens.ahk
+#Include base\mv\popups.ahk
 
 ; ─── infra ────────────────────────────────────────────────────────────────
 ; Única camada que conhece os macros e a ponte. A partida fica por último:
