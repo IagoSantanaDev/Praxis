@@ -80,6 +80,7 @@
       "sem_registros": "Nenhuma conta encontrada para o protocolo.",
       "f10_nao_acionado": "Nenhuma conta nova para marcar; F10 não acionado.",
       "devolvida_conta": "Conta devolvida",
+      "devolvidas_com_contas": "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa.",
       "devolvidas_sem_conta": "N conta(s) devolvida(s); a conta não é lida neste modo.",
       "parada_antecipada": "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas.",
       "contagens_protocolo": "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.).",
