@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-12T00:00:00Z",
+  "title": "Design System: Praxis",
+  "extensions": {
+    "colorMeta": {
+      "charcoal": { "role": "neutral", "displayName": "Carvão", "canonical": "#171B20", "tonalRamp": [] },
+      "charcoal-raised": { "role": "neutral", "displayName": "Carvão elevado", "canonical": "#1F242B", "tonalRamp": [] },
+      "charcoal-rule": { "role": "neutral", "displayName": "Regra escura", "canonical": "#2C333C", "tonalRamp": [] },
+      "work-surface": { "role": "neutral", "displayName": "Superfície de trabalho", "canonical": "#EBE9E0", "tonalRamp": [] },
+      "surface-dot": { "role": "neutral", "displayName": "Pontos da superfície", "canonical": "#DDDACE", "tonalRamp": [] },
+      "divider": { "role": "neutral", "displayName": "Divisor claro", "canonical": "#DEDCD3", "tonalRamp": [] },
+      "text": { "role": "neutral", "displayName": "Texto principal", "canonical": "#1B1F23", "tonalRamp": [] },
+      "text-muted": { "role": "neutral", "displayName": "Texto secundário", "canonical": "#6D716F", "tonalRamp": [] },
+      "accent-green": { "role": "primary", "displayName": "Verde operacional", "canonical": "#1F6F5C", "tonalRamp": [] },
+      "accent-green-dark": { "role": "primary", "displayName": "Verde profundo", "canonical": "#154F41", "tonalRamp": [] },
+      "accent-green-wash": { "role": "primary", "displayName": "Verde claro", "canonical": "#E4EFEC", "tonalRamp": [] },
+      "field-surface": { "role": "neutral", "displayName": "Superfície de campo", "canonical": "#F7F6F1", "tonalRamp": [] },
+      "field-rule": { "role": "neutral", "displayName": "Linha do campo", "canonical": "#666A66", "tonalRamp": [] },
+      "amber": { "role": "tertiary", "displayName": "Âmbar de execução", "canonical": "#B8792B", "tonalRamp": [] },
+      "error-red": { "role": "tertiary", "displayName": "Vermelho de erro", "canonical": "#A63A2E", "tonalRamp": [] },
+      "error-wash": { "role": "tertiary", "displayName": "Fundo de erro", "canonical": "#F5E2DF", "tonalRamp": [] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Título de macro", "purpose": "Nome do macro selecionado." },
+      "body": { "displayName": "Texto de interface", "purpose": "Texto padrão e botões." },
+      "label": { "displayName": "Rótulo de campo", "purpose": "Identificação dos parâmetros." },
+      "metadata": { "displayName": "Metadados", "purpose": "Descrição, dicas e rodapé." },
+      "mono": { "displayName": "Monoespaçada", "purpose": "Log e valores numéricos." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "state-transition", "value": "120ms ease", "purpose": "Transições breves de cor em botões." },
+      { "name": "reduced-motion", "value": "0.001ms", "purpose": "Desativa animações para preferência de movimento reduzido." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Ação primária",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Executa o macro selecionado.",
+      "html": "<button class=\"praxis-primary\">Executar</button>",
+      "css": ".praxis-primary { height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: #1F6F5C; color: #FFFFFF; font: 500 13px/1.4 'Segoe UI', 'Noto Sans', system-ui, sans-serif; } .praxis-primary:hover { background: #154F41; } .praxis-primary:focus-visible { outline: 2px solid #1F6F5C; outline-offset: 1px; }"
+    },
+    {
+      "name": "Campo de parâmetro",
+      "kind": "input",
+      "refersTo": "field-default",
+      "description": "Entrada de formulário legível em repouso e com foco evidente.",
+      "html": "<label class=\"praxis-field\"><span>Protocolos</span><input placeholder=\"1234567, 1234568\"></label>",
+      "css": ".praxis-field { display: flex; flex-direction: column; gap: 4px; color: #1B1F23; font: 600 12px/1.4 'Segoe UI', 'Noto Sans', system-ui, sans-serif; } .praxis-field input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 8px; border: 0; border-bottom: 2px solid #666A66; border-radius: 0; background: #F7F6F1; color: #1B1F23; font: 13px/1.4 'Cascadia Mono', Consolas, monospace; } .praxis-field input::placeholder { color: #6D716F; } .praxis-field input:focus-visible { outline: 2px solid #1F6F5C; outline-offset: 1px; border-bottom-color: #1F6F5C; background: #E4EFEC; }"
+    },
+    {
+      "name": "Título do macro",
+      "kind": "custom",
+      "refersTo": "macro-title",
+      "description": "Nome do macro selecionado no painel de trabalho.",
+      "html": "<h2 class=\"praxis-title\">Baixa de documentos</h2>",
+      "css": ".praxis-title { margin: 0; color: #1B1F23; font: 600 15px/1.2 'Segoe UI', 'Noto Sans', system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Console de operação",
+    "overview": "Praxis acompanha faturamento hospitalar enquanto o operador trabalha no MV2000i. A interface mantém parâmetros, estado e resultado fáceis de localizar sem deslocar atenção do MV. Linguagem direta, confiável e discreta; densidade é funcional, sem aparência promocional.",
+    "keyCharacteristics": [
+      "Painel único com macros, parâmetros, log e resultado.",
+      "Estado e avisos visíveis sem navegação adicional.",
+      "Contraste neutro com verde reservado a ação e seleção."
+    ],
+    "rules": [
+      { "name": "Flat Console Rule", "body": "Não adicionar sombra decorativa; hierarquia vem de superfícies, linhas e espaçamento.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do manter superfície de campo #F7F6F1 e linha inferior #666A66.",
+      "Do preservar foco visível e suporte a movimento reduzido."
+    ],
+    "donts": [
+      "Don't transformar ferramenta operacional em apresentação promocional.",
+      "Don't usar controles de baixo contraste ou decoração sem função.",
+      "Don't recolocar moldura ao redor do ícone do cabeçalho."
+    ]
+  }
+}
