@@ -12,8 +12,11 @@
 #Include ..\..\lib\base\mv\esperas.ahk
 #Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\base\mv\controles.ahk
+#Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\base\mv\popups.ahk
 #Include ..\..\lib\telas\baixa_documentos\constantes.ahk
 #Include ..\..\lib\telas\baixa_documentos\auxiliares.ahk
+#Include ..\..\lib\telas\baixa_documentos\partes.ahk
 
 probe_marcador := A_Temp "\Praxis\baixa_auxiliares-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
