@@ -1,0 +1,69 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+
+probe_marcador := A_Temp "\Praxis\janelas-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+janelaTeste := Gui("+ToolWindow", "Praxis Probe Janelas")
+janelaTeste.AddText(, "Janela sintetica para probe")
+
+try {
+    janelaTeste.Show("w240 h80")
+    janela := "ahk_id " janelaTeste.Hwnd
+    if !IniciarExecucao("janelas_probe")
+        throw Error("Nao iniciou execucao de probe")
+
+    if !TrazerAFrente(janela, 1000)
+        throw Error("TrazerAFrente nao ativou a janela sintetica")
+
+    assinatura := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+    if (assinatura["hwnd"] != janelaTeste.Hwnd || assinatura["titulo"] != "Praxis Probe Janelas"
+        || assinatura["controles"] < 1)
+        throw Error("Assinatura da janela sintetica incorreta")
+    if !AssinaturasIguais(assinatura, assinatura.Clone())
+        throw Error("Assinaturas identicas foram consideradas diferentes")
+    assinaturaAlterada := assinatura.Clone()
+    assinaturaAlterada["titulo"] := "Outro titulo"
+    if AssinaturasIguais(assinatura, assinaturaAlterada)
+        throw Error("Assinaturas com titulo diferente foram consideradas iguais")
+
+    if !AguardarTelaEstavel(janela, Configuracao.BaixaEstabilidadeTela, 1500)
+        throw Error("Janela sintetica nao estabilizou")
+    if !AguardarAssinatura(janela, assinatura, 500)
+        throw Error("AguardarAssinatura recusou a assinatura atual")
+    assinaturaAlterada["titulo"] := "Titulo que nao existe"
+    if AguardarAssinatura(janela, assinaturaAlterada, 60)
+        throw Error("AguardarAssinatura aceitou assinatura inexistente")
+
+    FileAppend("OK: janelas`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    RegistrarFalhaProbe(erro)
+} finally {
+    EncerrarExecucao("ociosa")
+    janelaTeste.Destroy()
+}
+
+if (A_Args.Length && A_Args[1] = "--quiet")
+    ExitApp()
+
+MsgBox("OK: janelas")
+ExitApp()
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: janelas`n" detalhe "`n", probe_marcador, "UTF-8")
+    ExitApp(1)
+}
