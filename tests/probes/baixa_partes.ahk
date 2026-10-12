@@ -1,0 +1,90 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\base\mv\controles.ahk
+#Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\base\mv\popups.ahk
+#Include ..\..\lib\telas\baixa_documentos\constantes.ahk
+#Include ..\..\lib\telas\baixa_documentos\partes.ahk
+
+probe_marcador := A_Temp "\Praxis\baixa_partes-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+janelaTeste := Gui("+ToolWindow", "Baixa Sintetica")
+janelaTeste.AddEdit("x20 y20 w200 h24", "")
+
+try {
+    janelaTeste.Show("w260 h100")
+    janela := "ahk_id " janelaTeste.Hwnd
+    if !IniciarExecucao("baixa_partes_probe")
+        throw Error("Nao iniciou execucao de probe")
+
+    consultaCapturada := false
+    try {
+        ConsultarProtocolo(janela, "1234567")
+    } catch ErroFatal as erro {
+        consultaCapturada := true
+        if (erro.What != "ConsultarProtocolo" || !InStr(erro.Message, "consulta (F8)"))
+            throw Error("Falha de consulta nao foi convertida corretamente")
+    }
+    if !consultaCapturada
+        throw Error("ConsultarProtocolo aceitou ausencia do botao F8")
+    if (LerTexto(janela, "Edit1") != "1234567")
+        throw Error("ConsultarProtocolo nao preencheu o campo antes da falha de F8")
+
+    salvarCapturado := false
+    try {
+        SalvarBaixa(janela, "1234567")
+    } catch ErroFatal as erro {
+        salvarCapturado := true
+        if (erro.What != "SalvarBaixa" || !InStr(erro.Message, "salvar (F10)"))
+            throw Error("Falha de F10 nao foi convertida corretamente")
+    }
+    if !salvarCapturado
+        throw Error("SalvarBaixa aceitou ausencia do botao F10")
+
+    saidaCapturada := false
+    try {
+        SairDaBaixa(janela, Map())
+    } catch ErroFatal as erro {
+        saidaCapturada := true
+        if (erro.What != "SairDaBaixa" || !InStr(erro.Message, "saída da tela"))
+            throw Error("Falha de saida nao foi convertida corretamente")
+    }
+    if !saidaCapturada
+        throw Error("SairDaBaixa aceitou ausencia do botao de saida")
+
+    FileAppend("OK: baixa_partes`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    RegistrarFalhaProbe(erro)
+} finally {
+    if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
+        EncerrarExecucao("ociosa")
+    janelaTeste.Destroy()
+}
+
+if (A_Args.Length && A_Args[1] = "--quiet")
+    ExitApp()
+
+MsgBox("OK: baixa_partes")
+ExitApp()
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: baixa_partes`n" detalhe "`n", probe_marcador, "UTF-8")
+    ExitApp(1)
+}
