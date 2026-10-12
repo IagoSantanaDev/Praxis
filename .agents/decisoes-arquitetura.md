@@ -561,6 +561,7 @@ Quatro achados do PRD eram premissas erradas. Medidos em AutoHotkey v2.0.30 com 
 - **[você, decisão em 2026-10-12]** As imagens aprovadas são `baixa_consulta.png` e `baixa_salvou.png`, fontes em `assets/baixa_documentos/`; build copia para `ImageSearch/` ao lado do executável, coberto pela allowlist runtime. Fonte original indicada: `C:\Users\Administrator\Desktop\Fluxos e Testes\Tela de Baixa\images_baixa`. Medidas: 125x16 e 161x11 pixels.
 - **[você, revisão em 2026-10-12]** Código pode ser implementado antes da rodada no MV. A execução manual só ocorre depois de roteiro visual aprovado pelo usuário, contendo entrada segura, resultado esperado na tela MV e UI Praxis e como desfazer. Sem essa rodada, implementação não será declarada validada no MV.
 - **[código, concluído em 2026-10-12]** `configuracao.json` agora contém tempos, limites e textos aprovados; o gerador expõe propriedades `Configuracao.Baixa*` e `Configuracao.TextoBaixa*`. `gerar-configuracao.ps1 -Check` e probe `configuracao` passaram; commit `dd83899`.
+- **[código, concluído em 2026-10-12]** As imagens foram versionadas em `assets/baixa_documentos/` (`e12c20a`); o gerador expõe caminhos source/distribuição (`fecf1c7`). `build-praxis.ps1` copia ambas antes de gerar a allowlist e inclui hashes no `runtimeManifest`; `integridade_pacote` provou ausência e divergência de cada PNG. Build `0.1.2`, `runtimeManifest` 3/3, hashes do pacote conferidos e `Praxis.exe --integrity-check` exit 0; commit `7e05fb7`. Nenhuma interação com MV foi executada.
 
 ## 2. Fatos observados (não são decisões
 
