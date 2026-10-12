@@ -3,8 +3,8 @@ ManifestoMacroBaixaDocumentos() {
     return Map(
         "id", "baixa_documentos",
         "nome", "Baixa de documentos",
-        "categoria", "Baixa de documentos",
-        "descricao", "Marca como Recebidas as contas pendentes dos protocolos informados no MOV DOC. Não cria remessa no FFCV.",
+        "categoria", "Movimentação",
+        "descricao", "Marca como Recebidas as contas pendentes dos protocolos informados no MOV DOC.",
         "entrada", ExecutarMacroBaixaDocumentos,
         "parametros", [
             Map(
