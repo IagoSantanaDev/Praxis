@@ -131,6 +131,18 @@ $windowWidth = Require-PositiveInteger $configuration.janela.largura 'janela.lar
 $windowHeight = Require-PositiveInteger $configuration.janela.altura 'janela.altura'
 $minimumWindowWidth = Require-PositiveInteger $configuration.janela.largura_minima 'janela.largura_minima'
 $ocrScale = Require-PositiveInteger $configuration.ocr.escala 'ocr.escala'
+$baixaTimes = [ordered]@{}
+foreach ($name in $configuration.baixa.tempos_ms.PSObject.Properties.Name) {
+    $baixaTimes[$name] = Require-PositiveInteger $configuration.baixa.tempos_ms.$name ("baixa.tempos_ms.$name")
+}
+$baixaLimits = [ordered]@{}
+foreach ($name in $configuration.baixa.limites.PSObject.Properties.Name) {
+    $baixaLimits[$name] = Require-PositiveInteger $configuration.baixa.limites.$name ("baixa.limites.$name")
+}
+$baixaTexts = [ordered]@{}
+foreach ($name in $configuration.baixa.textos.PSObject.Properties.Name) {
+    $baixaTexts[$name] = Require-String $configuration.baixa.textos.$name ("baixa.textos.$name")
+}
 
 foreach ($path in @(
     @{ Value = $uiPath; Name = 'arquivos.ui' },
@@ -173,6 +185,18 @@ $ahkProperties = [ordered]@{
     Idioma = $language
     EscalaOcr = $ocrScale
     CodificacaoUtf8 = $utf8Name
+}
+foreach ($name in $baixaTimes.Keys) {
+    $propertyName = 'Baixa' + (ConvertTo-AhkPropertySuffix $name)
+    $ahkProperties[$propertyName] = $baixaTimes[$name]
+}
+foreach ($name in $baixaLimits.Keys) {
+    $propertyName = 'Baixa' + (ConvertTo-AhkPropertySuffix $name)
+    $ahkProperties[$propertyName] = $baixaLimits[$name]
+}
+foreach ($name in $baixaTexts.Keys) {
+    $propertyName = 'TextoBaixa' + (ConvertTo-AhkPropertySuffix $name)
+    $ahkProperties[$propertyName] = $baixaTexts[$name]
 }
 
 foreach ($name in $configuration.contrato.estados.PSObject.Properties.Name) {

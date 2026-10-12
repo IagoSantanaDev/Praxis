@@ -45,6 +45,36 @@
   "ocr": {
     "escala": 2
   },
+  "baixa": {
+    "tempos_ms": {
+      "timeout_tela": 12000,
+      "estabilidade_tela": 200,
+      "poll_espera": 50,
+      "timeout_controle": 3000,
+      "poll_controle": 50,
+      "poll_imagem": 50,
+      "assentamento_tecla": 50,
+      "clipboard_primeira_leitura": 150,
+      "clipboard_segunda_leitura": 300
+    },
+    "limites": {
+      "blocos_grid": 50,
+      "blocos_repetidos_sem_contas": 5,
+      "blocos_sem_novo_com_contas": 2,
+      "digitos_protocolo_min": 7,
+      "digitos_conta_min": 6,
+      "digitos_convenio_min": 2,
+      "digitos_convenio_max": 4
+    },
+    "textos": {
+      "sem_registros": "Nenhuma conta encontrada para o protocolo.",
+      "devolvidas_sem_conta": "N conta(s) devolvida(s); a conta não é lida neste modo.",
+      "parada_antecipada": "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas.",
+      "contagens_protocolo": "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.).",
+      "confirmacao_salvamento_ausente": "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido.",
+      "resumo_macro": "Baixa concluída para {quantidade} protocolo(s)."
+    }
+  },
   "codificacao": {
     "utf8": "UTF-8"
   },

@@ -10,6 +10,14 @@ DirCreate(A_Temp "\Praxis")
 try {
     if (Configuracao.PastaTrabalho != A_MyDocuments "\" "Praxis")
         throw Error("Configuracao.PastaTrabalho nao resolve para a pasta de trabalho sob Documentos")
+    if (Configuracao.BaixaTimeoutTela != 12000 || Configuracao.BaixaEstabilidadeTela != 200
+        || Configuracao.BaixaBlocosGrid != 50 || Configuracao.BaixaDigitosProtocoloMin != 7
+        || Configuracao.BaixaDigitosContaMin != 6 || Configuracao.BaixaDigitosConvenioMin != 2
+        || Configuracao.BaixaDigitosConvenioMax != 4)
+        throw Error("Configuracao da Baixa diverge dos valores aprovados")
+    if (Configuracao.TextoBaixaResumoMacro != "Baixa concluída para {quantidade} protocolo(s)."
+        || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
+        throw Error("Textos da Baixa divergem dos valores aprovados")
     FileAppend("OK: configuracao`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
