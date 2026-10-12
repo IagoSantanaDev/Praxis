@@ -65,6 +65,12 @@ try {
         if !TemChaveComPrefixo(manifesto_integridade_runtime, prefixo)
             throw Error("Allowlist nao cobre o grupo " prefixo)
 
+    imagens := ["ImageSearch\baixa_consulta.png", "ImageSearch\baixa_salvou.png"]
+    for imagem in imagens {
+        if !TemChave(manifesto_integridade_runtime, imagem)
+            throw Error("Allowlist nao cobre a imagem runtime " imagem)
+    }
+
     for excluido in ["Praxis.exe", "Praxis-build-manifest.json"] {
         if TemChave(manifesto_integridade_runtime, excluido)
             throw Error("Allowlist nao deveria conter " excluido)
@@ -103,6 +109,20 @@ try {
             for falha in resultado["falhas"]
                         detalhes .= "`n  " falha["caminho"] " -> " falha["motivo"]
         throw Error("Pacote integro reprovado no probe" detalhes)
+    }
+
+    ; As capturas do fluxo também são dependências protegidas individualmente.
+    for imagem in imagens {
+        if !FileExist(pacote "\" imagem)
+            throw Error("Imagem runtime ausente no pacote: " imagem)
+        FileDelete(copia "\" imagem)
+        resultado := VerificarIntegridade(manifesto_integridade_runtime, copia)
+        AssertUnicaFalha(resultado, imagem, "ausente")
+        FileCopy(pacote "\" imagem, copia "\" imagem)
+        FileAppend("alterado pelo probe de integridade`n", copia "\" imagem, "UTF-8")
+        resultado := VerificarIntegridade(manifesto_integridade_runtime, copia)
+        AssertUnicaFalha(resultado, imagem, "divergente")
+        FileCopy(pacote "\" imagem, copia "\" imagem, true)
     }
 
     ; ─── Ausente ─────────────────────────────────────────────────────────

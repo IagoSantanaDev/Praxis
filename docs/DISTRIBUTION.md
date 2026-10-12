@@ -19,12 +19,14 @@ LICENSE
 NOTICE.md
 Praxis-build-manifest.json
 WebView2Loader/WebView2Loader-x64.dll
+ImageSearch/baixa_consulta.png
+ImageSearch/baixa_salvou.png
 docs/
 ```
 
 A versão tem **fonte única**: o parâmetro `-Version` do build. Dele saem as três saídas, sempre com o mesmo valor — o recurso do executável, o artefato embutido `praxis_versao` (que cobre o modo source, onde não há `.exe` para ler) e o `Praxis-build-manifest.json`. Não há `VERSION.txt` no pacote: era uma quarta cópia do mesmo número, sem nenhum consumidor no código.
 
-`WebView2Loader-x64.dll` é a única dependência externa do runtime: ela fica ao lado do executável, dentro da pasta `WebView2Loader/`, e é coberta pela verificação de integridade. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
+`WebView2Loader-x64.dll` e as duas imagens usadas pelo fluxo Baixa ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. As imagens-fonte ficam em `assets/baixa_documentos/`. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
 
 O Base64 embutido é emitido em **várias linhas concatenadas**, e não em um literal único. O motivo é um defeito medido deste build do compilador: um literal com mais de **65.521 caracteres na mesma linha** é aceito com código de saída `0`, mas não é embutido, e o executável falha ao carregar com `Missing """`. O mesmo artefato carrega normalmente em modo source, então o defeito é do compilador e não do artefato gerado. Ver a seção "Defeito conhecido do compilador" em `docs/THIRD_PARTY_NOTICES.md`.
 
@@ -60,13 +62,13 @@ O build executa esse check e falha se encontrar conteúdo desatualizado.
 
 O `Praxis-build-manifest.json` é gerado e traz, além da lista de arquivos com SHA-256, o bloco `build` com `bitness`, e a versão e o SHA-256 do compilador, do *base* do AutoHotkey e da dependência externa de runtime. A versão do compilador é lida do próprio binário, nunca escrita à mão; `docs/THIRD_PARTY_NOTICES.md` é o documento narrativo e guarda o hash de conferência.
 
-**Cobertura atual da integridade (2026-10-10):** o manifesto embutido no executável verifica os **7 arquivos estáticos** que o build montou no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/` e `WebView2Loader/WebView2Loader-x64.dll`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão, então um arquivo novo em `distribution/` entra na cobertura sem ninguém lembrar de acrescentá-lo.
+**Cobertura atual da integridade (2026-10-12):** o manifesto embutido no executável verifica os **9 arquivos estáticos** que o build montou no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as duas imagens do fluxo Baixa em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
 
 A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. Consequência prática: esses dois sidecars continuam sem proteção de runtime, e o `Praxis-build-manifest.json` deve ser tratado como registro de build — inclusive para conferência manual — e não como arquivo protegido.
 
 Fora do pacote, nada é verificado: a pasta `logs/` de `Documents\Praxis` e qualquer arquivo que o usuário crie ao lado do executável são ignorados pela allowlist.
 
-A cobertura é exercitada por `tests/probes/integridade_pacote.ahk`, que roda contra o pacote realmente gerado: confere o **formato** da allowlist (as chaves esperadas presentes, o EXE e o manifesto ausentes, hashes de 64 hexadecimais, caminhos dentro da base) e o **comportamento** (cópia íntegra passa; arquivo removido gera exatamente uma falha `ausente`; byte acrescentado gera exatamente uma falha `divergente`). Feche a validação de release com esse probe e com `Praxis.exe --integrity-check`.
+A cobertura é exercitada por `tests/probes/integridade_pacote.ahk`, que roda contra o pacote realmente gerado: confere o **formato** da allowlist (as chaves esperadas presentes, o EXE e o manifesto ausentes, hashes de 64 hexadecimais, caminhos dentro da base) e o **comportamento** (cópia íntegra passa; remoção ou alteração de cada imagem gera a falha correspondente; arquivo removido e byte acrescentado também são detectados). Feche a validação de release com esse probe e com `Praxis.exe --integrity-check`.
 
 ## 3. Atualização em rede
 
@@ -102,9 +104,9 @@ precisa para executar. A verificação é feita pelo próprio `Praxis.exe`, com 
 outra coisa na partida: com o Praxis servido pela rede, um arquivo alterado é risco real, e se a
 integridade falhar nada mais roda.
 
-Na implementação atual, o manifesto embutido confere os sete arquivos estáticos descritos na
-seção 2: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/` e
-`WebView2Loader\WebView2Loader-x64.dll`. O executável e `Praxis-build-manifest.json` não são
+Na implementação atual, o manifesto embutido confere os nove arquivos estáticos descritos na
+seção 2: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`,
+`WebView2Loader\WebView2Loader-x64.dll` e as duas imagens em `ImageSearch\`. O executável e `Praxis-build-manifest.json` não são
 conferidos em runtime; os arquivos acrescentados depois da geração do pacote também ficam fora da
 allowlist.
 

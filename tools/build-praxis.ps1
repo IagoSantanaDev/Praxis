@@ -378,6 +378,28 @@ $runtimeDependencyDir = Join-Path $DistributionDir (Split-Path $RuntimeDependenc
 New-Item -ItemType Directory -Path $runtimeDependencyDir -Force | Out-Null
 Copy-Item -LiteralPath $RuntimeDependencySource -Destination $runtimeDependencyDir
 
+$runtimeManifest = @(
+    [ordered]@{
+        path = $RuntimeDependencyRelative.Replace('\', '/')
+        sha256 = (Get-FileHash -LiteralPath $RuntimeDependencySource -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+)
+foreach ($name in $Configuration.arquivos.imagens_baixa.PSObject.Properties.Name) {
+    $image = $Configuration.arquivos.imagens_baixa.$name
+    $imageSource = Join-Path $ProjectRoot $image.source
+    if (-not (Test-Path -LiteralPath $imageSource -PathType Leaf)) {
+        throw "Imagem runtime obrigatória não encontrada: $imageSource"
+    }
+    $imageDestination = Join-Path $DistributionDir $image.distribuicao
+    $imageDirectory = Split-Path -Parent $imageDestination
+    New-Item -ItemType Directory -Path $imageDirectory -Force | Out-Null
+    Copy-Item -LiteralPath $imageSource -Destination $imageDestination
+    $runtimeManifest += ,([ordered]@{
+        path = $image.distribuicao.Replace('\', '/')
+        sha256 = (Get-FileHash -LiteralPath $imageSource -Algorithm SHA256).Hash.ToLowerInvariant()
+    })
+}
+
 $docsSource = Join-Path $ProjectRoot 'docs'
 if (Test-Path -LiteralPath $docsSource -PathType Container) {
     $distributionDocsDir = Join-Path $DistributionDir 'docs'
@@ -503,12 +525,7 @@ $manifest = [ordered]@{
             sha256 = (Get-FileHash -LiteralPath $autoHotkeyBase -Algorithm SHA256).Hash.ToLowerInvariant()
         }
     }
-    runtimeManifest = @(
-        [ordered]@{
-            path = $RuntimeDependencyRelative.Replace('\', '/')
-            sha256 = (Get-FileHash -LiteralPath $RuntimeDependencySource -Algorithm SHA256).Hash.ToLowerInvariant()
-        }
-    )
+    runtimeManifest = $runtimeManifest
     signing = [ordered]@{
         signed = [bool]$thumbprint
         method = $signingMethod
