@@ -1,0 +1,1074 @@
+# O que falta e o que vem a seguir — Praxis V3
+
+Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
+
+Retrato atualizado em 2026-10-12 na branch `KAN-02`. Passos 1 a 11b, 11v, 13a e 12 concluídos. B21 foi decidido e implementado; os achados novos foram confrontados com o registro de decisões, que descarta B22, B24–B26, X5 e Y1/Y2 como defeitos acionáveis. Marcadores dos probes foram padronizados; N10 foi implementado e provado pelos probes `ponte_ui` e `encerramento`; a capitalização de `#Include` em `ponte_ui.ahk` foi corrigida (`7b4dc21`). Os helpers de teste foram consolidados em `tests/probes/ajudantes.ahk`. A centralização de caminhos e textos na configuração gerada está **concluída** (`cf24f26`, `2a3b190`, `cbf9cd7`): `lib/base/caminhos.ahk` foi removido e os consumidores usam as propriedades calculadas de `Configuracao`. A auditoria de 2026-10-12 foi seguida pelas correções A1/A2 (`e539330`, `e006f1c`) e atualização dos registros/docs (`164fbc9`): probe `integridade` passou; validação direta do item final e `node --check` passaram. O harness completo da UI passou nesta retomada (39/39), incluindo navegação por Enter. Ainda não há manifesto real: o primeiro macro depende da escolha do fluxo; validação OCR real no MV continua pendente e foi adiada, agora sem roteiro versionado. **[usuário, 2026-10-07] A conferência visual do `Praxis.exe` corrigido foi confirmada, mas não cobre a UI atual.**
+
+**Decisão de arquitetura em 2026-10-10:** a configuração operaciona e compartilhada continua sendo a fonte de verdade em `lib/base/configuracao.json`, mas a lógica de caminho deixa de viver em funções globais e passa a ser composta por propriedades calculadas na classe gerada. O núcleo `IniciarRegistroNaPasta(raiz)` ficou validado e a API pública `IniciarRegistro()` continua compatível. **Concluído em 2026-10-11:** os consumidores foram migrados (`cf24f26`) e `lib/base/caminhos.ahk` removido (`2a3b190`); `CaminhoLogIntegridade` passou a derivar de `ArquivoLogIntegridade` (`cbf9cd7`).
+
+**Correção de 2026-10-08 (`f27499b`, anterior ao passo 2).** O `Praxis.exe` compilado **nunca funcionou**: o artefato `build/generated/Praxis_Ui.ahk` tinha o Base64 da interface em uma linha única de 68.337 caracteres, e o `vendor/Ahk2Exe.exe` deste repositório **não embute literal acima de 65.521 caracteres na mesma linha** — compila com `exit 0` e gera um executável que falha ao carregar com `Missing """`. O mesmo artefato carrega em modo source, o que provou que o defeito era do compilador. Medido: 65.521 funciona, 65.522 falha. A correção emite o Base64 em pedaços de 60.000 concatenados com `.`, e a variável continua sendo uma string só. **O build reportava sucesso nesse estado**, então a validação do pacote passou a ser em runtime. Detalhes em `docs/THIRD_PARTY_NOTICES.md` e `docs/DISTRIBUTION.md`.
+
+**Próximo passo da fila: escolher o fluxo do primeiro macro real e criar seu manifesto.** A ordem segue aberta; não presumir Baixa, Protocolar ou Fechar XML. A validação real do OCR do relatório permanece pendente. O roteiro detalhado foi removido por decisão de 2026-10-12; qualquer retomada exige novo roteiro visual escrito/aprovado pelo usuário antes de implementar ou executar o teste.
+
+**Acompanhamento arquitetural iniciado em 2026-10-07:** decisões confirmadas estão em `.agents/decisoes-arquitetura.md`, seção 1.11 e decisões relacionadas. A frente de **Configuração compartilhada** tem fonte JSON, gerador/check e consumidores ligados; a decisão de passar a lógica de caminho para propriedades calculadas foi confirmada, e os probes de registro/ponte continuam como prova de compatibilidade do núcleo e do wrapper público. **[relato do usuário, 2026-10-08]** Após a atualização, `main.ahk` abriu sem avisos `#Warn` e a UI renderizou. **[você, decisão em 2026-10-07] Configuração compartilhada é a primeira frente**; essa escolha não define a ordem das frentes seguintes.
+
+**Recarga da UI implementada em `18402f8` (2026-10-08)**, fechando as decisões de 1.4 que estavam sem código: cada `interface_pronta` responde catálogo e estado atuais, a recarga oculta host e controller, e há uma reconstrução e uma falha nativa. Probe novo `tests/probes/recarga_ui.ahk` passou com `CoreWebView2.Reload()` e a UI de produção. O caminho de 60 s, a reconstrução e a falha final continuam **sem prova automática** — ver seção 5.
+
+Legenda: **[código]** fato observado, com `arquivo:linha` · **[IA]** proposta, não decidida.
+
+---
+
+## 1. Retrato do repositório
+
+### 1.1 O que existe
+
+| Caminho | Estado |
+|---|---|
+| `lib/ui/index.html` | 873 linhas. **Pronto.** Painel único, contrato do Anexo C aplicado, **sem `devSim`** (saiu em `6978668`). Catálogo vazio, tipos com entrada própria e conjunto `numeros`/`date`/`select`/`checkbox` aplicados. Comportamento provado pelo harness, não no MV. |
+| `tests/checks/ui_contrato.py` | **Executado** com exit 0 em 2026-10-06, depois de cada passo de interface. Asserções passaram e `node --check` rodou de verdade. Continua sendo checagem de nome e sintaxe, não de comportamento. Ver seção 3. |
+| `lib/base/execucao/` | `erros.ahk`, `estado.ahk`, `registro.ahk`, `parada.ahk` e `processos.ahk` existem e **estão ligados à partida** desde `9f090d1`. |
+| `lib/base/mv/` | **Parcial desde `ce2dbdf`**: `ocr/ocr.ahk` implementa captura Client, `pt-BR`, escala fixa 2. `modulos`, `janelas`, `esperas`, `controles` e `popups` ainda não existem. |
+| `lib/infra/` | `catalogo.ahk`, `validacao_catalogo.ahk`, `integridade.ahk`, `ponte_ui.ahk`, `partida.ahk` e `encerramento.ahk` existem. #12 centraliza OnExit, limpeza e finalização do macro; o log aceita cabeçalho opcional no manifesto e fallback genérico. **[código, 2026-10-08; atualizado em B13]** `ponte_ui.ahk` implementa o handshake repetido de `interface_pronta` com ocultação, duas janelas de 60 s e uma reconstrução única; HTML e loader ficam em globais paralelas ao `Map`; a chave interna `parametros` foi removida por não ter leitor produtivo. |
+| `tests/probes/` | **[código, atualizado em 2026-10-12]** 14 probes permanentes: `catalogo`, `configuracao`, `encerramento`, **`erro_partida`** (novo em `50c8e4d`), `integridade`, `integridade_pacote`, `log_integridade`, `ocr`, `parada`, `ponte_ui`, `processos`, `recarga_interleaving`, `recarga_ui` (novo em `18402f8`) e `registro`. `ajudantes.ahk` é helper, não probe. Todos gravam resultado em `%TEMP%\Praxis\<probe>-<A_ScriptHwnd>.txt`: `OK`, `FAIL` com diagnóstico ou `SKIP` com motivo. O probe `ocr` exige desktop interativo; sua falha por perda de foco não prova defeito na leitura. |
+| `.agents/decisoes-arquitetura.md` | Registro de decisões, fatos, pendências, aprendizados e anexos A–H. |
+| `.agents/ahk_inventario.py` | Filtro mecânico disponível. |
+| `vendor/` | `WebView2.ahk`, `JSON.ahk`, `Promise.ahk`, `ComVar.ahk` + `WebView2Loader/WebView2Loader-x64.dll` + `Ahk2Exe.exe`. **[código]** Runtime 64-bit só; `32bit/` e `64bit/` removidos no commit `70720a8`. |
+| `assets/` | `icon.ico` (88.148 B) e `icon-32.png` (1.763 B). O PNG é a fonte do data-URI (1.10). |
+| `tools/` | `build-praxis.ps1` (530 linhas), `build-icon.ps1`, `publish-release.ps1`. **[código] O build estava quebrado para árvore Git limpa** e foi corrigido em `0eced28`. |
+| `docs/` | `DISTRIBUTION.md`, `PRIVACY_LGPD.md`, `THIRD_PARTY_NOTICES.md`. |
+| `references/Praxis V1`, `references/Praxis V2` | Intactos, como 1.9 exige. |
+
+### 1.2 O que não existe
+
+| Caminho esperado | Estado real |
+|---|---|
+| `main.ahk` | **[código] Existe e é mínimo desde `9f090d1` (2026-10-07)**: `#Requires`, `#SingleInstance Force`, `#Include lib\incluir.ahk` e `IniciarPraxis()`. Deixou de ser stub com `MsgBox`. **Roda nos dois modos**: source pelo gate do #13a, compilado pelo build de 2026-10-07 (`--integrity-check` = 0 e janela aberta a partir de `dist\Praxis-0.1.0\distribution\`). |
+| `lib/incluir.ahk` | **[código] Fecha desde `9f090d1`**: artefatos gerados → `vendor\` → `base\execucao\` → `infra\`. Inclui `partida.ahk` por último. As camadas `base\mv`, `telas` e `macros` entram quando o passo que cria cada uma entrar, sem linha morta. |
+| `lib/base/mv/` | **Parcial**: OCR compartilhado existe em `lib/base/mv/ocr/ocr.ahk`; os outros módulos MV ainda faltam. |
+| `lib/base/execucao/processos.ahk` | **[código]** Existe desde `ffa9309`, com `tests/probes/processos.ahk`. |
+| `lib/telas/` | Não existe. Nenhuma das cinco telas de 1.9. |
+| `lib/macros/` | Não existe. **Nenhum manifesto, nenhum macro.** |
+| Probe permanente da Baixa | Ainda não existe como arquivo. O roteiro está no documento de fluxo, seção 4.14. `tests/probes/` já existe e contém os quatro probes de execução. |
+| `build/`, `dist/` | Gerados e ignorados pelo `.gitignore`. **[código] `build\generated\` tem os três artefatos; `dist\Praxis-0.1.0\` existe com `stage\`, `distribution\`, ZIP e manifesto.** O build limpa `stage` e `distribution` no começo, então o pacote precisa ser refeito para ser inspecionado — e um `.exe` aberto trava o build seguinte com `UnauthorizedAccess`. |
+
+**Consequência:** **[código] a aplicação sobe nos dois modos desde 2026-10-07** — `main.ahk` chama a partida, o handshake acontece, `catalogo` e `estado` chegam à tela e o catálogo vazio mostra "Nenhum macro disponível ainda."; no compilado a UI vem da base64 embutida, provada por probe. O #12 está implementado e validado offline; o que ainda falta para executar um macro é o primeiro manifesto real (#14), que não existe no repositório.
+
+---
+
+## 2. Lacunas que não são "escrever código"
+
+Nem tudo que falta é passo de implementação. Estas são decisões ou correções que o registro já aponta e que ninguém executou ainda.
+
+1. **As respostas da ponte estão decididas e implementadas.** O passo #11b (`1b4ece2`) entregou `executar_macro`, `parar_macro` e todas as recusas, com probe permanente. O #12 (`cc7adfa`) integra a finalização do resultado, a linha final do log e o gerenciamento de saída no `OnExit`; a conferência visual do `Praxis.exe` corrigido foi confirmada pelo usuário em 2026-10-07.
+2. **O `devSim` saiu da UI de produção; a conferência virou harness.** **[código atual]** Concluído em `6978668` (2026-10-09): `lib/ui/index.html` foi de 1026 para 873 linhas, sem `devSim`, sem os 3 macros fictícios e sem o `else` de `ahk.send` (decisão de 2026-10-09). O gate `tests/checks/ui_contrato.py` **executa** `tests/ui_harness/rodar.py` desde `96bd45f`, e `PROVADAS_PELO_DEVSIM` não existe mais. Medido: gate verde 28/28, e reprovado em sabotagens de `problemaNoManifesto`, `podeExecutar` (duas variantes), `problemasDoFim` (duas variantes) e `onFim` (duas variantes). **[você, 2026-10-06]** O botão de recarregar catálogo no `devSim` foi **descartado**: não entra na tela do setor, e sem ele nada na interface consegue mandar um segundo catálogo. **[você, 2026-10-07]** Remover `devSim` de `lib/ui/index.html`/executável de produção e manter simulação num harness em `tests/` — cumprido. **[você, 2026-10-06]** Teto de 2000 linhas: **fica assim** (registro linha 247). **[código]** `limparSelecao` era dita não provada porque o `devSim` não mandava um segundo catálogo; o harness manda, então está provada.
+3. **O probe da Baixa ainda não virou arquivo.** `tests/probes/` já existe e contém `registro.ahk`; o código do probe da Baixa segue no documento de fluxo, seção 4.14.
+4. **Build fechado; a partida existe em source desde o #13a e em compilado desde o build de 2026-10-07.** **[código]** `tools/build-praxis.ps1` gera UI AHK em Base64 UTF-8, `praxis_versao`, e a allowlist com SHA-256 real de `WebView2Loader\WebView2Loader-x64.dll`; compila e monta o pacote. Desde `9f090d1` (`main.ahk` não é mais stub e inclui `lib\incluir.ahk`), **o modo source sobe** — gate do #13a OK e rodada visual do usuário feita. **[código] O modo compilado sobe, medido em 2026-10-07**: o build gerou `Praxis.exe` com **PE machine `0x8664`**, manifesto com `bitness: 64` e `sourceCommit cf072cd`; `Praxis.exe --integrity-check` devolveu **`0`** sem gravar log, e a execução normal abriu a janela "Praxis" e manteve o processo vivo, com nenhum `integridade.txt`.
+   - **[código] CORREÇÃO DE 2026-10-08: a afirmação "a UI embutida em Base64 funciona em compilado" estava errada.** O `Praxis.exe` **nunca conseguiu carregar a interface**: o artefato tinha o Base64 em uma linha de 68.337 caracteres, acima do limite de 65.521 que o `vendor\Ahk2Exe.exe` embute. O build reportava `exit 0` e o processo abria a janela, então as duas medições de 2026-10-07 davam **falso positivo**: `--integrity-check` não lê a interface, e abrir a janela não prova que o HTML renderizou. Detalhe em `f27499b` e na seção 4 do registro de decisões.
+   - **[código] Defeito corrigido no build nesta rodada:** `Invoke-Git` devolvia `$null` em vez de array vazio quando a árvore Git está limpa, e `$sourceStatus.Count` estourava sob `Set-StrictMode -Version Latest` (`PropertyNotFoundStrict`), quebrando **todo** build normal. Corrigido com `@()` no chamador (`:222` e `:389`), não no `return`. Build voltou a passar.
+   - **[código] Defeito corrigido na partida (`3f2f119`):** `DecodificarBase64Utf8` declarava `buffer := Buffer(tamanho)`, e `buffer` é o mesmo nome da classe embutida `Buffer` (nomes são case-insensitive em AHK v2). **Funcionava em source e quebrava só no executável compilado**, com `This local variable has not been assigned a value` e `Extra: [buffer]`. Renomeado para `destino`.
+   - **[código] A UI embutida está provada em compilado depois da correção de 2026-10-08:** probe compilado que inclui `build/generated/Praxis_Ui.ahk` decodifica o HTML canônico **byte a byte** — `quebras_lf=873`, `chars=40889`, comparação caractere a caractere com `lib/ui/index.html` **idêntica**. Os números da medição original (51.231 bytes / 68.308 de Base64) eram os do `index.html` **com `devSim`**, antes de `6978668`; os de hoje são **41.853 bytes / 40.889 caracteres / Base64 55.804**, com `build/generated/Praxis_Ui.ahk` em 56.048 bytes. **Abrir a janela não prova que a interface embutida carregou** — foi essa a confusão que custou duas rodadas; a prova é o decodificador rodando dentro do executável.
+   - **[código] O gerador barrava todo build, corrigido em `7475b23` (2026-10-09).** `tools/gerar-configuracao.ps1:253` sincronizava o idioma com `'(?m)^<html lang="[^"]+">\r?$'`, cujo match **consome o CR** e o `Replace` não devolve — cada execução comia um CR do arquivo, e o `-Check` (`:272`) acusava dessincronização num arquivo CRLF correto. Como `build-praxis.ps1:249` chama o gerador com `-Check`, **nenhum build passava**. Corrigido com `(\r?\n|$)` + `$1`. Medido depois: `-Check` exit 0, gerador idempotente em 2 execuções, `tools/build-praxis.ps1` exit 0, gate 28/28.
+   - **[código] Armadilha de prova registrada:** compilar `main.ahk` fora da pasta de distribuição produz "integridade inválida" com `WebView2Loader\… | ausente`, porque a base é `A_ScriptDir` e lá não há loader. **A integridade está certa; o probe é que estava no layout errado.** Executável compilado só prova o runtime de produção em `dist\<versão>\distribution\`.
+| 5 | **A CLI de integridade e o log `integridade.txt` foram entregues no #13a e validadas em compilado.** **[código]** O passo #9 entregou só a biblioteca pura (`ef45ace`). O #13a (`9f090d1`) entregou o resto em `lib\infra\partida.ahk`: `--integrity-check` com `0`/`70`/`2`, falha de partida não-integridade com `1`, e `Documentos\Praxis\logs\integridade.txt` só no ramo de falha. **[código] Medido em 2026-10-07**: `--integrity-check` no `.exe` do pacote devolveu `0` e **não criou o log**, que é o comportamento correto do ramo de sucesso. A forma do log foi lida do arquivo real gerado no caso de falha: cabeçalho datado e uma linha por arquivo, no mesmo formato do log por macro. |
+6. **A política de pacote `ImageSearch` está decidida; os arquivos não.** Imagens aprovadas ficam em `ImageSearch` ao lado do EXE e entram na integridade runtime. Os nomes citados no rascunho do fluxo são proposta da IA; `tests/images_baixa/` contém capturas de teste, não aprovadas para produção.
+7. **O build da V3 já está sem instalador, como o Anexo B pede.** **[código]** `build-praxis.ps1` não menciona InnoSetup, `Praxis.iss` nem `-SkipInstaller`. A assinatura já é opcional (`:180 if $thumbprint`). Item 6 do Anexo B (release endurecido) está coerente com 1.7. **O que falta é o build gerar os artefatos de UI e integridade**, não remover instalador.
+8. **Exemplo mínimo de `catch` por classe** está pendente de execução. **[código]** O passo #9 exercitou `catch OSError` em volta de `SHA256Arquivo` (caminho do motivo `ilegivel`), mas o probe **não** cobre esse motivo: exigir ACL precisa de privilégio e o ambiente não tem administrador (1.1). A sintaxe de `catch ErroFatal` e `catch ParadaSolicitada` continua sem execução local.
+9. **Falha de gravação do log:** implementação no worktree; probe AHK cobre erro ao criar a pasta e erro ao abrir arquivo para append. O finalizador existe desde `cc7adfa` (`encerramento.ahk:38-39` converte `ok` em `ok_com_avisos`); falta só a conferência dessa conversão no probe do #12, que não veio no zip.
+10. **Ajustes da UI para catálogo inicial e tipos:** **concluídos** em 2026-10-06, em dois commits. `4d24837 feat: mostrar estado de catálogo vazio na interface` — o catálogo vazio mostra o título `Nenhum macro disponível ainda.` e registra `Catálogo carregado sem macros.`; a dica "Escolha um macro na lista ao lado" some nesse caso, porque não há lista. `1d1be86 refactor: remover tipo genérico do formulário da interface` — cada tipo tem entrada própria em `FieldInputTemplates`, sem `default`, e `problemaNoManifesto` recusa tipo fora do conjunto pelo nome. O `devSim` ganhou `exemplo_tipo_invalido` como provador.
+
+---
+
+## 3. Filtro mecânico disponível hoje
+
+Executado nesta revisão:
+
+```python tests\checks\ui_contrato.py
+→ OK: node --check.
+→ OK   (exit 0)
+
+.\vendor\AutoHotkey64.exe tests\probes\ponte_ui.ahk
+→ OK: despacho, recusas, parada e conversao
+
+.\vendor\AutoHotkey64.exe build\_gate_11a.ahk
+→ OK: handshake, catalogo, estado e revelacao
+```
+
+**[código, atualizado em 2026-10-11] Exit code não prova que probe passou.** Em execução AHK, `ExitCode` pode vir vazio mesmo com marcador verde; também houve casos em que falha devolveu `0`. Ler o marcador específico gerado naquela execução: `%TEMP%\Praxis\<probe>-<A_ScriptHwnd>.txt`, com `OK: <probe>`, `FAIL: <probe>` + diagnóstico ou `SKIP: <probe>` + motivo. Não apagar marcador de nome compartilhado; `A_ScriptHwnd` separa execuções concorrentes. Usar watchdog e `--quiet` quando suportado.
+
+**[código, confirmado nesta continuação]** Ao rodar `tests/probes/encerramento.ahk`, passar `--quiet`: sem esse argumento, o probe grava o marcador `OK` e então abre seu `MsgBox` final, parecendo travado embora as verificações tenham terminado. A validação com watchdog deve conferir o marcador e usar `--quiet`.
+
+**[aprendizado de ferramenta, confirmado nesta continuação]** No PowerShell, `$Error` é variável automática somente leitura (nomes não diferenciam maiúsculas/minúsculas); não use esse nome para caminho de arquivo em scripts de validação. Use, por exemplo, `$errorFile`.
+
+Ainda não existe filtro para o resto: `ahk_inventario.py includes lib\incluir.ahk` passa a ter o que vigiar quando existirem os primeiros `#Include` (Anexo E) — o que acontece no #13a. AutoHotkey v2 está disponível neste ambiente para probes locais; comportamento do MV continua dependendo da sua rodada visual.
+
+---
+
+## 4. Passos propostos, na ordem
+
+Um passo = um commit = uma coisa só (skill Praxis, seção 3). Nenhum passo abaixo mistura peça nova com peça já verificada.
+
+### Fase 1 — o esqueleto que sobe a aplicação
+
+O passo 0 sincronizou as decisões confirmadas e revalidou o retrato. Cada passo restante é isolado e validado antes do próximo. Primeira partida funcional exige UI embutida e manifesto runtime; sem stubs temporários.
+
+| # | Passo | Arquivos | Depende do registro |
+|---|---|---|---|
+| 0 | Sincronizar decisões confirmadas e revalidar este retrato | `.agents/decisoes-arquitetura.md`, `.agents/proximos-passos.md` | **Concluído** nesta conversa; base funcional observada: `d003d81` |
+| 1 | `erros.ahk`: somente `ErroFatal` e `ParadaSolicitada` | `lib/base/execucao/erros.ahk` | **Concluído**: probe AHK v2.0.26 passou; commit `3e60f7f` |
+| 2 | **Dono do estado**: ciclo, id do macro, pasta de trabalho, itens e callback de estado | `lib/base/execucao/estado.ahk` | **Concluído**: probe AHK v2.0.26 passou; commit `1800e4d` |
+| 3 | **Log**: `IniciarRegistro()` após início aceito; `Registrar(nivel, texto)` nos 4 níveis, arquivo por macro, etapa somente no arquivo, callback de `aviso`/`erro` e formatação de item; progresso removido | `lib/base/execucao/registro.ahk` | **Implementado**; probe AHK v2.0.26 e gate UI passaram; rodada MV não feita (app ainda não integrado). **Assinatura de `IniciarRegistro` muda no #11a** (1.4.1: sem parâmetro, versão pela global) |
+| 4 | **Falhas do log**: avisar uma vez com caminho e causa do Windows, incluir item `aviso`, desativar gravações seguintes e preservar resultado do macro | `lib/base/execucao/registro.ahk`, `tests/probes/registro.ahk` | **Concluído**; commit `9b478d2` enviado; probe AHK v2 passou para falha ao criar e ao abrir append, aviso/item únicos e continuidade |
+| 5 | **Parada**: `MarcarParando`, `ParadaPedida`, `VerificarParada` | `lib/base/execucao/parada.ahk`, `tests/probes/parada.ahk` | **Implementação atual concluída**; probe AHK v2 passa em ociosa, rodando, parando, parado e erro; commit `d003d81`. **Wrapper `PedirParada` removido** em `117bf40`: `parada.ahk` ficou só com `ParadaPedida` e `VerificarParada`, `contrato_ui.ahk:123` chama `MarcarParando()` direto e o probe usa `MarcarParando` nos 5 pontos que dependiam do valor devolvido; probes `parada`, `ponte_ui` e `encerramento` passaram com marcador novo, em sequência. |
+| 6 | **Filhos e temporários**: `CreateProcessW`, HANDLE/PID, timeout finito, exit code natural, arquivos temporários confinados | `lib/base/execucao/processos.ahk`, `tests/probes/processos.ahk` | **Implementado**; probe AHK v2.0.26 passou execução natural, quoting, timeout/término, validações de caminho e limpeza; decisão de retry por HANDLE original e confirmação máxima de 5 s |
+| 7 | **Catálogo**: começa vazio, valida manifesto, metadado opcional de registro e parâmetros, despacha por ID sem `switch` | `lib/infra/catalogo.ahk`, `tests/probes/catalogo.ahk` | **Implementado**; probe AHK v2 passou catálogo vazio, allowlist da UI, validações de metadado e dispatch; sem manifesto real e ainda não integrado à partida |
+| 8 | **Build completo**: base do AutoHotkey versionada, resolução do compilador em três degraus, allowlist com SHA-256 real, `praxis_versao` gerado, `WebView2Loader\` no staging, distribuição documentada | `tools/build-praxis.ps1`, `vendor/AutoHotkey64.exe`, `lib/incluir.ahk`, `docs/DISTRIBUTION.md`, artefatos em `build/` | **Concluído em 2026-10-06**: `db4dec8`. Build passou; `Praxis.exe` com **PE machine `0x8664` (x64)**; allowlist com uma entrada e hash real; `WebView2Loader\` no pacote e no ZIP. Fechou o risco do `Ahk2Exe` sem auxiliar. Complemento `a5d5481`: versão com fonte única em `-Version`, `VERSION.txt` removido |
+| 9 | **Integridade**: confere presença/hash de arquivos listados; CNG `bcrypt.dll`; CLI `--integrity-check` | `lib/infra/integridade.ahk` | **Concluído em 2026-10-06**: commit `ef45ace`. Biblioteca pura + probe permanente. CLI `--integrity-check`, exit `0`/`70`/`2` e log `integridade.txt` ficam no #13a |
+| 10 | **Gate:** confirmar controller invisível em GUI host oculta; depois revelar e conferir UI | harness temporário descartível | **Concluído em 2026-10-06**: fixture e `lib/ui/index.html` passaram asserts de HWND/controller ocultos e visíveis; navegação aguardou `NavigationCompleted`; usuário confirmou renderização de ambos |
+| 11v | **Fonte única da versão**: `IniciarRegistro()` sem parâmetro lendo a global; probe passa a provar a regra em vez de um literal | `lib/base/execucao/registro.ahk`, `tests/probes/registro.ahk` | **Concluído em 2026-10-06**: `d611347`. Sem arquivo novo e sem `base/utilitarios/`; cada consumidor lê a global onde usa. Probe verde e injeção de defeito na linha da leitura **reprovou**. Cobre só o estado com artefato — o estado "source sem build" continua sem cobertura, por não existir `unset` em v2 |
+| 11a | **Ponte, janela e handshake**: GUI host e controller ocultos, `NavigateToString`, esperar `interface_pronta`, enviar `catalogo` e estado, revelar | `lib/infra/ponte_ui.ahk` | **Concluído em 2026-10-07**: `02bb941`, `fcf1240`, `a7bda44`. Gate em `%TEMP%\Praxis` **OK**: guardas nomeiam a causa, guardas não criam controller, handshake em 60 s, `catalogo` e `estado` enviados, Bounds 920×640, X encerra o processo. O gate isolado não teve rodada visual nessa etapa; a UI integrada foi confirmada depois no #13a, em source e no `Praxis.exe` corrigido. |
+| 11b | **Ponte, despacho**: `executar_macro`, `parar_macro` e todas as respostas de recusa; `ProcessarMensagemUI(dados)` pura | `lib/infra/ponte_ui.ahk`, `tests/probes/ponte_ui.ahk` | **Concluído em 2026-10-07**: `1b4ece2`. Probe permanente **OK** ("OK: despacho, recusas, parada e conversao") com manifesto sintético de três entradas; gate do #11a continua **OK**. Injeção de defeito convertendo `ParadaSolicitada` em `erro` **reprovou**. A finalização do resultado agora pertence ao #12. |
+| 12 | **`OnExit`**: tentativa independente de fechar WebView2, encerrar filhos diretos e apagar sobras; registrar linha final por último | `lib/infra/encerramento.ahk`, `tests/probes/encerramento.ahk` | **Concluído em 2026-10-07** por `cc7adfa`. Probe offline confirma retorno, normalização de itens, categoria `ok_com_avisos`, parada, ordem fim/estado e falhas independentes de `Stop`/`Close`. Conferência visual do `Praxis.exe` corrigido confirmada pelo usuário em 2026-10-07. |
+| 13a | **Partida e integração**: ordem do Anexo D, proteção única, `main.ahk` mínimo e lista de includes | `lib/infra/partida.ahk`, `main.ahk`, `lib/incluir.ahk` | `main.ahk` só faz `#Include` e chama `IniciarPraxis()`; a proteção única fica em `partida.ahk`. **[usuário, 2026-10-07] A UI integrada foi confirmada visualmente em source e no `Praxis.exe` corrigido.** Depende de #11b |
+
+**Ordem fechada em 2026-10-06:** #0 → #8 → #9 → #11v → #11a → #11b → #13a → #12. Substitui a prioridade parcial #10 → #6 → #7 → #8. A ordem de partida do Anexo D **não** é a ordem dos commits: integridade é o passo 1 de dentro da partida e o passo 3 do repositório, porque o manifesto só ganha entradas depois que o build gerar a allowlist real.
+
+**Passos de interface executados antes do #9, em 2026-10-06.** Três correções já decididas na seção 1.10 entravam na frente do #9 porque o primeiro start real (#13a) manda catálogo vazio e encontra a tela errada se elas não estiverem lá:
+
+| Passo | Commit | Estado |
+|---|---|---|
+| UI-1 | `4d24837 feat: mostrar estado de catálogo vazio na interface` | Concluído |
+| UI-2 | `1d1be86 refactor: remover tipo genérico do formulário da interface` | Concluído |
+| Contrato de tipos | `d232242 refactor: restringir tipo de parametro a lista de numeros, data, lista e caixa` | Concluído |
+| UI-3 | Botão de recarregar catálogo no `devSim` | **Descartado** — ver seção 2, item 2 |
+
+**O passo #11a saiu da fila** (concluído em `a7bda44`); o #11b também (`1b4ece2`); o #13a também (2026-10-07, rodada visual do usuário em source e no `Praxis.exe` corrigido confirmadas). O #12 foi concluído em `cc7adfa` por probe offline e build, com conferência visual do executável confirmada. Por autorização do usuário, a parte OCR do #15 foi iniciada antes; a integração real no MV continua pendente, e o restante do passo #15 não foi implementado.
+
+**Passo complementar — cabeçalho opcional do log (2026-10-07).**
+
+```
+Passo: usar metadado opcional do manifesto para o cabeçalho do bloco de itens
+Tipo: escrever peça
+Origem: sem comportamento portado da V1/V2. Substitui o texto fixo de
+  encerramento.ahk; a formatação atual das linhas de item foi preservada.
+Filtro mecânico: probes catalogo, encerramento e ponte_ui passaram com
+  AutoHotkey64.exe; cada um deixou marcador explícito de sucesso.
+Algum contrato mudou: sim. O manifesto aceita `registro.cabeçalho`
+  opcional; valor inválido é recusado. `FinalizarMacro` recebe o manifesto.
+  Itens mantêm formato existente; cabeçalho só aparece quando há itens.
+Rodada no MV: não feita; nenhum macro/manifesto real existe.
+Não verificado: cadastro e resultado de macro real, integração no MV.
+```
+
+**Relato do passo #13a — 2026-10-07.**
+
+```
+Passo: partida, protecao unica, main.ahk minimo e lista de includes
+Tipo: escrever peca nova
+Origem: nada veio da V1 ou da V2 como estrutura. A V2 tinha
+  AssertRuntimeIntegrity + FailRuntimeIntegrity em main.ahk:104-190,
+  com certutil, log em A_ScriptDir e ExitApp 70; aqui o verificador e a
+  biblioteca do #9 (CNG, sem processo) e a falha nao sai pelo ExitApp do
+  proprio main.ahk, sai por partida.ahk. A V1 tinha LogWrite com tres
+  candidatos (Documents, LOCALAPPDATA, TEMP); recusado: um lugar so de log.
+Filtro mecânico: observador temporario em %TEMP%\Praxis\gate_13a.ahk,
+  AutoHotkey64.exe v2.0.26, resultado "OK: includes, CLI em source,
+  partida e janela". Asserts: --integrity-check em source devolve 2;
+  a janela do processo aparece; processo vivo depois da partida; janela
+  visivel apos revelar; o X encerra o processo inteiro.
+  Por que observador e nao harness: partida.ahk resolve source a partir de
+  A_ScriptDir, que e o diretorio do script que roda — um harness em %TEMP%
+  testaria A_ScriptDir de %TEMP% e falharia sem dizer por que.
+Injecao de defeito: include quebrado em lib\incluir.ahk REPROVOU, com uma
+  falha so e pela causa certa (a janela nao apareceu).
+Algum contrato mudou: nao. Anexo D e 1.4 ja decidiam a ordem; o #13a
+  acrescentou tres rulings de escopo (vazio/ausente = falha so no modo
+  compilado; falha nao-integridade sai 1 sem log; pasta logs fica com
+  IniciarRegistro), todos registrados em 1.7.
+Rodada visual: FEITA pelo usuario em 2026-10-07. A tela abre e esta correta. O roteiro visual deste passo nao foi escrito antes: o gate ja provava janela visivel, processo vivo e X encerrando, e o que o gate nao cobre - a interface renderizar - o usuario conferiu olhando. Registrado como limite: nao ha registro das observacoes de detalhe (bordas, tamanho 920x640 conferido so pelo gate, painel vazio), so o veredito "esta feito".
+```
+
+**O que o gate do #13a NAO prova, medido em 2026-10-07.** Tres defeitos injetados; um reprovou, dois passaram, e os dois-passados são limites declarados:
+
+1. **`Persistent()` removido → PASSOU.** A janela do WebView2 já mantém o script vivo (doc v2: GUI visível ⇒ persistente), então a guarda não tem caminho observável neste gate. Ela existe para a partida que falha depois de criar host e antes de revelar.
+2. **Guarda `if !FileExist(caminho)` do HTML neutralizada → PASSOU.** O gate prova que a partida sobe, não que cada guarda interna é exercitada. Quem prova as guardas internas é o gate do #11a, que injeta HTML grande e loader inexistente.
+3. **Include quebrado → REPROVOU.** Este é o que a lista de includes precisava provar: include quebrado mata a thread em silêncio e sem exit code diferente, e o observador pega.
+
+**Quatro defeitos do próprio gate, todos meus, e todos da mesma classe.** (1) `WaitForProcessClose`, `ProcessGetExitCode` e `WinGetProcessId` **não existem em v2** — o gate morreu em símbolo não resolvido. (2) Instância anterior reprovada deixou processo vivo, e a seguinte viu a janela velha: a falha saiu como "a janela pertence a outro processo", afirmação falsa sobre código correto. (3) Com include quebrado, o próprio AutoHotkey abre um **diálogo de erro do mesmo processo**, e o critério só por `ahk_pid` achou esse diálogo e chamou de janela do Praxis. (4) O `MsgBox` de sucesso segurava o `Start-Process -Wait` até alguém clicar.
+
+**Aprendizado novo desta rodada.** Um gate que reprova por resíduo, por diálogo de erro ou por HWND morto não está testando o código: está testando o próprio gate. Três peças que resolvem: fechar por `WinGetList("Praxis")` antes de começar, identificar janela por **PID e título juntos**, e envolver o `PostMessage` em `try` — porque `Target window not found` mata o gate **antes** do relato, e aí o filtro não diz nada.
+
+**Relato do passo #11b — 2026-10-07.**
+
+```
+Passo: despacho da ponte
+Tipo: escrever peça nova
+Origem: nada veio da V1 ou da V2. A V1 despachava por switch em
+  Dispatcher.ahk:293-296 e mandava answer direto ao WebView; aqui o
+  contrato é envelope com chave tipo e a validação é do manifesto.
+Filtro mecânico: tests/probes/ponte_ui.ahk, AutoHotkey64.exe v2.0.26,
+  resultado "OK: despacho, recusas, parada e conversao".
+  Cobre: envelope sem tipo, envelope não-Map, tipo desconhecido,
+  macro desconhecida, pedido sem macro_id, recusa não altera estado,
+  parar_macro sem transição é no-op, execução aceita muda o estado,
+  pedido duplicado não altera a execução vigente, parada durante
+  execução, ErroFatal vira erro, ParadaSolicitada vira parado.
+  Manifesto sintético de três entradas com entrada de teste.
+Injeção de defeito: converter ParadaSolicitada em erro REPROVOU.
+  Limite declarado: trocar a guarda `EstadoAtual() = "rodando" ||
+  "parando"` por `if 1` NÃO reprova, porque o conversor só roda com
+  execução ativa e os dois ramos dão o mesmo resultado — a guarda é
+  código morto nesse caminho.
+Algum contrato mudou: não. 1.4.2 já decidia tudo antes da escrita.
+Rodada visual: não aplicável. O probe não cria tela.
+Rodada MV: NÃO FEITA. Nenhum macro real existe.
+```
+
+**Quatro defeitos que o gate e o probe pegaram, todos meus.** (1) `Map` sem a chave **lança** em AutoHotkey v2 — `dados["tipo"]` e `dados["macro_id"]` precisei de `Has()` antes. (2) `EnviarRegistro`/`EnviarFim` enviam em vez de formar, o que tornava a função pura dependente do core; foram separados em `FormarEstado`/`FormarRegistro`/`FormarFim` e `EnviarVarios`. (3) O `catch` chamava `EncerrarExecucao` mesmo sem execução ativa, e a chamada lançava por cima da falha original. (4) Probe e gate estavam sem `#Include` de `vendor\WebView2.ahk`, `vendor\JSON.ahk`, `registro.ahk` e `parada.ahk` — sem eles o símbolo não resolve e a thread morre em silêncio, sem diálogo.
+
+**Separação de formar e enviar.** `ProcessarMensagemUI` é pura e devolve envelopes; `Formar*` monta envelope sem tocar no WebView2; `EnviarVarios` é quem entrega ao core. É essa separação que permite o probe rodar sem tela — e ela não estava no contrato escrito, saiu da implementação.
+
+**Relato do passo #11a — 2026-10-07.**
+
+```
+Passo: ponte, janela e handshake
+Tipo: escrever peça nova
+Origem: nada veio da V1 ou da V2. O wrapper de WebView2 é o mesmo
+  de `references/Praxis V1/lib/vendor/WebView2.ahk`, copiado para
+  `vendor/` em `70720a8`; nada do corpo dele foi portado.
+Filtro mecânico: gate temporário em %TEMP%\Praxis, AutoHotkey64.exe
+  v2.0.26, resultado "OK: handshake, catalogo, estado e revelacao".
+  Asserts: guardas de entrada nomeiam a causa (loader, 2 MB); as
+  guardas não criam controller; interface_pronta recebida em 60 s;
+  catalogo e estado enviados; Bounds 920x640 conferidos; host e
+  controller visíveis após revelar; FecharPonteUI limpa o controller;
+  clicar no X encerra o processo.
+Algum contrato mudou: não. 1.4.1 já decidia tudo antes da escrita.
+Rodada visual: NÃO FEITA.
+```
+
+**Três defeitos reais achados pelo gate, não pela leitura.** (1) `NavigationStarting.Uri` de `NavigateToString` é `data:text/html;charset=utf-8;base64,...`, e `WebMessageReceived.Source` é `about:blank` — são coisas diferentes, e a guarda que comparava `Uri` com `about:blank` cancelava a navegação inicial. (2) `Gui.Show` no início da partida abria uma janela vazia por ~1 s; `Show` foi para `RevelarPonteUI`, com `Bounds` sincronizado depois. (3) `Gui` sem `OnEvent("Close")` deixava o processo vivo e invisível depois do X.
+
+**Correção necessária para executar o gate.** O harness fica em `%TEMP%\Praxis`, mas nesta rodada ele foi mantido em `build\`, que o `.gitignore` já cobre — nenhum harness entrou no repositório. `#include` com caminho absoluto **precisa de aspas** quando o caminho tem espaço, e a falha é no carregamento, antes de qualquer linha rodar.
+
+**Gate do passo 10 — concluído em 2026-10-06.** Duas execuções isoladas de probe temporário criaram GUI host e controller novos: fixture HTML mínima e `lib/ui/index.html` (46.928 bytes). Em ambas, asserts passaram com HWND host oculto e `IsVisible = false`, depois ambos visíveis; cada navegação aguardou `NavigationCompleted` bem-sucedido antes de revelar. O usuário confirmou renderização da fixture e da UI real. `IsVisible = false` não oculta o HWND host; `HWND_MESSAGE` não serve ao ciclo de exibição posterior, pois não permite reparentar. O handshake e a ponte não foram testados.
+
+**Correção necessária para executar o gate.** `vendor/WebView2.ahk` incluía `ComVar.ahk` e `Promise.ahk` via caminho inexistente `..\..\lib\vendor\`. Ambos ficam ao lado do wrapper em `vendor/`; os includes foram ajustados para os nomes locais e as duas execuções confirmaram o carregamento. O harness foi temporário e removido.
+
+### Dependências técnicas conhecidas (não definem ordem escolhida)
+
+- O manifesto gerado pelo build precisa existir antes da verificação runtime.
+- O gate de GUI host oculta precisa passar antes da ponte WebView2.
+- Catálogo e build da UI embutida precisam estar disponíveis para o handshake da ponte.
+- Processos/temporários e ponte são dependências do encerramento integrado.
+- Partida central e includes integram os módulos depois que os contratos necessários existirem.
+
+**Ponto pendente no passo 8.** O manifesto SHA-256 do pacote/build não substitui o runtime manifest. A allowlist runtime inclui somente arquivos externos necessários à execução, incluindo DLLs efetivamente usadas e imagens de produção aprovadas; a UI embutida não tem entrada separada. Extras não listados não falham. **Decisão:** manifesto AHK `Map` embutido; Map vazio é válido enquanto inventário confirmar zero dependências externas integradas. `WebView2Loader.dll` é candidata futura: wrapper a procura, mas ainda não está no entrypoint nem é copiada pelo build. Fechar lista depois de conectar ponte e aprovar imagens.
+
+### Fase 2 — o primeiro macro de verdade
+
+Só depois da Fase 1 rodar e ser conferida por você. A ordem de macros continua aberta; você escolhe a unidade seguinte, sem piloto presumido.
+
+| # | Passo | Observação |
+|---|---|---|
+| 14 | Primeiro manifesto, com a lista de campos que a UI já usa | 1.4: `id`, `nome`, `categoria`, `descricao`, `parametros` + função de entrada. A entrada **nunca** vai para a UI |
+| 15 | `base/mv` — `modulos`, `janelas`, `esperas`, `controles`, `popups`, `ocr` | Dependência só para baixo. Para OCR, usar `vendor/OCR.ahk` e API compartilhada em `lib/base/mv/ocr/`; usar sempre escala 2. Stress de 1.000 leituras em escala 2 em `tests/probes/ocr.ahk`. O script independente `tests/relatorio_atendimentos.ahk` e seu roteiro detalhado estão ausentes; não reconstruir nesta rodada. Qualquer retomada exige roteiro visual novo, escrito/aprovado pelo usuário, antes de implementar ou executar teste. Não há funções provisórias de fluxo versionadas. **Estado 2026-10-07:** parte OCR offline implementada; stress em escala fixa, build e integridade do pacote portátil aprovados; integração real permanece pendente. O passo #15 não está concluído. |
+| 16 | Macro mais um fluxo de tela, escolhidos por você | Antes de implementar, ler comportamento antigo relevante e fechar roteiro visual seu. Se escolher Baixa, o macro controla o loop e chama uma vez por protocolo; cada chamada abre/fecha a tela. |
+| 17 | Probe permanente do fluxo escolhido em `tests/probes/` | A pasta já existe; adicionar apenas o probe específico aprovado para o fluxo/macro escolhido. |
+
+### Fase 3 — distribuição
+
+| # | Passo |
+|---|---|
+| 18 | Revisar pacote portátil completo: imagens aprovadas de `ImageSearch` ao lado do EXE e cobertas pela integridade |
+| 19 | Rodada de fumaça na máquina do setor (Anexo A; confirmar observação sobre o log) |
+
+---
+
+## 5. Não verificado
+
+- **[relato do usuário, 2026-10-07; verificação em 2026-10-08] Avisos `#Warn` ao iniciar por `main.ahk`:** o relato original listou `RegistrarEncerramentoPraxis`, `MontarCatalogo`, `IniciarPonteUI`, `VerificarIntegridade`, `PastaTrabalho`, `FormatarItemRegistro` e `ErroFatal`. Após a inclusão de `base/caminhos.ahk` na árvore principal, o usuário confirmou que `main.ahk` abriu sem avisos e a UI renderizou. A causa original não foi isolada; não suprimir `#Warn`.
+- **[código, 2026-10-08] Dependência ausente no probe da ponte:** ao separar `PastaTrabalho()` dos dados gerados, `tests/probes/ponte_ui.ahk` não incluía `base/caminhos.ahk`, embora o despacho aceito chame `IniciarRegistro()`. O probe travou; incluir o módulo resolveu, e o marcador passou. `tests/probes/encerramento.ahk` também passou a declarar esse include por depender de `registro.ahk`.
+- O harness prova a mecânica da UI, não a configuração de macros; ainda não há manifesto real.
+- **[código, 2026-10-09] Uma sabotagem que quebra a sintaxe aborta as asserções seguintes.** Medido: tirando a guarda `Array.isArray(data.itens)` de `problemasDoFim`, o harness acusa `ERRO: harness: excecao` com `(data.itens ?? []).forEach is not a function` e a contagem cai de 28 para 26. Reprova, que é o comportamento correto, mas o nome da guarda perdida se perde na mensagem — um defeito real injetado nesse ponto apareceria como exceção, não como `ERRO: problemasDoFim: ...`. Não decidido se o runner deve isolar cada cenário em try/catch para o nome sobreviver.
+- **[código, 2026-10-08] O caminho de timeout da recarga não tem prova automática.** `TimeoutRecargaPonteUI` e `TimeoutRecuperacaoPonteUI` existem, mas o probe novo só exercita o caminho feliz. Esperar 60 s de verdade em todo probe não é aceitável, e expor o prazo por parâmetro mudaria a assinatura decidida em 1.4. `FalharPonteUI` foi exercitada no B3; falta provar acionamento por timeout. **Como evitar**: quando fechar essa lacuna, decidir antes se o prazo vira parâmetro de teste ou se o probe injeta o timer.
+- **[código, medido em 2026-10-09] O probe `ponte_ui.ahk` está verde, inclusive no assert de foco — a alegação de 2026-10-08 estava errada.** O assert está em `tests/probes/ponte_ui.ahk:156` (não em `:134`, como foi registrado) e exige `WinActive` na janela do host ao fim do macro. Medido agora: **3 execuções seguidas, 3 verdes**, todas com a linha `OK: despacho, recusas, parada, handler F3, frente e conversao`. **Como evitar**: um assert que depende de foco de janela real só vale com repetição — o `ocr` na mesma máquina foi **2 vermelho de 3**, com o controle lendo certo e a janela-alvo vazia, então verde isolado não prova que `WinActive` é confiável sob automação; a diferença é que aqui a repetição foi feita e deu verde nas três, no `ocr` não foi. A medição que vale é a repetida.
+- **[código, medido em 2026-10-09] O probe `tests/probes/ocr.ahk` é instável: 2 vermelho de 3 execuções.** Nenhum dos commits desta sessão toca em `tests/probes/ocr.ahk`, em `lib/ocr.ahk` nem em `tools/`, então é anterior a elas. A falha é `OCR incorreto em escala 2, leitura <N>; esperado 271828, obtido ; controle 271828, janela ativa 1, visivel 1, minimizada 0`: o *controle* lê o valor certo e a janela se reporta ativa, visível e não minimizada, mas a leitura da janela-alvo volta vazia, com um `<N>` diferente a cada execução. **Não é problema de foco nem de visibilidade** — é a própria leitura que às vezes não devolve nada. A causa **não foi isolada**. **Como evitar**: `ocr` não pode ser citado como prova de nada sem repetição, exatamente como `ponte_ui` acima; e um verde dele não é sinal confiável. Registrar, não corrigir: diagnosticar é frente própria.
+- **[código, atualizado em 2026-10-11] Marcadores dos 13 probes padronizados.** Cada resultado fica em `%TEMP%\Praxis\<probe>-<A_ScriptHwnd>.txt`; conteúdo inicial é `OK`, `FAIL` com diagnóstico ou `SKIP` com motivo. Ler o arquivo específico da execução, não procurar `-error.txt` nem inferir sucesso pela ausência de falha. Não limpar diretórios temporários em lote nem apagar marcador compartilhado. Na rodada desta continuação, 12 probes gravaram `OK`; `ocr` gravou `FAIL` com `Janela sintetica OCR perdeu foco e nao pode ser reativada`, consistente com a ausência de desktop focável. `integridade_pacote` executou e passou porque o pacote estava disponível; o ramo `SKIP` permanece sem execução nesta árvore.
+- **[código, 2026-10-08] `Reload()` cria documento novo, então prova de recarga tem de ler a tela.** O estado JavaScript da página anterior morre com o documento; o probe lê `#s-txt` e `#log .ll` por `ExecuteScriptAsync` depois do segundo handshake, em vez de acumular envelopes entre documentos.
+- **[código, 2026-10-08] Exit code de probe com WebView2 não é sinal confiável.** O shim `C:\ProgramData\chocolatey\bin\AutoHotkey.exe` devolve sucesso mesmo com falha, e o probe pode ficar bloqueado em vez de sair. A validação usa o binário real `C:\ProgramData\chocolatey\lib\autohotkey.portable\tools\AutoHotkey.exe` com `/ErrorStdOut` e a leitura do marcador `%TEMP%\Praxis\recarga_ui_probe-<A_ScriptHwnd>.txt`.
+- **[código] `Map` sem a chave lança em AutoHotkey v2; não devolve vazio.** Descoberto em 2026-10-07 no passo #11b: `dados["tipo"]` em um `Map` sem a chave aborta com `Item has no value.`. O `? :` de valor padrão do v1 não existe; a forma é `dados.Has("tipo") ? dados["tipo"] : padrao`. Vale para todo acesso a envelope vindo da tela.
+- **[código] Probe e gate sem o include do símbolo morrem em silêncio.** Descoberto em 2026-10-07: `tests/probes/ponte_ui.ahk` e `build\_gate_11a.ahk` incluíam `estado.ahk` mas não `vendor\WebView2.ahk`, `vendor\JSON.ahk`, `registro.ahk` nem `parada.ahk`. O `#Warn` acusa `This local variable appears to never be assigned a value`, e sem aquele o script **trava sem diálogo e sem exit code diferente**. Como `exit 0` não prova nada (ver seção 4), o sintoma é um probe que simplesmente não termina.
+- **[código] `catch` por classe no AutoHotkey v2 não segue herança.** Descoberto em 2026-10-07: uma exceção `ErroFatal` **não** é capturada por `catch ErroFatal` quando o valor capturado é de outra classe — o `catch` casa pelo tipo exato. Por isso a ordem dos `catch` em `ExecutarMacroAgendado` é `ParadaSolicitada`, `ErroFatal`, genérico, e trocar a ordem não quebra: o efeito só aparece quando a categoria da conversão muda. O gate do #11a confirma que o HTML carregou, que `interface_pronta` chegou, que `catalogo` e `estado` foram aceitos e que a janela ficou visível com Bounds 920×640, mas **não confirma que a interface renderizou**. **[código] Isso foi conferido em 2026-10-07:** a rodada visual do #13a foi feita pelo usuário em source.
+- **[código] `NavigationStarting.Uri` e `WebMessageReceived.Source` não são o mesmo valor.** Medido em 2026-10-07 com `vendor/AutoHotkey64.exe` v2.0.26: `NavigateToString` produz `NavigationStarting.Uri = data:text/html;charset=utf-8;base64,...` (o endereço navegado) e `WebMessageReceived.Source = about:blank` (a origem do documento). A guarda de navegação compara o **Uri**, e a de mensagem compara o **Source**; usar o mesmo literal nos dois cancelava a navegação inicial e a tela nunca carregava. Ver seção 4 do registro.
+- **[código] `Gui` sem `OnEvent("Close")` deixa o processo vivo depois do X.** Medido em 2026-10-07: com `Persistent()` e sem `OnEvent`, clicar no X fecha só a janela e o script continua em execução, invisível e sem forma de sair. A correção é `OnEvent("Close", ...)` chamando `ExitApp`, como a V1 fazia (`references/Praxis V1/lib/app/App.ahk:112`).
+- **[código] `Fill()` do wrapper lê o tamanho do host no instante da criação do controller.** `vendor/WebView2.ahk:1052` já chama `Fill()`, mas ele roda antes de a janela existir quando o `Show` é adiado. Com `Show` em `RevelarPonteUI`, os Bounds são sincronizados por `GetClientRect` depois do `Show` — medido 920×640, igual ao pedido.
+- **[código]** **`vendor/WebView2.ahk:47` ficou com o fallback morto.** O wrapper procura `A_LineFile '\..\' (A_PtrSize * 8) 'bit\WebView2Loader.dll'`, e as pastas `32bit/` e `64bit/` saíram do repositório. É wrapper de terceiro, e 1.9 manda preservar arquivos de referência. Os dois `#Include` do wrapper (`:2246-2247`) usam caminhos irmãos e continuam corretos. **[corrige o texto de 2026-10-06]** Este registro dizia "a ponte vai passar caminho explícito, então o fallback nunca casa" — e isso agora é decisão, não suposição: `caminhoWebViewLoader` é parâmetro de `IniciarPonteUI` (registro 1.4.1).
+- **[código]** **O `Ahk2Exe.exe` compila sozinho, sem auxiliar.** O risco registrado no passo #0 está fechado: a pasta `Compiler` da instalação tem só o binário, e mesmo assim `db4dec8` gerou `Praxis.exe`. Confirmado com **PE machine `0x8664`** (x64), o que prova que `/base` com `vendor\AutoHotkey64.exe` é o que define a bitness.
+- **[código]** **`tests/checks/ui_contrato.py` nunca tinha conferido sintaxe do JavaScript**: `node` só apareceu em 2026-10-06. A primeira execução com `node --check` passou. Fecha a pendência aberta desde 2026-10-05, mas continua sendo checagem de sintaxe, não de comportamento.
+- **[usuário, 2026-10-07] O `Praxis.exe` corrigido foi conferido visualmente.** O probe compilado prova que a UI embutida decodifica (49.047 bytes, DOCTYPE, `interface_pronta`, catálogo vazio, `devSim`) e que a janela abre com o processo vivo; a renderização também foi confirmada pelo usuário. Não há registro de observações visuais detalhadas.
+- **[não verificado] A conferência visual de 2026-10-07 é de uma interface que já não existe.** O `devSim` saiu em `6978668` e o `index.html` foi de 1026 para 873 linhas; o gate `ui_contrato.py` prova o **comportamento** por Chrome headless (28/28), não a renderização dentro do WebView2 do `.exe`. **Quem confirma é você**, olhando o `Praxis.exe` compilado de hoje: até lá, isto é *não verificado no MV*, e não vale citá-lo como prova de que a interface atual abre.
+- As ClassNN da Baixa (`Edit1`, `Button5..2`, `Button9..6`, `ui60Viewcore_W32xx`) foram lidas de uma janela só; com duas Baixas abertas podem ficar ambíguas.
+- As imagens finais de `ImageSearch` ainda não foram aprovadas; tolerância de cor e DPI nas outras estações não foi medida.
+- **[código] A conversão de resultado `ok` para `ok_com_avisos` por falha do log foi integrada no #12.** **[código, 2026-10-07]** O finalizador do #12 faz a conversão em `encerramento.ahk:38-39`; o passo #4 prova o evento e o item, e o probe do #12 deve provar a conversão, o que não pôde ser conferido (probe fora do zip).
+- O fluxo da Baixa é desenho no documento, não código. Se você o escolher depois, roteiro visual e imagens aprovadas serão necessários antes da rodada MV.
+- **[código] O motivo `ilegivel` não é coberto pelo probe, mas não precisa de privilégio para ser alcançado.** A razão original era ACL, e o ambiente é Windows 11 Server sem administrador (1.1). Medido em 2026-10-06: `ilegivel` também vem de **diretorio no lugar de arquivo**, sem ACL nenhuma. Ver a entrada completa na seção 5.
+- **[código] O probe da integridade não pega um `BCryptHashData` com o status ignorado.** Medido em 2026-10-06 por injecao: com buffer valido o CNG nao falha nessa chamada, entao o status descartado nao muda o resultado. E limite do probe, nao defeito do codigo — o status esta no codigo, so nao ha caminho observavel que o faca falhar.
+- **[código] Injeção de defeito que não reproduz o bug real pasa mesmo quando o probe está correto.** No passo #9 o defeito era a **ordem dos parâmetros** de `BCryptCreateHash` (`phHash` em vez de segundo), e as cinco injeções que eu rodei cobriam só caminhos de decisão (`hashObtido != hashEsperado`, guarda de caminho, motivo, caixa do hex, tamanho do digest). Todas reprovaram, e nenhuma tocava a chamada de API: o bug central do passo não estava amongue testado. **Como evitar**: depois de achar a causa raiz, injetar o defeito **na própria linha que estava errada** — o `DllCall` com os parâmetros trocados, não um caminho de decisão equivalente. Confirmado em 2026-10-06: o vetor de 0 byte (`e3b0c442...b855`) é o que pegaria a ordem errada, porque devolve lixo em vez de hash.
+- **[código] Comparação de texto no AutoHotkey v2 ignora caixa por padrão, e isso implementa uma decisão sem código.** `integridade.ahk:25` compara `hashObtido != hashEsperado` esperando normalização para minúsculo (decisão do passo #9). Medido em 2026-10-06: `("A" = "a")` devolve `1` e `("A" != "a")` devolve `0`, sem nenhuma configuração no script — `Options.CaseSense` nem existe no v2 (o `#Warn` acusa "This global variable appears to never be assigned a value"). Então a imunidade a hash em maiúsculo vem da semântica de `!=`, não de código. **Consequência**: trocar a comparação por `StrLower(a) != StrLower(b)` não muda o resultado hoje; mas trocar por `CompareText` ou por `=` sem `!=` reintroduz o defeito sem nenhum teste acusar, porque o probe só usa hash minúsculo. **Como evitar**: ao validar uma comparação de string, perguntar de onde vem a normalização; se vier da linguagem, registrar como contrato implícito (esta linha) e não como código.
+- **[código] A guarda de diretório base não cobre espaço em branco.** `VerificarIntegridade` valida `base == ""` e `Type(base) != "String"`, mas aceita `"   "`, que resolve para caminhos como `"   \WebView2Loader\WebView2Loader-x64.dll"`. Medido em 2026-10-06: base de espaços é aceita e um `Map` vazio passa. **Impacto real**: nenhum — `A_ScriptDir` nunca é espaço, e a CLI do #13a passa `A_ScriptDir`. **Como evitar**: não tratar como defeito; se um dia algum chamador passar base vinda de fora, a guarda precisa de `Trim(caminho) == ""`.
+- **[código] O motivo `ilegivel` tem caminho observável que o probe não exercita.** Medido em 2026-10-06: `FileExist` devolve verdadeiro para diretório, `FileRead` lança `OSError`, e `VerificarIntegridade` devolve `motivo=ilegivel` sem `esperado`. Ou seja, **`ilegivel` não exige ACL nem privilégio para ser alcançado** — um diretório no lugar de arquivo chega lá. O que falta é o caso no probe, não o caminho no código. **Como evitar**: o caso de diretório entra no probe do #13a ou em correção do #9, porque não depende de administrador.
+
+## 6. Pendências
+
+- **Ordem das frentes: fechada.** #0 → #8 → #9 → #11v → #11a → #11b → #13a → #12. **[código] #11v, #11a, #11b, #13a e #12 foram escritos e validados; [usuário, 2026-10-07] conferência visual do `Praxis.exe` corrigido confirmada.**
+- Inventário de integridade runtime implementado para os sete arquivos estáticos documentados em `docs/DISTRIBUTION.md`; tanto o EXE quanto `Praxis-build-manifest.json` ficam fora. **[decisão do usuário, 2026-10-10]** O JSON é registro informativo, sem proteção runtime; isso mantém a decisão já registrada em 2026-10-08 e substitui o texto conflitante de 2026-10-07. `tests/probes/integridade_pacote.ahk` prova que o pacote íntegro passa e que remoção/alteração de arquivo protegido reprova. Imagens de `ImageSearch` entram depois, quando forem aprovadas (passo #18).
+- Roteiros visuais MV continuam por fluxo/macro, escritos pelo usuário antes da rodada; nenhum resultado MV foi declarado nesta discussão.
+- Escolher macro/fluxo para a Fase 2: **adiado** até a Fase 1 rodar na mão do usuário. Nenhuma ordem ou piloto foi definido.
+- **[código] Provar que `vendor/Ahk2Exe.exe` compila sozinho: FEITO.** Build passou em 2026-10-06 e de novo em 2026-10-07, com PE machine `0x8664`. O risco do passo #0 está fechado há dias.
+- **[código] Exercitar o motivo `ilegivel` da integridade** (diretório no lugar de arquivo, sem privilégio): o caminho está no código desde o passo #9 e ainda não entrou em probe.
+
+## 7. Perguntas do #11a
+
+**Fechadas em 2026-10-06.** As respostas estão na seção 1.4.1 de `decisoes-arquitetura.md`, com o motivo de cada uma.
+
+1. **Onde mora o estado da ponte** → **`Map` global `ponte_ui`**, no padrão de `estado_execucao` e `registro_execucao`. `static` de classe foi recusado por criar um segundo estilo sem ganho concreto.
+2. **Como o `NavigateToString` obtém a UI** → **por parâmetro**. `IniciarPonteUI(html, catalogo, caminhoWebViewLoader)`: `html`, `catalogo` e o caminho do loader chegam por parâmetro, e `partida.ahk` resolve. **A versão não é parâmetro**: vem da global `praxis_versao` com `IsSet`, e a UI já mostra `versão desconhecida` quando ela não existe.
+3. **O que o harness do #11a injeta** → **HTML real e o catálogo real, por parâmetro**, com o harness em `%TEMP%\Praxis`, observando host e controller por fora. **O gate já concluído cobre apenas a primeira carga.** A recarga do documento foi provada em passo separado por `CoreWebView2.Reload()`; o host reenvia catálogo e estado no segundo `interface_pronta`, sem controle de recarga na UI de produção. **[código, 2026-10-08] Concluído em `18402f8`.**
+
+### 7.1 O que o gate do #11a não cobre
+
+Registrado para o relato do passo, no mesmo formato que o gate de UI usa: o harness prova HWND oculto, `IsVisible` falso, `interface_pronta` recebida, `catalogo` e `estado` enviados e visibilidade depois. **Não prova que a interface renderizou** — essa conferência visual foi adiada para o #13a, que já tem prova visual decidida.
+
+**Atualização de 2026-10-08:** a recarga deixou de estar fora de prova. `tests/probes/recarga_ui.ahk` cobre `CoreWebView2.Reload()` com `lib/ui/index.html` e confirma o segundo handshake, a ocultação durante a navegação, o estado vigente da execução, o catálogo renderizado uma vez e a ausência de replay de `registro`/`fim` anteriores. O que segue fora de prova é o caminho de 60 s, a reconstrução e a falha final — ver seção 5.
+
+## 8. Reorganização de infraestrutura e pacote (decisões confirmadas; código pendente)
+
+Implementar cada mudança em commit separado, sem alterar comportamento/contratos fora do que foi confirmado. **Configuração compartilhada abre a sequência por decisão do usuário.**
+
+**Ordem fechada em 2026-10-08: estrutural primeiro.** Utilitários → registro unificado → divisão da ponte → código morto → `devSim` fora da UI → integridade ampliada por último. Motivo declarado: a ampliação da allowlist mexe na ordem de etapas do build, e validar isso em cima de uma árvore estável é mais barato do que validar build e refatoração juntos.
+
+**Granularidade fechada em 2026-10-08: um passo por arquivo, API antes do consumidor.** Cada passo abaixo vira um commit; a API `EscreverLinhaLog` entra antes de os consumidores migrarem, e a ponte é um passo por módulo. Motivo: `lib/incluir.ahk` e cada probe repetem a lista de includes, e misturar API nova com consumidor migrado tornaria a falha ambígua entre as duas metades.
+
+| Frente | Escopo decidido | Validação mínima antes do próximo commit |
+|---|---|---|
+| Configuração compartilhada | `lib/base/configuracao.json` é fonte única para configuração operacional e vocabulário do contrato. `tools/gerar-configuracao.ps1` gera as saídas versionadas AHK/UI e oferece `-Check`; o build lê a mesma fonte e exige sincronização. A lista de caminhos runtime é compartilhada entre build e `partida.ahk`. | **Concluído:** geração + `-Check`, `tests/checks/ui_contrato.py`, probes AHK `configuracao`, `parada`, `processos`, `registro`, `ponte_ui`, `ocr`, `catalogo`, `encerramento`, build v0.1.1 e confirmação visual do usuário (`main.ahk` sem `#Warn`; UI renderizada). |
+| Utilitários compartilhados | **Um arquivo só, `lib/base/utilitarios.ahk`**, com três assuntos: `JoinTextos`/`ErroWin32`/`ObterCaminhoCompleto`/`CitarArgumentoWindows` (de `processos.ahk:178,247,266,273`), `SHA256Arquivo`/`ConverterBufferParaHex`/`ErroCng` (de `integridade.ahk:33,109,118`) e `DecodificarBase64Utf8` (de `partida.ahk:244`). `AguardarProcessoAte` fica em `processos.ahk`. `ErroCng` mantém NTSTATUS e não usa `ErroWin32`. **Corrige 1.9**, que nomeava `utilitarios/hash.ahk` e `utilitarios/encoding.ahk`. | **Concluído em `3d29631` (2026-10-08).** Probes `processos` (12,5 s), `integridade`, `parada`, `configuracao`, `ponte_ui` ("OK: despacho, recusas, parada, handler F3, frente e conversao", 463 ms), `encerramento` (todos OK), `tests/checks/ui_contrato.py` exit 0, `main.ahk` sem `#Warn`, build completo e `Praxis.exe --integrity-check` = `0`. A `#Warn` de `ErroFatal` que apareceu na primeira rodada foi **ordem de include**: `utilitarios.ahk` lança `ErroFatal`, que vem de `erros.ahk`; o include foi para depois de `erros.ahk` em `lib\incluir.ahk` e nos probes. `ahk_inventario.py includes` segue pendente de execução. |
+| Registro unificado | `registro.ahk` é dono da formatação e gravação de todos os logs, com a API `EscreverLinhaLog(caminho, texto) → bool`. `FormatarFalhaIntegridade` e `GravarLogIntegridade` recebem falhas estruturadas e ficam no módulo de registro; `partida.ahk` decide quando gravar e mantém o fallback de interface. O cabeçalho usa `[HH:mm:ss] texto`. | **Implementado em `df267de`**; probes `log_integridade`, `registro` e `encerramento` passaram; cobrem formato, append e falha de escrita. Roteiro visual acordado: cópia compilada isolada, alterar `docs/DISTRIBUTION.md`, observar diálogo/lista e log; MV não abre. Pacote `dist\Praxis-0.1.0-visual-9ecaba9` passou `--integrity-check` = 0. **Rodada adiada** até haver perfil/máquina com log separado; o log atual existe e não foi lido nem alterado. |
+| Ponte e despacho | Separar decisão pura da aplicação: dispatcher recebe envelope, estado e catálogo; retorna `Map {respostas, acao?}`. A aplicação trata ações `executar`/`parar`, conflito de snapshot e rollback sem mudar envelopes externos. O `Map` global contém host, controller, core, catálogo e prontidão; os parâmetros seguem pelo fluxo local, sem cache duplicado. As globais `ponte_ui_html`/`ponte_ui_caminho_loader` permanecem fora do Map. | **Implementado em `2d79b7d`; B13 removeu a chave interna `parametros`.** Probe `ponte_ui` e `encerramento` verificam o fluxo atualizado. **Rodada MV adiada** conforme decisão de 2026-10-09; não verificado no MV. |
+| Encerramento de processos filhos | `TerminarEConfirmarProcesso(handle, contextoErro)` centraliza `TerminateProcess` e a espera com `Configuracao.ConfirmacaoEncerramentoFilhoMs`; os callers mantêm o próprio texto de timeout, retry e propriedade de PID/handle. | Implementado em `processos.ahk`; probes `processos` e `encerramento` passaram com marcadores explícitos. Não verificado no MV. |
+| Validação do catálogo | As quatro funções `Validar*` de manifesto/parâmetros ficam em `lib/infra/validacao_catalogo.ahk`; projeção, montagem, preparação e dispatch permanecem em `catalogo.ahk`. Os includes colocam validação antes do catálogo, sem remover guardas públicas. | Implementado; probes `catalogo`, `ponte_ui`, `encerramento` e `recarga_ui` passaram. Não verificado no MV. |
+| Recarga da UI | Cada `interface_pronta` envia catálogo e estado atuais; recarga oculta host/controller; timeout de 60 s reconstrói uma vez e aguarda até 60 s; falha final mostra mensagem nativa e encerra. Reusa HTML e loader recebidos por parâmetro; a recarga não alterou chaves do Map (a chave sem leitor `parametros` foi removida depois, em B13). | **Concluído com prova do caminho feliz:** `tests/probes/recarga_ui.ahk` usa `CoreWebView2.Reload()` com `lib/ui/index.html` e confirma segundo handshake, estado vigente, catálogo renderizado uma vez, ausência de replay de registro/fim anteriores, ocultação durante navegação e visibilidade depois da resposta. **Fica sem prova:** `TimeoutRecargaPonteUI` e `TimeoutRecuperacaoPonteUI` — esperar 60 s reais em todo probe não é aceitável e expor o prazo mudaria a assinatura decidida em 1.4.1. O caminho de 60 s será provado chamando `TimeoutRecargaPonteUI()` direto com `pronta` falsa; `FalharPonteUI` foi exercitada em B3, ainda falta provar acionamento por timeout.
+| Código morto e simulação | Remover `HostPonteUI` e `ControllerPonteUI` — zero referência fora da definição — e `PedirParada` (`parada.ahk:1`, chamada só do contrato e do probe), chamando `MarcarParando` diretamente. Remover o `devSim` de `index.html:876-1021` e levá-lo para `tests/ui_harness/`, com `ahk.send` sem WebView2 registrando no console e avisando na tela. | Busca de referências vazia; `ui_contrato.py` passa a **executar** o harness (`chrome --headless --dump-dom`, sem `package.json`, sem Playwright) e a cobrir as 6 guardas de `PROVADAS_PELO_DEVSIM` e os 7 `exemplo_*`. Os 3 macros fictícios somem. **Concluído em 4 commits (2026-10-09):** `117bf40` (wrapper `PedirParada` e os dois acessores sem uso, na mesma decisão do usuário; probes `parada`, `ponte_ui` e `encerramento` passaram em sequência com marcador novo), `dd4fb5a` (driver + runner), `96bd45f` (gate executa o runner, `PROVADAS_PELO_DEVSIM` apagada, contrato por código de saída 0/1/2 e veredito único do gate) e `6978668` (`devSim` e os 3 macros fictícios fora do `index.html`; 152 linhas removidas, arquivo em 873). A cláusula "registrando no console e avisando na tela" do `ahk.send` está **revogada** por decisão de 2026-10-09. **Pende:** rodadas no MV de `6978668` e `96bd45f` — o `index.html` só foi provado no harness, nunca no MV. |
+| Falha de partida | `DescreverErro` em `infra/erros.ahk`: `Error` usa `Message`, `What`, `File`, `Line` **e `Extra`**; escalares não-`Error` mostram tipo e valor; objetos não-`Error` mostram apenas o tipo. | **Concluído em `50c8e4d` (2026-10-09), ampliado em B6:** `tests/probes/erro_partida.ahk` cobre os seis casos; `ponte_ui` prova que `What` e `Extra` chegam ao resumo e ao log. A afirmação anterior era **falsa**: a concatenação de `Map` e instância de classe lançava `TypeError` dentro do `catch` de partida. Ver abaixo em `decisoes-arquitetura.md` o histórico da medição. |
+| Integridade da distribuição | Allowlist gerada do `distribution/` montado, com compilação única: stage → JSON → allowlist → compila. Cobre `COPYRIGHT`, `LICENSE`, `NOTICE.md`, `docs/` e `WebView2Loader\…`. **`Praxis-build-manifest.json` fica fora da allowlist** e o hash do `Praxis.exe` sai de `$files` (revoga o ponto do JSON de 2026-10-07; evita ciclo). JSON sem BOM. | `tests/probes/integridade_pacote.ahk` novo, que **pula** se `dist/` não existir; bytes sem BOM; parsing; `Praxis.exe --integrity-check`; e `docs/DISTRIBUTION.md:61-63` reescrito **no mesmo commit, depois** da validação. **Concluído em 3 commits (2026-10-09):** `b7f7efa` (allowlist derivada da mesma `$files` do manifesto, exclusão do `Praxis-build-manifest.json` por nome, JSON sem BOM, **pacote estático montado antes do compile**, `docs/DISTRIBUTION.md:61`/`:63` reescritas), `a7e6be4` (quatro aprendizados registrados) e `6538f15` (alegação falsa de probe vermelho removida). **Defeito real encontrado no caminho:** o build compilava em `:417` e só então montava `distribution/` e gerava a allowlist em `:495`, então o EXE embute a lista da build anterior e o pacote reprova a própria integridade sem erro de compilação — qualquer mudança em `docs/` disparava isso. A ordem correta é montar → fechar `$files` → allowlist → compilar → copiar o EXE. **Pendência:** rodada no MV de `b7f7efa`, ainda não feita. |
+
+### Achado B1 — checagem dos artefatos gerados
+
+```
+Passo: verificar artefatos AHK somente depois da geração do manifesto de integridade
+Tipo: corrigir bug
+Origem: nenhuma peça portada da V1/V2; o loop existente foi movido para depois de New-RuntimeIntegrityModule.
+Filtro mecânico: build completo em worktree destacado sem artefatos gerados; manifesto e Praxis.exe foram produzidos.
+Algum contrato mudou: não.
+Rodada no MV: não feita; agrupada conforme decisão de 2026-10-09.
+Não verificado: execução runtime do EXE e comportamento no MV.
+```
+
+### Achado B2 — inteiros JSON no PowerShell 7
+
+```
+Passo: aceitar valores Int64 desserializados dentro da faixa Int32 e normalizar o retorno
+Tipo: corrigir bug
+Origem: validação própria do gerador; nenhuma peça portada da V1/V2.
+Filtro mecânico: gerador -Check e build passaram no PowerShell 5.1; testes diretos aceitaram Int64 60000/limite Int32 como Int32 e rejeitaram estouro, decimal, zero positivo e negativo não permitido.
+Algum contrato mudou: não; faixa continua Int32.
+Rodada no MV: não feita; bug do gerador/build, sem efeito de UI/MV.
+Não verificado: execução em PowerShell 7.4.6, ausente nesta máquina; entrada Int64 foi reproduzida diretamente no PowerShell 5.1.
+```
+
+### Achado B3 — falha de envio para a interface
+
+```
+Passo: capturar falha de transporte, registrar interrupção e fechar estado ativo como erro sem notificar a UI
+Tipo: corrigir bug
+Origem: comportamento de envio existente na V3; nenhuma peça portada da V1/V2.
+Filtro mecânico: probe `encerramento` passou com marcador explícito, cobrindo linha final no log e estado erro sem callback; build completo passou. Child isolado mostrou diálogo nativo e gravou interrupção no OnExit.
+Algum contrato mudou: não nos envelopes nem no caminho feliz; falha de transporte passa a encerrar o Praxis visivelmente.
+Rodada no MV: não feita; agrupada conforme decisão de 2026-10-09.
+Não verificado: envio com WebView2 real e comportamento no MV. Antes do passo B4, o child isolado saía com código 0.
+```
+
+### Achado B4 — código de saída da falha da ponte
+
+```
+Passo: retornar CodigoSaidaFalhaPartida ao encerrar por falha da ponte
+Tipo: corrigir bug
+Origem: convenção de saída já usada por FalharPartida em partida.ahk; sem comportamento portado da V1/V2.
+Filtro mecânico: child mostrou diálogo nativo, registrou interrupção no OnExit e terminou com código 1 após o diálogo ser fechado.
+Algum contrato mudou: sim; falha fatal da ponte deixa de parecer sucesso e retorna 1.
+Rodada no MV: não feita; erro de código de saída, sem impacto na tela do MV.
+Não verificado: comportamento no MV.
+```
+
+### Achado B5 — IDs de parâmetros duplicados
+
+```
+Passo: rejeitar IDs de parâmetro repetidos na validação do manifesto
+Tipo: corrigir bug
+Origem: validação própria da V3; sem comportamento portado da V1/V2.
+Filtro mecânico: probes `catalogo` cobrem rejeição durante montagem, validação de valores e projeção para UI; harness HTML segue inalterado por decisão de validação AHK-only.
+Algum contrato mudou: sim; manifesto com IDs repetidos passa a inválido.
+Rodada no MV: não feita; manifesto inválido é rejeitado antes de chegar à UI.
+Não verificado: comportamento no MV.
+```
+
+### Achado B6 — preservar causa do erro de macro
+
+```
+Passo: compartilhar o formatador seguro entre partida e execução de macros
+Tipo: corrigir bug e responsabilidade
+Origem: helper próprio da V3; sem comportamento portado da V1/V2.
+Filtro mecânico: `ponte_ui` prova `What` e `Extra` no resumo enviado e no log; probe `erro_partida` cobre Error, ErroFatal e valores não-Error; build completo passa.
+Algum contrato mudou: o conteúdo do resumo/log de erro ganha origem, símbolo, arquivo e linha; envelope externo permanece igual.
+Rodada no MV: não feita; o probe usa erro sintético antes de interagir com o MV.
+Não verificado: apresentação visual do resumo no MV.
+```
+
+### Achado B7 — fallback de diálogo no OnExit
+
+```
+Passo: esclarecer o escopo do MsgBox de fallback no encerramento
+Tipo: documentação de contrato; sem mudança de comportamento
+Origem: decisão existente em decisoes-arquitetura.md §1.4 e §1.4.3.
+Filtro mecânico: probe `encerramento` confirma que OnExit sem macro termina sem diálogo; MsgBox fica somente no fallback quando não grava a linha final de execução ativa.
+Algum contrato mudou: não; preservado o fallback visível já decidido.
+Rodada no MV: não feita; encerramento do processo, sem interação com MV.
+Não verificado: encerramento durante logoff real.
+```
+
+### Achado B8 — URI da navegação da UI
+
+```
+Passo: exigir que data:text/html seja prefixo da URI permitida
+Tipo: corrigir validação
+Origem: guard própria da V3; sem comportamento portado da V1/V2.
+Filtro mecânico: probe `ponte_ui` cobre prefixo e ocorrência interna; `recarga_ui` verifica que NavigateToString e Reload continuam permitidos.
+Algum contrato mudou: não; navegação interna segue permitida e URI não prefixada passa a ser bloqueada.
+Rodada no MV: não feita; navegação da WebView, sem interação com MV.
+Não verificado: não há link externo na UI atual.
+```
+
+### Achado B9 — falha de hash do CNG
+
+```
+Passo: classificar falha CNG como arquivo ilegível sem capturar erros inesperados
+Tipo: corrigir bug
+Origem: verificador e hash próprios da V3; sem comportamento portado da V1/V2.
+Filtro mecânico: probe `integridade` injeta `ErroCng` pelo helper interno e confirma `ilegivel`; injeta `Error` genérico e confirma propagação; probe de pacote e build completo passam.
+Algum contrato mudou: não; falha de hash usa motivo `ilegivel` e conserva os códigos 0/70/2 já definidos.
+Rodada no MV: não feita; verificação de arquivo, sem interação com MV.
+Não verificado: falha nativa real do CNG, não reproduzida neste host.
+```
+
+### Achado B10 — cabeçalho dos itens da UI
+
+```
+Passo: conferir o literal CABECALHO_ITENS
+Tipo: falso positivo; nenhuma alteração
+Origem: contrato visual existente da V3.
+Filtro mecânico: a linha atual contém `PROTOCOLO OU REMESSA | CONTA OU PROTOCOLO | DESCRIÇÃO`, igual à decisão do log na seção 1.10; `git blame` mostra o mesmo literal desde `af29114b`.
+Algum contrato mudou: não.
+Rodada no MV: não feita; a linha já corresponde ao contrato.
+Não verificado: harness visual não executado, pois o ambiente Python não foi configurado.
+Revisado em 2026-10-11: a decisão do usuário supera esta conclusão; ver "Revisão do achado B10".
+```
+
+### Achado B11 — gate sem Chrome
+
+```
+Passo: propagar status 2 quando o harness não consegue provar comportamento
+Tipo: corrigir falso verde
+Origem: convenção já definida no runner do harness.
+Filtro mecânico: alterado o gate para retornar 2 e imprimir `NAO PROVADO` se as checagens estruturais passam, mas o navegador falta; status 1 continua reservado a falhas.
+Algum contrato mudou: sim; automação distingue skip de reprovação e de aprovação.
+Rodada no MV: não feita; validação do harness/CLI.
+Não verificado: execução local do gate; o ambiente Python não foi configurado por decisão do usuário.
+```
+
+### Achado B12 — dispatcher sem consumidor produtivo
+
+```
+Passo: remover DespacharMacro e deixar a busca de ID no limite do pedido UI
+Tipo: remover código morto e corrigir cobertura
+Origem: despacho próprio da V3; sem comportamento portado da V1/V2.
+Filtro mecânico: probe `catalogo` fica restrito à montagem/validação e confirma que não invoca entradas; `ponte_ui` prova aceitação, recusa de ID e execução agendada no fluxo produtivo.
+Algum contrato mudou: sim; removida a API síncrona pública, substituída no escopo atual pelo fluxo assíncrono do contrato UI.
+Rodada no MV: não feita; dispatch do Praxis, sem interação com MV.
+Não verificado: consumidores externos futuros, não presentes no repositório.
+```
+
+### Achado B13 — cache de parâmetros sem leitor
+
+```
+Passo: remover a chave `parametros` de `ponte_ui`
+Tipo: remover código morto
+Origem: sem comportamento portado; os parâmetros já seguiam da ação local
+  diretamente para `AgendarExecucao` em `contrato_ui.ahk`.
+Filtro mecânico: probes `ponte_ui` e `encerramento` passaram com marcadores
+  explícitos; o probe da ponte confere as cinco chaves restantes.
+Algum contrato mudou: sim, o contrato interno do Map perdeu a chave sem
+  leitor; o fluxo local/agendado e o contrato externo da UI não mudaram.
+Rodada no MV: não feita; alteração de estado interno da ponte, sem interação
+  com o MV.
+Não verificado: consumidores externos ao repositório.
+```
+
+### Achado B14 — propriedades AHK sem consumidor
+
+```
+Passo: omitir propriedades exclusivas da UI da classe AHK gerada
+Tipo: remover código morto
+Origem: sem comportamento portado; `linhas_log_ui` continua alimentando
+  `TETO_LINHAS` na UI, e `etapa` continua no contrato JavaScript conforme
+  decisão vigente.
+Filtro mecânico: `tools/gerar-configuracao.ps1 -Check` e probes
+  `configuracao` e `registro` passaram; confirmados os consumidores da UI
+  para `TETO_LINHAS` e o branch vazio de `etapa`.
+Algum contrato mudou: sim, a classe AHK gerada deixou de expor
+  `TetoLinhasLogUi` e `MensagemEtapa`; JSON e contrato externo da UI não
+  mudaram.
+Rodada no MV: não feita; alteração de configuração gerada, sem interação
+  com o MV.
+Não verificado: renderização visual da UI neste passo.
+```
+
+### Achado B15 — nível redundante no formatador de integridade
+
+```
+Passo: remover `nivel` do Map local enviado a `FormatarItemRegistro`
+Tipo: remover dado ignorado
+Origem: a função consome somente `rotulo` e `mensagem`; o nível dos itens
+  acumulados permanece, pois `NormalizarItensFinalizacao` valida e
+  `GravarResultadoMacro` usa para ordenar.
+Filtro mecânico: probes `registro` e `log_integridade` passaram.
+Algum contrato mudou: não; o texto gravado permanece igual.
+Rodada no MV: não feita; formatação de log de integridade, sem interação
+  com o MV.
+Não verificado: consumidores externos do helper.
+```
+
+### Achado B16 — escopo da integridade do manifesto de build
+
+```
+Passo: reconciliar a decisão registrada com a allowlist e a documentação atuais
+Tipo: atualizar decisão e documentação; sem mudança no código de runtime/build
+Origem: a exclusão de `Praxis-build-manifest.json` já constava da decisão
+  de 2026-10-08 e da implementação; o texto conflitante de 2026-10-07
+  permaneceu no registro.
+Filtro mecânico: `tests/probes/integridade_pacote.ahk` confere que EXE e
+  JSON de build estão fora, verifica os sete sidecars protegidos e testa
+  cópia íntegra, arquivo ausente e arquivo divergente.
+Algum contrato mudou: não; a escolha confirma o contrato já implementado:
+  JSON de build informativo, sem proteção runtime.
+Rodada no MV: não feita; decisão de integridade de distribuição.
+Não verificado: integridade/autoridade criptográfica do próprio JSON.
+```
+
+### Achado B17 — seção vazia da fachada UI
+
+```
+Passo: remover o cabeçalho de seção `Fim` sem conteúdo em `ponte_ui.ahk`
+Tipo: remover código/comentário morto
+Origem: organização existente da fachada; nenhuma peça da V1/V2 reutilizada.
+Filtro mecânico: probe `ponte_ui` passou com marcador explícito.
+Algum contrato mudou: não; removida somente uma linha de comentário.
+Rodada no MV: não feita; sem mudança executável.
+Não verificado: nenhum comportamento visual ou runtime da UI.
+```
+
+### Achado B18 — checagem redundante de tipo de `opcoes`
+
+```
+Passo: deixar a guarda genérica validar o tipo e a guarda de select exigir presença
+Tipo: extrair duplicação real
+Origem: validação existente em `validacao_catalogo.ahk`; nenhum código antigo
+  reutilizado.
+Filtro mecânico: probe `catalogo` passou, incluindo select sem `opcoes`,
+  select com `opcoes` fora de Array e select válido.
+Algum contrato mudou: não; entradas inválidas continuam rejeitadas.
+Rodada no MV: não feita; validação do manifesto antes da UI.
+Não verificado: comportamento com manifests externos não presentes no probe.
+```
+
+### Achado B19 — cabeçalhos de copyright ausentes
+
+```
+Passo: adicionar o cabeçalho existente aos 13 arquivos AHK sem indicação de copyright
+Tipo: documentação de autoria
+Origem: aplicado o cabeçalho já padronizado no projeto; `configuracao.ahk`
+  é gerado, então o cabeçalho também foi adicionado ao gerador.
+Filtro mecânico: gerador `-Check` passou; verificação percorreu todos os
+  arquivos AHK próprios em `lib/` e não encontrou cabeçalho ausente.
+Algum contrato mudou: não; comentários apenas.
+Rodada no MV: não feita; sem mudança executável.
+Não verificado: conteúdo de arquivos vendor, fora do escopo da busca.
+```
+
+### Revisão do achado B10 — cabeçalho dos itens vem do catálogo
+
+```
+Passo: enviar `registro.cabeçalho` como `macros[i].cabecalho` e usá-lo na lista de itens da UI; sem ele, `<id> | <rótulo da categoria>`, como no arquivo de log
+Tipo: escrever peça nova (um commit para o catálogo AHK, outro para UI e harness)
+Origem: nenhuma peça portada da V1/V2; `CABECALHO_ITENS` saiu de `index.html`; o padrão de fallback repete o de `registro.ahk`.
+Filtro mecânico: rodado em 2026-10-11 pelo usuário em AutoHotkey v2.0.30.
+  probe `catalogo` PASSOU com marcador "OK: catalogo e metadado registro",
+  cobrindo manifesto sem `registro`, `registro` sem `cabeçalho` e
+  `registro.cabeçalho` válido (nenhum inventa `cabecalho` na tela).
+  `tests/checks/ui_contrato.py` com Chrome de verdade: 33/33 asserções,
+  exit 0, incluindo os cinco asserções novos de `cabecalhoDosItens`.
+  probe `ponte_ui` e `encerramento` seguem verdes; gerador `-Check` passa.
+Algum contrato mudou: sim. A mensagem `catalogo` ganha `macros[i].cabecalho`, opcional. Sem macro selecionado a UI não escreve linha de cabeçalho.
+Rodada no MV: não feita; sem roteiro visual para este fluxo.
+Não verificado: um cabeçalho de macro real (ainda não há manifesto real); a rodada no MV.
+```
+
+### Achado B20 — `Extra` objeto em `DescreverErro`
+
+```
+Passo: não concatenar `Extra` quando for objeto
+Tipo: corrigir bug
+Origem: `lib/infra/erros.ahk`; nenhuma peça portada da V1/V2.
+Filtro mecânico: probe `erro_partida` (dois casos novos) rodado em
+  AutoHotkey v2.0.30 pelo usuário. Verde com a guarda; com a guarda
+  removida por injeção, REPROVOU em `erros.ahk:21` com "Expected a
+  String but got a Map." — que é o defeito, na linha corrigida.
+  Medida que corrigiu o probe: o construtor `Error(msg, what, extra)`
+  coerce `Extra` para String e objeto vira string VAZIA, então os casos
+  originais (Array/Map passados ao construtor) passavam com e sem a
+  guarda — falso verde. Reescritos com `erro.Extra := Map/Array`, a
+  única forma medida de `Extra` ser objeto; erros do interpretador só
+  carregam o símbolo (String) em `Extra`.
+Algum contrato mudou: não; o rótulo `Simbolo:` e os demais campos ficam como estão.
+Rodada no MV: não feita; caminho de erro de macro, sem roteiro visual.
+Não verificado: um macro real que chegue a `DescreverErro` por um erro
+  do interpretador; o valor perdido na construção (ver B21).
+```
+
+### Achado B21 — valor de `Extra` perdido no construtor (não decidido)
+
+```
+Passo: nenhum; achado novo, sem decisão.
+Origem: medido em 2026-10-11 pela IA na esteira de B20, AutoHotkey
+  v2.0.30 (`vendor/AutoHotkey64.exe`).
+Evidência: `Error("m","w",[1,2]).Extra` devolve String vazia; idem com
+  Map. Quatro throws do projeto passam Array pelo construtor e hoje
+  perdem o valor sem sinal: `ocr.ahk:6,8,11` e `processos.ahk:13`. O
+  diagnóstico que o throw quis mandar (região, argumentos) nunca chega
+  ao resumo nem ao log. Nenhum `.Extra :=` existe em `lib/`.
+Decisão do usuário em 2026-10-11: fora deste lote (opção A); manter a
+  guarda e corrigir o probe. Como tratar o valor perdido fica pendente:
+  atribuir depois de construir, formatar como texto, ou aceitar a perda.
+```
+
+### Achado N6/N7 — divisão do contrato da UI (WP-E)
+
+```
+Passo: separar recepcao, despacho e aplicacao da ponte, e mover os
+  adaptadores de notificacao da partida para o transporte
+Tipo: trocar o dono de funções entre módulos
+Origem: funções existentes de contrato_ui.ahk e partida.ahk; nenhuma peça
+  da V1/V2 reutilizada. Código movido sem alteração de corpo.
+Filtro mecânico: probes ponte_ui ("...resumo de erro e core vazio"),
+  encerramento e recarga_ui ("PASS: CoreWebView2.Reload()...") verdes com
+  marcadores, em AutoHotkey v2.0.30, nos dois commits;
+  ahk_inventario.py includes: 32 arquivos, 0 quebrados.
+  Defeito real encontrado pelo filtro no caminho: na primeira tentativa de
+  três movimentos, contrato_ui.ahk perdeu Aplicar* antes de
+  aplicacao_ui.ahk existir e o probe ponte_ui reprovou em doze asserts
+  ("This local variable has not been assigned a value:
+  AplicarAcaoMensagemUI"). A separação foi entregue em dois commits.
+Algum contrato mudou: não. Nenhuma assinatura, envelope ou nome público
+  mudou; só o arquivo onde cada função mora.
+Rodada no MV: não feita; divisão de arquivo, sem efeito de tela.
+Não verificado: os caminhos de timeout de 60 s seguem sem prova automática;
+  FalharEnvioPonteUI e EsperarHandshakePonteUI continuam em janela_ui.ahk
+  (dependência por nome com encerramento.ahk), não movidos.
+```
+
+### Achado N4 — notificação com core vazio na reconstrução
+
+```
+Passo: guardar os notificadores da base com if ponte_ui["core"]
+Tipo: corrigir bug
+Origem: partida.ahk:163-169; a guarda já existia em contrato_ui.ahk:185,192.
+  Nenhuma peça da V1/V2 reutilizada.
+Filtro mecânico: probe ponte_ui verde com novo caso "core vazio"
+  (marcador "...conversao, resumo de erro e core vazio"); probes
+  encerramento e ponte_ui verdes. Prova vermelha medida: com as duas
+  guardas removidas por injeção, o probe morre no diálogo "Falha ao
+  enviar mensagem para a interface" (caminho B3) e não escreve marcador.
+Algum contrato mudou: não nos envelopes. Durante a reconstrução da UI as
+  linhas de aviso/erro e as transições de estado não chegam à tela; o
+  arquivo de log as recebe, e a recarga não as reproduz (já decidido).
+Rodada no MV: não feita; sem interação com o MV.
+Não verificado: a janela real de 60 s (timeout sem prova automática,
+  registrado em 5); encerramento por B3 com core presente continua
+  coberto só pelo child isolado do probe encerramento.
+```
+
+### Achado N2 — resumo do catch externo da execução
+
+```
+Passo: aplicar DescreverErro no catch externo de ExecutarMacroAgendado
+Tipo: corrigir bug de apresentação (continuidade de B6)
+Origem: `execucao_macro.ahk:46` usava só `erro.Message`; o catch interno
+  (`ExecutarMacro:12`) já usava `DescreverErro` desde B6.
+Filtro mecânico: probes `ponte_ui` ("...conversao e resumo de erro") e
+  `encerramento` ("OK: retorno, cabecalho, log final, ordem fim/estado,
+  parada, aviso, OnExit e falha de envio UI") verdes com marcadores
+  explícitos, em AutoHotkey v2.0.30. Confere que o símbolo resolve nos
+  dois probes (`infra\erros.ahk` incluído antes de `execucao_macro.ahk`).
+Algum contrato mudou: não nos envelopes; o resumo desse caminho raro
+  passa a trazer Origem, Símbolo, arquivo e linha.
+Rodada no MV: não feita; caminho de erro, sem roteiro visual.
+Não verificado: o próprio caminho do catch externo não é exercitado por
+  probe — ele só abre quando o catch interno ou o `finally` lançam; a
+  linha 52 (`RegistrarDetalheFinalizacao`) continua com `Message`.
+```
+
+### Divisão da execução assíncrona da ponte
+
+```
+Passo: mover agendamento, execução agendada e ciclo do Hotkey para `execucao_macro.ahk`
+Tipo: trocar o dono de funções e separar responsabilidades por módulo
+Origem: funções existentes de `contrato_ui.ahk`; nenhuma peça da V1/V2 reutilizada.
+O módulo de execução recebe callbacks para parada e conclusão. O despacho
+interno carrega também a referência ao manifesto validado, sem reconsultar
+o Map global da ponte. O callback da ponte preserva a ordem `fim`,
+transição/notificação de estado e foco.
+Filtro mecânico: probes `ponte_ui` e `encerramento` passaram com marcadores
+explícitos; cobrem agendamento assíncrono, callback F3, resultado e ordem
+fim/estado. O probe de encerramento foi executado com `--quiet`.
+Algum contrato mudou: somente a API interna dos módulos/callbacks e o
+conteúdo da ação interna; o envelope externo e a ordem das notificações
+permanecem iguais.
+Rodada no MV: não feita; a mudança não altera a interação visual ou o fluxo
+de tela.
+Não verificado: consumidores externos aos probes e a execução no MV.
+```
+
+### Responsabilidade dos timeouts de recarga
+
+```
+Passo: mover TimeoutRecargaPonteUI e TimeoutRecuperacaoPonteUI para janela_ui.ahk
+Tipo: trocar o dono de funções entre módulos
+Origem: funções existentes de contrato_ui.ahk; sem comportamento da V1/V2
+  reutilizado. A decisão confirmada mantém as chamadas aos handlers de
+  contrato por nomes globais, sem acrescentar estado ou chaves ao Map.
+Filtro mecânico: tests/probes/recarga_ui.ahk passou com marcador PASS:
+  CoreWebView2.Reload(), segundo handshake, catálogo e estado atuais.
+Algum contrato mudou: não; timers, prazos, recuperação e envelopes continuam
+iguais.
+Rodada no MV: não feita; a recarga é da interface Praxis, não do MV.
+Não verificado: timeout real de 60 s e o caminho de recuperação após ausência
+do handshake continuam sem prova automática; também não houve rodada visual
+no MV.
+```
+
+### Conversão do prazo de encerramento de filhos
+
+```
+Passo: centralizar a conversão de ConfirmacaoEncerramentoFilhoMs para segundos
+Tipo: extrair duplicação real
+Origem: cálculo existente em processos.ahk; a configuração permanece em
+  milissegundos, e AguardarProcessoAte continua recebendo segundos.
+Filtro mecânico: tests/probes/processos.ahk passou com marcador explícito,
+  incluindo o encerramento do filho após timeout.
+Algum contrato mudou: não; valores, mensagens e espera permanecem iguais.
+Rodada no MV: não feita; gerenciamento de processo local.
+Não verificado: consumidores externos ao processo/probes presentes no repo.
+```
+
+### Validação compartilhada do ID de macro
+
+```
+Passo: centralizar o formato do ID em IdMacroValido
+Tipo: extrair duplicação real
+Origem: as guardas locais em registro.ahk e validacao_catalogo.ahk foram
+  consolidadas no novo base/execucao/identificadores.ahk, conforme escolha
+  do usuário de tornar a base dona explícita do formato.
+Filtro mecânico: probes catalogo, registro, ponte_ui e encerramento passaram
+  com marcadores explícitos; catalogo cobre ID inválido no manifesto e
+  registro cobre proteção do nome de arquivo.
+Algum contrato mudou: não; a expressão permitida e as mensagens de erro
+  permanecem as mesmas.
+Rodada no MV: não feita; validação de manifesto e destino do log.
+Não verificado: consumidores externos ao repositório.
+```
+
+### Prefixo de horário do registro
+
+```
+Passo: centralizar o prefixo [HH:mm:ss] usado nas duas APIs de log
+Tipo: extrair duplicação real
+Origem: formatação existente em registro.ahk, agora compartilhada por
+  PrefixarHorarioLog; o formato de timestamp não mudou.
+Filtro mecânico: tests/probes/registro.ahk passou com marcador explícito,
+  incluindo as duas APIs de escrita de log.
+Algum contrato mudou: não; prefixo, texto e gravação permanecem iguais.
+Rodada no MV: não feita; formatação de log.
+Não verificado: nenhum consumidor externo ao repositório.
+```
+
+### Títulos de diálogos de falha
+
+```
+Passo: encerrar como falso positivo a alegação de títulos duplicados
+Tipo: corrigir o registro do achado, sem alteração de código
+Origem: os títulos em partida.ahk e encerramento.ahk são diferentes e
+  específicos da falha; Configuracao.TituloJanela é genérico ("Praxis").
+Filtro mecânico: leitura dos dois MsgBox e do valor gerado TituloJanela.
+Algum contrato mudou: não; os títulos existentes foram mantidos.
+Rodada no MV: não feita; nenhum comportamento foi alterado.
+Não verificado: nenhum.
+```
+
+### Mensagem repetida de execução ativa
+
+```
+Passo: centralizar o texto de conflito dos dois caminhos de execução ativa
+Tipo: extrair duplicação real
+Origem: os literais existentes em contrato_ui.ahk foram compartilhados por
+  TextoExecucaoEmAndamento; config gerada e UI permanecem sem mudança.
+Filtro mecânico: probe ponte_ui passou com marcador explícito e confere o
+  texto nos caminhos de pedido duplicado e ação obsoleta.
+Algum contrato mudou: não; a mensagem e os envelopes permanecem iguais.
+Rodada no MV: não feita; resposta de conflito no protocolo da UI.
+Não verificado: nenhum consumidor externo ao repositório.
+```
+
+**Pendente:** as demais duplicações e separações de responsabilidade do lote inicial seguem abertas. Nenhuma rodada no MV foi feita nesta continuação. A medição de AutoHotkey v2.0.29 confirma que fonte UTF-8 sem BOM lê `Concluído` corretamente; ainda não há decisão de conversão de encoding dos `.ahk`, portanto não os converter por inferência.
+
+### Núcleo de registro com destino explícito
+
+```
+Passo: extrair IniciarRegistroNaPasta(raiz) e adaptar o probe de registro
+Tipo: extrair núcleo testável
+Origem: IniciarRegistro() preserva a assinatura e o cálculo de destino
+  atuais, delegando a criação do log para uma pasta final explícita. O probe
+  deixa de substituir PastaTrabalho() e usa sua pasta temporária diretamente.
+Filtro mecânico: probe registro gravou marcador "OK: registro"; probe ponte_ui
+  gravou marcador "OK: despacho, recusas, parada, handler F3, frente,
+  conversao e resumo de erro"; git diff --check passou.
+Algum contrato mudou: o contrato público IniciarRegistro() não mudou; a nova
+  API interna valida raiz como texto não vazio antes de alterar estado.
+Rodada no MV: não feita; etapa de escrita de log, ainda sem roteiro visual.
+Não verificado: o destino real sob Documentos ainda não foi provado neste
+  passo; a migração para propriedades calculadas de configuração virá depois.
+```
+
+**Próxima frente confirmada:** centralizar caminhos dinâmicos e textos estáticos do Praxis na configuração gerada; preservar textos de macro vindos dos manifestos. Caminhos de UI/ícone/loaders usam `A_ScriptDir` nos dois modos. Os comentários de blocos pertencem somente ao `configuracao.ahk` gerado; `configuracao.json` continua JSON padrão. **[código, concluído em 2026-10-11 — ver o lote abaixo.]**
+
+### Lote de duplicação, responsabilidade e caminhos — 2026-10-11
+
+Oito commits, cada um com uma coisa só e filtro mecânico próprio:
+
+| Commit | Passo | Filtro |
+|---|---|---|
+| `21a771a` | unificar montagem do controller (`MontarCorePonteUI` em `janela_ui.ahk`) | probes `ponte_ui` (3 verdes) e `recarga_ui` |
+| `f9741da` | fundir templates `numeros`/`data` em `CampoTexto(tipoHtml)` | gate `ui_contrato.py` 28/28 |
+| `d8e73e6` | extrair duplicação do build (`Get-GitSourceStatus`, `Invoke-ComandoExterno`, pasta do loader derivada de `$RuntimeDependencyRelative`) | build completo + `--integrity-check` sem log novo |
+| `490ada1` | mover `CriarPonteUI` para a fachada | probes `ponte_ui`, `encerramento` (`--quiet`), `recarga_ui` |
+| `c30cc9f` | separar envelopes em `lib/infra/mensagens_ui.ahk` | probes `ponte_ui`, `encerramento`, `recarga_ui` |
+| `2a49c98` | renomear parâmetro `buffer` de `ConverterBufferParaHex` | probe temporário com vetor SHA-256 de arquivo vazio (`e3b0c442…`); probe `integridade` passa (trava no `MsgBox` final, defeito do probe) |
+| `cf24f26` | resolver caminhos na configuração gerada (propriedades calculadas) | 11 probes, gate 28/28, `-Check`, build, `--integrity-check` |
+| `2a3b190` | remover `lib/base/caminhos.ahk` | os 11 probes de novo |
+
+Nenhuma rodada no MV nesta continuação; rodadas seguem agrupadas por decisão sua de 2026-10-09. Os defeitos de probe encontrados no caminho (contaminação de `Documentos\Praxis\logs` com `probe_*.txt`, `FileDelete` sem guarda, `processos.ahk` compondo `A_Temp "\" PastaTemporarios`) estão corrigidos e registrados em `decisoes-arquitetura.md` seção 1.12.
+
+**Atualização da continuação de 2026-10-11:** B21 foi decidido e implementado (o valor recusado vai na mensagem); os marcadores dos 13 probes foram padronizados e os probes foram executados com watchdog: 12 `OK`, `ocr` `FAIL` por falta de desktop focável. O teste de `integridade_pacote` passou, sem exercitar `SKIP`. N10 está implementado: a falha injetada de rollback confirma `What`, `Extra`, arquivo e linha no resumo; manifesto inválido confirma os metadados no detalhe de finalização. A capitalização das diretivas `#Include` foi corrigida (`7b4dc21`). Nesta continuação, os helpers de teste foram extraídos para `tests/probes/ajudantes.ahk`; `catalogo`, `integridade`, `encerramento` e `ponte_ui` passaram com marcadores `OK`. Nenhuma dessas mudanças foi validada no MV.
+
+## 9. Achados da revisão de 2026-10-11
+
+### F1 — falha do log durante a gravação final
+
+**Implementado pela decisão O1:** `FinalizarMacro` relê `registro_execucao["indisponivel"]` depois de `GravarResultadoMacro`; se a gravação acabou de falhar, degrada `ok` para `ok_com_avisos` e usa a última tentativa de `GravarLinhaResumoMacro`.
+
+```
+Passo: degradar a categoria quando o log falha durante a gravação final
+Tipo: corrigir bug
+Origem: nenhuma peça portada da V1/V2; reuso de `GravarLinhaResumoMacro`
+  e `EscreverLinhaLog` existentes.
+Filtro mecânico: `tests/probes/encerramento.ahk` passou com marcador
+  `OK: encerramento`; o caso inicia o log gravável, força recusa real de
+  escrita na finalização e libera o arquivo no callback para provar a
+  última tentativa. `git diff --check` passou.
+Algum contrato mudou: sim, a categoria de fim passa a `ok_com_avisos`
+  quando a falha ocorre durante a gravação final; envelope e assinatura
+  continuam iguais.
+Rodada no MV: não feita; não há roteiro visual específico para a falha real
+  do log.
+Não verificado: falha posterior à gravação do resumo pode deixar a linha
+  original e a linha repetida com avisos; trade-off aceito em O1. A rodada
+  visual continua pendente.
+```
+
+### F2 — recursão de `DescreverValorRecusado` sem limite [corrigido]
+
+O formatador detecta ciclos apenas no caminho ativo, limita containers a oito
+níveis, usa `[ciclo]`/`<profundidade>` e descreve chave-objeto pelo tipo.
+
+### F3 — exposição do valor recusado em tela e log [limitado]
+
+O texto formatado tem teto de 256 unidades UTF-16 do AutoHotkey 2.0.30,
+incluindo `[truncado]`; o corte recua quando dividiria um par surrogate.
+Valores menores continuam integrais, então isto limita volume, não anonimiza
+nem redige dado sensível. A política LGPD agora explicita essa distinção.
+
+```
+Passo: limitar recursão e tamanho do valor recusado
+Tipo: corrigir bug e limitar diagnóstico
+Origem: nenhuma peça portada da V1/V2; extensão de `DescreverValorRecusado`
+  existente em `lib/base/utilitarios.ahk`.
+Filtro mecânico: `erro_partida` e `processos` passaram com marcadores `OK`;
+  `erro_partida` cobre ciclos, aliases compartilhados, profundidade, chave
+  objeto, teto e surrogate no limite; `git diff --check` passou.
+Algum contrato mudou: sim, estruturas cíclicas/aninhadas têm marcadores e
+  valores longos podem ser cortados; APIs externas não mudaram.
+Rodada no MV: não feita; caminho de erro de validação, sem roteiro visual.
+Não verificado: valor sensível abaixo do teto permanece integral; nenhum macro
+  chama `ExecutarFilho` hoje.
+```
+
+### F4 — diretórios vazios de probes [limpeza local concluída]
+
+`tests/probes/integridade.txt`, `linha.txt` e `registro_probe.txt` foram
+confirmados vazios e removidos localmente; não havia conteúdo versionado.
+
+### Pendências relacionadas
+
+- O2/N6 implementado: `EsperarHandshakePonteUI` mora em `ponte_ui.ahk`;
+  `FalharEnvioPonteUI`, em `mensagens_ui.ahk`. Assinaturas e comportamento
+  preservados; os probes já incluíam os módulos de destino.
+- O5/N9 implementado: `fim` pendente segue no próximo handshake bem-sucedido,
+  após catálogo/estado; teste confirma entrega única mesmo com handshake
+  repetido. Não validado no MV.
+- O6/M2 implementado: tipo de todo `padrao` declarado é validado;
+  `numeros`/`date` reutilizam o validador, vazio segue permitido e `select`
+  não confere associação do padrão a `opcoes`. Probe `catalogo` passou.
+- O2/O5/O6 concluídos na ordem escolhida durante esta continuação: O5, O6,
+  O2. Isso não define a ordem de frentes futuras.
+
+### Relato do passo O5 — probe de interleaving (2026-10-12)
+
+Passo: adicionar probe que exercita conclusão durante reconstrução da UI.
+Tipo: escrever peça.
+Origem: sem código portado da V1/V2; usa o `TimeoutRecargaPonteUI`,
+`NotificarConclusaoMacroUI`, controller/WebView2 e `Promise.await` atuais.
+Filtro mecânico: quatro execuções de `tests/probes/recarga_interleaving.ahk`
+gravaram `OK: recarga_interleaving`. `tests/checks/probe_includes.py` não
+rodou: configuração do ambiente Python foi recusada nesta sessão.
+Algum contrato mudou: não; somente probe e registro.
+Rodada no MV: não feita; o probe não executa macro nem acessa o MV.
+Não verificado nesse passo: correção para preservar/reentregar `fim`,
+comportamento no MV e verificação do gate de includes.
+
+### Relato do passo O5 — replay único de `fim` (2026-10-12)
+
+Passo: reter a conclusão durante indisponibilidade da UI e enviá-la após o
+próximo handshake bem-sucedido.
+Tipo: corrigir bug.
+Origem: sem código portado da V1/V2; estado pendente usa o `Map` da ponte,
+cujo dono já era `ponte_ui.ahk`; a resposta usa `ResponderInterfacePronta`.
+Filtro mecânico: `ponte_ui`, `recarga_ui`, `encerramento` e
+`recarga_interleaving` passaram; `git diff --check` passou.
+`tests/checks/probe_includes.py` não rodou porque a configuração Python foi
+recusada nesta sessão.
+Algum contrato mudou: sim; uma conclusão ocorrida durante reconstrução é
+enviada uma vez após catálogo e estado no próximo handshake; log antigo não é
+reproduzido.
+Rodada no MV: não feita; somente o canal de conclusão entre Praxis e UI mudou.
+Não verificado: comportamento visual no MV e gate de includes.
+Aprendizado: `apply_patch` normalizou dois módulos AHK de CRLF para LF;
+`unix2dos` restaurou o padrão antes do stage. Após patch em arquivo existente,
+conferir avisos e finais de linha antes de revisar o diff.
+O probe `recarga_interleaving` também foi estabilizado: aguarda a linha
+renderizada e o catálogo do handshake repetido; três execuções seguidas
+passaram. `ponte_ui["pronta"]` não prova que o DOM já processou mensagens.
+
+### Relato do passo O6 — validar defaults de manifesto (2026-10-12)
+
+Passo: validar tipo e conteúdo de cada `padrao` declarado no manifesto.
+Tipo: corrigir validação.
+Origem: sem código portado da V1/V2; `ValidarValorParametro` existente foi
+reutilizado para defaults não vazios de `numeros` e `date`.
+Filtro mecânico: `tests/probes/catalogo.ahk` passou com defaults válidos e
+inválidos nos quatro tipos; `git diff --check` passou.
+Algum contrato mudou: sim; manifestos com defaults inválidos são recusados;
+`select.padrao` textual não precisa pertencer a `opcoes`.
+Rodada no MV: não feita; não há manifesto de macro real.
+Não verificado: integração com manifesto de macro real e gate de includes.
+
+### Relato do passo O2 — mover donos das funções da ponte (2026-10-12)
+
+Passo: mover `EsperarHandshakePonteUI` para `ponte_ui.ahk` e
+`FalharEnvioPonteUI` para `mensagens_ui.ahk`.
+Tipo: trocar dono.
+Origem: sem código portado da V1/V2; corpos e contratos locais foram mantidos.
+Filtro mecânico: `ponte_ui`, `encerramento`, `recarga_ui` e
+`recarga_interleaving` passaram; `git diff --check` passou.
+As listas explícitas de includes de `ponte_ui` e `encerramento` já incluem os
+dois módulos de destino; `recarga_ui` e `recarga_interleaving` usam
+`lib/incluir.ahk`. O gate `probe_includes.py` não rodou porque a configuração
+Python foi recusada nesta sessão.
+Algum contrato mudou: não.
+Rodada no MV: não feita; somente ownership interno mudou.
+Não verificado: timeout de handshake/erro de envio visual no MV e o gate de
+includes.
+
+### Relato do passo G1 — fixar EOL dos fontes AHK de `lib/` (2026-10-12)
+
+Passo: fixar CRLF nos arquivos AHK de `lib/` via `.gitattributes`.
+Tipo: configuração do repositório.
+Origem: nenhuma peça portada da V1/V2; regra restrita aos fontes atuais em
+`lib/`, sem abranger `references/` nem `build/`.
+Filtro mecânico: `git check-attr` confirmou `text` e `eol=crlf` em fontes de
+`lib/`, e `unspecified` em `build/`; `git ls-files --eol` confirmou índice LF
+e working tree CRLF; `git diff --check` passou.
+Algum contrato mudou: não.
+Rodada no MV: não se aplica; nenhum comportamento de execução mudou.
+Não verificado: editores que não respeitam `.gitattributes`.
+
+### Relato do passo G3 — centralizar limites de valor recusado (2026-10-12)
+
+Passo: mover limites de profundidade e UTF-16 para `configuracao.json` e
+`Configuracao` gerada, mantendo `[truncado]` fixo.
+Tipo: centralizar configuração.
+Origem: sem código portado da V1/V2; reuso do fluxo JSON → gerador → classe
+`Configuracao` e do validador `Require-PositiveInteger`.
+Filtro mecânico: `gerar-configuracao.ps1 -Check` passou no Windows
+PowerShell 5.1.26100.7462; probes `configuracao`, `erro_partida` e `processos`
+passaram no AutoHotkey 2.0.30 com código 0 e marcador `OK`; `git diff --check`
+passou.
+Algum contrato mudou: sim, o esquema interno de configuração ganhou dois
+limites; APIs de macros e formatação permanecem iguais nos valores atuais.
+Rodada no MV: não feita; o passo muda limites de diagnóstico, não fluxo de
+tela.
+Não verificado: comportamento de macros reais e ajuste para outros valores.
+
+Aprendizado da validação: neste PowerShell 5.1, `Start-Process -PassThru`
+seguido de polling retornou `ExitCode` vazio mesmo com processo encerrado.
+Para watchdog e código de saída juntos, usar `System.Diagnostics.Process`,
+polling de `HasExited` e então `ExitCode`; não interpretar valor vazio como
+sucesso.
+
+### Rechecagem do achado G2 — placeholders de probes no ZIP (2026-10-12)
+
+Passo: conferir o ZIP indicado pelo usuário e a árvore atual para os três
+placeholders `integridade.txt`, `linha.txt` e `registro_probe.txt`.
+Filtro mecânico: leitura do diretório central do ZIP encontrou zero membros
+com esses nomes e zero arquivos `.txt` em `Praxis/tests/probes/`; busca na
+árvore atual também não encontrou os três arquivos.
+Resultado: G2 não se reproduz neste ZIP. Nenhum arquivo foi removido ou
+reescrito; placeholders seguem ausentes na árvore versionável atual.
+Não verificado: qual pasta de origem foi usada para gerar este ZIP.
