@@ -7,7 +7,7 @@
 #Include ..\..\lib\base\utilitarios.ahk
 ; Probe permanente do protocolo da ponte. Prova o despacho e a conversao,
 ; sem WebView2: entra o envelope, saem respostas e transicoes de estado.
-; O manifesto e sintetico porque lib/macros/ ainda nao existe (passo #16).
+; O manifesto e sintetico: este probe cobre despacho, nao partida/catalogo real.
 
 #Include *i ..\..\build\generated\Praxis_Version.ahk
 #Include ..\..\vendor\WebView2.ahk
@@ -41,6 +41,10 @@ probe_pasta_trabalho := A_Temp "\PraxisV3-ponte-ui-" DllCall("GetCurrentProcessI
 probe_marcador := A_Temp "\Praxis\ponte_ui-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
+
+ManifestoMacroBaixaDocumentos() {
+    return Map()
+}
 
 class ProbeCore {
     __New() {

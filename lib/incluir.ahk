@@ -50,6 +50,16 @@
 #Include base\mv\imagens.ahk
 #Include base\mv\popups.ahk
 
+; ─── telas ───────────────────────────────────────────────────────────────
+#Include telas\baixa_documentos\constantes.ahk
+#Include telas\baixa_documentos\auxiliares.ahk
+#Include telas\baixa_documentos\partes.ahk
+#Include telas\baixa_documentos\fluxo.ahk
+
+; ─── macros ──────────────────────────────────────────────────────────────
+#Include macros\baixa_documentos\macro.ahk
+#Include macros\baixa_documentos\manifesto.ahk
+
 ; ─── infra ────────────────────────────────────────────────────────────────
 ; Única camada que conhece os macros e a ponte. A partida fica por último:
 ; é ela que executa a ordem de partida do Anexo D.
