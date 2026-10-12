@@ -11,7 +11,7 @@ Estas regras devem ser obrigatórias em qualquer projeto. Elas existem para evit
 5. Reutilização e padrão LEGO.
 6. Simplicidade e minimalismo.
 
-## 1. Uso obrigatório do Context7
+## 1. Uso obrigatório do Context7 quando disponível
 
 Consulte sempre o Context7 antes de qualquer decisão técnica, plano ou edição envolvendo frameworks, bibliotecas, dependências, APIs, ferramentas, configurações, arquitetura ou recursos de linguagem.
 
@@ -124,3 +124,81 @@ Priorize código autoexplicativo.
 Use comentários somente para decisões não óbvias, restrições, contratos importantes, regras de negócio ou workarounds cuja razão não possa ser expressa claramente pelo código.
 
 Não use comentário para repetir o que o código já mostra.
+
+## 10. AutoHotkey v2 — regras verificadas na 2.0.30
+
+Tudo aqui foi confirmado **executando** no AutoHotkey v2.0.30, não de memória. Ao subir de versão, revalide antes de confiar nesta seção.
+
+10.1 e 10.4 são sobre erro; 10.2 é referência rápida de sintaxe.
+
+### 10.1 Ler e controlar erros
+
+Só o que atrapalha quem tenta ler ou tratar um erro de script AHK:
+
+- `/ErrorStdOut=utf-8` cobre **apenas erro de sintaxe** (vai para o stderr, com linha). Não cobre erro de runtime nem aviso de carga.
+- Nome de função inexistente (`Range()` é o caso real) gera aviso "This local variable appears to never be assigned a value" num diálogo modal **durante a carga**: antes de qualquer `FileAppend`, sem stderr e sem código de saída. É o único erro que exige ler a janela (10.4).
+- `e.StackTrace` não existe. Ler essa propriedade dentro de um `catch` gera um erro novo, não tratado, que abre diálogo e trava — ou seja, a tentativa de diagnosticar mata o diagnóstico. Para achar a linha do erro, use prints no log ou `FileAppend`.
+- `OnError` não substitui o diálogo: o handler roda, mas **se apenas retornar, o diálogo de erro aparece do mesmo jeito**. Para uma saída controlada, o handler precisa terminar em `ExitApp`.
+- Erro críptico de GUI: `OnEvent("Action")` em botão falha com "Parameter #1 of ... OnEvent is invalid" sem dizer o valor certo. O evento de botão é `Click` (ou `DoubleClick`).
+
+### 10.2 Armadilhas de sintaxe
+
+Erro de sintaxe sai no stderr com número da linha e não trava automação; basta saber a forma correta para não procurar o bug no lugar errado:
+
+- Não existe `for i := 1 to N`. Contagem é `Loop N` com `A_Index`. No v2 o `for` só itera enumeráveis (`for x in ...` e `for k, v in ...`).
+- `class X extends Y {}` numa linha só não compila ("Missing {"). Corpo sempre em linhas próprias.
+- `%` em expressão pode ser lido como referência dinâmica e quebrar com "Missing ending %" quando o que vem depois parece número. Use `Mod(a, b)`.
+- Corpo sem chaves na linha seguinte **funciona** em `Try`/`Catch`/`Finally`, `for ... in` e `Loop` — não é erro.
+
+### 10.3 Executar e validar sem travar
+
+Erro do AutoHotkey abre diálogo modal e bloqueia qualquer automação. Portanto:
+
+- `AutoHotkey.exe` é app de janela: no PowerShell o `&` não espera e a saída se perde. Use `Start-Process -Wait -PassThru` ou polling com prazo.
+- `$p.WaitForExit(ms)` no objeto de `Start-Process -PassThru` chegou a reportar "não saiu" com o processo já encerrado. Prefira polling explícito, com `Stop-Process` ao estourar o prazo.
+- O alcance do `/ErrorStdOut` está em 10.1: ele não evita diálogo, só troca a origem da mensagem.
+- Todo script que roda sozinho precisa das três proteções: `try/catch` em volta de cada caso, `OnError` → `FileAppend` + `ExitApp` no modo linha de comando, e watchdog com prazo no chamador.
+
+```powershell
+$p = Start-Process -FilePath $ahk -ArgumentList '/ErrorStdOut=utf-8', "`"$script`"", '--testes' `
+    -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
+$limite = (Get-Date).AddSeconds(60)
+while (-not $p.HasExited -and (Get-Date) -lt $limite) { Start-Sleep -Milliseconds 250 }
+if (-not $p.HasExited) { "TIMEOUT (dialogo?)"; $p | Stop-Process -Force } else { "EXIT=$($p.ExitCode)" }
+```
+
+### 10.4 Ler o texto de um diálogo do AutoHotkey
+
+Quando um script trava num diálogo e o watchdog estourou, a mensagem precisa ser lida de fora. O diálogo de erro do AHK é classe `#32770` e o texto fica num controle `RICHEDIT50W` (uma GUI normal do AHK é `AutoHotkeyGUI` — essa distinção diz se é diálogo ou se é a janela do próprio script). `GetWindowText` **não** funciona em controle de outro processo; use `WM_GETTEXT` via `SendMessage`, percorrendo as janelas filhas também.
+
+```powershell
+Add-Type @'
+using System; using System.Text; using System.Runtime.InteropServices;
+public static class Dialogo {
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, StringBuilder l);
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  static uint alvo; static StringBuilder sb = new StringBuilder();
+  static bool Coleta(IntPtr h, IntPtr l) {
+    uint pid; GetWindowThreadProcessId(h, out pid);
+    if (pid != alvo) return true;
+    StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+    sb.AppendLine("[" + c + "]");
+    if (c.ToString().StartsWith("RICHEDIT")) {
+      StringBuilder t = new StringBuilder(16384);
+      SendMessage(h, 0x000D, (IntPtr)t.Capacity, t);
+      sb.AppendLine(t.ToString());
+    }
+    EnumChildWindows(h, Coleta, IntPtr.Zero);
+    return true;
+  }
+  public static string Ler(uint pid) { alvo = pid; sb = new StringBuilder(); EnumWindows(Coleta, IntPtr.Zero); return sb.ToString(); }
+}
+'@
+[Dialogo]::Ler([uint32]$processo.Id)   # chamado com o script ainda travado no diálogo
+```
+
+Foi assim que apareceu o "Warning: This global variable appears to never be assigned a value. Specifically: range", com a linha exata (`▶ 004: For i in range(1, 3)`), já que `/ErrorStdOut` não cobre aviso de carga.

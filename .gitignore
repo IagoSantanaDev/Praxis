@@ -1,0 +1,56 @@
+# Build output
+build/
+dist/
+*.zip
+*.exe
+*.dll
+!vendor/**/*.dll
+!vendor/Ahk2Exe.exe
+!vendor/AutoHotkey64.exe
+*.pdb
+*.manifest
+
+# Local generated assets
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+*.swp
+*.swo
+
+# Signing / local keys
+*.pfx
+*.p12
+*.pem
+*.crt
+*.key
+*.sig
+*.snk
+
+# IDE and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Git hygiene
+.gitkeep
+
+# Temporary local project data
+logs/
+cache/
+artifacts/
+coverage/
+
+# Local environment overrides
+.env
+.env.*
+
+# Keep the project decision records and repo rules tracked
+!AGENTS.md
+!.agents/
+!.agents/**
