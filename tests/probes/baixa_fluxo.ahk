@@ -21,6 +21,7 @@
 #Include ..\..\lib\telas\baixa_documentos\fluxo.ahk
 
 probe_marcador := A_Temp "\Praxis\baixa_fluxo-" A_ScriptHwnd ".txt"
+probe_raiz_log := A_Temp "\Praxis\baixa-fluxo-log-" A_ScriptHwnd
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
@@ -38,20 +39,20 @@ try {
         throw Error("BaixarProtocolo aceitou protocolo curto")
     if !IniciarExecucao("baixa_fluxo_probe")
         throw Error("Nao iniciou execucao para testar finalizacao")
+    IniciarRegistroNaPasta(probe_raiz_log)
 
     semRegistros := NovaColeta()
     FinalizarBaixa("janela sintetica", "1234567", semRegistros, false)
     itens := ItensAcumulados()
-    if (itens.Length != 2
+    if (itens.Length != 1
         || itens[1]["nivel"] != Configuracao.NivelItemAviso
-        || itens[1]["mensagem"] != Configuracao.TextoBaixaSemRegistros
-        || itens[2]["nivel"] != Configuracao.NivelItemInformativo
-        || itens[2]["mensagem"] != Configuracao.TextoBaixaF10NaoAcionado)
-        throw Error("Finalizacao sem registros nao formou aviso e informativo de F10 pulado")
+        || itens[1]["mensagem"] != Configuracao.TextoBaixaSemRegistros)
+        throw Error("Finalizacao sem registros deveria emitir apenas aviso")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("baixa_fluxo_devolvidas_probe")
         throw Error("Nao iniciou execucao para teste de devolvidas")
+    IniciarRegistroNaPasta(probe_raiz_log)
     coletaDevolvidas := NovaColeta()
     coletaDevolvidas["devolvidas"] := 2
     FinalizarBaixa("janela sintetica", "1234567", coletaDevolvidas, false)

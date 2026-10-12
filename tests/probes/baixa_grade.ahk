@@ -98,11 +98,8 @@ try {
         if (repetido["novos"] != 0 || coletaComContas["linhas"].Length != 3
             || coletaComContas["linhas"][1]["recebido"] != 1)
             throw Error("Mudancas Recebido causadas por marcacao nao deduplicaram corretamente")
-    itens := ItensAcumulados()
-    if (itens.Length != 1 || itens[1]["nivel"] != Configuracao.NivelItemAviso
-        || itens[1]["rotulo"] != "1234567 | 10000003"
-        || itens[1]["mensagem"] != Configuracao.TextoBaixaDevolvidaConta)
-        throw Error("Aviso por conta devolvida divergiu")
+    if (ItensAcumulados().Length != 0)
+        throw Error("Fluxo de tela emitiu aviso de devolvida; regra pertence ao macro")
 
     FileAppend("OK: baixa_grade`n", probe_marcador, "UTF-8")
 } catch Any as erro {

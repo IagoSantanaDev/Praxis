@@ -53,7 +53,6 @@ class Configuracao {
     static BaixaDigitosConvenioMax => 4
     static TextoBaixaSemRegistros => "Nenhuma conta encontrada para o protocolo."
     static TextoBaixaF10NaoAcionado => "Nenhuma conta nova para marcar; F10 não acionado."
-    static TextoBaixaDevolvidaConta => "Conta devolvida"
     static TextoBaixaDevolvidasComContas => "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa."
     static TextoBaixaDevolvidasSemConta => "N conta(s) devolvida(s); a conta não é lida neste modo."
     static TextoBaixaParadaAntecipada => "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas."

@@ -36,7 +36,7 @@ try {
     macroUI := CatalogoParaUI(catalogo)[1]
     if (macroUI["id"] != "baixa_documentos"
         || macroUI["nome"] != "Baixa de documentos"
-        || macroUI["categoria"] != "Baixa de documentos"
+        || macroUI["categoria"] != "Movimentação"
         || macroUI["parametros"][1]["id"] != "protocolos"
         || macroUI.Has("entrada"))
         throw Error("Manifesto Baixa divergiu do contrato de UI")

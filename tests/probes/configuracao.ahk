@@ -17,7 +17,6 @@ try {
         throw Error("Configuracao da Baixa diverge dos valores aprovados")
     if (Configuracao.TextoBaixaResumoMacro != "Baixa concluída para {quantidade} protocolo(s)."
         || Configuracao.TextoBaixaF10NaoAcionado != "Nenhuma conta nova para marcar; F10 não acionado."
-        || Configuracao.TextoBaixaDevolvidaConta != "Conta devolvida"
         || Configuracao.TextoBaixaDevolvidasComContas != "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa."
         || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
         throw Error("Textos da Baixa divergem dos valores aprovados")

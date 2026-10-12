@@ -24,6 +24,7 @@ NovaColeta() {
         "linhas", [],
         "vistos", Map(),
         "marcadas_pelo_fluxo", Map(),
+        "devolvidas_vistas", Map(),
         "marcadas", 0,
         "jaRecebidas", 0,
         "devolvidas", 0,
@@ -74,15 +75,20 @@ RegistrarLinhaBaixa(coleta, protocolo, conta, convenio, devolvido, recebido, &in
         coleta["vistos"][chave] := Map()
     estadosVistos := coleta["vistos"][chave]
 
+    if estadosVistos.Has(estado) {
+        indiceLinha := estadosVistos[estado]
+        return false
+    }
+
+    if (devolvido && !coleta["devolvidas_vistas"].Has(conta)) {
+        coleta["devolvidas_vistas"][conta] := true
+        coleta["devolvidas"] += 1
+    }
+
     if (!devolvido && recebido = 1 && coleta["marcadas_pelo_fluxo"].Has(chave)) {
         indiceLinha := coleta["marcadas_pelo_fluxo"][chave]
         coleta["linhas"][indiceLinha]["recebido"] := 1
         estadosVistos[estado] := indiceLinha
-        return false
-    }
-
-    if estadosVistos.Has(estado) {
-        indiceLinha := estadosVistos[estado]
         return false
     }
 
@@ -122,17 +128,10 @@ ProcessarBlocoComContas(janela, protocolo, coleta) {
             , estado["devolvido"], estado["recebido"], &indiceLinha)
         if nova {
             novos += 1
-            if estado["devolvido"]
-                coleta["devolvidas"] += 1
-            else if estado["recebido"] = 1
+            if (!estado["devolvido"] && estado["recebido"] = 1)
                 coleta["jaRecebidas"] += 1
         }
         if estado["devolvido"] {
-            if nova {
-                rotulo := protocolo " | " conta
-                AdicionarItem(Configuracao.NivelItemAviso, rotulo, Configuracao.TextoBaixaDevolvidaConta)
-                Registrar(Configuracao.NivelRegistroAviso, rotulo " | " Configuracao.TextoBaixaDevolvidaConta)
-            }
             continue
         }
         if (estado["recebido"] = 0)
@@ -214,7 +213,6 @@ FinalizarBaixa(janela, protocolo, coleta, coletarContas) {
     marcadas := coleta["marcadas"]
     if (coleta["linhas"].Length = 0 && coleta["devolvidas"] = 0 && coleta["jaRecebidas"] = 0) {
         AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", Configuracao.TextoBaixaSemRegistros)
-        AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | —", Configuracao.TextoBaixaF10NaoAcionado)
         return
     }
 
@@ -227,12 +225,16 @@ FinalizarBaixa(janela, protocolo, coleta, coletarContas) {
         AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | —", Configuracao.TextoBaixaF10NaoAcionado)
     }
 
-    if !coletarContas {
-        if (coleta["devolvidas"] > 0) {
+    if (coleta["devolvidas"] > 0) {
+        if !coletarContas {
             textoDevolvidas := StrReplace(Configuracao.TextoBaixaDevolvidasSemConta
                 , "N", coleta["devolvidas"])
+            Registrar(Configuracao.NivelRegistroAviso, textoDevolvidas)
             AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", textoDevolvidas)
         }
+    }
+
+    if !coletarContas {
         resumo := StrReplace(Configuracao.TextoBaixaContagensProtocolo, "{marcadas}", marcadas)
         resumo := StrReplace(resumo, "{recebidas}", coleta["jaRecebidas"])
         resumo := StrReplace(resumo, "{devolvidas}", coleta["devolvidas"])
