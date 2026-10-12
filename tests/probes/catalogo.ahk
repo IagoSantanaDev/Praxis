@@ -1,0 +1,226 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+#Include ajudantes.ahk
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\infra\validacao_catalogo.ahk
+#Include ..\..\lib\infra\catalogo.ahk
+
+probe_entrada_chamadas := 0
+probe_marcador := A_Temp "\Praxis\catalogo-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+
+try {
+    vazio := MontarCatalogo()
+    if !(vazio is Map) || vazio.Count != 0
+        throw Error("Catalogo sem manifestos nao comecou vazio")
+    if (CatalogoParaUI(vazio).Length != 0)
+        throw Error("Catalogo vazio enviou macros para UI")
+
+    manifesto := CriarManifestoProbe()
+    catalogo := MontarCatalogo([manifesto])
+    if (catalogo.Count != 1 || !catalogo.Has("macro_teste"))
+        throw Error("Manifesto valido nao entrou no catalogo por id")
+    manifestoIdInvalido := CriarManifestoProbe()
+    manifestoIdInvalido["id"] := "../fora"
+    EsperarValueError(() => MontarCatalogo([manifestoIdInvalido]), "id de macro fora do formato")
+
+    macrosUI := CatalogoParaUI(catalogo)
+    if (macrosUI.Length != 1 || macrosUI[1]["id"] != "macro_teste")
+        throw Error("Catalogo publico nao preservou macro valido")
+    if macrosUI[1].Has("entrada") || macrosUI[1].Has("interno")
+        throw Error("Catalogo publico expoe campo interno do manifesto")
+    if macrosUI[1]["parametros"][1].Has("interno")
+        throw Error("Catalogo publico expoe campo interno do parametro")
+    if macrosUI[1].Has("cabecalho")
+        throw Error("Catalogo publico inventou cabecalho para manifesto sem registro")
+
+    manifestoComRegistro := CriarManifestoProbe()
+    manifestoComRegistro["registro"] := Map("cabeçalho", "Cabecalho proprio")
+    catalogoComRegistro := MontarCatalogo([manifestoComRegistro])
+    macrosUIComRegistro := CatalogoParaUI(catalogoComRegistro)
+    if macrosUIComRegistro[1].Has("registro")
+        throw Error("Catalogo publico expoe metadado de registro")
+    if (!macrosUIComRegistro[1].Has("cabecalho") || macrosUIComRegistro[1]["cabecalho"] != "Cabecalho proprio")
+        throw Error("Catalogo publico nao enviou o cabecalho do manifesto")
+    ; Registro sem cabecalho: o metadado existe, mas nao ha texto a enviar.
+    manifestoRegistroSemCabecalho := CriarManifestoProbe()
+    manifestoRegistroSemCabecalho["registro"] := Map()
+    if CatalogoParaUI(MontarCatalogo([manifestoRegistroSemCabecalho]))[1].Has("cabecalho")
+        throw Error("Catalogo publico inventou cabecalho para registro sem cabecalho")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoComRegistro("texto")]), "registro fora de Map")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoComRegistro(Map("cabeçalho", ""))]), "cabecalho vazio")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoComRegistro(Map("cabeçalho", "   "))]), "cabecalho em branco")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoComRegistro(Map("cabeçalho", 7))]), "cabecalho fora de texto")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoComRegistro(Map("cabeçalho", "linha 1`nlinha 2"))]), "cabecalho com LF")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoComRegistro(Map("cabeçalho", "linha 1`rlinha 2"))]), "cabecalho com CR")
+    if (MontarCatalogo([CriarManifestoComRegistro(Map())]).Count != 1)
+        throw Error("Registro sem cabecalho nao usou o caminho opcional")
+
+    opcionaisAusentes := Map("numeros", "12345, 67890", "opcao", "primeiro")
+    if !ValidarParametrosMacro(manifesto, opcionaisAusentes)
+        throw Error("Parametros opcionais ausentes foram recusados")
+
+    ; Formas aceitas por `numeros`: a lista, um número só, e o espaço em volta
+    ; que as dicas da interface prometem (`Ex: 12345, 67890`).
+    for forma in ["12345", "12345,67890", "12345, 67890", "12345 , 67890", "  34  "] {
+        if !ValidarParametrosMacro(manifesto, Map("numeros", forma, "opcao", "primeiro"))
+            throw Error("Lista de numeros recusou forma valida: " forma)
+    }
+
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("opcao", "primeiro")), "campo obrigatorio ausente")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "   ", "opcao", "primeiro")), "campo obrigatorio vazio")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "primeiro", "extra", "x")), "chave extra")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "terceiro")), "opcao select desconhecida")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "primeiro", "marcar", "")), "checkbox vazio")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "primeiro", "marcar", "yes")), "checkbox fora de true/false")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "primeiro", "data", "29/02/2024")), "data fora de ISO")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "primeiro", "data", "2023-02-29")), "data de calendario invalida")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "abc", "opcao", "primeiro")), "lista com letras")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345;67890", "opcao", "primeiro")), "lista com ponto e virgula")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345,", "opcao", "primeiro")), "lista com virgula solta")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", ",12345", "opcao", "primeiro")), "lista comecando em virgula")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345,,67890", "opcao", "primeiro")), "lista com virgula dupla")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "-125", "opcao", "primeiro")), "numero com sinal")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "1.5", "opcao", "primeiro")), "numero com ponto decimal")
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12 345", "opcao", "primeiro")), "numero com espaco no meio")
+    EsperarValueError(() => MontarCatalogo([manifesto, CriarManifestoProbe()]), "id de macro duplicado")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoProbe(Map(
+        "id", "macro_invalido",
+        "nome", "Invalido",
+        "categoria", "Teste",
+        "descricao", "Manifesto invalido",
+        "entrada", EntradaProbe,
+        "parametros", [Map("id", "tipo", "rotulo", "Rotulo", "obrigatorio", false, "tipo", "email")]
+    ))]), "tipo de campo nao suportado")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoProbe(Map(
+        "id", "macro_select_invalido",
+        "nome", "Select invalido",
+        "categoria", "Teste",
+        "descricao", "Select sem opcoes",
+        "entrada", EntradaProbe,
+        "parametros", [Map("id", "escolha", "rotulo", "Escolha", "obrigatorio", false, "tipo", "select")]
+    ))]), "select sem opcoes")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoProbe(Map(
+        "id", "macro_select_opcoes_invalidas",
+        "nome", "Select com opcoes invalidas",
+        "categoria", "Teste",
+        "descricao", "Select com opcoes que nao sao Array",
+        "entrada", EntradaProbe,
+        "parametros", [Map("id", "escolha", "rotulo", "Escolha", "obrigatorio", false, "tipo", "select", "opcoes", "primeiro")]
+    ))]), "select com opcoes fora de Array")
+    EsperarValueError(() => MontarCatalogo([CriarManifestoProbe(Map(
+        "id", "macro_checkbox_invalido",
+        "nome", "Checkbox invalido",
+        "categoria", "Teste",
+        "descricao", "Checkbox obrigatorio",
+        "entrada", EntradaProbe,
+        "parametros", [Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", true, "tipo", "checkbox")]
+    ))]), "checkbox obrigatorio")
+
+    for valor in [0, 1]
+        ValidarPadraoProbe(Configuracao.TipoParametroCheckbox, valor)
+    ValidarPadraoProbe(Configuracao.TipoParametroNumeros, "12345, 67890")
+    ValidarPadraoProbe(Configuracao.TipoParametroNumeros, "")
+    ValidarPadraoProbe(Configuracao.TipoParametroData, "2024-02-29")
+    ValidarPadraoProbe(Configuracao.TipoParametroData, "")
+    ValidarPadraoProbe(Configuracao.TipoParametroSelect, "fora das opcoes")
+    ValidarPadraoProbe(Configuracao.TipoParametroSelect, "")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroCheckbox, "0"), "checkbox padrao textual")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroCheckbox, 2), "checkbox padrao fora de 0/1")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroNumeros, 12345), "padrao numeros nao textual")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroNumeros, "abc"), "padrao numeros invalido")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroData, 20240229), "padrao date nao textual")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroData, "2023-02-29"), "padrao date invalido")
+    EsperarValueError(() => ValidarPadraoProbe(Configuracao.TipoParametroSelect, 1), "padrao select nao textual")
+
+    manifestoParametroDuplicado := CriarManifestoProbe()
+    manifestoParametroDuplicado["parametros"] := [
+        Map("id", "duplicado", "rotulo", "Primeiro", "obrigatorio", false, "tipo", "numeros"),
+        Map("id", "duplicado", "rotulo", "Segundo", "obrigatorio", false, "tipo", "date")
+    ]
+    EsperarValueError(() => MontarCatalogo([manifestoParametroDuplicado]), "id de parametro duplicado no catalogo")
+    EsperarValueError(
+        () => ValidarParametrosMacro(manifestoParametroDuplicado, Map("duplicado", "12345")),
+        "id de parametro duplicado no despacho"
+    )
+    EsperarValueError(
+        () => CatalogoParaUI(Map(manifestoParametroDuplicado["id"], manifestoParametroDuplicado)),
+        "id de parametro duplicado na projecao para UI"
+    )
+
+    if (probe_entrada_chamadas != 0)
+        throw Error("Validacao do catalogo executou entrada de macro")
+    FileAppend("OK: catalogo`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    RegistrarFalhaProbe(erro)
+}
+
+if (A_Args.Length && A_Args[1] = "--quiet")
+    ExitApp()
+
+MsgBox("OK: catalogo")
+ExitApp()
+
+CriarManifestoProbe(campos := "") {
+    if !IsObject(campos)
+        campos := Map(
+            "id", "macro_teste",
+            "nome", "Macro de teste",
+            "categoria", "Teste",
+            "descricao", "Descricao de teste",
+            "entrada", EntradaProbe,
+            "interno", "nao enviar",
+            "parametros", [
+                Map("id", "numeros", "rotulo", "Numeros", "obrigatorio", true, "tipo", "numeros"),
+                Map("id", "opcao", "rotulo", "Opcao", "obrigatorio", true, "tipo", "select", "opcoes", ["primeiro", "segundo"], "padrao", "primeiro", "interno", "nao enviar"),
+                Map("id", "data", "rotulo", "Data", "obrigatorio", false, "tipo", "date"),
+                Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox", "padrao", false)
+            ]
+        )
+    return campos
+}
+
+ValidarPadraoProbe(tipo, padrao) {
+    parametro := Map(
+        "id", "valor",
+        "rotulo", "Valor",
+        "obrigatorio", false,
+        "tipo", tipo,
+        "padrao", padrao
+    )
+    if (tipo = Configuracao.TipoParametroSelect)
+        parametro["opcoes"] := ["primeiro", "segundo"]
+    manifesto := CriarManifestoProbe()
+    manifesto["parametros"] := [parametro]
+    return ValidarManifestoMacro(manifesto)
+}
+
+CriarManifestoComRegistro(registro) {
+    manifesto := CriarManifestoProbe()
+    manifesto["registro"] := registro
+    return manifesto
+}
+
+EntradaProbe(parametros) {
+    global probe_entrada_chamadas
+    probe_entrada_chamadas += 1
+    return "executado"
+}
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: catalogo`n" detalhe "`n", probe_marcador, "UTF-8")
+    ExitApp(1)
+}
