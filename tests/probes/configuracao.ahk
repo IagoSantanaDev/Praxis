@@ -17,6 +17,7 @@ try {
         throw Error("Configuracao da Baixa diverge dos valores aprovados")
     if (Configuracao.TextoBaixaResumoMacro != "Baixa concluída para {quantidade} protocolo(s)."
         || Configuracao.TextoBaixaF10NaoAcionado != "Nenhuma conta nova para marcar; F10 não acionado."
+        || Configuracao.TextoBaixaDevolvidaConta != "Conta devolvida"
         || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
         throw Error("Textos da Baixa divergem dos valores aprovados")
     if (Configuracao.CaminhoImagemBaixaConsultaSource != A_ScriptDir "\assets\baixa_documentos\baixa_consulta.png"
