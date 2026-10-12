@@ -1,0 +1,144 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+ValidarManifestoMacro(manifesto) {
+    if !(manifesto is Map)
+        throw ValueError("Manifesto de macro deve ser um Map", "ValidarManifestoMacro", manifesto)
+
+    for campo in ["id", "nome", "categoria", "descricao", "parametros", "entrada"] {
+        if !manifesto.Has(campo)
+            throw ValueError("Manifesto sem campo " campo, "ValidarManifestoMacro", manifesto)
+    }
+
+    id := manifesto["id"]
+    if !IdMacroValido(id)
+        throw ValueError("Id de macro deve conter somente ASCII, letras, numeros, _ ou -", "ValidarManifestoMacro", id)
+    for campo in ["nome", "categoria", "descricao"] {
+        if (Type(manifesto[campo]) != "String")
+            throw ValueError("Campo " campo " do manifesto deve ser texto", "ValidarManifestoMacro", id)
+    }
+    if manifesto.Has("registro") {
+        registro := manifesto["registro"]
+        if !(registro is Map)
+            throw ValueError("Campo registro do manifesto deve ser um Map", "ValidarManifestoMacro", id)
+        if registro.Has("cabeçalho") {
+            cabecalho := registro["cabeçalho"]
+            if (Type(cabecalho) != "String" || Trim(cabecalho) = ""
+                || InStr(cabecalho, "`n") || InStr(cabecalho, "`r"))
+                throw ValueError("Cabeçalho de registro deve ser texto nao vazio em uma linha", "ValidarManifestoMacro", id)
+        }
+    }
+    if !(manifesto["parametros"] is Array)
+        throw ValueError("Manifesto deve conter lista de parametros", "ValidarManifestoMacro", id)
+    if !HasMethod(manifesto["entrada"])
+        throw ValueError("Entrada do macro deve ser chamavel", "ValidarManifestoMacro", id)
+
+    idsParametros := Map()
+    for indice, parametro in manifesto["parametros"] {
+        ValidarDefinicaoParametro(parametro, id, indice)
+        idParametro := parametro["id"]
+        if idsParametros.Has(idParametro)
+            throw ValueError("Id de parametro duplicado no manifesto", "ValidarManifestoMacro", idParametro)
+        idsParametros[idParametro] := true
+    }
+}
+
+ValidarDefinicaoParametro(parametro, macroId, indice) {
+    if !(parametro is Map)
+        throw ValueError("Parametro na posicao " indice " do macro " macroId " deve ser um Map", "ValidarDefinicaoParametro", indice)
+
+    for campo in ["id", "tipo", "rotulo", "obrigatorio"] {
+        if !parametro.Has(campo)
+            throw ValueError("Parametro na posicao " indice " sem campo " campo, "ValidarDefinicaoParametro", macroId)
+    }
+    if (Type(parametro["id"]) != "String") || (parametro["id"] = "")
+        throw ValueError("Id de parametro deve ser texto nao vazio", "ValidarDefinicaoParametro", macroId)
+    if (Type(parametro["rotulo"]) != "String")
+        throw ValueError("Rotulo de parametro deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
+    if !IsInteger(parametro["obrigatorio"]) || (parametro["obrigatorio"] != 0 && parametro["obrigatorio"] != 1)
+        throw ValueError("Campo obrigatorio deve ser true ou false", "ValidarDefinicaoParametro", parametro["id"])
+
+    tipo := parametro["tipo"]
+    if (Type(tipo) != "String")
+        throw ValueError("Tipo de parametro deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
+    if (tipo != Configuracao.TipoParametroNumeros
+        && tipo != Configuracao.TipoParametroData
+        && tipo != Configuracao.TipoParametroSelect
+        && tipo != Configuracao.TipoParametroCheckbox)
+        throw ValueError("Tipo de parametro nao suportado", "ValidarDefinicaoParametro", tipo)
+    if (tipo = Configuracao.TipoParametroCheckbox && parametro["obrigatorio"])
+        throw ValueError("Checkbox nao pode ser obrigatorio", "ValidarDefinicaoParametro", parametro["id"])
+
+    if parametro.Has("dica") && (Type(parametro["dica"]) != "String")
+        throw ValueError("Dica de parametro deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
+    if parametro.Has("opcoes") && !(parametro["opcoes"] is Array)
+        throw ValueError("Opcoes de parametro devem ser um Array", "ValidarDefinicaoParametro", parametro["id"])
+    if (tipo = Configuracao.TipoParametroSelect) {
+        if !parametro.Has("opcoes")
+            throw ValueError("Parametro select sem lista de opcoes", "ValidarDefinicaoParametro", parametro["id"])
+        for opcao in parametro["opcoes"] {
+            if (Type(opcao) != "String")
+                throw ValueError("Opcao de select deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
+        }
+    }
+
+    if parametro.Has("padrao") {
+        padrao := parametro["padrao"]
+        if (tipo = Configuracao.TipoParametroCheckbox) {
+            if (Type(padrao) != "Integer" || (padrao != 0 && padrao != 1))
+                throw ValueError("Padrao de checkbox deve ser inteiro 0 ou 1", "ValidarDefinicaoParametro", parametro["id"])
+        } else {
+            if (Type(padrao) != "String")
+                throw ValueError("Padrao de parametro deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
+            if (tipo = Configuracao.TipoParametroNumeros || tipo = Configuracao.TipoParametroData)
+                ValidarValorParametro(parametro, padrao)
+        }
+    }
+}
+
+ValidarParametrosMacro(manifesto, parametros) {
+    ValidarManifestoMacro(manifesto)
+    if !(parametros is Map)
+        throw ValueError("Parametros recebidos devem ser um Map", "ValidarParametrosMacro", manifesto["id"])
+
+    definicoes := Map()
+    for definicao in manifesto["parametros"]
+        definicoes[definicao["id"]] := definicao
+
+    for id, valor in parametros {
+        if (Type(id) != "String") || !definicoes.Has(id)
+            throw ValueError("Parametro nao declarado no manifesto", "ValidarParametrosMacro", id)
+        if (Type(valor) != "String")
+            throw ValueError("Valor de parametro deve ser texto", "ValidarParametrosMacro", id)
+        ValidarValorParametro(definicoes[id], valor)
+    }
+
+    for id, definicao in definicoes {
+        if definicao["obrigatorio"] && (!parametros.Has(id) || Trim(parametros[id]) = "")
+            throw ValueError("Parametro obrigatorio ausente ou vazio", "ValidarParametrosMacro", id)
+    }
+    return true
+}
+
+ValidarValorParametro(definicao, valor) {
+    id := definicao["id"]
+    tipo := definicao["tipo"]
+    if (valor = "" && tipo != Configuracao.TipoParametroCheckbox)
+        return
+
+    switch tipo {
+        case Configuracao.TipoParametroNumeros:
+            if !RegExMatch(valor, "^\s*\d+(\s*,\s*\d+)*\s*$")
+                throw ValueError("Lista deve conter apenas numeros separados por virgula (ex.: 12345, 67890)", "ValidarValorParametro", id)
+        case Configuracao.TipoParametroData:
+            if !RegExMatch(valor, "^\d{4}-\d{2}-\d{2}$") || !IsTime(StrReplace(valor, "-", ""))
+                throw ValueError("Data deve usar formato YYYY-MM-DD e ser valida", "ValidarValorParametro", id)
+        case Configuracao.TipoParametroSelect:
+            for opcao in definicao["opcoes"] {
+                if (valor = opcao)
+                    return
+            }
+            throw ValueError("Opcao nao declarada para select", "ValidarValorParametro", id)
+        case Configuracao.TipoParametroCheckbox:
+            if (valor != "true" && valor != "false")
+                throw ValueError("Checkbox deve ser textual true ou false", "ValidarValorParametro", id)
+    }
+}
