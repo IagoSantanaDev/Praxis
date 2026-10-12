@@ -1,0 +1,238 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+registro_execucao := Map(
+    "caminho", "",
+    "notificador", "",
+    "iniciado", false,
+    "indisponivel", false
+)
+
+DefinirNotificadorRegistro(funcao) {
+    global registro_execucao
+    registro_execucao["notificador"] := funcao
+}
+
+IniciarRegistro() {
+    IniciarRegistroNaPasta(Configuracao.PastaLogs)
+}
+
+IniciarRegistroNaPasta(raiz) {
+    global registro_execucao, praxis_versao
+
+    if (Type(raiz) != "String" || raiz = "")
+        throw ValueError("Pasta de destino do registro deve ser texto nao vazio",
+            "IniciarRegistroNaPasta", raiz)
+
+    registro_execucao["caminho"] := ""
+    registro_execucao["iniciado"] := false
+    registro_execucao["indisponivel"] := false
+    id := MacroAtual()
+    if !IdMacroValido(id)
+        throw ValueError("Id de macro invalido para nome de arquivo", "IniciarRegistro", id)
+
+    versao := IsSet(praxis_versao) ? praxis_versao : ""
+    caminho := raiz "\" id ".txt"
+    registro_execucao["caminho"] := caminho
+    registro_execucao["iniciado"] := true
+
+    try {
+        DirCreate(raiz)
+        arquivo := FileOpen(caminho, "w", Configuracao.CodificacaoUtf8)
+        try {
+            arquivo.WriteLine(versao)
+            arquivo.WriteLine(id " — " FormatTime(, "dd/MM/yyyy HH:mm:ss"))
+        } finally {
+            arquivo.Close()
+        }
+    } catch OSError as erro {
+        IndisponibilizarRegistro(caminho, erro)
+        return
+    }
+}
+
+Registrar(nivel, texto) {
+    global registro_execucao
+
+    if (nivel != Configuracao.NivelRegistroDetalhe
+        && nivel != Configuracao.NivelRegistroEtapa
+        && nivel != Configuracao.NivelRegistroAviso
+        && nivel != Configuracao.NivelRegistroErro)
+        throw ValueError("Nivel de registro invalido", "Registrar", nivel)
+    if !registro_execucao["iniciado"]
+        throw ValueError("Registro nao foi iniciado", "Registrar", nivel)
+
+    if !registro_execucao["indisponivel"]
+        EscreverLinhaRegistro(PrefixarHorarioLog(texto))
+
+    if (nivel = Configuracao.NivelRegistroAviso || nivel = Configuracao.NivelRegistroErro) {
+        notificador := registro_execucao["notificador"]
+        if IsObject(notificador)
+            notificador(nivel, texto)
+    }
+}
+
+; Contrato do item de log: rotulo e mensagem sao texto e obrigatorios; nivel e
+; opcional, porque FormatarFalhaIntegridade formata uma linha de log com duas
+; chaves. Quem exige nivel — a finalizacao do macro — confere a parte que so ele
+; conhece, que sao os tres niveis aceitos.
+ValidarItemRegistro(item, contexto) {
+    if !(item is Map)
+        throw ValueError("Item de registro invalido", contexto, item)
+    if !item.Has("rotulo") || !item.Has("mensagem")
+        throw ValueError("Item sem rotulo ou mensagem", contexto, item)
+    if (Type(item["rotulo"]) != "String" || Type(item["mensagem"]) != "String")
+        throw ValueError("Rotulo ou mensagem de item nao e texto", contexto, item)
+    if item.Has("nivel") && Type(item["nivel"]) != "String"
+        throw ValueError("Nivel de item nao e texto", contexto, item)
+}
+
+FormatarItemRegistro(item) {
+    ValidarItemRegistro(item, "FormatarItemRegistro")
+    return item["rotulo"] " | " item["mensagem"]
+}
+
+FormatarFalhaIntegridade(falha) {
+    mensagem := falha["motivo"]
+    if falha.Has("esperado")
+        mensagem .= " (esperado " falha["esperado"] ", obtido " falha["obtido"] ")"
+
+    return FormatarItemRegistro(Map(
+        "rotulo", falha["caminho"],
+        "mensagem", mensagem
+    ))
+}
+
+; Le o cabecalho do bloco de itens no manifesto. Devolve texto vazio quando o
+; manifesto nao traz um: quem chama decide o proprio padrao, porque o log em
+; arquivo cai em <id> | <rotulo da categoria> e a tela repete esse mesmo padrao.
+CabecalhoRegistroMacro(manifesto) {
+    if !(manifesto is Map)
+        return ""
+
+    if !manifesto.Has("registro")
+        return ""
+    registro := manifesto["registro"]
+    if !(registro is Map) || !registro.Has("cabeçalho")
+        return ""
+
+    return registro["cabeçalho"]
+}
+
+LinhaResumoMacro(categoria, resumo) {
+    return RotuloCategoriaFinalizacao(categoria) (resumo = "" ? "" : " — " resumo)
+}
+
+GravarResultadoMacro(categoria, resumo, itens, manifesto) {
+    Registrar(Configuracao.NivelRegistroDetalhe, LinhaResumoMacro(categoria, resumo))
+    if !itens.Length
+        return
+
+    cabecalho := CabecalhoRegistroMacro(manifesto)
+    if cabecalho = ""
+        cabecalho := manifesto["id"] " | " RotuloCategoriaFinalizacao(categoria)
+    Registrar(Configuracao.NivelRegistroDetalhe, cabecalho)
+    for nivel in [
+        Configuracao.NivelItemExigeAcao,
+        Configuracao.NivelItemAviso,
+        Configuracao.NivelItemInformativo
+    ] {
+        for item in itens {
+            if (item["nivel"] = nivel)
+                Registrar(Configuracao.NivelRegistroDetalhe, FormatarItemRegistro(item))
+        }
+    }
+}
+
+RotuloCategoriaFinalizacao(categoria) {
+    switch categoria {
+        case Configuracao.CategoriaOk: return "Concluído"
+        case Configuracao.CategoriaOkComAvisos: return "Concluído com avisos"
+        case Configuracao.CategoriaErro: return "Erro"
+        case Configuracao.CategoriaParado: return "Parado"
+    }
+    throw ValueError("Categoria fora do contrato", "RotuloCategoriaFinalizacao", categoria)
+}
+
+PrefixarHorarioLog(texto) {
+    return "[" FormatTime(, "HH:mm:ss") "] " texto
+}
+
+; Escrita do log do macro: a linha ja vem formatada por Registrar e o
+; destino vem do proprio estado do log. A falha avisa uma vez e desativa a
+; gravacao, como 1.5 decide.
+EscreverLinhaRegistro(texto) {
+    global registro_execucao
+
+    caminho := registro_execucao["caminho"]
+    try AnexarLinhaRegistro(caminho, texto)
+    catch Any as erro {
+        IndisponibilizarRegistro(caminho, erro)
+    }
+}
+
+; API de escrita por caminho: funciona antes de IniciarRegistro e devolve
+; sucesso/falha sem lancar, porque quem chama decide o fallback de interface.
+; Nao avisa nem desativa: quem chama pode ter outro destino para a falha.
+EscreverLinhaLog(caminho, texto) {
+    if caminho = ""
+        return false
+
+    try AnexarLinhaRegistro(caminho, PrefixarHorarioLog(texto))
+    catch Any {
+        return false
+    }
+    return true
+}
+
+; Ultima tentativa da linha de rotulo quando o log em arquivo ja foi marcado
+; indisponivel. Devolve verdadeiro quando gravou. Nao avisa e nao reativa a
+; gravacao: quem chama decide o que fazer com a falha.
+GravarLinhaResumoMacro(categoria, resumo) {
+    global registro_execucao
+
+    caminho := registro_execucao["caminho"]
+    if caminho = ""
+        return false
+
+    return EscreverLinhaLog(caminho, LinhaResumoMacro(categoria, resumo))
+}
+
+GravarLogIntegridade(caminhoLog, falhas) {
+    if !EscreverLinhaLog(caminhoLog, "Integridade do runtime: falha")
+        return false
+    for falha in falhas
+        if !EscreverLinhaLog(caminhoLog, FormatarFalhaIntegridade(falha))
+            return false
+    return true
+}
+
+; Anexa a linha como recebida, criando a pasta do arquivo. O prefixo de
+; horario e responsabilidade de quem formata: o log por macro ja o traz em
+; Registrar, e o log de integridade tem cabecalho proprio.
+AnexarLinhaRegistro(caminho, linha) {
+    ; SplitPath devolve nome no segundo parametro e diretorio no terceiro: com
+    ; &pasta no segundo, DirCreate criava uma pasta com o nome do arquivo e a
+    ; gravacao seguinte falhava.
+    SplitPath(caminho, , &pasta)
+    DirCreate(pasta)
+    arquivo := FileOpen(caminho, "a", Configuracao.CodificacaoUtf8)
+    try arquivo.WriteLine(linha)
+    finally arquivo.Close()
+}
+
+IndisponibilizarRegistro(caminho, erro) {
+    global registro_execucao
+
+    if registro_execucao["indisponivel"]
+        return
+
+    registro_execucao["indisponivel"] := true
+    ; O caminho e preservado: Registrar ja nao escreve enquanto indisponivel
+    ; estiver verdadeiro, e a ultima tentativa da linha de rotulo depende dele.
+    ; A unica coisa que o caminho vazio impedia era essa tentativa.
+    mensagem := "Nao foi possivel gravar o log em " caminho ": " erro.Message
+    AdicionarItem(Configuracao.NivelItemAviso, "Log em arquivo indisponivel", mensagem)
+
+    notificador := registro_execucao["notificador"]
+    if IsObject(notificador)
+        notificador(Configuracao.NivelRegistroAviso, mensagem)
+}
