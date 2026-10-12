@@ -15,7 +15,6 @@
       "accent-green": { "role": "primary", "displayName": "Verde operacional", "canonical": "#1F6F5C", "tonalRamp": [] },
       "accent-green-dark": { "role": "primary", "displayName": "Verde profundo", "canonical": "#154F41", "tonalRamp": [] },
       "accent-green-wash": { "role": "primary", "displayName": "Verde claro", "canonical": "#E4EFEC", "tonalRamp": [] },
-      "field-surface": { "role": "neutral", "displayName": "Superfície de campo", "canonical": "#F7F6F1", "tonalRamp": [] },
       "field-rule": { "role": "neutral", "displayName": "Linha do campo", "canonical": "#666A66", "tonalRamp": [] },
       "amber": { "role": "tertiary", "displayName": "Âmbar de execução", "canonical": "#B8792B", "tonalRamp": [] },
       "error-red": { "role": "tertiary", "displayName": "Vermelho de erro", "canonical": "#A63A2E", "tonalRamp": [] },
@@ -50,7 +49,7 @@
       "refersTo": "field-default",
       "description": "Entrada de formulário legível em repouso e com foco evidente.",
       "html": "<label class=\"praxis-field\"><span>Protocolos</span><input placeholder=\"1234567, 1234568\"></label>",
-      "css": ".praxis-field { display: flex; flex-direction: column; gap: 4px; color: #1B1F23; font: 600 12px/1.4 'Segoe UI', 'Noto Sans', system-ui, sans-serif; } .praxis-field input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 8px; border: 0; border-bottom: 2px solid #666A66; border-radius: 0; background: #F7F6F1; color: #1B1F23; font: 13px/1.4 'Cascadia Mono', Consolas, monospace; } .praxis-field input::placeholder { color: #6D716F; } .praxis-field input:focus-visible { outline: 2px solid #1F6F5C; outline-offset: 1px; border-bottom-color: #1F6F5C; background: #E4EFEC; }"
+      "css": ".praxis-field { display: flex; flex-direction: column; gap: 4px; color: #1B1F23; font: 600 12px/1.4 'Segoe UI', 'Noto Sans', system-ui, sans-serif; } .praxis-field input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 8px; border: 0; border-bottom: 2px solid #666A66; border-radius: 0; background: transparent; color: #1B1F23; font: 13px/1.4 'Cascadia Mono', Consolas, monospace; } .praxis-field input::placeholder { color: #6D716F; } .praxis-field input:focus-visible { outline: 2px solid #1F6F5C; outline-offset: 1px; border-bottom-color: #1F6F5C; background: #E4EFEC; }"
     },
     {
       "name": "Título do macro",

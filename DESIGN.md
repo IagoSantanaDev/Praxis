@@ -15,7 +15,6 @@ colors:
   accent-green: "#1F6F5C"
   accent-green-dark: "#154F41"
   accent-green-wash: "#E4EFEC"
-  field-surface: "#F7F6F1"
   field-rule: "#666A66"
   amber: "#B8792B"
   error-red: "#A63A2E"
@@ -65,7 +64,6 @@ components:
     padding: "0 12px"
     height: "30px"
   field-default:
-    backgroundColor: "{colors.field-surface}"
     textColor: "{colors.text}"
     rounded: "0px"
     padding: "0 8px"
@@ -103,7 +101,7 @@ Sinal verde em console neutro: verde marca ação e seleção; carvão sustenta 
 - **Pontos da superfície** (`#DDDACE`): textura discreta do painel.
 - **Divisor claro** (`#DEDCD3`): separadores sobre a área de trabalho.
 - **Texto principal** (`#1B1F23`) e **texto secundário** (`#6D716F`): conteúdo e descrições.
-- **Superfície de campo** (`#F7F6F1`) e **linha do campo** (`#666A66`): campos preenchidos e sublinhado visível.
+- **Linha do campo** (`#666A66`): sublinhado visível em campos transparentes.
 
 ### Semantic
 - **Âmbar** (`#B8792B`): execução em andamento.
@@ -141,7 +139,7 @@ Sistema plano. Sem sombras; hierarquia vem de superfícies carvão/claras, divis
 - **Ghost:** texto secundário, fundo claro no hover.
 
 ### Inputs / Fields
-- **Style:** superfície `#F7F6F1`, texto `#1B1F23`, altura 32px, padding horizontal 8px, sublinhado `2px solid #666A66`.
+- **Style:** fundo transparente, texto `#1B1F23`, altura 32px, padding horizontal 8px, sublinhado `2px solid #666A66`.
 - **Focus:** sublinhado verde e fundo verde claro.
 - **Placeholder:** texto secundário `#6D716F`.
 - **Disabled:** opacidade reduzida e cursor padrão durante execução.
@@ -151,7 +149,7 @@ Sistema plano. Sem sombras; hierarquia vem de superfícies carvão/claras, divis
 - **Interaction:** seleção por clique; não há navegação por teclado entre macros.
 
 ### Macro Header
-- Nome usa 15px/600; descrição usa 12px secundário. Área superior após a barra de ações tem 16px de padding, mais 4px da folha.
+- Nome usa 15px/600; descrição usa 12px secundário e ocupa toda a largura do separador. Área superior após a barra de ações tem 8px de padding, mais 4px da folha.
 
 ### App Header
 - Ícone de 32px sem moldura; nome e subtítulo alinhados ao centro verticalmente.

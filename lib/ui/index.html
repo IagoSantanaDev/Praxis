@@ -38,7 +38,6 @@
   --log-warn:   #D9A857;
   --log-err:    #D97A6C;
 
-  --field-bg:       #F7F6F1;
   --field-line:     #666A66;
   --scroll-thumb:   #C9C6BB;
   --scroll-thumb-hover: #A8A69C;
@@ -158,7 +157,7 @@ button, input, select { font: inherit; color: inherit; }
 #content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 
 #form-area {
-  flex: 0 1 auto; overflow-y: auto; padding: 16px 26px 26px;
+  flex: 0 1 auto; overflow-y: auto; padding: 8px 26px 26px;
   background-color: var(--paper);
   background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
   background-size: 18px 18px;
@@ -178,7 +177,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .form-hdr { padding-bottom: var(--sp-3); margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .form-title { font-size: var(--fs-lg); font-weight: 600; color: var(--txt); }
-.form-desc  { font-size: var(--fs-sm); color: var(--txt-muted); margin-top: 3px; max-width: 60ch; }
+.form-desc  { font-size: var(--fs-sm); color: var(--txt-muted); margin-top: 3px; }
 
 .form-grid { display: flex; flex-direction: column; gap: var(--sp-4); max-width: 420px; }
 
@@ -193,7 +192,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .form-input, .form-select {
   height: 32px; padding: 0 8px; border: none; border-bottom: 2px solid var(--field-line);
-  background: var(--field-bg); font-size: var(--fs-base); color: var(--txt); width: 100%; outline: none;
+  background: transparent; font-size: var(--fs-base); color: var(--txt); width: 100%; outline: none;
 }
 .form-input::placeholder { color: var(--txt-muted); }
 .form-input:focus, .form-select:focus { border-bottom-color: var(--accent); background: var(--accent-bg); }
