@@ -126,8 +126,17 @@ ValidarValorParametro(definicao, valor) {
 
     switch tipo {
         case Configuracao.TipoParametroNumeros:
-            if !RegExMatch(valor, "^\s*\d+(\s*,\s*\d+)*\s*$")
-                throw ValueError("Lista deve conter apenas numeros separados por virgula (ex.: 12345, 67890)", "ValidarValorParametro", id)
+            encontrouNumero := false
+            for segmento in StrSplit(valor, ",") {
+                numero := Trim(segmento)
+                if (numero = "")
+                    continue
+                if !RegExMatch(numero, "^\d+$")
+                    throw ValueError("Lista deve conter apenas numeros separados por virgula (ex.: 12345, 67890)", "ValidarValorParametro", id)
+                encontrouNumero := true
+            }
+            if !encontrouNumero
+                throw ValueError("Lista deve conter ao menos um numero", "ValidarValorParametro", id)
         case Configuracao.TipoParametroData:
             if !RegExMatch(valor, "^\d{4}-\d{2}-\d{2}$") || !IsTime(StrReplace(valor, "-", ""))
                 throw ValueError("Data deve usar formato YYYY-MM-DD e ser valida", "ValidarValorParametro", id)

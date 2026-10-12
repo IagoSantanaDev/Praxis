@@ -47,6 +47,8 @@ try {
     protocolosComVazios := ValidarListaProtocolosBaixa(" , 3339222, ,   ")
     if (protocolosComVazios.Length != 1 || protocolosComVazios[1] != "3339222")
         throw Error("Lista nao ignorou itens vazios ou so com espacos")
+    if !ValidarParametrosMacro(manifesto, Map("protocolos", "3339222, "))
+        throw Error("Validador do catalogo recusou virgula final vazia")
 
     EsperarValueError(() => ValidarListaProtocolosBaixa("123456"), "protocolo curto")
     EsperarValueError(() => ValidarListaProtocolosBaixa("1234567, 1234567"), "protocolo duplicado")

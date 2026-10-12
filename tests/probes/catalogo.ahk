@@ -72,6 +72,11 @@ try {
         if !ValidarParametrosMacro(manifesto, Map("numeros", forma, "opcao", "primeiro"))
             throw Error("Lista de numeros recusou forma valida: " forma)
     }
+    for forma in ["12345,", ",12345", "12345,,67890", "12345, , 67890"] {
+        if !ValidarParametrosMacro(manifesto, Map("numeros", forma, "opcao", "primeiro"))
+            throw Error("Lista de numeros recusou segmento vazio: " forma)
+    }
+    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", ", , ", "opcao", "primeiro")), "lista sem numeros validos")
 
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("opcao", "primeiro")), "campo obrigatorio ausente")
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "   ", "opcao", "primeiro")), "campo obrigatorio vazio")
@@ -83,9 +88,6 @@ try {
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345", "opcao", "primeiro", "data", "2023-02-29")), "data de calendario invalida")
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "abc", "opcao", "primeiro")), "lista com letras")
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345;67890", "opcao", "primeiro")), "lista com ponto e virgula")
-    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345,", "opcao", "primeiro")), "lista com virgula solta")
-    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", ",12345", "opcao", "primeiro")), "lista comecando em virgula")
-    EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12345,,67890", "opcao", "primeiro")), "lista com virgula dupla")
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "-125", "opcao", "primeiro")), "numero com sinal")
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "1.5", "opcao", "primeiro")), "numero com ponto decimal")
     EsperarValueError(() => ValidarParametrosMacro(manifesto, Map("numeros", "12 345", "opcao", "primeiro")), "numero com espaco no meio")
