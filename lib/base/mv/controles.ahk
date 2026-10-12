@@ -1,0 +1,86 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+LerTexto(janela, classNN) {
+    try return ControlGetText(classNN, janela)
+    catch
+        return ""
+}
+
+EscreverTexto(janela, classNN, texto) {
+    try ControlSetText(texto, classNN, janela)
+    catch
+        return false
+    return Aguardar(() => StrCompare(LerTexto(janela, classNN), texto, "On") = 0
+        , Configuracao.BaixaTimeoutControle, Configuracao.BaixaPollControle)
+}
+
+ClicarBotao(janela, classNN) {
+    try ControlGetPos(&x, &y, &largura, &altura, classNN, janela)
+    catch
+        return false
+    if (largura <= 0 || altura <= 0)
+        return false
+    if !TrazerAFrente(janela, Configuracao.BaixaTimeoutControle)
+        return false
+
+    modoMouseAnterior := CoordMode("Mouse", "Client")
+    try {
+        Click(x + largura // 2, y + altura // 2)
+        Sleep(Configuracao.BaixaAssentamentoTecla)
+    } finally {
+        CoordMode("Mouse", modoMouseAnterior)
+    }
+    return true
+}
+
+CheckboxHabilitado(janela, classNN) {
+    try return ControlGetEnabled(classNN, janela)
+    catch
+        return ""
+}
+
+LerCheckbox(janela, classNN) {
+    try return ControlGetChecked(classNN, janela)
+    catch
+        return ""
+}
+
+MarcarCheckbox(janela, classNN, marcado) {
+    if (CheckboxHabilitado(janela, classNN) != 1)
+        return false
+    try ControlSetChecked(marcado, classNN, janela)
+    catch
+        return false
+    esperado := marcado ? 1 : 0
+    return Aguardar(() => LerCheckbox(janela, classNN) = esperado
+        , Configuracao.BaixaTimeoutControle, Configuracao.BaixaPollControle)
+}
+
+ClicarNaCelula(janela, x, y) {
+    if !TrazerAFrente(janela, Configuracao.BaixaTimeoutControle)
+        throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
+    modoMouseAnterior := CoordMode("Mouse", "Client")
+    try {
+        Click(x + MV_CELULA_OFFSET_X, y + MV_CELULA_OFFSET_Y)
+        Sleep(Configuracao.BaixaAssentamentoTecla)
+    } finally {
+        CoordMode("Mouse", modoMouseAnterior)
+    }
+}
+
+CopiarTextoSelecionado(timeoutMs) {
+    A_Clipboard := ""
+    Send("^c")
+    if !ClipWait(timeoutMs / 1000)
+        return ""
+    return Trim(A_Clipboard)
+}
+
+LerCampoPorClique(janela, x, y, valida) {
+    ClicarNaCelula(janela, x, y)
+    Send("{Home}{Shift down}{End}{Shift up}")
+    valor := CopiarTextoSelecionado(Configuracao.BaixaClipboardPrimeiraLeitura)
+    if valida(valor)
+        return valor
+    valor := CopiarTextoSelecionado(Configuracao.BaixaClipboardSegundaLeitura)
+    return valida(valor) ? valor : ""
+}
