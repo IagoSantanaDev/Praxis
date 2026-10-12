@@ -1,0 +1,371 @@
+// Driver do harness de UI. É injetado no `lib/ui/index.html` de produção
+// antes do `</body>` por `tests/ui_harness/rodar.py`, sem alterar o arquivo de
+// produção: o driver entra depois do `<script>` que declara `ahk`, `CONTRATO`,
+// `current`, `running` e as funções de tela, no mesmo escopo global.
+//
+// Ele substitui o `devSim`, que simulava a ponte pelo lado do `ahk.send`. Aqui a
+// simulação é pelo lado do `ahk.receive`: o driver alimenta a tela com as
+// mensagens que o AutoHotkey mandaria e afirma sobre o que a tela fez. Os macros
+// `exemplo_*` saem do `index.html` e passam a existir só aqui.
+//
+// O resultado é escrito em `<pre id="__harness__">` como JSON, que o runner lê
+// do `--dump-dom`: `--dump-dom` não tem `--evaluate`, então o caminho de volta
+// só existe por dentro do documento.
+
+(function () {
+  const resultado = { passos: [], falhas: 0 };
+
+  const ok = (nome, condicao, detalhe) => {
+    resultado.passos.push({ nome, ok: !!condicao, detalhe: detalhe || '' });
+    if (!condicao) resultado.falhas++;
+  };
+
+  const linhasLog = () => Array.from(document.querySelectorAll('#log > div')).map(d => d.textContent);
+  const novasLinhas = (desde) => linhasLog().slice(desde);
+  const contaLog = () => linhasLog().length;
+
+  // O `ahk.send` de produção só tem para onde ir dentro do WebView2; aqui quem
+  // fala com a tela é o próprio driver, então cada mensagem entra por
+  // `ahk.receive`.
+  const alimenta = (dados) => ahk.receive(dados);
+
+  const macro = (id, nome, parametros) => ({
+    id, nome, categoria: 'Exemplo', descricao: 'Macro de exemplo do harness', parametros
+  });
+
+  // Cada macro carrega exatamente um defeito de manifesto, menos o primeiro.
+  // A ordem segue a sequência das regras de `problemaNoManifesto`, que para na
+  // primeira que encontra.
+  const EXEMPLO_SEM_PARAMETROS = macro('exemplo_sem_parametros', 'Sem parâmetros', []);
+  const EXEMPLO_CAMPOS = macro('exemplo_campos', 'Campos', [
+    { id: 'numeros', rotulo: 'Números', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: false },
+    { id: 'setor', rotulo: 'Setor', tipo: CONTRATO.tipos_parametro.select, opcoes: ['A', 'B'], obrigatorio: false },
+    { id: 'data', rotulo: 'Data', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false }
+  ]);
+  const EXEMPLO_COM_CABECALHO = {
+    ...macro('exemplo_com_cabecalho', 'Com cabeçalho', []),
+    cabecalho: 'COLUNA A | COLUNA B'
+  };
+  const EXEMPLO_MANIFESTO_INVALIDO = macro('exemplo_manifesto_invalido', 'Manifesto inválido', [
+    { id: 'setor', rotulo: 'Setor', tipo: CONTRATO.tipos_parametro.select, obrigatorio: true }
+  ]);
+  const EXEMPLO_PARAMETRO_NULO = macro('exemplo_parametro_nulo', 'Parâmetro nulo', [
+    { id: 'protocolos', rotulo: 'Protocolos', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: true },
+    null
+  ]);
+  const EXEMPLO_TIPO_INVALIDO = macro('exemplo_tipo_invalido', 'Tipo inválido', [
+    { id: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: false }
+  ]);
+  const EXEMPLO_CHECKBOX_OBRIGATORIO = macro('exemplo_checkbox_obrigatorio', 'Checkbox obrigatório', [
+    { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, obrigatorio: true }
+  ]);
+
+  const CATALOGO = {
+    tipo: CONTRATO.mensagens.catalogo,
+    versao: '3.0.0',
+    macros: [
+      EXEMPLO_SEM_PARAMETROS,
+      EXEMPLO_CAMPOS,
+      EXEMPLO_COM_CABECALHO,
+      EXEMPLO_MANIFESTO_INVALIDO,
+      EXEMPLO_PARAMETRO_NULO,
+      EXEMPLO_TIPO_INVALIDO,
+      EXEMPLO_CHECKBOX_OBRIGATORIO
+    ]
+  };
+
+  // `exemplo_fim_invalido` e `exemplo_fim_sem_lista` são `fim`s defeituosos:
+  // não são macros, são as mensagens que chegam no lugar delas.
+    //
+    // `appendLog` prefixa `[HH:mm:ss]` em toda linha, então as afirmações
+    // procuram por substring, nunca por igualdade com o texto inteiro.
+    const FIM_ITEM_INVALIDO = {
+      tipo: CONTRATO.mensagens.fim,
+      categoria: CONTRATO.categorias_fim.ok,
+      resumo: { nao_e_texto: true },
+      itens: [
+        null,
+        { nivel: CONTRATO.niveis_item.aviso },
+        { rotulo: 'Somente rotulo', nivel: CONTRATO.niveis_item.aviso },
+        { mensagem: 'Somente mensagem', nivel: CONTRATO.niveis_item.aviso }
+      ]
+    };
+  const FIM_SEM_LISTA = {
+    tipo: CONTRATO.mensagens.fim,
+    categoria: CONTRATO.categorias_fim.ok,
+    resumo: 'Exemplo de fim sem lista',
+    itens: { nao_e_lista: true }
+  };
+
+  function verificarProblemasDoManifesto() {
+    ok('problemaNoManifesto: select sem opcoes é recusado',
+      problemaNoManifesto(EXEMPLO_MANIFESTO_INVALIDO) !== null,
+      problemaNoManifesto(EXEMPLO_MANIFESTO_INVALIDO));
+    ok('problemaNoManifesto: parametro nulo é recusado',
+      problemaNoManifesto(EXEMPLO_PARAMETRO_NULO) !== null,
+      problemaNoManifesto(EXEMPLO_PARAMETRO_NULO));
+    ok('problemaNoManifesto: tipo fora do contrato é recusado',
+      problemaNoManifesto(EXEMPLO_TIPO_INVALIDO) !== null,
+      problemaNoManifesto(EXEMPLO_TIPO_INVALIDO));
+    ok('problemaNoManifesto: checkbox obrigatorio é recusado',
+      problemaNoManifesto(EXEMPLO_CHECKBOX_OBRIGATORIO) !== null,
+      problemaNoManifesto(EXEMPLO_CHECKBOX_OBRIGATORIO));
+    ok('problemaNoManifesto: manifesto valido passa',
+      problemaNoManifesto(EXEMPLO_SEM_PARAMETROS) === null,
+      problemaNoManifesto(EXEMPLO_SEM_PARAMETROS));
+    ok('problemaNoManifesto: macro sem lista de parametros é recusado',
+      problemaNoManifesto({ id: 'exemplo', nome: 'Sem lista' }) !== null,
+      problemaNoManifesto({ id: 'exemplo', nome: 'Sem lista' }));
+  }
+
+  function verificarPodeExecutar() {
+    selectScript('exemplo_parametro_nulo');
+    ok('podeExecutar: manifesto invalido bloqueia', podeExecutar() === false);
+    ok('atualizarBotoes: botoes desabilitados com manifesto invalido',
+      document.getElementById('btn-run').disabled === true &&
+      document.getElementById('btn-clear').disabled === true);
+
+    selectScript('exemplo_sem_parametros');
+    ok('podeExecutar: manifesto valido libera', podeExecutar() === true);
+    ok('atualizarBotoes: botoes liberados com manifesto valido',
+      document.getElementById('btn-run').disabled === false &&
+      document.getElementById('btn-clear').disabled === false);
+  }
+
+  function verificarNavegacaoCamposComEnter() {
+    selectScript('exemplo_campos');
+    const campos = ['numeros', 'setor', 'data']
+      .map(id => document.getElementById(`p-${id}`));
+    const mensagensEnviadas = [];
+    const enviarOriginal = ahk.send;
+    ahk.send = mensagem => mensagensEnviadas.push(mensagem);
+
+    try {
+      campos[0].focus();
+      const primeiroEvento = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      campos[0].dispatchEvent(primeiroEvento);
+      ok('campos: Enter avança ao próximo campo sem enviar mensagem',
+        primeiroEvento.defaultPrevented && document.activeElement === campos[1] && mensagensEnviadas.length === 0);
+
+      campos[1].focus();
+      campos[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      ok('campos: Enter avança do select ao próximo campo', document.activeElement === campos[2]);
+
+      campos[2].focus();
+      const ultimoEvento = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      campos[2].dispatchEvent(ultimoEvento);
+      ok('campos: Enter no último campo não executa nem volta ao primeiro',
+        ultimoEvento.defaultPrevented && document.activeElement === campos[2] && mensagensEnviadas.length === 0);
+      ok('campos: todos os controles permanecem acessíveis por Tab', campos.every(campo => campo.tabIndex >= 0));
+    } finally {
+      ahk.send = enviarOriginal;
+    }
+  }
+
+  function verificarLimparSelecao() {
+    selectScript('exemplo_sem_parametros');
+    const estavaSelecionado = current !== null;
+
+    // O `devSim` nunca mandava um segundo catálogo, então esta guarda ficou sem
+    // prova. O segundo catálogo é o caminho que a tela percorre quando o
+    // AutoHotkey reenvia a lista depois de uma recarrega.
+    alimenta({ ...CATALOGO, macros: [] });
+
+    ok('limparSelecao: segundo catalogo zera a selecao', estavaSelecionado && current === null);
+    ok('mostrarEstadoVazio: catalogo vazio muda o texto',
+      document.querySelector('#empty-state .empty-msg').textContent === 'Nenhum macro disponível ainda.',
+      document.querySelector('#empty-state .empty-msg').textContent);
+    ok('mostrarEstadoVazio: form escondido no estado vazio',
+      document.getElementById('script-form').style.display === 'none');
+    ok('limparSelecao: barra inferior volta ao texto padrao',
+      document.getElementById('s-script').textContent === 'Nenhum macro selecionado',
+      document.getElementById('s-script').textContent);
+
+    alimenta(CATALOGO);
+  }
+
+  function verificarCatalogoForaDoContrato() {
+    const desde = contaLog();
+    alimenta({ tipo: CONTRATO.mensagens.catalogo, versao: '3.0.0', macros: 'nao_e_lista' });
+    const novas = novasLinhas(desde);
+    ok('onCatalogo: macros fora de lista vira erro no log',
+      novas.some(t => t.includes('Catálogo sem a lista de macros')),
+      novas.join(' | '));
+    ok('onCatalogo: macros fora de lista limpa a lista da barra',
+      macros.length === 0, `macros=${macros.length}`);
+  }
+
+  function verificarMensagemForaDoContrato() {
+    const desde = contaLog();
+    alimenta({ tipo: 'mensagem_que_nao_existe' });
+    ok('ahk.receive: tipo fora do contrato vira erro no log',
+      novasLinhas(desde).some(t => t.includes('Mensagem fora do contrato')),
+      novasLinhas(desde).join(' | '));
+
+    const desde2 = contaLog();
+    alimenta({ mensagem: 'sem tipo' });
+    ok('ahk.receive: mensagem sem tipo vira erro no log',
+      novasLinhas(desde2).some(t => t.includes('sem a chave "tipo"')),
+      novasLinhas(desde2).join(' | '));
+  }
+
+  function verificarOnRegistro() {
+    const desdeNivel = contaLog();
+    alimenta({ tipo: CONTRATO.mensagens.registro, nivel: 'banana', mensagem: 'registro com nivel invalido' });
+    ok('onRegistro: nivel fora do contrato vira erro no log',
+      novasLinhas(desdeNivel).some(t => t.includes('nível fora do contrato')),
+      novasLinhas(desdeNivel).join(' | '));
+
+    const desdeMensagem = contaLog();
+    alimenta({ tipo: CONTRATO.mensagens.registro, nivel: CONTRATO.niveis_registro.aviso });
+    ok('onRegistro: registro sem mensagem vira erro no log',
+      novasLinhas(desdeMensagem).some(t => t.includes('chave "mensagem"')),
+      novasLinhas(desdeMensagem).join(' | '));
+
+    const desdeBoa = contaLog();
+    alimenta({ tipo: CONTRATO.mensagens.registro, nivel: CONTRATO.niveis_registro.erro, mensagem: 'registro valido' });
+    ok('onRegistro: registro valido escreve a mensagem',
+          novasLinhas(desdeBoa).some(t => t.includes('registro valido')),
+      novasLinhas(desdeBoa).join(' | '));
+  }
+
+  function verificarFim() {
+    setRunning(true);
+    const desde = contaLog();
+    alimenta(FIM_ITEM_INVALIDO);
+    const novas = novasLinhas(desde);
+
+    ok('onFim: destrava a tela mesmo com fim defeituoso', running === false);
+    ok('problemasDoFim: resumo que nao e texto',
+      novas.some(t => t.includes('resumo não é texto')),
+      novas.join(' | '));
+    ok('problemaNoItemDoFim: item nulo é recusado',
+      novas.some(t => t.includes('posição 0 não é uma definição')),
+      novas.join(' | '));
+    ok('problemaNoItemDoFim: item sem rotulo nem mensagem é recusado',
+      novas.some(t => t.includes('posição 1 sem rótulo ou mensagem')),
+      novas.join(' | '));
+    ok('problemaNoItemDoFim: item sem mensagem é recusado',
+      novas.some(t => t.includes('posição 2 sem rótulo ou mensagem')),
+      novas.join(' | '));
+    ok('problemaNoItemDoFim: item sem rotulo é recusado',
+      novas.some(t => t.includes('posição 3 sem rótulo ou mensagem')),
+      novas.join(' | '));
+
+    const desdeLista = contaLog();
+    alimenta(FIM_SEM_LISTA);
+    ok('problemasDoFim: itens fora de lista',
+      novasLinhas(desdeLista).some(t => t.includes('itens não é uma lista')),
+      novasLinhas(desdeLista).join(' | '));
+
+    const desdeCategoria = contaLog();
+    alimenta({ tipo: CONTRATO.mensagens.fim, categoria: 'banana', resumo: 'fim com categoria invalida' });
+    ok('onFim: categoria fora do contrato vira erro no log',
+      novasLinhas(desdeCategoria).some(t => t.includes('Categoria fora do contrato')),
+      novasLinhas(desdeCategoria).join(' | '));
+  }
+
+  function verificarOrdemDeSeveridade() {
+    const desde = contaLog();
+    alimenta({
+      tipo: CONTRATO.mensagens.fim,
+      categoria: CONTRATO.categorias_fim.ok_com_avisos,
+      resumo: 'ordem de severidade',
+      itens: [
+        { rotulo: 'Informativo', mensagem: 'i', nivel: CONTRATO.niveis_item.informativo },
+        { rotulo: 'Exige acao', mensagem: 'a', nivel: CONTRATO.niveis_item.exige_acao },
+        { rotulo: 'Aviso', mensagem: 'v', nivel: CONTRATO.niveis_item.aviso }
+      ]
+    });
+    const novas = novasLinhas(desde);
+        const posExige = novas.findIndex(t => t.includes('Exige acao'));
+        const posAviso = novas.findIndex(t => t.includes('Aviso'));
+        const posInfo = novas.findIndex(t => t.includes('Informativo'));
+    ok('pesoSeveridade: itens saem em ordem de severidade',
+      posExige !== -1 && posAviso !== -1 && posInfo !== -1 &&
+      posExige < posAviso && posAviso < posInfo,
+      `exige=${posExige} aviso=${posAviso} info=${posInfo}`);
+  }
+
+  // O cabeçalho da lista de itens vem do catálogo; sem ele, a tela usa o mesmo
+  // padrão do arquivo de log. O texto fixo da Baixa deixou de existir.
+  function verificarCabecalhoDosItens() {
+    const itens = [{ rotulo: 'Item', mensagem: 'm', nivel: CONTRATO.niveis_item.informativo }];
+    const fim = () => alimenta({
+      tipo: CONTRATO.mensagens.fim,
+      categoria: CONTRATO.categorias_fim.ok,
+      resumo: 'cabecalho dos itens',
+      itens
+    });
+
+    // O cenário anterior deixa um catálogo fora do contrato na tela; sem um
+    // catálogo válido `selectScript` não acha o macro e `current` fica vazio.
+    alimenta(CATALOGO);
+    selectScript('exemplo_com_cabecalho');
+    const desdeProprio = contaLog();
+    fim();
+    const comProprio = novasLinhas(desdeProprio);
+    ok('cabecalhoDosItens: usa o cabeçalho do catálogo, uma vez, antes dos itens',
+      comProprio.filter(t => t.includes('COLUNA A | COLUNA B')).length === 1 &&
+      comProprio.findIndex(t => t.includes('COLUNA A | COLUNA B')) <
+        comProprio.findIndex(t => t.includes('Item | m')),
+      comProprio.join(' | '));
+
+    selectScript('exemplo_sem_parametros');
+    const desdePadrao = contaLog();
+    fim();
+    const comPadrao = novasLinhas(desdePadrao);
+    ok('cabecalhoDosItens: sem cabeçalho no catálogo usa id e rótulo da categoria',
+      comPadrao.some(t => t.includes('exemplo_sem_parametros | Concluído')) &&
+      !comPadrao.some(t => t.includes('COLUNA A')),
+      comPadrao.join(' | '));
+
+    alimenta({ ...CATALOGO, macros: [EXEMPLO_COM_CABECALHO] });
+    ok('cabecalhoDosItens: catálogo reenviado zera a seleção', current === null);
+    const desdeSemMacro = contaLog();
+    fim();
+    const semMacro = novasLinhas(desdeSemMacro);
+    ok('cabecalhoDosItens: sem macro selecionado não escreve cabeçalho, mas escreve os itens',
+      semMacro.some(t => t.includes('Item | m')) &&
+      !semMacro.some(t => t.includes('COLUNA A') || t.includes('| Concluído')),
+      semMacro.join(' | '));
+
+    ok('cabecalhoDosItens: o texto fixo da Baixa não aparece em nenhuma linha',
+      !linhasLog().some(t => t.includes('PROTOCOLO OU REMESSA')));
+  }
+
+  function publicar() {
+    const pre = document.createElement('pre');
+    pre.id = '__harness__';
+    pre.textContent = JSON.stringify(resultado);
+    document.body.appendChild(pre);
+  }
+
+  // O `setTimeout` existe porque `selectScript` só acha o macro depois que a
+  // sidebar foi desenhada; sem o primeiro quadro, a lista ainda está vazia.
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      try {
+        verificarProblemasDoManifesto();
+        alimenta(CATALOGO);
+        verificarNavegacaoCamposComEnter();
+        verificarPodeExecutar();
+        verificarLimparSelecao();
+        verificarCatalogoForaDoContrato();
+        verificarMensagemForaDoContrato();
+        verificarOnRegistro();
+        verificarFim();
+        verificarOrdemDeSeveridade();
+        verificarCabecalhoDosItens();
+      } catch (erro) {
+        resultado.passos.push({
+          nome: 'harness: excecao',
+          ok: false,
+          detalhe: String(erro && erro.message ? erro.message : erro)
+        });
+        resultado.falhas++;
+      }
+      publicar();
+    }, 300);
+  });
+})();
