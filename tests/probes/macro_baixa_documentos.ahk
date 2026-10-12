@@ -44,11 +44,13 @@ try {
     protocolos := ValidarListaProtocolosBaixa(" 0012345 , 1234567 ")
     if (protocolos.Length != 2 || protocolos[1] != "0012345" || protocolos[2] != "1234567")
         throw Error("Lista valida perdeu ordem, Trim ou zeros a esquerda")
+    protocolosComVazios := ValidarListaProtocolosBaixa(" , 3339222, ,   ")
+    if (protocolosComVazios.Length != 1 || protocolosComVazios[1] != "3339222")
+        throw Error("Lista nao ignorou itens vazios ou so com espacos")
 
     EsperarValueError(() => ValidarListaProtocolosBaixa("123456"), "protocolo curto")
     EsperarValueError(() => ValidarListaProtocolosBaixa("1234567, 1234567"), "protocolo duplicado")
-    EsperarValueError(() => ValidarListaProtocolosBaixa("1234567,,2345678"), "protocolo vazio no meio")
-    EsperarValueError(() => ValidarListaProtocolosBaixa("1234567,"), "protocolo vazio no fim")
+    EsperarValueError(() => ValidarListaProtocolosBaixa(", , `t`t"), "lista sem protocolo apos ignorar vazios")
     EsperarValueError(() => ValidarListaProtocolosBaixa("1234A67"), "protocolo nao numerico")
     EsperarValueError(() => ExecutarMacroBaixaDocumentos(Map("protocolos", "123456")), "macro rejeita lista antes do fluxo")
 

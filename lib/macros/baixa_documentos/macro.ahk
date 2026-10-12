@@ -7,6 +7,8 @@ ValidarListaProtocolosBaixa(texto) {
     vistos := Map()
     for bruto in StrSplit(texto, ",") {
         protocolo := Trim(bruto)
+        if (protocolo = "")
+            continue
         if !ProtocoloBaixaValido(protocolo)
             throw ValueError("Protocolo deve conter somente digitos e no minimo " Configuracao.BaixaDigitosProtocoloMin " caracteres", "ValidarListaProtocolosBaixa", protocolo)
         if vistos.Has(protocolo)
@@ -14,6 +16,8 @@ ValidarListaProtocolosBaixa(texto) {
         vistos[protocolo] := true
         protocolos.Push(protocolo)
     }
+    if (protocolos.Length = 0)
+        throw ValueError("Informe ao menos um protocolo", "ValidarListaProtocolosBaixa", texto)
     return protocolos
 }
 
