@@ -214,6 +214,7 @@ FinalizarBaixa(janela, protocolo, coleta, coletarContas) {
     marcadas := coleta["marcadas"]
     if (coleta["linhas"].Length = 0 && coleta["devolvidas"] = 0 && coleta["jaRecebidas"] = 0) {
         AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", Configuracao.TextoBaixaSemRegistros)
+        AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | —", Configuracao.TextoBaixaF10NaoAcionado)
         return
     }
 
