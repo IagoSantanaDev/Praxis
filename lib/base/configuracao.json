@@ -11,6 +11,16 @@
     "webview_loader": {
       "distribuicao": "WebView2Loader\\WebView2Loader-x64.dll",
       "source": "vendor\\WebView2Loader\\WebView2Loader-x64.dll"
+    },
+    "imagens_baixa": {
+      "consulta": {
+        "distribuicao": "ImageSearch\\baixa_consulta.png",
+        "source": "assets\\baixa_documentos\\baixa_consulta.png"
+      },
+      "salvou": {
+        "distribuicao": "ImageSearch\\baixa_salvou.png",
+        "source": "assets\\baixa_documentos\\baixa_salvou.png"
+      }
     }
   },
   "tempos_ms": {

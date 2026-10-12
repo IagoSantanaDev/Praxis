@@ -10,6 +10,10 @@ class Configuracao {
     static CaminhoLoaderDistribuicao => Configuracao.PastaAplicacao "\" "WebView2Loader\WebView2Loader-x64.dll"
     static CaminhoLoaderSource => Configuracao.PastaAplicacao "\" "vendor\WebView2Loader\WebView2Loader-x64.dll"
     static CaminhoLogIntegridade => Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade
+    static CaminhoImagemBaixaConsultaSource => Configuracao.PastaAplicacao "\" "assets\baixa_documentos\baixa_consulta.png"
+    static CaminhoImagemBaixaConsultaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\baixa_consulta.png"
+    static CaminhoImagemBaixaSalvouSource => Configuracao.PastaAplicacao "\" "assets\baixa_documentos\baixa_salvou.png"
+    static CaminhoImagemBaixaSalvouDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\baixa_salvou.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000

@@ -18,6 +18,11 @@ try {
     if (Configuracao.TextoBaixaResumoMacro != "Baixa concluída para {quantidade} protocolo(s)."
         || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
         throw Error("Textos da Baixa divergem dos valores aprovados")
+    if (Configuracao.CaminhoImagemBaixaConsultaSource != A_ScriptDir "\assets\baixa_documentos\baixa_consulta.png"
+        || Configuracao.CaminhoImagemBaixaConsultaDistribuicao != A_ScriptDir "\ImageSearch\baixa_consulta.png"
+        || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\baixa_documentos\baixa_salvou.png"
+        || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\baixa_salvou.png")
+        throw Error("Caminhos de imagem da Baixa divergem dos layouts aprovados")
     FileAppend("OK: configuracao`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

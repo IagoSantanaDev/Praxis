@@ -109,6 +109,18 @@ $iconPath = Require-String $configuration.arquivos.icone 'arquivos.icone'
 $integrityLogName = Require-String $configuration.arquivos.log_integridade 'arquivos.log_integridade'
 $loaderDistribution = Require-String $configuration.arquivos.webview_loader.distribuicao 'arquivos.webview_loader.distribuicao'
 $loaderSource = Require-String $configuration.arquivos.webview_loader.source 'arquivos.webview_loader.source'
+$imageBaixaPaths = [ordered]@{}
+foreach ($name in $configuration.arquivos.imagens_baixa.PSObject.Properties.Name) {
+    $image = $configuration.arquivos.imagens_baixa.$name
+    $distribution = Require-String $image.distribuicao ("arquivos.imagens_baixa.$name.distribuicao")
+    $source = Require-String $image.source ("arquivos.imagens_baixa.$name.source")
+    Assert-RelativePath $distribution ("arquivos.imagens_baixa.$name.distribuicao")
+    Assert-RelativePath $source ("arquivos.imagens_baixa.$name.source")
+    $imageBaixaPaths[$name] = [ordered]@{
+        Distribuicao = $distribution
+        Source = $source
+    }
+}
 $language = Require-String $configuration.idioma 'idioma'
 $utf8Name = Require-String $configuration.codificacao.utf8 'codificacao.utf8'
 $windowTitle = Require-String $configuration.janela.titulo 'janela.titulo'
@@ -240,6 +252,11 @@ $ahkPaths = [ordered]@{
     CaminhoLoaderDistribuicao = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $loaderDistribution)
     CaminhoLoaderSource = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $loaderSource)
     CaminhoLogIntegridade = 'Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade'
+}
+foreach ($name in $imageBaixaPaths.Keys) {
+    $suffix = ConvertTo-AhkPropertySuffix $name
+    $ahkPaths["CaminhoImagemBaixa${suffix}Source"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imageBaixaPaths[$name].Source)
+    $ahkPaths["CaminhoImagemBaixa${suffix}Distribuicao"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imageBaixaPaths[$name].Distribuicao)
 }
 
 $ahkLines = @(
