@@ -43,7 +43,7 @@ try {
         throw Error("Nao iniciou execucao para testar o aviso")
     IniciarRegistroNaPasta(probe_raiz_log)
 
-    AvisarAndamentoAusente(Configuracao.TimeoutTela)
+    AvisarAndamentoAusente()
     itens := ItensAcumulados()
     if (itens.Length != 1
         || itens[1]["nivel"] != Configuracao.NivelItemAviso

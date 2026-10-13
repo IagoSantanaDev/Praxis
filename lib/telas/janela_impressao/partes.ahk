@@ -26,15 +26,15 @@ AcionarImpressao(janela, titulo) {
         throw ErroFatal("Não consegui acionar Imprimir na tela " titulo ".", "AcionarImpressao")
 }
 
-EsperarJanelaAndamento(timeoutMs) {
+EsperarJanelaAndamento() {
     hwnd := 0
-    Aguardar(() => (hwnd := WinExist(IMPRESSAO_JANELA_ANDAMENTO)) != 0, timeoutMs)
+    Aguardar(() => (hwnd := WinExist(IMPRESSAO_JANELA_ANDAMENTO)) != 0, Configuracao.TimeoutTela)
     return hwnd
 }
 
-AvisarAndamentoAusente(timeoutMs) {
+AvisarAndamentoAusente() {
     texto := StrReplace(Configuracao.TextoImpressaoAndamentoNaoApareceu
-        , "{timeout}", timeoutMs / 1000)
+        , "{timeout}", Configuracao.TimeoutTela / 1000)
     Registrar(Configuracao.NivelRegistroAviso, texto)
     AdicionarItem(Configuracao.NivelItemAviso, IMPRESSAO_ROTULO_ITEM, texto)
 }

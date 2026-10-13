@@ -16,9 +16,9 @@ ImprimirRelatorioAberto(janela, titulo) {
     DescartarRelatoriosDeFundo()
     AcionarImpressao(janela, titulo)
 
-    hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTela)
+    hwndAndamento := EsperarJanelaAndamento()
     if !hwndAndamento {
-        AvisarAndamentoAusente(Configuracao.TimeoutTela)
+        AvisarAndamentoAusente()
         return false
     }
 
