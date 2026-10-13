@@ -5,10 +5,8 @@
 ; falha silenciosa (referência V2: "falha silenciosa — não ignore").
 
 AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
-    if !TrazerAFrente(ffcv, Configuracao.TimeoutTela)
+    if !EnviarAtalho(ffcv, RELATORIO_ALTALHO)
         throw ErroFatal("Não consegui trazer o FFCV para frente antes de abrir Relatórios Personalizado.", "AbrirRelatorioPersonalizado")
-    Send(RELATORIO_ALTALHO)
-    Sleep(Configuracao.AssentamentoTecla)
 
     ; O fluxo abre uma nova instância e não fecha a que o operador deixou
     ; aberta, então o hwnd precisa ser diferente do anterior.
