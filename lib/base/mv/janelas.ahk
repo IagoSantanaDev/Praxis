@@ -1,8 +1,16 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Devolve falso quando a janela não está, em vez de estourar: WinGetMinMax
+; lança "Target window not found" em alvo que não é janela, e essa exceção
+; pularia o estado "nao_ativou" de EsperarTelaPronta e o ErroFatal nomeado da
+; tela que o chama.
 TrazerAFrente(janela, timeoutMs) {
-    if (WinGetMinMax(janela) = -1)
-        WinRestore(janela)
-    WinActivate(janela)
+    try {
+        if (WinGetMinMax(janela) = -1)
+            WinRestore(janela)
+        WinActivate(janela)
+    } catch {
+        return false
+    }
     return Aguardar(() => WinActive(janela), timeoutMs)
 }
 
@@ -65,16 +73,23 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
 ; cada tela. AguardarTelaEstavel nao espera a janela existir por si: ela chama
 ; AssinaturaTela, que lanca em janela inexistente.
 ;
-; Devolve Map {estado, hwnd}, com estado "estabilizou", "nao_apareceu" ou
-; "nao_estabilizou": ausencia e instabilidade sao causas diferentes, e quem
-; chama nomeia cada uma no ErroFatal proprio da tela.
+; A ordem e aparecer, trazer para frente e estabilizar: nao da para ativar o
+; que ainda nao apareceu, e ativacao move o foco, o que numa tela que vai
+; receber texto e tecla precisa acontecer antes de confirmar a estabilidade.
+;
+; Devolve Map {estado, hwnd}, com estado "estabilizou", "nao_apareceu",
+; "nao_ativou" ou "nao_estabilizou": cada uma e causa diferente, e quem chama
+; nomeia cada uma no ErroFatal proprio da tela.
 EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !Aguardar(chegou, timeoutMs)
         return Map("estado", "nao_apareceu", "hwnd", 0)
     hwnd := WinExist(janela)
     if !hwnd
         return Map("estado", "nao_apareceu", "hwnd", 0)
-    if !AguardarTelaEstavel("ahk_id " hwnd, estavelMs, timeoutMs)
+    janelaPronta := "ahk_id " hwnd
+    if !TrazerAFrente(janelaPronta, timeoutMs)
+        return Map("estado", "nao_ativou", "hwnd", hwnd)
+    if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
         return Map("estado", "nao_estabilizou", "hwnd", hwnd)
     return Map("estado", "estabilizou", "hwnd", hwnd)
 }

@@ -20,6 +20,8 @@ try {
     if !IniciarExecucao("janelas_probe")
         throw Error("Nao iniciou execucao de probe")
 
+    if TrazerAFrente("ahk_id 999999", 200)
+        throw Error("TrazerAFrente devolveu verdadeiro para janela que nao existe")
     if !TrazerAFrente(janela, 1000)
         throw Error("TrazerAFrente nao ativou a janela sintetica")
 

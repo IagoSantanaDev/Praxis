@@ -7,13 +7,12 @@ GarantirJanelaRelatorio() {
     if !hwnd
         throw ErroFatal("A tela " IMPRESSAO_TITULO_RELATORIO " não está aberta. O fluxo que abre o relatório deve imprimi-lo antes de sair.", "GarantirJanelaRelatorio")
     janela := "ahk_id " hwnd
-    if !TrazerAFrente(janela, Configuracao.TimeoutTela)
-        throw ErroFatal("Não consegui trazer a tela " IMPRESSAO_TITULO_RELATORIO " para frente.", "GarantirJanelaRelatorio")
     resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultado["estado"] != "estabilizou")
         throw ErroFatal("A tela " IMPRESSAO_TITULO_RELATORIO " não ficou pronta: "
-            resultado["estado"], "GarantirJanelaRelatorio")
+            resultado["estado"] (resultado["estado"] = "nao_ativou" ? " — o Windows recusou o foco" : "")
+            , "GarantirJanelaRelatorio")
     return janela
 }
 

@@ -18,6 +18,8 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultado["estado"] = "nao_apareceu")
         throw ErroFatal("O modal Relatórios Personalizado não abriu.", "AbrirRelatorioPersonalizado")
+    if (resultado["estado"] = "nao_ativou")
+        throw ErroFatal("O modal Relatórios Personalizado abriu, mas o Windows recusou o foco.", "AbrirRelatorioPersonalizado")
     if (resultado["estado"] = "nao_estabilizou")
         throw ErroFatal("O modal Relatórios Personalizado apareceu, mas não estabilizou. Hwnd: "
             resultado["hwnd"], "AbrirRelatorioPersonalizado")
@@ -43,6 +45,9 @@ ExecutarRelatorio(modal) {
         , RELATORIO_JANELA_GERADOR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultadoJanela["estado"] = "nao_apareceu")
         throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) não apareceu.", "ExecutarRelatorio")
+    if (resultadoJanela["estado"] = "nao_ativou")
+        throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) apareceu, mas o Windows recusou o foco. Hwnd: "
+            resultadoJanela["hwnd"], "ExecutarRelatorio")
     if (resultadoJanela["estado"] = "nao_estabilizou")
         throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) apareceu, mas não estabilizou. Hwnd: "
             resultadoJanela["hwnd"], "ExecutarRelatorio")
@@ -57,6 +62,9 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         , RELATORIO_JANELA_SALVAR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultadoJanela["estado"] = "nao_apareceu")
         throw ErroFatal("A janela Salvar como não apareceu.", "SalvarRelatorioCsv")
+    if (resultadoJanela["estado"] = "nao_ativou")
+        throw ErroFatal("A janela Salvar como apareceu, mas o Windows recusou o foco. Hwnd: "
+            resultadoJanela["hwnd"], "SalvarRelatorioCsv")
     if (resultadoJanela["estado"] = "nao_estabilizou")
         throw ErroFatal("A janela Salvar como apareceu, mas não estabilizou. Hwnd: "
             resultadoJanela["hwnd"], "SalvarRelatorioCsv")
@@ -73,6 +81,9 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         , RELATORIO_JANELA_CONCLUSAO, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultadoJanela["estado"] = "nao_apareceu")
         throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE não apareceu.", "SalvarRelatorioCsv")
+    if (resultadoJanela["estado"] = "nao_ativou")
+        throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE apareceu, mas o Windows recusou o foco. Hwnd: "
+            resultadoJanela["hwnd"], "SalvarRelatorioCsv")
     if (resultadoJanela["estado"] = "nao_estabilizou")
         throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE apareceu, mas não estabilizou. Hwnd: "
             resultadoJanela["hwnd"], "SalvarRelatorioCsv")
@@ -94,8 +105,6 @@ SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes) {
     janela := "ahk_id " hwnd
     ; Passo 16 do arquivo de fluxo: depois do OK o modal continua aberto, e o
     ; fluxo espera a tela pronta e estavel antes de acionar Sair.
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
-        throw ErroFatal("Não consegui focar a janela Relatórios Personalizado antes de acionar Sair.", "SairDoRelatorioPersonalizado")
     resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultado["estado"] != "estabilizou")
