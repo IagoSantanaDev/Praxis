@@ -16,13 +16,19 @@ EncerrarProcessoDaJanela(criterio) {
     return !ProcessExist(pid)
 }
 
-; Sem prazo: a tela "Andamento do Relatorio" pertence ao processo que imprime,
-; entao a queda do processo ja prova que a tela saiu e que a impressao terminou.
-; O Parar e a unica saida se o processo nunca morrer.
-AguardarProcessoEncerrar(pid) {
-    while ProcessExist(pid) {
+; A impressão pode recriar a janela após uma pausa curta. Só conclui depois
+; que nenhum andamento correspondente reaparecer durante o intervalo definido.
+AguardarJanelaAndamentoFechar(criterio, ausenciaEstavelMs) {
+    inicioAusencia := 0
+    loop {
         VerificarParada()
+        if WinExist(criterio) {
+            inicioAusencia := 0
+        } else if !inicioAusencia {
+            inicioAusencia := A_TickCount
+        } else if (A_TickCount - inicioAusencia >= ausenciaEstavelMs) {
+            return true
+        }
         Sleep(Configuracao.PollEspera)
     }
-    return true
 }

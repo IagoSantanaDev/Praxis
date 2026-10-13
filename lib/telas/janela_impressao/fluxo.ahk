@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 
 ; Devolve verdadeiro quando a impressão foi confirmada (a janela de andamento
-; apareceu e o processo dela morreu) e falso quando nada pôde ser confirmado,
+; apareceu e fechou) e falso quando nada pôde ser confirmado,
 ; o que já virou item de aviso.
 ImprimirRelatorioAtendimentos() {
     janela := GarantirJanelaRelatorio()
@@ -14,9 +14,8 @@ ImprimirRelatorioAtendimentos() {
         return false
     }
 
-    pid := WinGetPID(hwndAndamento)
-    if !pid
-        throw ErroFatal("Não consegui identificar o processo que executa a impressão.", "ImprimirRelatorioAtendimentos")
-    AguardarProcessoEncerrar(pid)
+    AguardarJanelaAndamentoFechar(
+        IMPRESSAO_JANELA_ANDAMENTO,
+        IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
     return true
 }
