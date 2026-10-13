@@ -14,19 +14,10 @@ EscreverTexto(janela, classNN, texto) {
 }
 
 ClicarBotao(janela, classNN) {
-    try ControlGetPos(&x, &y, &largura, &altura, classNN, janela)
-    catch
-        return false
-        
-    if (largura <= 0 || altura <= 0)
-        return false
-        
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
         
     try {
-        ; ControlClick envia o clique diretamente ao controle/coordenada 
-        ; sem a necessidade de alterar o CoordMode ou mover o cursor físico.
         ControlClick(classNN, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
     } catch {
@@ -69,8 +60,6 @@ ClicarNaCelula(janela, x, y) {
     yFinal := y + MV_CELULA_OFFSET_Y
     
     try {
-        ; Envia o clique diretamente para a coordenada X e Y da janela (Client/Window)
-        ; "NA" melhora a confiabilidade e evita mover o ponteiro físico do mouse.
         ControlClick("X" xFinal " Y" yFinal, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
     } catch Error as err {
