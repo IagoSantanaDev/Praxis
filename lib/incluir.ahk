@@ -55,6 +55,10 @@
 #Include telas\baixa_documentos\auxiliares.ahk
 #Include telas\baixa_documentos\partes.ahk
 #Include telas\baixa_documentos\fluxo.ahk
+#Include telas\janela_impressao\constantes.ahk
+#Include telas\janela_impressao\auxiliares.ahk
+#Include telas\janela_impressao\partes.ahk
+#Include telas\janela_impressao\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\baixa_documentos\macro.ahk
