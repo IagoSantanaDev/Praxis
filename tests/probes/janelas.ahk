@@ -42,6 +42,14 @@ try {
     if AguardarAssinatura(janela, assinaturaAlterada, 60)
         throw Error("AguardarAssinatura aceitou assinatura inexistente")
 
+    if !EsperarTelaPronta(() => true, janela, Configuracao.EstabilidadeTela, 1500)
+        throw Error("EsperarTelaPronta recusou a janela sintetica, que ja estava na tela")
+    if EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTela, 300)
+        throw Error("EsperarTelaPronta aceitou tela que nunca chegou")
+    if EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd
+        , Configuracao.EstabilidadeTela, 300)
+        throw Error("EsperarTelaPronta aceitou janela que nao existe")
+
     FileAppend("OK: janelas`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

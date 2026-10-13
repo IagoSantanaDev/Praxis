@@ -57,3 +57,17 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
         campos.Push(campo)
     return Aguardar(() => AssinaturasIguais(AssinaturaTela(janela, campos), esperada), timeoutMs)
 }
+
+; "Esperar estabilizar/aparecer" e o par que toda tela usa: primeiro a tela
+; chega, depois ela fica com a mesma assinatura por estavelMs. Quem diz que a
+; tela chegou e o chamador, porque no MV a troca de tela acontece no mesmo
+; HWND — mudam o titulo e a contagem de controles — e o que muda depende de
+; cada tela. AguardarTelaEstavel nao espera a janela existir por si: ela chama
+; AssinaturaTela, que lanca em janela inexistente.
+EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
+    if !Aguardar(chegou, timeoutMs)
+        return false
+    if !WinExist(janela)
+        return false
+    return AguardarTelaEstavel(janela, estavelMs, timeoutMs)
+}
