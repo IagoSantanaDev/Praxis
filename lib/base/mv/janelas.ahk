@@ -64,10 +64,17 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
 ; HWND — mudam o titulo e a contagem de controles — e o que muda depende de
 ; cada tela. AguardarTelaEstavel nao espera a janela existir por si: ela chama
 ; AssinaturaTela, que lanca em janela inexistente.
+;
+; Devolve Map {estado, hwnd}, com estado "estabilizou", "nao_apareceu" ou
+; "nao_estabilizou": ausencia e instabilidade sao causas diferentes, e quem
+; chama nomeia cada uma no ErroFatal proprio da tela.
 EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !Aguardar(chegou, timeoutMs)
-        return false
-    if !WinExist(janela)
-        return false
-    return AguardarTelaEstavel(janela, estavelMs, timeoutMs)
+        return Map("estado", "nao_apareceu", "hwnd", 0)
+    hwnd := WinExist(janela)
+    if !hwnd
+        return Map("estado", "nao_apareceu", "hwnd", 0)
+    if !AguardarTelaEstavel("ahk_id " hwnd, estavelMs, timeoutMs)
+        return Map("estado", "nao_estabilizou", "hwnd", hwnd)
+    return Map("estado", "estabilizou", "hwnd", hwnd)
 }
