@@ -15,7 +15,6 @@ ImprimirRelatorioAtendimentos() {
     }
 
     pid := WinGetPID(hwndAndamento)
-    AguardarFechamentoAndamento()
     if !pid
         throw ErroFatal("Não consegui identificar o processo que executa a impressão.", "ImprimirRelatorioAtendimentos")
     AguardarProcessoEncerrar(pid)

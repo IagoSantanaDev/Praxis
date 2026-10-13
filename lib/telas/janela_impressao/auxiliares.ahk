@@ -16,9 +16,9 @@ EncerrarProcessoDaJanela(criterio) {
     return !ProcessExist(pid)
 }
 
-; Sem prazo: a tela "Andamento do Relatorio" e o processo que a Prints sao a
-; prova de que a impressao terminou. O Parar e a unica saida se o processo
-; nunca morrer.
+; Sem prazo: a tela "Andamento do Relatorio" pertence ao processo que imprime,
+; entao a queda do processo ja prova que a tela saiu e que a impressao terminou.
+; O Parar e a unica saida se o processo nunca morrer.
 AguardarProcessoEncerrar(pid) {
     while ProcessExist(pid) {
         VerificarParada()

@@ -35,16 +35,6 @@ EsperarJanelaAndamento(timeoutMs) {
     return hwnd
 }
 
-; Sem prazo: enquanto a tela existir, a impressão está em andamento. O Parar e
-; a única saída se ela nunca fechar.
-AguardarFechamentoAndamento() {
-    while WinExist(IMPRESSAO_JANELA_ANDAMENTO) {
-        VerificarParada()
-        Sleep(Configuracao.PollEspera)
-    }
-    return true
-}
-
 AvisarAndamentoAusente(timeoutMs) {
     texto := StrReplace(Configuracao.TextoImpressaoAndamentoNaoApareceu
         , "{timeout}", timeoutMs / 1000)
