@@ -42,8 +42,12 @@ try {
         throw Error("Leitura inicial do checkbox sintetico incorreta")
     if !MarcarCheckbox(janela, classeCheckbox, true) || (LerCheckbox(janela, classeCheckbox) != 1)
         throw Error("MarcarCheckbox nao marcou o checkbox sintetico")
+    if !MarcarCheckbox(janela, classeCheckbox, true) || (LerCheckbox(janela, classeCheckbox) != 1)
+        throw Error("MarcarCheckbox alterou um checkbox que ja estava marcado")
     if !MarcarCheckbox(janela, classeCheckbox, false) || (LerCheckbox(janela, classeCheckbox) != 0)
         throw Error("MarcarCheckbox nao desmarcou o checkbox sintetico")
+    if !MarcarCheckbox(janela, classeCheckbox, false) || (LerCheckbox(janela, classeCheckbox) != 0)
+        throw Error("MarcarCheckbox alterou um checkbox que ja estava desmarcado")
 
     if !ClicarBotao(janela, classeBotao)
         throw Error("ClicarBotao nao encontrou o botao sintetico")

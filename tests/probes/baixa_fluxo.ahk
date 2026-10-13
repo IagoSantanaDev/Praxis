@@ -50,6 +50,23 @@ try {
         throw Error("Finalizacao sem registros deveria emitir apenas aviso")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
+    if !IniciarExecucao("baixa_fluxo_marcadas_probe")
+        throw Error("Nao iniciou execucao para testar marcacoes pendentes")
+    IniciarRegistroNaPasta(probe_raiz_log)
+    coletaMarcadas := NovaColeta()
+    coletaMarcadas["marcadas"] := 1
+    salvamentoTentado := false
+    try {
+        FinalizarBaixa("janela sintetica", "1234567", coletaMarcadas, false)
+    } catch ErroFatal as erro {
+        if (erro.What != "SalvarBaixa")
+            throw
+        salvamentoTentado := true
+    }
+    if (!salvamentoTentado || ItensAcumulados().Length != 0)
+        throw Error("Finalizacao tratou marcacoes pendentes como ausencia de registros")
+
+    EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("baixa_fluxo_devolvidas_probe")
         throw Error("Nao iniciou execucao para teste de devolvidas")
     IniciarRegistroNaPasta(probe_raiz_log)
