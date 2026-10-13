@@ -4,9 +4,9 @@
 ; apareceu e fechou) e falso quando nada pôde ser confirmado,
 ; o que já virou item de aviso.
 ImprimirRelatorioAtendimentos() {
-    janela := GarantirJanelaRelatorio()
+    janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_RELATORIO, IMPRESSAO_TITULO_RELATORIO)
     DescartarRelatoriosDeFundo()
-    AcionarImpressao(janela)
+    AcionarImpressao(janela, IMPRESSAO_TITULO_RELATORIO)
 
     hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTela)
     if !hwndAndamento {

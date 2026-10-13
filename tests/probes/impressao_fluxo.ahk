@@ -25,7 +25,7 @@ DirCreate(A_Temp "\Praxis")
 try {
     telaAusenteCapturada := false
     try {
-        GarantirJanelaRelatorio()
+        GarantirJanelaRelatorio(IMPRESSAO_JANELA_RELATORIO, IMPRESSAO_TITULO_RELATORIO)
     } catch ErroFatal as erro {
         telaAusenteCapturada := true
         if (erro.What != "GarantirJanelaRelatorio")
