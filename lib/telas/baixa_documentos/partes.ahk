@@ -17,10 +17,9 @@ CaminhoImagemBaixa(tipo) {
 }
 
 AbrirTelaBaixa(janela) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutTela)
-        throw ErroFatal("Não consegui trazer o MOV DOC para frente antes do Alt+mpb.", "AbrirTelaBaixa")
     controlesAntes := WinGetControlsHwnd(janela).Length
-    Send(BAIXA_ATALHO)
+    if !EnviarAtalho(janela, BAIXA_ATALHO)
+        throw ErroFatal("Não consegui trazer o MOV DOC para frente antes do Alt+mpb.", "AbrirTelaBaixa")
     ; No MV a troca de tela acontece no mesmo HWND: o que muda é o título e a
     ; contagem de controles, não a existência da janela. Por isso a condição de
     ; chegada é da tela, e o componente traz para frente e estabiliza.
