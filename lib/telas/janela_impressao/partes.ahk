@@ -9,8 +9,11 @@ GarantirJanelaRelatorio() {
     janela := "ahk_id " hwnd
     if !TrazerAFrente(janela, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui trazer a tela " IMPRESSAO_TITULO_RELATORIO " para frente.", "GarantirJanelaRelatorio")
-    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-        throw ErroFatal("A tela " IMPRESSAO_TITULO_RELATORIO " não estabilizou.", "GarantirJanelaRelatorio")
+    resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
+        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    if (resultado["estado"] != "estabilizou")
+        throw ErroFatal("A tela " IMPRESSAO_TITULO_RELATORIO " não ficou pronta: "
+            resultado["estado"], "GarantirJanelaRelatorio")
     return janela
 }
 
