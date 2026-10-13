@@ -211,7 +211,8 @@ PercorrerGrid(janela, protocolo) {
 
 FinalizarBaixa(janela, protocolo, coleta, coletarContas) {
     marcadas := coleta["marcadas"]
-    if (coleta["linhas"].Length = 0 && coleta["devolvidas"] = 0 && coleta["jaRecebidas"] = 0) {
+    if (marcadas = 0 && coleta["linhas"].Length = 0
+        && coleta["devolvidas"] = 0 && coleta["jaRecebidas"] = 0) {
         AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", Configuracao.TextoBaixaSemRegistros)
         return
     }
