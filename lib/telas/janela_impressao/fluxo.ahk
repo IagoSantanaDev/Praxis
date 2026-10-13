@@ -27,3 +27,13 @@ ImprimirRelatorioAberto(janela, titulo) {
         IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
     return true
 }
+
+; A tela de registro de envio tem um campo a mais: Quant. Cópias. O valor é do
+; macro que chama, porque o mesmo relatório pode sair com uma ou com várias
+; cópias; vazio e o valor que já vem na tela não mudam nada.
+ImprimirRelatorioEnvio(quantidadeCopias := "") {
+    ValidarQuantidadeCopias(quantidadeCopias)
+    janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_ENVIO, IMPRESSAO_TITULO_ENVIO)
+    DefinirQuantidadeCopias(janela, quantidadeCopias)
+    return ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_ENVIO)
+}

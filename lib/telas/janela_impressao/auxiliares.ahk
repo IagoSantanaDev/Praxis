@@ -32,3 +32,20 @@ AguardarJanelaAndamentoFechar(criterio, ausenciaEstavelMs) {
         Sleep(Configuracao.PollEspera)
     }
 }
+
+; A tela de registro de envio só aceita dígitos no campo de cópias, e o valor
+; que já vem preenchido nela dispensa a escrita. A recusa acontece antes de
+; o fluxo tocar no MV.
+ValidarQuantidadeCopias(quantidadeCopias) {
+    if (Type(quantidadeCopias) != "String")
+        throw ErroFatal("A quantidade de cópias deve ser texto; recebido: "
+            DescreverValorRecusado(quantidadeCopias), "ValidarQuantidadeCopias")
+    if (quantidadeCopias != "" && !RegExMatch(quantidadeCopias, "^\d+$"))
+        throw ErroFatal("A quantidade de cópias deve trazer apenas dígitos; recebido: "
+            quantidadeCopias, "ValidarQuantidadeCopias")
+    return true
+}
+
+CopiasJaPreenchidas(quantidadeCopias) {
+    return quantidadeCopias = "" || quantidadeCopias = IMPRESSAO_COPIAS_NA_TELA
+}

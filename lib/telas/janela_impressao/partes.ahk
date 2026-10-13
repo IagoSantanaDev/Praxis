@@ -39,3 +39,16 @@ AvisarAndamentoAusente(timeoutMs) {
     Registrar(Configuracao.NivelRegistroAviso, texto)
     AdicionarItem(Configuracao.NivelItemAviso, IMPRESSAO_ROTULO_ITEM, texto)
 }
+
+; O campo só é reescrito quando o macro pediu outro valor. O foco vai até ele
+; por Shift+Tab e o texto entra pelo Edit1 da tela; quem escreve confirma a
+; gravação pelo mesmo texto lido de volta.
+DefinirQuantidadeCopias(janela, quantidadeCopias) {
+    if CopiasJaPreenchidas(quantidadeCopias)
+        return true
+    Send("+{Tab}")
+    if !EscreverTexto(janela, IMPRESSAO_CAMPO_COPIAS, quantidadeCopias)
+        throw ErroFatal("Não consegui escrever " quantidadeCopias " em Quant. Cópias na tela "
+            IMPRESSAO_TITULO_ENVIO ".", "DefinirQuantidadeCopias")
+    return true
+}
