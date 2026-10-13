@@ -46,7 +46,8 @@ AvisarAndamentoAusente(timeoutMs) {
 DefinirQuantidadeCopias(janela, quantidadeCopias) {
     if CopiasJaPreenchidas(quantidadeCopias)
         return true
-    Send("+{Tab}")
+    if !EnviarAtalho(janela, "+{Tab}")
+        throw ErroFatal("Não consegui trazer a tela " IMPRESSAO_TITULO_ENVIO " para frente antes de alcançar Quant. Cópias.", "DefinirQuantidadeCopias")
     if !EscreverTexto(janela, IMPRESSAO_CAMPO_COPIAS, quantidadeCopias)
         throw ErroFatal("Não consegui escrever " quantidadeCopias " em Quant. Cópias na tela "
             IMPRESSAO_TITULO_ENVIO ".", "DefinirQuantidadeCopias")
