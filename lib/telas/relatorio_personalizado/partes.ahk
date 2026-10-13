@@ -24,18 +24,6 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
     return janela
 }
 
-; Depois do OK as janelas do EXECUTASQL fecham e o modal volta a ser a tela da
-; frente. A espera aceita o mesmo hwnd ou um novo, e sempre ignora a instância
-; que o operador deixou aberta antes da rodada.
-EsperarModalVoltar(modalAnterior) {
-    hwnd := 0
-    Aguardar(() => (hwnd := WinExist(RELATORIO_JANELA_MODAL)) != 0
-        && hwnd != modalAnterior, Configuracao.TimeoutTela)
-    if !hwnd
-        throw ErroFatal("O modal Relatórios Personalizado não voltou depois da confirmação.", "EsperarModalVoltar")
-    return "ahk_id " hwnd
-}
-
 SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
     Send("{Down " quantidadeDowns "}")
     Sleep(Configuracao.AssentamentoTecla)
@@ -47,7 +35,7 @@ ExecutarRelatorio(modal) {
     if !ClicarBotao(modal, RELATORIO_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar Executar no modal Relatórios Personalizado.", "ExecutarRelatorio")
     if !EsperarJanelaRelatorio(RELATORIO_JANELA_GERADOR, Configuracao.TimeoutTela)
-        throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) não apareceu.", "ExecutarRelatorio")
+        throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) não apareceu nem estabilizou.", "ExecutarRelatorio")
 }
 
 SalvarRelatorioCsv(textoGerador, caminhoCsv) {
@@ -56,7 +44,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
     if !ClicarBotao(RELATORIO_JANELA_GERADOR, RELATORIO_BOTAO_GERAR)
         throw ErroFatal("Não consegui acionar Gerar Arquivo na tela do gerador.", "SalvarRelatorioCsv")
     if !EsperarJanelaRelatorio(RELATORIO_JANELA_SALVAR, Configuracao.TimeoutTela)
-        throw ErroFatal("A janela Salvar como não apareceu.", "SalvarRelatorioCsv")
+        throw ErroFatal("A janela Salvar como não apareceu nem estabilizou.", "SalvarRelatorioCsv")
 
     ; Medido antes do Salvar: o Windows substitui o arquivo sem confirmar, e
     ; só a data de gravação prova que o .csv é desta rodada.
@@ -66,7 +54,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
     if !ClicarBotao(RELATORIO_JANELA_SALVAR, RELATORIO_BOTAO_SALVAR)
         throw ErroFatal("Não consegui acionar Salvar na janela Salvar como.", "SalvarRelatorioCsv")
     if !EsperarJanelaRelatorio(RELATORIO_JANELA_CONCLUSAO, Configuracao.TimeoutTela)
-        throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE não apareceu.", "SalvarRelatorioCsv")
+        throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE não apareceu nem estabilizou.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_CONCLUSAO, RELATORIO_BOTAO_OK)
         throw ErroFatal("Não consegui acionar OK na confirmação do EXECUTASQL.EXE.", "SalvarRelatorioCsv")
     if !GravacaoConfirmada(caminhoCsv, dataAnterior, Configuracao.TimeoutControle)

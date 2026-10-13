@@ -63,8 +63,15 @@ GravacaoConfirmada(caminhoCsv, dataAnterior, timeoutMs) {
     return Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), timeoutMs)
 }
 
+; "Esperar estabilizar/aparecer" no arquivo de fluxo é aparecer e depois ficar
+; igual por EstabilidadeTela. Devolve o hwnd pronto ou 0, e o chamador decide a
+; mensagem: some com a espera e o fluxo clica numa tela que ainda está montando.
 EsperarJanelaRelatorio(criterio, timeoutMs) {
     hwnd := 0
     Aguardar(() => (hwnd := WinExist(criterio)) != 0, timeoutMs)
+    if !hwnd
+        return 0
+    if !AguardarTelaEstavel("ahk_id " hwnd, Configuracao.EstabilidadeTela, timeoutMs)
+        return 0
     return hwnd
 }
