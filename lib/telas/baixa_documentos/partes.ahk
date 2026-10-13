@@ -23,16 +23,10 @@ AbrirTelaBaixa(janela) {
     Send(BAIXA_ATALHO)
     ; No MV a troca de tela acontece no mesmo HWND: o que muda é o título e a
     ; contagem de controles, não a existência da janela. Por isso a condição de
-    ; chegada é da tela, e o componente só acrescenta a estabilidade.
+    ; chegada é da tela, e o componente traz para frente e estabiliza.
     chegada := () => InStr(WinGetTitle(janela), BAIXA_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    resultado := EsperarTelaPronta(chegada, janela
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    if (resultado["estado"] = "nao_apareceu")
-        throw ErroFatal("A tela Baixa de Documentos não abriu.", "AbrirTelaBaixa")
-    if (resultado["estado"] = "nao_estabilizou")
-        throw ErroFatal("A tela Baixa de Documentos apareceu, mas não estabilizou. Hwnd: "
-            resultado["hwnd"], "AbrirTelaBaixa")
+    EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
 }
 
 ConsultarProtocolo(janela, protocolo) {

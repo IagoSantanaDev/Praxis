@@ -77,19 +77,21 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
 ; que ainda nao apareceu, e ativacao move o foco, o que numa tela que vai
 ; receber texto e tecla precisa acontecer antes de confirmar a estabilidade.
 ;
-; Devolve Map {estado, hwnd}, com estado "estabilizou", "nao_apareceu",
-; "nao_ativou" ou "nao_estabilizou": cada uma e causa diferente, e quem chama
-; nomeia cada uma no ErroFatal proprio da tela.
+; Devolve o hwnd da tela pronta e lanca ErroFatal em cada uma das quatro
+; causas. Quem lanca aqui, e nao a tela, porque a tela que traduz o estado em
+; quatro mensagens repetidas em oito lugares erra uma das quatro pelo menos
+; uma vez — e um estado nao tratado passa em silencio. O texto nomeia a janela
+; recebida e o hwnd, que e o que identifica a tela no relato.
 EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !Aguardar(chegou, timeoutMs)
-        return Map("estado", "nao_apareceu", "hwnd", 0)
+        throw ErroFatal("A tela " janela " não apareceu em " timeoutMs " ms.", "EsperarTelaPronta")
     hwnd := WinExist(janela)
     if !hwnd
-        return Map("estado", "nao_apareceu", "hwnd", 0)
+        throw ErroFatal("A tela " janela " sumiu antes de ficar pronta.", "EsperarTelaPronta")
     janelaPronta := "ahk_id " hwnd
     if !TrazerAFrente(janelaPronta, timeoutMs)
-        return Map("estado", "nao_ativou", "hwnd", hwnd)
+        throw ErroFatal("A tela " janela " apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "EsperarTelaPronta")
     if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
-        return Map("estado", "nao_estabilizou", "hwnd", hwnd)
-    return Map("estado", "estabilizou", "hwnd", hwnd)
+        throw ErroFatal("A tela " janela " apareceu, mas não estabilizou em " estavelMs " ms. Hwnd: " hwnd, "EsperarTelaPronta")
+    return hwnd
 }

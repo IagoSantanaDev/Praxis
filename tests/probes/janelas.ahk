@@ -45,15 +45,29 @@ try {
         throw Error("AguardarAssinatura aceitou assinatura inexistente")
 
     pronta := EsperarTelaPronta(() => true, janela, Configuracao.EstabilidadeTela, 1500)
-    if (pronta["estado"] != "estabilizou" || pronta["hwnd"] != janelaTeste.Hwnd)
-        throw Error("EsperarTelaPronta nao devolviu a janela sintetica pronta: " pronta["estado"])
-    nuncaChega := EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTela, 300)
-    if (nuncaChega["estado"] != "nao_apareceu" || nuncaChega["hwnd"] != 0)
-        throw Error("EsperarTelaPronta nao distinguiu tela que nunca chegou")
-    sumiu := EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd
-        , Configuracao.EstabilidadeTela, 300)
-    if (sumiu["estado"] != "nao_apareceu")
-        throw Error("EsperarTelaPronta aceitou janela que nao existe: " sumiu["estado"])
+    if (pronta != janelaTeste.Hwnd)
+        throw Error("EsperarTelaPronta nao devolveu o hwnd da janela sintetica")
+    nuncaChegaTentado := false
+    try {
+        EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTela, 300)
+    } catch ErroFatal as erro {
+        nuncaChegaTentado := true
+        if (erro.What != "EsperarTelaPronta" || !InStr(erro.Message, "não apareceu"))
+            throw Error("Tela que nunca chegou nao nomeou a causa: " erro.Message)
+    }
+    if !nuncaChegaTentado
+        throw Error("EsperarTelaPronta aceitou tela que nunca chegou")
+    sumiuTentado := false
+    try {
+        EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd
+            , Configuracao.EstabilidadeTela, 300)
+    } catch ErroFatal as erro {
+        sumiuTentado := true
+        if (erro.What != "EsperarTelaPronta")
+            throw Error("Janela sumida nao veio de EsperarTelaPronta")
+    }
+    if !sumiuTentado
+        throw Error("EsperarTelaPronta aceitou janela que nao existe")
 
     FileAppend("OK: janelas`n", probe_marcador, "UTF-8")
 } catch Any as erro {
