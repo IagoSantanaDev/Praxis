@@ -6,7 +6,8 @@ GarantirModulo(tituloModulo, nome, estavelMs, timeoutMs) {
     janela := "ahk_id " hwnd
     if !TrazerAFrente(janela, timeoutMs)
         throw ErroFatal("Não consegui trazer o " nome " para frente.", "GarantirModulo")
-    if !AguardarTelaEstavel(janela, estavelMs, timeoutMs)
-        throw ErroFatal("O " nome " não estabilizou.", "GarantirModulo")
+    resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela, estavelMs, timeoutMs)
+    if (resultado["estado"] != "estabilizou")
+        throw ErroFatal("O " nome " não ficou pronto: " resultado["estado"], "GarantirModulo")
     return janela
 }
