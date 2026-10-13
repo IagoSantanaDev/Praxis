@@ -22,5 +22,5 @@ DescreverErro(erro, prefixoNaoError) {
     if (erro.File != "" && erro.Line != "")
         origem .= (origem = "" ? "" : "`n") "Arquivo: " erro.File " linha " erro.Line
 
-    return (origem = "" ? erro.Message : erro.Message "`n`n" origem)
+    return (origem = "" ? erro.Message : erro.Message "`n" origem)
 }
