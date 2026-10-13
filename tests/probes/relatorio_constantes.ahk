@@ -18,13 +18,13 @@ try {
         || RELATORIO_CAMPO_ROTULO != "Edit1"
         || RELATORIO_BOTAO_EXECUTAR != "Button2"
         || RELATORIO_BOTAO_SAIR != "Button1"
-        || RELATORIO_ALTALHO != "{Alt up}E{Enter 2x}{Alt down}")
+        || RELATORIO_ALTALHO != "{Alt down}e{Alt up}{Enter}{Enter}")
         throw Error("Seletores do modal divergem dos valores aprovados")
-    if (RELATORIO_JANELA_GERADOR != "TFPrincipal ahk_exe EXECUTASQL.exe"
+    if (RELATORIO_JANELA_GERADOR != "ahk_class TFPrincipal ahk_exe EXECUTASQL.exe"
         || RELATORIO_CAMPO_TEXTO != "TEdit1"
         || RELATORIO_BOTAO_GERAR != "TBitBtn2")
         throw Error("Seletores do gerador divergem dos valores aprovados")
-    if (RELATORIO_JANELA_SALVAR != "Salvar como #32770 ahk_exe EXECUTASQL.exe"
+    if (RELATORIO_JANELA_SALVAR != "Salvar como ahk_class #32770 ahk_exe EXECUTASQL.exe"
         || RELATORIO_CAMPO_CAMINHO != "Edit1"
         || RELATORIO_BOTAO_SALVAR != "Button2")
         throw Error("Seletores da janela Salvar como divergem dos valores aprovados")

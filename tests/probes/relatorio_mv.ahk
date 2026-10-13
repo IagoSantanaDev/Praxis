@@ -50,14 +50,14 @@
 ; ── EDITAR ANTES DE RODAR ────────────────────────────────────────────────────
 ; RONDADA_DOWNS: quantas vezes o fluxo envia {Down}. Depende de onde o
 ; relatorio pedido esta na lista do modal, na ordem desta estacao.
-RONDADA_DOWNS := 3
+RONDADA_DOWNS := 121
 ; RONDADA_ROTULO: o texto que o Edit1 do modal deve mostrar depois dos Downs.
 ; A copia e literal: o fluxo compara com StrCompare e um espaco a mais aqui
 ; reprova o fluxo, o que e o comportamento correto.
-RONDADA_ROTULO := "REL  ATENDIMENTOS REMESSA  AMB"
+RONDADA_ROTULO := "RELATÓRIO DE ATENDIMENTOS DAS REMESSAS AMBULATORIAIS"
 ; RONDADA_TEXTO: o que o fluxo escreve no TEdit1 do EXECUTASQL.EXE.
-RONDADA_TEXTO := "12345"
-; RONDADA_ARQUIVO: nome do .csv em Documentos\Praxis, sem a extensao.
+RONDADA_TEXTO := "519092"
+; RONDADA_ARQUIVO: "Envio"
 RONDADA_ARQUIVO := "relatorio_teste"
 ; ────────────────────────────────────────────────────────────────────────────
 
