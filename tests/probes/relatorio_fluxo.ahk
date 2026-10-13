@@ -85,25 +85,38 @@ try {
     }
 
     if (DataGravacaoCsv(probe_csv) != "")
+    if (DataGravacaoCsv(probe_csv) != "")
         throw Error("Arquivo inexistente nao deveria ter data de gravacao")
+    if (DataGravacaoCsvPrecisa(probe_csv) != "")
+        throw Error("Arquivo inexistente nao deveria ter hora de escrita precisa")
     FileAppend("conteudo", probe_csv, "UTF-8")
-    dataAntes := DataGravacaoCsv(probe_csv)
-    if (dataAntes == "")
-        throw Error("Arquivo existente nao devolveu data de gravacao")
+    if (DataGravacaoCsv(probe_csv) == "" || DataGravacaoCsvPrecisa(probe_csv) == "")
+        throw Error("Arquivo existente nao devolveu hora de escrita")
+    if (StrLen(DataGravacaoCsvPrecisa(probe_csv)) != 19)
+        throw Error("Hora de escrita precisa deveria sair em 19 digitos para ordenar como texto")
+    dataAntes := DataGravacaoCsvPrecisa(probe_csv)
     if (GravacaoAtualizada(probe_csv, dataAntes))
         throw Error("Arquivo sem reescrita nao deveria contar como gravacao nova")
-    ; A data de gravação fica no instante da escrita, então a reescrita só vale
-    ; depois de o relógio cruzar o segundo em que o arquivo anterior foi feito.
-    Sleep(1100)
-    if FormatTime(A_Now, "ss") = SubStr(dataAntes, 13, 2)
-        throw Error("O relogio nao cruzou o segundo; o caso de gravacao nova nao seria medido")
-    FileAppend("conteudo novo", probe_csv, "UTF-8")
-    if !Aguardar(() => GravacaoAtualizada(probe_csv, dataAntes), Configuracao.TimeoutControle)
-        throw Error("Reescrita apos virar o segundo nao foi reconhecida como gravacao nova")
+    ; O caso que separa as duas leituras: reescrever dentro do MESMO segundo.
+    ; Com FileGetTime, que so devolve segundo, nenhuma tentativa passa; com a
+    ; leitura de 100 ns, a primeira ja passa. O lafo existe para nao depender
+    ; de o par de escritas cair no mesmo segundo por acaso.
+    mesmoSegundo := false
+    tentativas := 0
+    while (tentativas < 80 && !mesmoSegundo) {
+        tentativas += 1
+        segundoAntes := FileGetTime(probe_csv, "M")
+        dataAntes := DataGravacaoCsvPrecisa(probe_csv)
+        FileAppend("conteudo numero " tentativas, probe_csv, "UTF-8")
+        mesmoSegundo := FileGetTime(probe_csv, "M") = segundoAntes
+            && GravacaoAtualizada(probe_csv, dataAntes)
+    }
+    if !mesmoSegundo
+        throw Error("Reescrita dentro do mesmo segundo nao foi reconhecida apos " tentativas " tentativas")
     if !GravacaoAtualizada(probe_csv, "")
-        throw Error("Arquivo novo (sem data anterior) deveria contar como gravacao")
-    if (GravacaoAtualizada(probe_csv, "99999999999999"))
-        throw Error("Data posterior nao deveria contar como gravacao")
+        throw Error("Arquivo novo (sem hora anterior) deveria contar como gravacao")
+    if (GravacaoAtualizada(probe_csv, "9999999999999999999"))
+        throw Error("Hora posterior nao deveria contar como gravacao")
     if (GravacaoAtualizada(A_Temp "\Praxis\nao-existe-" A_ScriptHwnd ".csv", ""))
         throw Error("Arquivo inexistente nunca conta como gravacao")
     FileDelete(probe_csv)

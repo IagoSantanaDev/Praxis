@@ -13,10 +13,6 @@ EscreverTexto(janela, classNN, texto) {
         , Configuracao.TimeoutControle, Configuracao.PollControle)
 }
 
-; Devolve falso quando a janela não está mais na tela. TrazerAFrente fica no
-; try porque WinGetMinMax lança "Target window not found" em alvo que não é
-; janela, e essa exceção pulava o ErroFatal nomeado do fluxo — a tela do MV
-; fechando no meio da execução virava erro genérico sem saber qual ação falhou.
 ClicarBotao(janela, classNN) {
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControle)
@@ -29,7 +25,6 @@ ClicarBotao(janela, classNN) {
 
     return true
 }
-
 
 CheckboxHabilitado(janela, classNN) {
     try return ControlGetEnabled(classNN, janela)
