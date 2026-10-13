@@ -7,6 +7,8 @@ RELATORIO_JANELA_MODAL := "Relatórios Personalizado ahk_class ui60Modal_W32 ahk
 RELATORIO_CAMPO_ROTULO := "Edit1"
 RELATORIO_BOTAO_EXECUTAR := "Button2"
 RELATORIO_BOTAO_SAIR := "Button1"
+; "{Enter 2x}" repete a tecla: medido em AutoHotkey 2.0.30, o mesmo que
+; "{Enter 2}" e que "{Enter}{Enter}" (duas quebras no controle de destino).
 RELATORIO_ALTALHO := "{Alt up}E{Enter 2x}{Alt down}"
 
 RELATORIO_JANELA_GERADOR := "TFPrincipal ahk_exe EXECUTASQL.exe"
