@@ -25,6 +25,9 @@ try {
         || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\baixa_documentos\baixa_salvou.png"
         || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\baixa_salvou.png")
         throw Error("Caminhos de imagem da Baixa divergem dos layouts aprovados")
+    if (Configuracao.TextoImpressaoAndamentoNaoApareceu
+        != "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido.")
+        throw Error("Texto da impressao diverge do valor aprovado")
     FileAppend("OK: configuracao`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

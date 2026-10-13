@@ -167,9 +167,20 @@ $baixaLimits = [ordered]@{}
 foreach ($name in $configuration.baixa.limites.PSObject.Properties.Name) {
     $baixaLimits[$name] = Require-PositiveInteger $configuration.baixa.limites.$name ("baixa.limites.$name")
 }
-$baixaTexts = [ordered]@{}
-foreach ($name in $configuration.baixa.textos.PSObject.Properties.Name) {
-    $baixaTexts[$name] = Require-String $configuration.baixa.textos.$name ("baixa.textos.$name")
+# Blocos de tela que trazem textos proprios. Cada bloco vira o prefixo
+# Texto<Tela>* na classe gerada. O bloco 'baixa' mantem o prefixo que ja tinha.
+$blocosDeTela = @('baixa', 'impressao')
+$textosPorTela = [ordered]@{}
+foreach ($tela in $blocosDeTela) {
+    $bloco = $configuration.PSObject.Properties[$tela]
+    if ($null -eq $bloco -or $null -eq $bloco.Value.PSObject.Properties['textos']) {
+        throw "Configuracao invalida: bloco de tela '$tela' sem 'textos'."
+    }
+    $textos = [ordered]@{}
+    foreach ($name in $bloco.Value.textos.PSObject.Properties.Name) {
+        $textos[$name] = Require-String $bloco.Value.textos.$name ("$tela.textos.$name")
+    }
+    $textosPorTela[$tela] = $textos
 }
 foreach ($grupo in $configuration.baixa.prefixo_baixa.PSObject.Properties.Name) {
     $existentes = $configuration.baixa.$grupo.PSObject.Properties.Name
@@ -232,9 +243,11 @@ foreach ($name in $baixaLimits.Keys) {
     $propertyName = $prefixo + (ConvertTo-AhkPropertySuffix $name)
     $ahkProperties[$propertyName] = $baixaLimits[$name]
 }
-foreach ($name in $baixaTexts.Keys) {
-    $propertyName = 'TextoBaixa' + (ConvertTo-AhkPropertySuffix $name)
-    $ahkProperties[$propertyName] = $baixaTexts[$name]
+foreach ($tela in $textosPorTela.Keys) {
+    $prefixoTexto = 'Texto' + (ConvertTo-AhkPropertySuffix $tela)
+    foreach ($name in $textosPorTela[$tela].Keys) {
+        $ahkProperties[$prefixoTexto + (ConvertTo-AhkPropertySuffix $name)] = $textosPorTela[$tela][$name]
+    }
 }
 
 foreach ($name in $configuration.contrato.estados.PSObject.Properties.Name) {

@@ -59,6 +59,7 @@ class Configuracao {
     static TextoBaixaContagensProtocolo => "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.)."
     static TextoBaixaConfirmacaoSalvamentoAusente => "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido."
     static TextoBaixaResumoMacro => "Baixa concluída para {quantidade} protocolo(s)."
+    static TextoImpressaoAndamentoNaoApareceu => "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."
     static EstadoOciosa => "ociosa"
     static EstadoRodando => "rodando"
     static EstadoParando => "parando"
