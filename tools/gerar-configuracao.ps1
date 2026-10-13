@@ -60,6 +60,22 @@ function ConvertTo-AhkPropertySuffix {
     }) -join ''
 }
 
+# As chaves listadas em baixa.prefixo_baixa mantem o prefixo Baixa; as demais
+# sao usadas fora do fluxo de baixa e recebem o nome cru. A lista fica no JSON
+# para o gerador nao decidir sozinho o que e do fluxo e o que e compartilhado.
+function Get-PrefixoPropriedade {
+    param(
+        [object]$Configuration,
+        [string]$Grupo,
+        [string]$Nome
+    )
+
+    if (@($Configuration.baixa.prefixo_baixa.$Grupo) -contains $Nome) {
+        return 'Baixa'
+    }
+    return ''
+}
+
 function ConvertTo-AhkLiteral {
     param([string]$Value)
 
@@ -155,6 +171,14 @@ $baixaTexts = [ordered]@{}
 foreach ($name in $configuration.baixa.textos.PSObject.Properties.Name) {
     $baixaTexts[$name] = Require-String $configuration.baixa.textos.$name ("baixa.textos.$name")
 }
+foreach ($grupo in $configuration.baixa.prefixo_baixa.PSObject.Properties.Name) {
+    $existentes = $configuration.baixa.$grupo.PSObject.Properties.Name
+    foreach ($name in @($configuration.baixa.prefixo_baixa.$grupo)) {
+        if ($existentes -notcontains $name) {
+            throw "Configuracao invalida: 'baixa.prefixo_baixa.$grupo' lista '$name', ausente em 'baixa.$grupo'."
+        }
+    }
+}
 
 foreach ($path in @(
     @{ Value = $uiPath; Name = 'arquivos.ui' },
@@ -199,11 +223,13 @@ $ahkProperties = [ordered]@{
     CodificacaoUtf8 = $utf8Name
 }
 foreach ($name in $baixaTimes.Keys) {
-    $propertyName = 'Baixa' + (ConvertTo-AhkPropertySuffix $name)
+    $prefixo = Get-PrefixoPropriedade $configuration 'tempos_ms' $name
+    $propertyName = $prefixo + (ConvertTo-AhkPropertySuffix $name)
     $ahkProperties[$propertyName] = $baixaTimes[$name]
 }
 foreach ($name in $baixaLimits.Keys) {
-    $propertyName = 'Baixa' + (ConvertTo-AhkPropertySuffix $name)
+    $prefixo = Get-PrefixoPropriedade $configuration 'limites' $name
+    $propertyName = $prefixo + (ConvertTo-AhkPropertySuffix $name)
     $ahkProperties[$propertyName] = $baixaLimits[$name]
 }
 foreach ($name in $baixaTexts.Keys) {

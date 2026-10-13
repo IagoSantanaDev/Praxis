@@ -17,14 +17,14 @@ CaminhoImagemBaixa(tipo) {
 }
 
 AbrirTelaBaixa(janela) {
-    if !TrazerAFrente(janela, Configuracao.BaixaTimeoutTela)
+    if !TrazerAFrente(janela, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui trazer o MOV DOC para frente antes do Alt+mpb.", "AbrirTelaBaixa")
     controlesAntes := WinGetControlsHwnd(janela).Length
     Send(BAIXA_ATALHO)
     if !Aguardar(() => InStr(WinGetTitle(janela), BAIXA_TITULO)
-        && WinGetControlsHwnd(janela).Length != controlesAntes, Configuracao.BaixaTimeoutTela)
+        && WinGetControlsHwnd(janela).Length != controlesAntes, Configuracao.TimeoutTela)
         throw ErroFatal("A tela Baixa de Documentos não abriu.", "AbrirTelaBaixa")
-    if !AguardarTelaEstavel(janela, Configuracao.BaixaEstabilidadeTela, Configuracao.BaixaTimeoutTela)
+    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
         throw ErroFatal("A tela Baixa de Documentos não estabilizou.", "AbrirTelaBaixa")
 }
 
@@ -34,7 +34,7 @@ ConsultarProtocolo(janela, protocolo) {
     if !ClicarBotao(janela, BAIXA_BOTAO_F8)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo ".", "ConsultarProtocolo")
     if (AguardarImagem(janela, [CaminhoImagemBaixa("consulta")], BAIXA_IMG_AREA
-        , Configuracao.BaixaTimeoutTela) = 0)
+        , Configuracao.TimeoutTela) = 0)
         throw ErroFatal("A consulta do protocolo " protocolo " não terminou em 12 s.", "ConsultarProtocolo")
 }
 
@@ -42,18 +42,18 @@ SalvarBaixa(janela, protocolo) {
     if !ClicarBotao(janela, BAIXA_BOTAO_F10)
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
     return AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA
-        , Configuracao.BaixaTimeoutTela)
+        , Configuracao.TimeoutTela)
 }
 
 SairDaBaixa(janela, assinaturaAntes) {
     if !ClicarBotao(janela, BAIXA_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar a saída da tela Baixa.", "SairDaBaixa")
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.BaixaTimeoutTela)
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
         throw ErroFatal("A tela Baixa de Documentos não fechou em 12 s.", "SairDaBaixa")
 }
 
 FecharPopupFim() {
-    if !FecharModal(Configuracao.BaixaTimeoutTela)
+    if !FecharModal(Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui fechar o popup de fim do protocolo.", "FecharPopupFim")
     return true
 }
@@ -66,7 +66,7 @@ AvancarGrid(janela) {
         if ModalAberto()
             return FecharPopupFim()
         Send("{Down}")
-        Sleep(Configuracao.BaixaAssentamentoTecla)
+        Sleep(Configuracao.AssentamentoTecla)
     }
     if ModalAberto()
         return FecharPopupFim()

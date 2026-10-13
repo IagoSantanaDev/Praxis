@@ -10,7 +10,7 @@ EscreverTexto(janela, classNN, texto) {
     catch
         return false
     return Aguardar(() => StrCompare(LerTexto(janela, classNN), texto, "On") = 0
-        , Configuracao.BaixaTimeoutControle, Configuracao.BaixaPollControle)
+        , Configuracao.TimeoutControle, Configuracao.PollControle)
 }
 
 ClicarBotao(janela, classNN) {
@@ -19,13 +19,13 @@ ClicarBotao(janela, classNN) {
         return false
     if (largura <= 0 || altura <= 0)
         return false
-    if !TrazerAFrente(janela, Configuracao.BaixaTimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
 
     modoMouseAnterior := CoordMode("Mouse", "Client")
     try {
         Click(x + largura // 2, y + altura // 2)
-        Sleep(Configuracao.BaixaAssentamentoTecla)
+        Sleep(Configuracao.AssentamentoTecla)
     } finally {
         CoordMode("Mouse", modoMouseAnterior)
     }
@@ -52,16 +52,16 @@ MarcarCheckbox(janela, classNN, marcado) {
         return false
     esperado := marcado ? 1 : 0
     return Aguardar(() => LerCheckbox(janela, classNN) = esperado
-        , Configuracao.BaixaTimeoutControle, Configuracao.BaixaPollControle)
+        , Configuracao.TimeoutControle, Configuracao.PollControle)
 }
 
 ClicarNaCelula(janela, x, y) {
-    if !TrazerAFrente(janela, Configuracao.BaixaTimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
     modoMouseAnterior := CoordMode("Mouse", "Client")
     try {
         Click(x + MV_CELULA_OFFSET_X, y + MV_CELULA_OFFSET_Y)
-        Sleep(Configuracao.BaixaAssentamentoTecla)
+        Sleep(Configuracao.AssentamentoTecla)
     } finally {
         CoordMode("Mouse", modoMouseAnterior)
     }

@@ -34,7 +34,7 @@ try {
     if AssinaturasIguais(assinatura, assinaturaAlterada)
         throw Error("Assinaturas com titulo diferente foram consideradas iguais")
 
-    if !AguardarTelaEstavel(janela, Configuracao.BaixaEstabilidadeTela, 1500)
+    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, 1500)
         throw Error("Janela sintetica nao estabilizou")
     if !AguardarAssinatura(janela, assinatura, 500)
         throw Error("AguardarAssinatura recusou a assinatura atual")

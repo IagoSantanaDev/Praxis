@@ -56,6 +56,17 @@
     "escala": 2
   },
   "baixa": {
+    "prefixo_baixa": {
+      "tempos_ms": [
+        "clipboard_primeira_leitura",
+        "clipboard_segunda_leitura"
+      ],
+      "limites": [
+        "blocos_grid",
+        "blocos_repetidos_sem_contas",
+        "blocos_sem_novo_com_contas"
+      ]
+    },
     "tempos_ms": {
       "timeout_tela": 12000,
       "estabilidade_tela": 200,

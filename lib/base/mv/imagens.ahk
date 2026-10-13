@@ -35,7 +35,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
             }
             if (A_TickCount >= limite)
                 return 0
-            Sleep(Configuracao.BaixaPollImagem)
+            Sleep(Configuracao.PollImagem)
         }
     } finally {
         CoordMode("Pixel", modoPixelAnterior)

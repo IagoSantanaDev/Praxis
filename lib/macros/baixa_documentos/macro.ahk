@@ -10,7 +10,7 @@ ValidarListaProtocolosBaixa(texto) {
         if (protocolo = "")
             continue
         if !ProtocoloBaixaValido(protocolo)
-            throw ValueError("Protocolo deve conter somente digitos e no minimo " Configuracao.BaixaDigitosProtocoloMin " caracteres", "ValidarListaProtocolosBaixa", protocolo)
+            throw ValueError("Protocolo deve conter somente digitos e no minimo " Configuracao.DigitosProtocoloMin " caracteres", "ValidarListaProtocolosBaixa", protocolo)
         if vistos.Has(protocolo)
             throw ValueError("A lista contem protocolo duplicado", "ValidarListaProtocolosBaixa", protocolo)
         vistos[protocolo] := true

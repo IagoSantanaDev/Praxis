@@ -47,7 +47,7 @@ AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
         ultima := atual
         if (A_TickCount >= limite)
             return false
-        Sleep(Configuracao.BaixaPollEspera)
+        Sleep(Configuracao.PollEspera)
     }
 }
 

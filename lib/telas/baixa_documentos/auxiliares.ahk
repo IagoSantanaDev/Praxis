@@ -7,16 +7,16 @@ SoDigitosBaixa(valor, minimo, maximo := 0) {
 }
 
 ContaValida(valor) {
-    return SoDigitosBaixa(valor, Configuracao.BaixaDigitosContaMin)
+    return SoDigitosBaixa(valor, Configuracao.DigitosContaMin)
 }
 
 ConvenioValido(valor) {
-    return SoDigitosBaixa(valor, Configuracao.BaixaDigitosConvenioMin
-        , Configuracao.BaixaDigitosConvenioMax)
+    return SoDigitosBaixa(valor, Configuracao.DigitosConvenioMin
+        , Configuracao.DigitosConvenioMax)
 }
 
 ProtocoloBaixaValido(valor) {
-    return SoDigitosBaixa(valor, Configuracao.BaixaDigitosProtocoloMin)
+    return SoDigitosBaixa(valor, Configuracao.DigitosProtocoloMin)
 }
 
 NovaColeta() {
@@ -218,7 +218,7 @@ FinalizarBaixa(janela, protocolo, coleta, coletarContas) {
 
     if (marcadas > 0 && SalvarBaixa(janela, protocolo) = 0) {
         texto := StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
-            , "{timeout}", Configuracao.BaixaTimeoutTela / 1000)
+            , "{timeout}", Configuracao.TimeoutTela / 1000)
         Registrar(Configuracao.NivelRegistroAviso, "Protocolo " protocolo ": " texto)
         AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", texto)
     } else if (marcadas = 0) {

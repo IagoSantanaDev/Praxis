@@ -10,10 +10,10 @@ DirCreate(A_Temp "\Praxis")
 try {
     if (Configuracao.PastaTrabalho != A_MyDocuments "\" "Praxis")
         throw Error("Configuracao.PastaTrabalho nao resolve para a pasta de trabalho sob Documentos")
-    if (Configuracao.BaixaTimeoutTela != 12000 || Configuracao.BaixaEstabilidadeTela != 200
-        || Configuracao.BaixaBlocosGrid != 50 || Configuracao.BaixaDigitosProtocoloMin != 7
-        || Configuracao.BaixaDigitosContaMin != 6 || Configuracao.BaixaDigitosConvenioMin != 2
-        || Configuracao.BaixaDigitosConvenioMax != 4)
+    if (Configuracao.TimeoutTela != 12000 || Configuracao.EstabilidadeTela != 200
+        || Configuracao.BaixaBlocosGrid != 50 || Configuracao.DigitosProtocoloMin != 7
+        || Configuracao.DigitosContaMin != 6 || Configuracao.DigitosConvenioMin != 2
+        || Configuracao.DigitosConvenioMax != 4)
         throw Error("Configuracao da Baixa diverge dos valores aprovados")
     if (Configuracao.TextoBaixaResumoMacro != "Baixa concluída para {quantidade} protocolo(s)."
         || Configuracao.TextoBaixaF10NaoAcionado != "Nenhuma conta nova para marcar; F10 não acionado."
