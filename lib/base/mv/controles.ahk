@@ -17,20 +17,25 @@ ClicarBotao(janela, classNN) {
     try ControlGetPos(&x, &y, &largura, &altura, classNN, janela)
     catch
         return false
+        
     if (largura <= 0 || altura <= 0)
         return false
+        
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
-
-    modoMouseAnterior := CoordMode("Mouse", "Client")
+        
     try {
-        Click(x + largura // 2, y + altura // 2)
+        ; ControlClick envia o clique diretamente ao controle/coordenada 
+        ; sem a necessidade de alterar o CoordMode ou mover o cursor físico.
+        ControlClick(classNN, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
-    } finally {
-        CoordMode("Mouse", modoMouseAnterior)
+    } catch {
+        return false
     }
+    
     return true
 }
+
 
 CheckboxHabilitado(janela, classNN) {
     try return ControlGetEnabled(classNN, janela)
@@ -58,12 +63,18 @@ MarcarCheckbox(janela, classNN, marcado) {
 ClicarNaCelula(janela, x, y) {
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
-    modoMouseAnterior := CoordMode("Mouse", "Client")
+    
+    ; Calcula as coordenadas finais aplicando o offset
+    xFinal := x + MV_CELULA_OFFSET_X
+    yFinal := y + MV_CELULA_OFFSET_Y
+    
     try {
-        Click(x + MV_CELULA_OFFSET_X, y + MV_CELULA_OFFSET_Y)
+        ; Envia o clique diretamente para a coordenada X e Y da janela (Client/Window)
+        ; "NA" melhora a confiabilidade e evita mover o ponteiro físico do mouse.
+        ControlClick("X" xFinal " Y" yFinal, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
-    } finally {
-        CoordMode("Mouse", modoMouseAnterior)
+    } catch Error as err {
+        throw ErroFatal("Falha ao enviar ControlClick para a célula: " err.Message, "ClicarNaCelula")
     }
 }
 
