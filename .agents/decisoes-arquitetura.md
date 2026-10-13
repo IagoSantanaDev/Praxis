@@ -578,6 +578,24 @@ Quatro achados do PRD eram premissas erradas. Medidos em AutoHotkey v2.0.30 com 
 - **[você, decisão em 2026-10-12]** `DescreverErro` separa a mensagem do bloco de origem com **uma** quebra de linha, não com linha em branco. `Origem`, `Simbolo` e `Arquivo` continuam em linhas próprias, uma por linha.
 - **[código, concluído em 2026-10-12]** Gerador com `Get-PrefixoPropriedade` e a guarda de `baixa.prefixo_baixa`; 11 consumidores atualizados em `lib/base/mv/`, `lib/telas/baixa_documentos/` e `lib/macros/baixa_documentos/`, mais 3 probes. `gerar-configuracao.ps1 -Check` OK; guarda provada por injeção de `clipboard_terceira_leitura` (reprovou com a mensagem da chave). Probes `configuracao`, `erro_partida`, `janelas`, `modulos`, `controles`, `esperas`, `imagens`, `baixa_auxiliares`, `baixa_constantes`, `baixa_fluxo`, `baixa_grade`, `baixa_partes` e `macro_baixa_documentos` OK; `probe_includes.py` OK com 27 probes. Build não foi executado e nada foi rodado no MV.
 
+## 1.24 Tela da impressão — Janela de Impressão (2026-10-12)
+
+Segundo fluxo de tela, montado a partir do Window Spy de `Para fluxo de impressão de remessa.txt`. Nenhum macro o chama ainda: o FFCV é o fluxo consumidor futuro.
+
+- **[você, decisão em 2026-10-12]** O fluxo vive em `lib/telas/janela_impressao`, nome já reservado em 1.9, com `fluxo.ahk`, `partes.ahk`, `auxiliares.ahk` e `constantes.ahk`. Entrada: `ImprimirRelatorioAtendimentos()`, que **não abre** a tela: quem a abriu no FFCV a mantém aberta e chama o fluxo.
+- **[você, decisão em 2026-10-12]** A instância de fundo "Operação de Fundo dos Relatórios" é descartada com **`ProcessClose` no PID** localizado pela janela, não por nome: encerrar pelo nome fecharia todas as instâncias de `RWRBE60.EXE`. Se a janela não existir, o fluxo segue; se existir e não morrer, é fatal.
+- **[você, decisão em 2026-10-12]** O MV fecha a tela "Relatório de Atendimentos da Remessa" sozinho ao imprimir. O fluxo **não fecha nem confere** essa tela; e não a abre.
+- **[você, decisão em 2026-10-12]** Ordem das peças: garantir a tela e estabilizá-la → descartar relatórios de fundo → clicar em `Button2` (Imprimir) → esperar a tela "Andamento do Relatório" → esperar ela sumir → esperar o processo dela morrer.
+- **[você, decisão em 2026-10-12]** A tela "Andamento do Relatório" pertence a um **`RWRBE60.EXE` novo**, nascido do clique em Imprimir, e é o PID dela que a espera final acompanha.
+- **[você, decisão em 2026-10-12]** Prazo só para o **aparecimento** da tela de andamento: `Configuracao.TimeoutTela` (12 s). Uma tela que não aparece é **aviso** — `TextoImpressaoAndamentoNaoApareceu`, com `{timeout}` substituído — e o fluxo devolve `false` seguindo adiante.
+- **[você, decisão em 2026-10-12]** Depois que a tela aparece, **não há prazo**: o fluxo espera a tela sumir e o processo morrer, com `VerificarParada()` no laço. O Parar é a única saída; não existe caminho de timeout nesse trecho.
+- **[você, decisão em 2026-10-12]** `ImprimirRelatorioAtendimentos()` devolve `true` quando a impressão foi confirmada e `false` quando só houve o aviso.
+- **[você, decisão em 2026-10-12]** A peça que localiza o PID e encerra o processo é tela-local (`auxiliares.ahk`), por 1.9 e regra 4: só esta tela encerra processo hoje. Se outra precisar, sobe para `base/mv` com prefixo, como a V2 fazia com `MV_*`.
+- **[você, decisão em 2026-10-12]** O texto do aviso entra em `configuracao.json`, num bloco `impressao.textos`, e o gerador passou a ler blocos de tela (`baixa`, `impressao`) gerando `Texto<Tela>*`. `baixa` gera exatamente as mesmas propriedades de antes.
+- **[código, medido em 2026-10-12]** `EncerrarProcessoDaJanela` **não** pode confirmar a morte pelo retorno de `ProcessWaitClose`: medido, `ProcessWaitClose(pid, 3)` devolve o PID (não 0) ao estourar o prazo, com o processo ainda vivo. A confirmação é `ProcessExist(pid) = 0` depois da espera. O prazo também é **em segundos**, então a espera usa `Aguardar(() => !ProcessExist(pid), Configuracao.TimeoutControle)`, em milissegundos.
+- **[código, validado em 2026-10-12]** `tests/probes/impressao_auxiliares.ahk` prova o encerramento com um processo filho sintético; `tests/probes/impressao_fluxo.ahk` prova o fatal da tela ausente, o `true` de `DescartarRelatoriosDeFundo` sem instância e o item de aviso com o prazo substituído. Vermelhos medidos: remover `ProcessClose` reprova; trocar o marcador `{timeout}` reprova; exigir a instância de fundo reprova. Os 28 probes e `probe_includes.py` passaram; build `9.9.9-prova` e `--integrity-check` sem log novo.
+- **[não verificado em 2026-10-12]** Nada foi executado contra o MV. Continuam sem prova: o PID novo do `RWRBE60.EXE`, o `WinExist` dos três critérios no MV, o clique em `Button2`, a estabilidade da tela do relatório e a impressão em si. A ida ao MV depende de roteiro visual escrito por você.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
