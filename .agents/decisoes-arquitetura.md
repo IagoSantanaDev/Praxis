@@ -597,6 +597,15 @@ Segundo fluxo de tela, montado a partir do Window Spy de `Para fluxo de impress�
 - **[código, validado em 2026-10-12]** `tests/probes/impressao_auxiliares.ahk` prova o encerramento com um processo filho sintético; `tests/probes/impressao_fluxo.ahk` prova o fatal da tela ausente, o `true` de `DescartarRelatoriosDeFundo` sem instância e o item de aviso com o prazo substituído. Vermelhos medidos: remover `ProcessClose` reprova; trocar o marcador `{timeout}` reprova; exigir a instância de fundo reprova. Os 28 probes e `probe_includes.py` passaram; build `9.9.9-prova` e `--integrity-check` sem log novo.
 - **[não verificado em 2026-10-12]** Nada foi executado contra o MV. Continuam sem prova: o PID novo do `RWRBE60.EXE`, o `WinExist` dos três critérios no MV, o clique em `Button2`, a estabilidade da tela do relatório e a impressão em si. A ida ao MV depende de roteiro visual escrito por você.
 
+### 1.25 Script de rodada no MV da janela de impressão (2026-10-12)
+
+- **[você, decisão em 2026-10-12]** O script de rodada fica versionado em `tests/probes/impressao_mv.ahk` e **não abre** o relatório: o operador abre no FFCV e deixa a tela aberta antes de rodar. Motivo: 1.24 já decidiu que o fluxo não abre a tela, e abrir por script exigiria um caminho de teclado que nenhuma constante do projeto tem.
+- **[você, decisão em 2026-10-12]** O script **não lê o número da remessa por OCR**. Ele mede só o que o fluxo faz: janelas, PID, classe, tempos de espera, retorno `true`/`false` e itens acumulados. Motivo: 1.21 adiou a integração OCR e 1.22 removeu o roteiro dela; readicionar OCR aqui seria decidir por inferência.
+- **[você, decisão em 2026-10-12]** O relato é em três partes: marcador `OK`/`FAIL` em `%TEMP%\Praxis\impressao_mv-<A_ScriptHwnd>.txt`, arquivo `.relatorio.txt` com as medidas, e `MsgBox` no fim. O `MsgBox` não substitui o marcador: ele segura quem chama em `Start-Process -Wait` (aprendizado de 2026-10-07).
+- **[você, decisão em 2026-10-12]** O script **não julga** o resultado: quem decide se a tela do MV ficou como deveria é o roteiro visual do usuário. O script devolve o que observou e o que o fluxo devolveu.
+- **[código, medido em 2026-10-12]** Rodado em `vendor/AutoHotkey64.exe` v2.0.30 com o relatório ausente: gravou `FAIL: impressao_mv` com a causa da pre-condição e o `.relatorio.txt` completo, e não houve `stderr`. Isso prova o caminho de falha e a gravação do relato, **não** o caminho feliz — que exige a tela real do MV.
+- **[não verificado em 2026-10-12]** `GarantirJanelaRelatorio` com a tela presente, `DescartarRelatoriosDeFundo` com instância de fundo viva, o clique em `Button2`, o nascimento da tela de andamento, a PID nova e a espera sem prazo até a morte do processo. Todas as seis dependem de roteiro visual do usuário.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
