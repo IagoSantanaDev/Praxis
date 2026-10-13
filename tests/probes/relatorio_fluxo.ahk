@@ -1,0 +1,150 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\base\mv\modulos.ahk
+#Include ..\..\lib\base\mv\controles.ahk
+#Include ..\..\lib\telas\relatorio_personalizado\constantes.ahk
+#Include ..\..\lib\telas\relatorio_personalizado\auxiliares.ahk
+#Include ..\..\lib\telas\relatorio_personalizado\partes.ahk
+#Include ..\..\lib\telas\relatorio_personalizado\fluxo.ahk
+
+probe_marcador := A_Temp "\Praxis\relatorio_fluxo-" A_ScriptHwnd ".txt"
+probe_csv := A_Temp "\Praxis\relatorio-fluxo-" A_ScriptHwnd ".csv"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+
+try {
+    if (CaminhoRelatorioCsv("12345") != Configuracao.PastaTrabalho "\12345.csv")
+        throw Error("Caminho do relatorio nao ficou na pasta de trabalho com extensao .csv")
+    if (CaminhoRelatorioCsv("relatorio 2026") != Configuracao.PastaTrabalho "\relatorio 2026.csv")
+        throw Error("Nome com espaco deveria ser aceito")
+
+    nomesRecusados := ["", "   ", "a/b", "a\b", "a:b", "a*b", "a?b", 'a"b', "a<b", "a>b"
+        , "a|b", "con", "NUL", "com1", "lpt9", "relatorio.", "relatorio "]
+    for nome in nomesRecusados {
+        try {
+            CaminhoRelatorioCsv(nome)
+            throw Error("Nome recusado deveria ter falhado: " DescreverValorRecusado(nome))
+        } catch ValueError as erro {
+            if (erro.What != "CaminhoRelatorioCsv")
+                throw Error("Nome recusado nao identificou CaminhoRelatorioCsv")
+        }
+    }
+    try {
+        CaminhoRelatorioCsv(42)
+        throw Error("Nome nao textual deveria ter falhado")
+    } catch ValueError as erro {
+        if (erro.What != "CaminhoRelatorioCsv")
+            throw Error("Nome nao textual nao identificou CaminhoRelatorioCsv")
+        if InStr(erro.Message, "recebido: 42") = 0
+            throw Error("Mensagem de nome recusado nao trouxe o valor recebido")
+    }
+
+    SelecaoRelatorioValida(3, "REL  ATENDIMENTOS REMESSA  AMB")
+    downsRecusados := [0, -1, 2.5, "3"]
+    for downs in downsRecusados {
+        try {
+            SelecaoRelatorioValida(downs, "rotulo")
+            throw Error("Quantidade de Downs recusada deveria ter falhado: " DescreverValorRecusado(downs))
+        } catch ValueError as erro {
+            if (erro.What != "SelecaoRelatorioValida")
+                throw Error("Quantidade de Downs recusada nao identificou SelecaoRelatorioValida")
+        }
+    }
+    for rotulo in ["", "   "] {
+        try {
+            SelecaoRelatorioValida(3, rotulo)
+            throw Error("Rotulo recusado deveria ter falhado")
+        } catch ValueError as erro {
+            if (erro.What != "SelecaoRelatorioValida")
+                throw Error("Rotulo recusado nao identificou SelecaoRelatorioValida")
+        }
+    }
+    TextoGeradorValido("12345")
+    for texto in ["", "   "] {
+        try {
+            TextoGeradorValido(texto)
+            throw Error("Texto do gerador recusado deveria ter falhado")
+        } catch ValueError as erro {
+            if (erro.What != "TextoGeradorValido")
+                throw Error("Texto do gerador recusado nao identificou TextoGeradorValido")
+        }
+    }
+
+    if (DataGravacaoCsv(probe_csv) != "")
+        throw Error("Arquivo inexistente nao deveria ter data de gravacao")
+    FileAppend("conteudo", probe_csv, "UTF-8")
+    dataAntes := DataGravacaoCsv(probe_csv)
+    if (dataAntes == "")
+        throw Error("Arquivo existente nao devolveu data de gravacao")
+    if (GravacaoAtualizada(probe_csv, dataAntes))
+        throw Error("Arquivo sem reescrita nao deveria contar como gravacao nova")
+    ; A data de gravação fica no instante da escrita, então a reescrita só vale
+    ; depois de o relógio cruzar o segundo em que o arquivo anterior foi feito.
+    Sleep(1100)
+    if FormatTime(A_Now, "ss") = SubStr(dataAntes, 13, 2)
+        throw Error("O relogio nao cruzou o segundo; o caso de gravacao nova nao seria medido")
+    FileAppend("conteudo novo", probe_csv, "UTF-8")
+    if !GravacaoConfirmada(probe_csv, dataAntes, Configuracao.TimeoutControle)
+        throw Error("Reescrita apos virar o segundo nao foi reconhecida como gravacao nova")
+    if !GravacaoAtualizada(probe_csv, "")
+        throw Error("Arquivo novo (sem data anterior) deveria contar como gravacao")
+    if (GravacaoAtualizada(probe_csv, "99999999999999"))
+        throw Error("Data posterior nao deveria contar como gravacao")
+    if (GravacaoAtualizada(A_Temp "\Praxis\nao-existe-" A_ScriptHwnd ".csv", ""))
+        throw Error("Arquivo inexistente nunca conta como gravacao")
+    FileDelete(probe_csv)
+
+    ; Entrada com nome invalido aborta antes de qualquer tela do MV.
+    try {
+        GerarRelatorioPersonalizado(3, "rotulo", "12345", "a/b")
+        throw Error("Nome invalido na entrada nao foi recusado")
+    } catch ValueError as erro {
+        if (erro.What != "CaminhoRelatorioCsv")
+            throw Error("Nome invalido na entrada nao identificou CaminhoRelatorioCsv")
+    }
+
+    ; Com entrada valida e sem FFCV aberto, a falha vem de GarantirModulo: o
+    ; fluxo nao fabrica erro proprio quando o modulo nao existe.
+    if WinExist(MV_JANELA_FFCV)
+        throw Error("Ha FFCV aberto nesta maquina; o caso so vale sem ele")
+    try {
+        GerarRelatorioPersonalizado(3, "rotulo", "12345", "12345")
+        throw Error("Fluxo aceitou rodar sem o FFCV aberto")
+    } catch ErroFatal as erro {
+        if (erro.What != "GarantirModulo")
+            throw Error("Falha sem FFCV nao veio de GarantirModulo")
+    }
+
+    FileAppend("OK: validacao e gravacao do relatorio personizado`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    RegistrarFalhaProbe(erro)
+}
+
+if (A_Args.Length && A_Args[1] = "--quiet")
+    ExitApp()
+
+MsgBox("OK: relatorio_fluxo")
+ExitApp()
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: relatorio_fluxo`n" detalhe "`n", probe_marcador, "UTF-8")
+    ExitApp(1)
+}
