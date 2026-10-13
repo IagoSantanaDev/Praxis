@@ -13,15 +13,15 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
     ; O fluxo abre uma nova instância e não fecha a que o operador deixou
     ; aberta, então o hwnd precisa ser diferente do anterior.
     hwnd := 0
-    Aguardar(() => (hwnd := WinExist(RELATORIO_JANELA_MODAL)) != 0
-        && hwnd != modalAnterior, Configuracao.TimeoutTela)
-    if (!hwnd || hwnd == modalAnterior)
+    chegada := () => (hwnd := WinExist(RELATORIO_JANELA_MODAL)) != 0 && hwnd != modalAnterior
+    resultado := EsperarTelaPronta(chegada, RELATORIO_JANELA_MODAL
+        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    if (resultado["estado"] = "nao_apareceu")
         throw ErroFatal("O modal Relatórios Personalizado não abriu.", "AbrirRelatorioPersonalizado")
-
-    janela := "ahk_id " hwnd
-    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-        throw ErroFatal("O modal Relatórios Personalizado não estabilizou.", "AbrirRelatorioPersonalizado")
-    return janela
+    if (resultado["estado"] = "nao_estabilizou")
+        throw ErroFatal("O modal Relatórios Personalizado apareceu, mas não estabilizou. Hwnd: "
+            resultado["hwnd"], "AbrirRelatorioPersonalizado")
+    return "ahk_id " resultado["hwnd"]
 }
 
 SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
@@ -39,7 +39,8 @@ SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
 ExecutarRelatorio(modal) {
     if !ClicarBotao(modal, RELATORIO_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar Executar no modal Relatórios Personalizado.", "ExecutarRelatorio")
-    resultadoJanela := EsperarJanelaRelatorio(RELATORIO_JANELA_GERADOR, Configuracao.TimeoutTela)
+    resultadoJanela := EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_GERADOR) != 0
+        , RELATORIO_JANELA_GERADOR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultadoJanela["estado"] = "nao_apareceu")
         throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) não apareceu.", "ExecutarRelatorio")
     if (resultadoJanela["estado"] = "nao_estabilizou")
@@ -52,7 +53,8 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         throw ErroFatal("Não consegui escrever o texto do relatório na tela do gerador.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_GERADOR, RELATORIO_BOTAO_GERAR)
         throw ErroFatal("Não consegui acionar Gerar Arquivo na tela do gerador.", "SalvarRelatorioCsv")
-    resultadoJanela := EsperarJanelaRelatorio(RELATORIO_JANELA_SALVAR, Configuracao.TimeoutTela)
+    resultadoJanela := EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_SALVAR) != 0
+        , RELATORIO_JANELA_SALVAR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultadoJanela["estado"] = "nao_apareceu")
         throw ErroFatal("A janela Salvar como não apareceu.", "SalvarRelatorioCsv")
     if (resultadoJanela["estado"] = "nao_estabilizou")
@@ -67,7 +69,8 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         throw ErroFatal("Não consegui escrever o caminho do .csv na janela Salvar como.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_SALVAR, RELATORIO_BOTAO_SALVAR)
         throw ErroFatal("Não consegui acionar Salvar na janela Salvar como.", "SalvarRelatorioCsv")
-    resultadoJanela := EsperarJanelaRelatorio(RELATORIO_JANELA_CONCLUSAO, Configuracao.TimeoutTela)
+    resultadoJanela := EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_CONCLUSAO) != 0
+        , RELATORIO_JANELA_CONCLUSAO, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if (resultadoJanela["estado"] = "nao_apareceu")
         throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE não apareceu.", "SalvarRelatorioCsv")
     if (resultadoJanela["estado"] = "nao_estabilizou")
@@ -89,10 +92,15 @@ SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes) {
     if !hwnd
         throw ErroFatal("O modal Relatórios Personalizado não está mais na tela.", "SairDoRelatorioPersonalizado")
     janela := "ahk_id " hwnd
+    ; Passo 16 do arquivo de fluxo: depois do OK o modal continua aberto, e o
+    ; fluxo espera a tela pronta e estavel antes de acionar Sair.
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         throw ErroFatal("Não consegui focar a janela Relatórios Personalizado antes de acionar Sair.", "SairDoRelatorioPersonalizado")
-    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-        throw ErroFatal("A janela Relatórios Personalizado não estabilizou antes de acionar Sair.", "SairDoRelatorioPersonalizado")
+    resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
+        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    if (resultado["estado"] != "estabilizou")
+        throw ErroFatal("A janela Relatórios Personalizado não ficou pronta antes de acionar Sair: "
+            resultado["estado"], "SairDoRelatorioPersonalizado")
     if !ClicarBotao(janela, RELATORIO_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar Sair no modal Relatórios Personalizado.", "SairDoRelatorioPersonalizado")
     if !Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutTela)

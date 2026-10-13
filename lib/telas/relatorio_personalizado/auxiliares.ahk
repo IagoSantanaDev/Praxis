@@ -66,14 +66,3 @@ GravacaoAtualizada(caminhoCsv, dataAnterior) {
 GravacaoConfirmada(caminhoCsv, dataAnterior, timeoutMs) {
     return Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), timeoutMs)
 }
-
-; Espera a janela aparecer e depois manter a mesma assinatura por EstabilidadeTela.
-; O estado separado permite ao chamador distinguir ausência de instabilidade.
-EsperarJanelaRelatorio(criterio, timeoutMs) {
-    hwnd := 0
-    if !Aguardar(() => (hwnd := WinExist(criterio)) != 0, timeoutMs)
-        return Map("estado", "nao_apareceu", "hwnd", 0)
-    if !AguardarTelaEstavel("ahk_id " hwnd, Configuracao.EstabilidadeTela, timeoutMs)
-        return Map("estado", "nao_estabilizou", "hwnd", hwnd)
-    return Map("estado", "estabilizou", "hwnd", hwnd)
-}
