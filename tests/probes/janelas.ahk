@@ -20,9 +20,9 @@ try {
     if !IniciarExecucao("janelas_probe")
         throw Error("Nao iniciou execucao de probe")
 
-    if TrazerAFrente("ahk_id 999999", 200)
+    if TrazerAFrente("ahk_id 999999")
         throw Error("TrazerAFrente devolveu verdadeiro para janela que nao existe")
-    if !TrazerAFrente(janela, 1000)
+    if !TrazerAFrente(janela)
         throw Error("TrazerAFrente nao ativou a janela sintetica")
 
     assinatura := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
@@ -36,20 +36,20 @@ try {
     if AssinaturasIguais(assinatura, assinaturaAlterada)
         throw Error("Assinaturas com titulo diferente foram consideradas iguais")
 
-    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, 1500)
+    if !AguardarTelaEstavel(janela)
         throw Error("Janela sintetica nao estabilizou")
-    if !AguardarAssinatura(janela, assinatura, 500)
+    if !AguardarAssinatura(janela, assinatura)
         throw Error("AguardarAssinatura recusou a assinatura atual")
     assinaturaAlterada["titulo"] := "Titulo que nao existe"
-    if AguardarAssinatura(janela, assinaturaAlterada, 60)
+    if AguardarAssinatura(janela, assinaturaAlterada)
         throw Error("AguardarAssinatura aceitou assinatura inexistente")
 
-    pronta := EsperarTelaPronta(() => true, janela, Configuracao.EstabilidadeTela, 1500)
+    pronta := EsperarTelaPronta(() => true, janela)
     if (pronta != janelaTeste.Hwnd)
         throw Error("EsperarTelaPronta nao devolveu o hwnd da janela sintetica")
     nuncaChegaTentado := false
     try {
-        EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTela, 300)
+        EsperarTelaPronta(() => false, janela)
     } catch ErroFatal as erro {
         nuncaChegaTentado := true
         if (erro.What != "EsperarTelaPronta" || !InStr(erro.Message, "não apareceu"))
@@ -59,8 +59,7 @@ try {
         throw Error("EsperarTelaPronta aceitou tela que nunca chegou")
     sumiuTentado := false
     try {
-        EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd
-            , Configuracao.EstabilidadeTela, 300)
+        EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd)
     } catch ErroFatal as erro {
         sumiuTentado := true
         if (erro.What != "EsperarTelaPronta")

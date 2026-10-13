@@ -3,7 +3,7 @@
 ; lança "Target window not found" em alvo que não é janela, e essa exceção
 ; pularia o estado "nao_ativou" de EsperarTelaPronta e o ErroFatal nomeado da
 ; tela que o chama.
-TrazerAFrente(janela, timeoutMs) {
+TrazerAFrente(janela) {
     try {
         if (WinGetMinMax(janela) = -1)
             WinRestore(janela)
@@ -11,7 +11,7 @@ TrazerAFrente(janela, timeoutMs) {
     } catch {
         return false
     }
-    return Aguardar(() => WinActive(janela), timeoutMs)
+    return Aguardar(() => WinActive(janela), Configuracao.TimeoutControle)
 }
 
 AssinaturaTela(janela, campos := ["hwnd", "classe", "titulo"]) {
@@ -38,16 +38,16 @@ AssinaturasIguais(a, b) {
     return true
 }
 
-AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
+AguardarTelaEstavel(janela) {
     campos := ["hwnd", "classe", "titulo", "controles"]
-    limite := A_TickCount + timeoutMs
+    limite := A_TickCount + Configuracao.TimeoutTela
     ultima := ""
     estavelDesde := 0
     Loop {
         VerificarParada()
         atual := AssinaturaTela(janela, campos)
         if IsObject(ultima) && AssinaturasIguais(atual, ultima) {
-            if (A_TickCount - estavelDesde >= estavelMs)
+            if (A_TickCount - estavelDesde >= Configuracao.EstabilidadeTela)
                 return true
         } else {
             estavelDesde := A_TickCount
@@ -59,15 +59,15 @@ AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
     }
 }
 
-AguardarAssinatura(janela, esperada, timeoutMs) {
+AguardarAssinatura(janela, esperada) {
     campos := []
     for campo in esperada
         campos.Push(campo)
-    return Aguardar(() => AssinaturasIguais(AssinaturaTela(janela, campos), esperada), timeoutMs)
+    return Aguardar(() => AssinaturasIguais(AssinaturaTela(janela, campos), esperada), Configuracao.TimeoutTela)
 }
 
 ; "Esperar estabilizar/aparecer" e o par que toda tela usa: primeiro a tela
-; chega, depois ela fica com a mesma assinatura por estavelMs. Quem diz que a
+; chega, depois ela fica com a mesma assinatura por EstabilidadeTela. Quem diz que a
 ; tela chegou e o chamador, porque no MV a troca de tela acontece no mesmo
 ; HWND — mudam o titulo e a contagem de controles — e o que muda depende de
 ; cada tela. AguardarTelaEstavel nao espera a janela existir por si: ela chama
@@ -82,16 +82,16 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
 ; quatro mensagens repetidas em oito lugares erra uma das quatro pelo menos
 ; uma vez — e um estado nao tratado passa em silencio. O texto nomeia a janela
 ; recebida e o hwnd, que e o que identifica a tela no relato.
-EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
-    if !Aguardar(chegou, timeoutMs)
-        throw ErroFatal("A tela " janela " não apareceu em " timeoutMs " ms.", "EsperarTelaPronta")
+EsperarTelaPronta(chegou, janela) {
+    if !Aguardar(chegou, Configuracao.TimeoutTela)
+        throw ErroFatal("A tela " janela " não apareceu em " Configuracao.TimeoutTela " ms.", "EsperarTelaPronta")
     hwnd := WinExist(janela)
     if !hwnd
         throw ErroFatal("A tela " janela " sumiu antes de ficar pronta.", "EsperarTelaPronta")
     janelaPronta := "ahk_id " hwnd
-    if !TrazerAFrente(janelaPronta, timeoutMs)
+    if !TrazerAFrente(janelaPronta)
         throw ErroFatal("A tela " janela " apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "EsperarTelaPronta")
-    if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
-        throw ErroFatal("A tela " janela " apareceu, mas não estabilizou em " estavelMs " ms. Hwnd: " hwnd, "EsperarTelaPronta")
+    if !AguardarTelaEstavel(janelaPronta)
+        throw ErroFatal("A tela " janela " apareceu, mas não estabilizou em " Configuracao.EstabilidadeTela " ms. Hwnd: " hwnd, "EsperarTelaPronta")
     return hwnd
 }

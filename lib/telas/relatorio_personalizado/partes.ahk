@@ -12,8 +12,7 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
     ; aberta, então o hwnd precisa ser diferente do anterior.
     hwnd := 0
     chegada := () => (hwnd := WinExist(RELATORIO_JANELA_MODAL)) != 0 && hwnd != modalAnterior
-    return "ahk_id " EsperarTelaPronta(chegada, RELATORIO_JANELA_MODAL
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    return "ahk_id " EsperarTelaPronta(chegada, RELATORIO_JANELA_MODAL)
 }
 
 SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
@@ -31,8 +30,7 @@ SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
 ExecutarRelatorio(modal) {
     if !ClicarBotao(modal, RELATORIO_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar Executar no modal Relatórios Personalizado.", "ExecutarRelatorio")
-    EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_GERADOR) != 0
-        , RELATORIO_JANELA_GERADOR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_GERADOR) != 0, RELATORIO_JANELA_GERADOR)
 }
 
 SalvarRelatorioCsv(textoGerador, caminhoCsv) {
@@ -40,8 +38,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         throw ErroFatal("Não consegui escrever o texto do relatório na tela do gerador.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_GERADOR, RELATORIO_BOTAO_GERAR)
         throw ErroFatal("Não consegui acionar Gerar Arquivo na tela do gerador.", "SalvarRelatorioCsv")
-    EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_SALVAR) != 0
-        , RELATORIO_JANELA_SALVAR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_SALVAR) != 0, RELATORIO_JANELA_SALVAR)
 
     ; Medido antes do Salvar: o Windows substitui o arquivo sem confirmar, e
     ; só a hora de escrita prova que o .csv é desta rodada.
@@ -51,8 +48,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         throw ErroFatal("Não consegui escrever o caminho do .csv na janela Salvar como.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_SALVAR, RELATORIO_BOTAO_SALVAR)
         throw ErroFatal("Não consegui acionar Salvar na janela Salvar como.", "SalvarRelatorioCsv")
-    EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_CONCLUSAO) != 0
-        , RELATORIO_JANELA_CONCLUSAO, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_CONCLUSAO) != 0, RELATORIO_JANELA_CONCLUSAO)
     if !ClicarBotao(RELATORIO_JANELA_CONCLUSAO, RELATORIO_BOTAO_OK)
         throw ErroFatal("Não consegui acionar OK na confirmação do EXECUTASQL.EXE.", "SalvarRelatorioCsv")
     if !Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), Configuracao.TimeoutControle)
@@ -71,12 +67,11 @@ SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes) {
     janela := "ahk_id " hwnd
     ; Passo 16 do arquivo de fluxo: depois do OK o modal continua aberto, e o
     ; fluxo espera a tela pronta e estavel antes de acionar Sair.
-    EsperarTelaPronta(() => WinExist(janela) != 0, janela
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(() => WinExist(janela) != 0, janela)
     if !ClicarBotao(janela, RELATORIO_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar Sair no modal Relatórios Personalizado.", "SairDoRelatorioPersonalizado")
     if !Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutTela)
         throw ErroFatal("O modal Relatórios Personalizado não fechou.", "SairDoRelatorioPersonalizado")
-    if !AguardarAssinatura(ffcv, assinaturaAntes, Configuracao.TimeoutTela)
+    if !AguardarAssinatura(ffcv, assinaturaAntes)
         throw ErroFatal("O FFCV não voltou ao estado anterior.", "SairDoRelatorioPersonalizado")
 }

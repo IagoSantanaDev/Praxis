@@ -25,7 +25,7 @@ AbrirTelaBaixa(janela) {
     ; chegada é da tela, e o componente traz para frente e estabiliza.
     chegada := () => InStr(WinGetTitle(janela), BAIXA_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(chegada, janela)
 }
 
 ConsultarProtocolo(janela, protocolo) {
@@ -33,27 +33,25 @@ ConsultarProtocolo(janela, protocolo) {
         throw ErroFatal("Não consegui preencher o protocolo " protocolo ".", "ConsultarProtocolo")
     if !ClicarBotao(janela, BAIXA_BOTAO_F8)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo ".", "ConsultarProtocolo")
-    if (AguardarImagem(janela, [CaminhoImagemBaixa("consulta")], BAIXA_IMG_AREA
-        , Configuracao.TimeoutTela) = 0)
+    if (AguardarImagem(janela, [CaminhoImagemBaixa("consulta")], BAIXA_IMG_AREA) = 0)
         throw ErroFatal("A consulta do protocolo " protocolo " não terminou em 12 s.", "ConsultarProtocolo")
 }
 
 SalvarBaixa(janela, protocolo) {
     if !ClicarBotao(janela, BAIXA_BOTAO_F10)
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
-    return AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA
-        , Configuracao.TimeoutTela)
+    return AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA)
 }
 
 SairDaBaixa(janela, assinaturaAntes) {
     if !ClicarBotao(janela, BAIXA_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar a saída da tela Baixa.", "SairDaBaixa")
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+    if !AguardarAssinatura(janela, assinaturaAntes)
         throw ErroFatal("A tela Baixa de Documentos não fechou em 12 s.", "SairDaBaixa")
 }
 
 FecharPopupFim() {
-    if !FecharModal(Configuracao.TimeoutTela)
+    if !FecharModal()
         throw ErroFatal("Não consegui fechar o popup de fim do protocolo.", "FecharPopupFim")
     return true
 }

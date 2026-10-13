@@ -5,8 +5,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
 
     clipboardSalvo := ClipboardAll()
     try {
-        janela := GarantirModulo(MV_JANELA_MOVDOC, "MOV DOC"
-            , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        janela := GarantirModulo(MV_JANELA_MOVDOC, "MOV DOC")
         assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
         AbrirTelaBaixa(janela)
         ConsultarProtocolo(janela, protocolo)

@@ -16,7 +16,7 @@ JoinCaminhosImagem(caminhos) {
     return texto
 }
 
-AguardarImagem(janela, caminhos, area, timeoutMs) {
+AguardarImagem(janela, caminhos, area) {
     for caminho in caminhos {
         if !FileExist(caminho)
             throw ErroFatal("Imagem não encontrada: " caminho, "AguardarImagem")
@@ -24,7 +24,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 
     modoPixelAnterior := CoordMode("Pixel", "Client")
     try {
-        limite := A_TickCount + timeoutMs
+        limite := A_TickCount + Configuracao.TimeoutTela
         Loop {
             VerificarParada()
             if !WinActive(janela)

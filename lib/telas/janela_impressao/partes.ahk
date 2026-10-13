@@ -7,8 +7,7 @@ GarantirJanelaRelatorio(criterio, titulo) {
     if !hwnd
         throw ErroFatal("A tela " titulo " não está aberta. O fluxo que abre o relatório deve imprimi-lo antes de sair.", "GarantirJanelaRelatorio")
     janela := "ahk_id " hwnd
-    EsperarTelaPronta(() => WinExist(janela) != 0, janela
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(() => WinExist(janela) != 0, janela)
     return janela
 }
 

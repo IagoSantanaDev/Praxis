@@ -17,7 +17,7 @@ EscreverTexto(janela, classNN, texto) {
 ; enviada com a tela em segundo plano vai para a janela que estiver na frente,
 ; e o Forms engole a tecla sem dar sinal nenhum.
 EnviarAtalho(janela, atalho) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela)
         return false
     Send(atalho)
     Sleep(Configuracao.AssentamentoTecla)
@@ -27,7 +27,7 @@ EnviarAtalho(janela, atalho) {
 ; Mesma ordem de EnviarAtalho, com SendText: o texto entra literal e nenhum
 ; caractere dele vira tecla. Texto com {Enter}, ^ ou + é conteúdo, não comando.
 EnviarTexto(janela, texto) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela)
         return false
     SendText(texto)
     Sleep(Configuracao.AssentamentoTecla)
@@ -36,7 +36,7 @@ EnviarTexto(janela, texto) {
 
 ClicarBotao(janela, classNN) {
     try {
-        if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        if !TrazerAFrente(janela)
             return false
         ControlClick(classNN, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
@@ -71,7 +71,7 @@ MarcarCheckbox(janela, classNN, marcado) {
 }
 
 ClicarNaCelula(janela, x, y) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela)
         throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
     
     ; Calcula as coordenadas finais aplicando o offset
