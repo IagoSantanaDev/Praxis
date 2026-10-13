@@ -57,7 +57,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         , RELATORIO_JANELA_CONCLUSAO, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     if !ClicarBotao(RELATORIO_JANELA_CONCLUSAO, RELATORIO_BOTAO_OK)
         throw ErroFatal("Não consegui acionar OK na confirmação do EXECUTASQL.EXE.", "SalvarRelatorioCsv")
-    if !GravacaoConfirmada(caminhoCsv, dataAnterior, Configuracao.TimeoutControle)
+    if !Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), Configuracao.TimeoutControle)
         throw ErroFatal("O arquivo " caminhoCsv " não foi gravado.", "SalvarRelatorioCsv")
 }
 

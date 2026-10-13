@@ -62,7 +62,3 @@ GravacaoAtualizada(caminhoCsv, dataAnterior) {
     ; é texto de largura fixa e a comparação de texto é a explícita.
     return StrCompare(atual, dataAnterior, true) > 0
 }
-
-GravacaoConfirmada(caminhoCsv, dataAnterior, timeoutMs) {
-    return Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), timeoutMs)
-}

@@ -98,7 +98,7 @@ try {
     if FormatTime(A_Now, "ss") = SubStr(dataAntes, 13, 2)
         throw Error("O relogio nao cruzou o segundo; o caso de gravacao nova nao seria medido")
     FileAppend("conteudo novo", probe_csv, "UTF-8")
-    if !GravacaoConfirmada(probe_csv, dataAntes, Configuracao.TimeoutControle)
+    if !Aguardar(() => GravacaoAtualizada(probe_csv, dataAntes), Configuracao.TimeoutControle)
         throw Error("Reescrita apos virar o segundo nao foi reconhecida como gravacao nova")
     if !GravacaoAtualizada(probe_csv, "")
         throw Error("Arquivo novo (sem data anterior) deveria contar como gravacao")
