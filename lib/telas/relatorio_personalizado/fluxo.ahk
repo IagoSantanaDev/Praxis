@@ -21,6 +21,7 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
     SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio)
     ExecutarRelatorio(modal)
     SalvarRelatorioCsv(textoGerador, caminhoCsv)
+    modal := EsperarModalVoltar(modalAnterior)
     SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes)
     return caminhoCsv
 }

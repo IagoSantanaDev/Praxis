@@ -114,6 +114,16 @@ try {
             throw Error("Nome invalido na entrada nao identificou CaminhoRelatorioCsv")
     }
 
+    ; Modal com hwnd morto e a falha do ultimo passo: e o que acontece se o MV
+    ; recria o modal e o fluxo tentar clicar no Sair com o id antigo.
+    try {
+        SairDoRelatorioPersonalizado("ahk_id " A_ScriptHwnd, "ahk_id " A_ScriptHwnd, "")
+        throw Error("Sair com hwnd inexistente nao foi recusado")
+    } catch ErroFatal as erro {
+        if (erro.What != "SairDoRelatorioPersonalizado")
+            throw Error("Falha do Sair nao veio de SairDoRelatorioPersonalizado")
+    }
+
     ; Com entrada valida e sem FFCV aberto, a falha vem de GarantirModulo: o
     ; fluxo nao fabrica erro proprio quando o modulo nao existe.
     if WinExist(MV_JANELA_FFCV)
