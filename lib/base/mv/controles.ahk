@@ -13,6 +13,27 @@ EscreverTexto(janela, classNN, texto) {
         , Configuracao.TimeoutControle, Configuracao.PollControle)
 }
 
+; Traz a tela para frente e só depois digita. A ordem é o contrato: uma tecla
+; enviada com a tela em segundo plano vai para a janela que estiver na frente,
+; e o Forms engole a tecla sem dar sinal nenhum.
+EnviarAtalho(janela, atalho) {
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        return false
+    Send(atalho)
+    Sleep(Configuracao.AssentamentoTecla)
+    return true
+}
+
+; Mesma ordem de EnviarAtalho, com SendText: o texto entra literal e nenhum
+; caractere dele vira tecla. Texto com {Enter}, ^ ou + é conteúdo, não comando.
+EnviarTexto(janela, texto) {
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        return false
+    SendText(texto)
+    Sleep(Configuracao.AssentamentoTecla)
+    return true
+}
+
 ClicarBotao(janela, classNN) {
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControle)

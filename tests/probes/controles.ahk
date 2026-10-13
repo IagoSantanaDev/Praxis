@@ -56,6 +56,47 @@ try {
     if (A_CoordModeMouse != "Screen")
         throw Error("ClicarBotao nao restaurou CoordMode Mouse")
 
+    if EnviarAtalho("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "{End}")
+        throw Error("EnviarAtalho nao deveria aceitar janela inexistente")
+    if EnviarTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "1")
+        throw Error("EnviarTexto nao deveria aceitar janela inexistente")
+
+    ; O texto tem de chegar ao Edit da janela trazida para frente, e o atalho
+    ; tem de chegar ao Edit depois que o foco mudou: o codigo do Edit vira a
+    ; prova de que o envio foi para onde o componente disse.
+    if !EscreverTexto(janela, classeEdit, "")
+        throw Error("EscreverTexto nao limpou o Edit sintetico")
+    WinActivate(janela)
+    edicao.Focus()
+    if !EnviarTexto(janela, "77")
+        throw Error("EnviarTexto nao confirmou o envio na janela trazida para frente")
+    if (LerTexto(janela, classeEdit) != "77")
+        throw Error("EnviarTexto nao escreveu o texto no Edit sintetico")
+
+    ; Texto literal: nenhum caractere pode virar tecla.
+    if !EscreverTexto(janela, classeEdit, "")
+        throw Error("EscreverTexto nao limpou o Edit sintetico")
+    WinActivate(janela)
+    edicao.Focus()
+    if !EnviarTexto(janela, "A+B{C}")
+        throw Error("EnviarTexto recusou texto literal")
+    if (LerTexto(janela, classeEdit) != "A+B{C}")
+        throw Error("EnviarTexto interpretou caractere do texto como tecla: " LerTexto(janela, classeEdit))
+
+    if !EscreverTexto(janela, classeEdit, "77")
+        throw Error("EscreverTexto nao repôs o Edit sintetico")
+    WinActivate(janela)
+    edicao.Focus()
+    ; O cursor nasce no inicio depois do ControlSetText, entao o atalho vai
+    ; para o fim antes de apagar: sem isso o teste mede onde o cursor estava.
+    if !EnviarAtalho(janela, "{End}{Backspace}")
+        throw Error("EnviarAtalho nao confirmou o envio na janela trazida para frente")
+    if (LerTexto(janela, classeEdit) != "7")
+        throw Error("EnviarAtalho nao mandou a tecla para o Edit sintetico")
+
+    if !EscreverTexto(janela, classeEdit, "87654321")
+        throw Error("EscreverTexto nao repôs o Edit sintetico para o teste seguinte")
+
     if (LerCampoPorClique(janela, 20, 20, valor => RegExMatch(valor, "^\d{8}$")) != "87654321")
         throw Error("LerCampoPorClique nao copiou o conteudo do Edit sintetico")
     if (A_CoordModeMouse != "Screen")
