@@ -26,16 +26,25 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
 
 SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
     Send("{Down " quantidadeDowns "}")
-    Sleep(Configuracao.AssentamentoTecla)
-    if StrCompare(LerTexto(modal, RELATORIO_CAMPO_ROTULO), rotuloRelatorio, "On") != 0
-        throw ErroFatal("O item selecionado não é o relatório pedido: " rotuloRelatorio, "SelecionarRelatorio")
+    atualizado := Aguardar(() => StrCompare(
+        LerTexto(modal, RELATORIO_CAMPO_ROTULO), rotuloRelatorio, "On") = 0
+        , Configuracao.TimeoutControle, Configuracao.PollControle)
+    if !atualizado {
+        rotuloLido := LerTexto(modal, RELATORIO_CAMPO_ROTULO)
+        throw ErroFatal("O item selecionado não foi atualizado para o relatório pedido no prazo. Esperado: "
+            rotuloRelatorio "; lido: " rotuloLido, "SelecionarRelatorio")
+    }
 }
 
 ExecutarRelatorio(modal) {
     if !ClicarBotao(modal, RELATORIO_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar Executar no modal Relatórios Personalizado.", "ExecutarRelatorio")
-    if !EsperarJanelaRelatorio(RELATORIO_JANELA_GERADOR, Configuracao.TimeoutTela)
-        throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) não apareceu nem estabilizou.", "ExecutarRelatorio")
+    resultadoJanela := EsperarJanelaRelatorio(RELATORIO_JANELA_GERADOR, Configuracao.TimeoutTela)
+    if (resultadoJanela["estado"] = "nao_apareceu")
+        throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) não apareceu.", "ExecutarRelatorio")
+    if (resultadoJanela["estado"] = "nao_estabilizou")
+        throw ErroFatal("A tela do gerador (EXECUTASQL.EXE) apareceu, mas não estabilizou. Hwnd: "
+            resultadoJanela["hwnd"], "ExecutarRelatorio")
 }
 
 SalvarRelatorioCsv(textoGerador, caminhoCsv) {
@@ -43,18 +52,27 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
         throw ErroFatal("Não consegui escrever o texto do relatório na tela do gerador.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_GERADOR, RELATORIO_BOTAO_GERAR)
         throw ErroFatal("Não consegui acionar Gerar Arquivo na tela do gerador.", "SalvarRelatorioCsv")
-    if !EsperarJanelaRelatorio(RELATORIO_JANELA_SALVAR, Configuracao.TimeoutTela)
-        throw ErroFatal("A janela Salvar como não apareceu nem estabilizou.", "SalvarRelatorioCsv")
+    resultadoJanela := EsperarJanelaRelatorio(RELATORIO_JANELA_SALVAR, Configuracao.TimeoutTela)
+    if (resultadoJanela["estado"] = "nao_apareceu")
+        throw ErroFatal("A janela Salvar como não apareceu.", "SalvarRelatorioCsv")
+    if (resultadoJanela["estado"] = "nao_estabilizou")
+        throw ErroFatal("A janela Salvar como apareceu, mas não estabilizou. Hwnd: "
+            resultadoJanela["hwnd"], "SalvarRelatorioCsv")
 
     ; Medido antes do Salvar: o Windows substitui o arquivo sem confirmar, e
     ; só a data de gravação prova que o .csv é desta rodada.
     dataAnterior := DataGravacaoCsv(caminhoCsv)
-    if !EscreverTexto(RELATORIO_JANELA_SALVAR, RELATORIO_CAMPO_CAMINHO, caminhoCsv)
+    caminhoParaSalvar := CaminhoRelatorioCsvParaSalvar(caminhoCsv)
+    if !EscreverTexto(RELATORIO_JANELA_SALVAR, RELATORIO_CAMPO_CAMINHO, caminhoParaSalvar)
         throw ErroFatal("Não consegui escrever o caminho do .csv na janela Salvar como.", "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_SALVAR, RELATORIO_BOTAO_SALVAR)
         throw ErroFatal("Não consegui acionar Salvar na janela Salvar como.", "SalvarRelatorioCsv")
-    if !EsperarJanelaRelatorio(RELATORIO_JANELA_CONCLUSAO, Configuracao.TimeoutTela)
-        throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE não apareceu nem estabilizou.", "SalvarRelatorioCsv")
+    resultadoJanela := EsperarJanelaRelatorio(RELATORIO_JANELA_CONCLUSAO, Configuracao.TimeoutTela)
+    if (resultadoJanela["estado"] = "nao_apareceu")
+        throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE não apareceu.", "SalvarRelatorioCsv")
+    if (resultadoJanela["estado"] = "nao_estabilizou")
+        throw ErroFatal("A confirmação de conclusão do EXECUTASQL.EXE apareceu, mas não estabilizou. Hwnd: "
+            resultadoJanela["hwnd"], "SalvarRelatorioCsv")
     if !ClicarBotao(RELATORIO_JANELA_CONCLUSAO, RELATORIO_BOTAO_OK)
         throw ErroFatal("Não consegui acionar OK na confirmação do EXECUTASQL.EXE.", "SalvarRelatorioCsv")
     if !GravacaoConfirmada(caminhoCsv, dataAnterior, Configuracao.TimeoutControle)
@@ -70,7 +88,12 @@ SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes) {
     hwnd := WinExist(modal)
     if !hwnd
         throw ErroFatal("O modal Relatórios Personalizado não está mais na tela.", "SairDoRelatorioPersonalizado")
-    if !ClicarBotao(modal, RELATORIO_BOTAO_SAIR)
+    janela := "ahk_id " hwnd
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        throw ErroFatal("Não consegui focar a janela Relatórios Personalizado antes de acionar Sair.", "SairDoRelatorioPersonalizado")
+    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        throw ErroFatal("A janela Relatórios Personalizado não estabilizou antes de acionar Sair.", "SairDoRelatorioPersonalizado")
+    if !ClicarBotao(janela, RELATORIO_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar Sair no modal Relatórios Personalizado.", "SairDoRelatorioPersonalizado")
     if !Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutTela)
         throw ErroFatal("O modal Relatórios Personalizado não fechou.", "SairDoRelatorioPersonalizado")

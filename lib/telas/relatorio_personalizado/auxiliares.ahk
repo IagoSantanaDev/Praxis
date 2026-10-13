@@ -25,6 +25,10 @@ CaminhoRelatorioCsv(nomeArquivo) {
     return Configuracao.PastaTrabalho "\" nomeArquivo ".csv"
 }
 
+CaminhoRelatorioCsvParaSalvar(caminhoCsv) {
+    return SubStr(caminhoCsv, 1, -4)
+}
+
 SelecaoRelatorioValida(quantidadeDowns, rotuloRelatorio) {
     if Type(quantidadeDowns) != "Integer" || quantidadeDowns < 1
         throw ValueError("Quantidade de Downs inválida (recebido: "
@@ -63,15 +67,13 @@ GravacaoConfirmada(caminhoCsv, dataAnterior, timeoutMs) {
     return Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), timeoutMs)
 }
 
-; "Esperar estabilizar/aparecer" no arquivo de fluxo é aparecer e depois ficar
-; igual por EstabilidadeTela. Devolve o hwnd pronto ou 0, e o chamador decide a
-; mensagem: some com a espera e o fluxo clica numa tela que ainda está montando.
+; Espera a janela aparecer e depois manter a mesma assinatura por EstabilidadeTela.
+; O estado separado permite ao chamador distinguir ausência de instabilidade.
 EsperarJanelaRelatorio(criterio, timeoutMs) {
     hwnd := 0
-    Aguardar(() => (hwnd := WinExist(criterio)) != 0, timeoutMs)
-    if !hwnd
-        return 0
+    if !Aguardar(() => (hwnd := WinExist(criterio)) != 0, timeoutMs)
+        return Map("estado", "nao_apareceu", "hwnd", 0)
     if !AguardarTelaEstavel("ahk_id " hwnd, Configuracao.EstabilidadeTela, timeoutMs)
-        return 0
-    return hwnd
+        return Map("estado", "nao_estabilizou", "hwnd", hwnd)
+    return Map("estado", "estabilizou", "hwnd", hwnd)
 }

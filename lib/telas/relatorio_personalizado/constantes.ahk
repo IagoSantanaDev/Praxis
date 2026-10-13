@@ -7,15 +7,14 @@ RELATORIO_JANELA_MODAL := "Relatórios Personalizado ahk_class ui60Modal_W32 ahk
 RELATORIO_CAMPO_ROTULO := "Edit1"
 RELATORIO_BOTAO_EXECUTAR := "Button2"
 RELATORIO_BOTAO_SAIR := "Button1"
-; "{Enter 2x}" repete a tecla: medido em AutoHotkey 2.0.30, o mesmo que
-; "{Enter 2}" e que "{Enter}{Enter}" (duas quebras no controle de destino).
-RELATORIO_ALTALHO := "{Alt up}E{Enter 2x}{Alt down}"
+; Letra minúscula evita Shift: Alt+E, solta Alt e envia dois Enter.
+RELATORIO_ALTALHO := "{Alt down}e{Alt up}{Enter}{Enter}"
 
-RELATORIO_JANELA_GERADOR := "TFPrincipal ahk_exe EXECUTASQL.exe"
+RELATORIO_JANELA_GERADOR := "ahk_class TFPrincipal ahk_exe EXECUTASQL.exe"
 RELATORIO_CAMPO_TEXTO := "TEdit1"
 RELATORIO_BOTAO_GERAR := "TBitBtn2"
 
-RELATORIO_JANELA_SALVAR := "Salvar como #32770 ahk_exe EXECUTASQL.exe"
+RELATORIO_JANELA_SALVAR := "Salvar como ahk_class #32770 ahk_exe EXECUTASQL.exe"
 RELATORIO_CAMPO_CAMINHO := "Edit1"
 RELATORIO_BOTAO_SALVAR := "Button2"
 
