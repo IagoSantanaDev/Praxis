@@ -66,7 +66,6 @@ try {
     retorno := ImprimirRelatorioAtendimentos()
     Anotar("retorno", retorno ? "true (impressao confirmada)" : "false (so aviso)")
     Anotar("duracao_total_ms", A_TickCount - t0)
-
     ; ── Estado depois ───────────────────────────────────────────────────────
     Anotar("relatorio_presente_depois", WinExist(IMPRESSAO_JANELA_RELATORIO) ? "sim" : "nao")
     Anotar("andamento_presente_depois", WinExist(IMPRESSAO_JANELA_ANDAMENTO) ? "sim" : "nao")
@@ -107,7 +106,7 @@ GravarRelatorio() {
         arquivo.WriteLine("")
         arquivo.WriteLine("Prazo de tela (s): " Configuracao.TimeoutTela / 1000)
         arquivo.WriteLine("Estabilidade exigida (ms): " Configuracao.EstabilidadeTela)
-        arquivo.WriteLine("Apos o andamento a espera nao tem prazo: o unico saida e o botao Parar da tela do Praxis.")
+        arquivo.WriteLine("Fechamento do andamento: aguarda " IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS " ms sem janela correspondente; sem prazo total, Parar continua disponivel.")
         arquivo.WriteLine("")
         arquivo.WriteLine("Situacao inicial da tela do relatorio: " (hwndInicial ? "aberta" : "AUSENTE - pre-condicao nao cumprida"))
         arquivo.WriteLine("")

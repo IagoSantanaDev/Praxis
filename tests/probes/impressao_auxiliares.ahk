@@ -6,6 +6,7 @@
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\telas\janela_impressao\constantes.ahk
 #Include ..\..\lib\telas\janela_impressao\auxiliares.ahk
 
 probe_marcador := A_Temp "\Praxis\impressao_auxiliares-" A_ScriptHwnd ".txt"
@@ -20,7 +21,8 @@ try {
         throw Error("EncerrarProcessoDaJanela nao deveria aceitar janela inexistente")
 
     Run(A_AhkPath " " filho, , "Hide", &pid)
-    if !WinWait("ProbeJanelaImpressao ahk_pid " pid, , 10)
+    hwnd := WinWait("ProbeJanelaImpressao ahk_pid " pid, , 10)
+    if !hwnd
         throw Error("O processo sintetico nao abriu a janela esperada")
 
     if !EncerrarProcessoDaJanela("ProbeJanelaImpressao ahk_pid " pid)
@@ -28,16 +30,28 @@ try {
     if ProcessExist(pid)
         throw Error("O processo continua vivo apos EncerrarProcessoDaJanela")
 
-    if !AguardarProcessoEncerrar(pid)
-        throw Error("AguardarProcessoEncerrar deveria confirmar processo ja encerrado")
+    criterio := "ProbeJanelaImpressao ahk_pid " pid
+    AguardarJanelaAndamentoFechar(criterio, IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
+    if WinExist("ahk_id " hwnd)
+        throw Error("AguardarJanelaAndamentoFechar devolveu com a janela aberta")
 
     Run(A_AhkPath " " filho, , "Hide", &pidLento)
-    if !WinWait("ProbeJanelaImpressao ahk_pid " pidLento, , 10)
+    hwndLento := WinWait("ProbeJanelaImpressao ahk_pid " pidLento, , 10)
+    if !hwndLento
         throw Error("O segundo processo sintetico nao abriu a janela esperada")
+    criterioLento := "ProbeJanelaImpressao ahk_pid " pidLento
+    inicioEspera := A_TickCount
+    AguardarJanelaAndamentoFechar(criterioLento, IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
+    duracaoEspera := A_TickCount - inicioEspera
+    if (duracaoEspera < 2000)
+        throw Error("A espera aceitou o desaparecimento transitorio, antes do reaparecimento da janela")
+    if WinExist(criterioLento)
+        throw Error("AguardarJanelaAndamentoFechar devolveu com a janela de andamento presente")
+    if !ProcessExist(pidLento)
+        throw Error("O processo sintetico deveria continuar vivo apos a janela fechar")
     ProcessClose(pidLento)
-    AguardarProcessoEncerrar(pidLento)
-    if ProcessExist(pidLento)
-        throw Error("AguardarProcessoEncerrar devolveu com o processo vivo")
+    if !Aguardar(() => !ProcessExist(pidLento), Configuracao.TimeoutControle)
+        throw Error("O processo sintetico nao encerrou apos ProcessClose")
 
     FileAppend("OK: impressao_auxiliares`n", probe_marcador, "UTF-8")
     if FileExist(filho)
@@ -57,7 +71,16 @@ EscreverFilhoSintetico(caminho) {
         '(g := Gui("+AlwaysOnTop", "ProbeJanelaImpressao"))'
         , 'g.Add("Text", , "filho")'
         , 'g.Show()'
+        , 'SetTimer((*) => g.Destroy(), -500)'
+        , 'SetTimer(CriarJanela, -750)'
+        , 'SetTimer((*) => g.Destroy(), -1500)'
         , 'SetTimer((*) => ExitApp(), 30000)'
+        , 'CriarJanela() {'
+        , '    global g'
+        , '    g := Gui("+AlwaysOnTop", "ProbeJanelaImpressao")'
+        , '    g.Add("Text", , "filho")'
+        , '    g.Show()'
+        , '}'
     ]
     texto := ""
     for linha in linhas
