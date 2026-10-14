@@ -26,6 +26,8 @@ class Configuracao {
     static CaminhoImagemMvModalAvisoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_modal_aviso.png"
     static CaminhoImagemMvModalErroSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_modal_erro.png"
     static CaminhoImagemMvModalErroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_modal_erro.png"
+    static CaminhoImagemFechamentoLogErroSource => Configuracao.PastaAplicacao "\" "assets\fechar_remessa\log_erro.png"
+    static CaminhoImagemFechamentoLogErroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\log_erro.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000

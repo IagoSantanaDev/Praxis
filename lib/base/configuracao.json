@@ -49,6 +49,12 @@
         "distribuicao": "ImageSearch\\mv_modal_erro.png",
         "source": "assets\\mv\\mv_modal_erro.png"
       }
+    },
+    "imagens_fechamento": {
+      "log_erro": {
+        "distribuicao": "ImageSearch\\log_erro.png",
+        "source": "assets\\fechar_remessa\\log_erro.png"
+      }
     }
   },
   "tempos_ms": {

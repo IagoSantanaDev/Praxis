@@ -384,7 +384,7 @@ $runtimeManifest = @(
         sha256 = (Get-FileHash -LiteralPath $RuntimeDependencySource -Algorithm SHA256).Hash.ToLowerInvariant()
     }
 )
-foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv')) {
+foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv', 'imagens_fechamento')) {
     foreach ($name in $Configuration.arquivos.$imageBlock.PSObject.Properties.Name) {
         $image = $Configuration.arquivos.$imageBlock.$name
         $imageSource = Join-Path $ProjectRoot $image.source
