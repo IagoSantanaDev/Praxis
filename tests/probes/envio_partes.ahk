@@ -178,29 +178,37 @@ try {
         falhas.Push("ExtrairSetorRecebido alterou o valor reconhecido pelo OCR")
     mensagemSetorUm := "Setor no 34 esta diferente do Setor recebido: 355 para conta: 13023847"
     mensagemSetorDois := "Setor no 34 está diferente do setor recebido: 356 para conta: 13023847"
-    leiturasDivergentesCapturadas := false
-    try ConfirmarLeiturasPopup(mensagemSetorUm, mensagemSetorDois)
-    catch ErroFatal as erro {
-        leiturasDivergentesCapturadas := true
-        if (erro.What != "LerMensagemDeErro")
-            falhas.Push("Leituras de setor divergentes nao identificaram LerMensagemDeErro")
-    }
-    if !leiturasDivergentesCapturadas
-        falhas.Push("Duas leituras com setores diferentes foram aceitas")
-    if (ConfirmarLeiturasPopup(mensagemSetorUm, mensagemSetorUm) != mensagemSetorUm)
+    ; Leitura com o número perdido pelo motor: o texto chega, o digito não.
+    mensagemSetorParcial := "Setor no 34 esta diferente do Setor recebido: para conta: 13023847"
+    if !LeiturasPopupConvencem(mensagemSetorUm, mensagemSetorUm)
         falhas.Push("Duas leituras iguais de setor nao foram aceitas")
+    if LeiturasPopupConvencem(mensagemSetorUm, mensagemSetorDois)
+        falhas.Push("Duas leituras com setores diferentes foram aceitas")
+    if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorUm]) != mensagemSetorUm)
+        falhas.Push("Par que convence nao devolveu a leitura confirmada")
+    if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorDois]) != "")
+        falhas.Push("Nenhum par convincente devolveu texto")
+    ; Os tres casos medidos que matavam o lote com duas leituras: captura
+    ; vazia, digito perdido e as duas juntas. A terceira leitura arbitra.
+    if (TextoConfirmadoPopup([mensagemSetorUm, "", mensagemSetorUm]) != mensagemSetorUm)
+        falhas.Push("Captura vazia no meio das leituras nao foi arbitrada")
+    if (TextoConfirmadoPopup([mensagemSetorParcial, mensagemSetorUm, mensagemSetorUm]) != mensagemSetorUm)
+        falhas.Push("Digito perdido pelo motor nao foi arbitrado")
+    if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorDois, mensagemSetorDois]) != mensagemSetorDois)
+        falhas.Push("Terceira leitura nao confirmou a segunda")
+    if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorDois, mensagemSetorParcial]) != "")
+        falhas.Push("Tres leituras sem par convincente foram aceitas")
 
     mensagemPendenteUm := "Documento pendente de devolucao. Protocolo n. 3344225"
     mensagemPendenteDois := "Documento pendente de devolucao. Protocolo n. 3344226"
-    protocolosDivergentesCapturados := false
-    try ConfirmarLeiturasPopup(mensagemPendenteUm, mensagemPendenteDois)
-    catch ErroFatal as erro {
-        protocolosDivergentesCapturados := true
-        if (erro.What != "LerMensagemDeErro")
-            falhas.Push("Leituras de protocolo divergentes nao identificaram LerMensagemDeErro")
-    }
-    if !protocolosDivergentesCapturados
+    if !LeiturasPopupConvencem(mensagemPendenteUm, mensagemPendenteUm)
+        falhas.Push("Duas leituras iguais de protocolo nao foram aceitas")
+    if LeiturasPopupConvencem(mensagemPendenteUm, mensagemPendenteDois)
         falhas.Push("Duas leituras com protocolos diferentes foram aceitas")
+    if (TextoConfirmadoPopup([mensagemPendenteUm, "", mensagemPendenteUm]) != mensagemPendenteUm)
+        falhas.Push("Captura vazia nao foi arbitrada na mensagem de pendencia")
+    if (TextoConfirmadoPopup([mensagemPendenteUm, mensagemPendenteDois]) != "")
+        falhas.Push("Mensagem de pendencia divergente devolveu texto")
     if (ExtrairSetorRecebido("Documento pendente de recebimento. Protocolo n. 1234567") != "")
         falhas.Push("ExtrairSetorRecebido aceitou mensagem de pendencia")
     if (ExtrairSetorRecebido("Conta nao encontrada.") != "")

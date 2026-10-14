@@ -136,16 +136,31 @@ ExtrairSetorRecebido(mensagem) {
     return ""
 }
 
-ConfirmarLeiturasPopup(primeira, segunda) {
-    protocoloPrimeiro := ExtrairProtocoloPendente(primeira)
-    protocoloSegundo := ExtrairProtocoloPendente(segunda)
-    setorPrimeiro := ExtrairSetorRecebido(primeira)
-    setorSegundo := ExtrairSetorRecebido(segunda)
+; Duas leituras convencem quando os dois extratores devolvem o mesmo valor, ou
+; quando nenhum dos dois extrai nada e o texto normalizado é o mesmo. Pura:
+; quem lanca é LerMensagemDeErro, dona do passo na tela.
+LeiturasPopupConvencem(primeira, segunda) {
+    protocoloPrimeira := ExtrairProtocoloPendente(primeira)
+    protocoloSegunda := ExtrairProtocoloPendente(segunda)
+    setorPrimeira := ExtrairSetorRecebido(primeira)
+    setorSegunda := ExtrairSetorRecebido(segunda)
 
-    if (protocoloPrimeiro != protocoloSegundo || setorPrimeiro != setorSegundo
-        || (protocoloPrimeiro = "" && setorPrimeiro = ""
-            && NormalizarParaCasarOcr(primeira) != NormalizarParaCasarOcr(segunda)))
-        throw ErroFatal("Leituras OCR do popup divergiram. Primeira: " primeira
-            "; segunda: " segunda, "LerMensagemDeErro")
-    return segunda
+    if (protocoloPrimeira != protocoloSegunda || setorPrimeira != setorSegunda)
+        return false
+    if (protocoloPrimeira = "" && setorPrimeira = "")
+        return NormalizarParaCasarOcr(primeira) = NormalizarParaCasarOcr(segunda)
+    return true
+}
+
+; Nucleo puro da arbitragem: a ultima leitura esta confirmada por alguma
+; anterior? Devolve o texto confirmado, ou "" quando nenhum par convence.
+; Com duas leituras e a regra de sempre. Com tres, uma leitura ruim - captura
+; vazia ou digito perdido pelo motor - nao decide sozinha, porque a divergencia
+; que ela provoca so vira fatal quando a terceira tambem discorda das outras.
+TextoConfirmadoPopup(leituras) {
+    Loop leituras.Length - 1 {
+        if LeiturasPopupConvencem(leituras[A_Index], leituras[leituras.Length])
+            return leituras[leituras.Length]
+    }
+    return ""
 }

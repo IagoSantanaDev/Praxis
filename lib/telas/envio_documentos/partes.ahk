@@ -97,18 +97,33 @@ FecharModalEnvio() {
     return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControle)
 }
 
-; Só o popup de erro paga OCR; duas leituras precisam concordar no protocolo
-; ou setor antes de o texto ser usado para decidir o fluxo.
+; Só o popup de erro paga OCR. A captura pode vir vazia e o motor pode perder
+; um dígito: nenhum dos dois é falha do fluxo, e com duas leituras qualquer um
+; dos dois matava o lote (fluxo.ahk:104). Por isso a leitura se repete até
+; ENVIO_OCR_LEITURAS, e uma leitura só conta quando outra confirma ela.
 LerMensagemDeErro() {
     hwnd := WinExist(MV_MODAL_MENSAGEM)
     if !hwnd
         throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
-    primeiraLeitura := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, ENVIO_OCR_ESCALA)
-    Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
-    segundaLeitura := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, ENVIO_OCR_ESCALA_CONFERENCIA)
-    return ConfirmarLeiturasPopup(primeiraLeitura.Text, segundaLeitura.Text)
+
+    leituras := []
+    Loop ENVIO_OCR_LEITURAS {
+        if (A_Index > 1) {
+            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
+            if !WinExist("ahk_id " hwnd)
+                throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
+        }
+        escala := A_Index = 1 ? ENVIO_OCR_ESCALA : ENVIO_OCR_ESCALA_CONFERENCIA
+        leituras.Push(Trim(LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
+            , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala).Text))
+
+        confirmado := TextoConfirmadoPopup(leituras)
+        if (confirmado != "")
+            return confirmado
+    }
+
+    throw ErroFatal("Leituras OCR do popup divergiram. " JoinTextos(leituras, " | "),
+        "LerMensagemDeErro")
 }
 
 ; Depois da última conta o MV deixa uma linha em branco; sem excluir, o

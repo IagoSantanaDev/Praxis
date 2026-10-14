@@ -39,6 +39,12 @@ ENVIO_OCR_ALTURA := 33
 ENVIO_OCR_ESCALA := 2
 ENVIO_OCR_ESCALA_CONFERENCIA := 2
 ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
+; Leituras do popup de erro. Duas convivendo ja era a regra; a terceira
+; arbitra quando as duas divergem. Motivo medido: a captura vem vazia em
+; cerca de 1 leitura em 400 e o motor perde digito em fonte pequena, e nenhum
+; dos dois e falha do fluxo. Com dois, qualquer um dos dois mata o lote
+; (fluxo.ahk:104). A terceira so corre quando ha divergencia.
+ENVIO_OCR_LEITURAS := 3
 
 ; Texto das opcoes do combo, por tipo. O valor semantico vem do macro; o
 ; texto e detalhe desta tela (1.2). "Ambulatorial" veio do teste validado de
