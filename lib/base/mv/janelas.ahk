@@ -89,7 +89,7 @@ EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !hwnd
         throw ErroFatal("A tela " janela " sumiu antes de ficar pronta.", "EsperarTelaPronta")
     janelaPronta := "ahk_id " hwnd
-    if !TrazerAFrente(janelaPronta, timeoutMs)
+    if !TrazerAFrente(janelaPronta, Configuracao.TimeoutControle)
         throw ErroFatal("A tela " janela " apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "EsperarTelaPronta")
     if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
         throw ErroFatal("A tela " janela " apareceu, mas não estabilizou em " estavelMs " ms. Hwnd: " hwnd, "EsperarTelaPronta")
