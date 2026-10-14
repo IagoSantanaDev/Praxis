@@ -53,6 +53,24 @@ CheckboxHabilitado(janela, classNN) {
         return ""
 }
 
+; ComboBox devolve o texto da opcao selecionada, nunca o indice. Texto vazio
+; significa "nao leu", e quem chama decide o que fazer com isso.
+LerEscolhaCombo(janela, classNN) {
+    try return ControlGetChoice(classNN, janela)
+    catch
+        return ""
+}
+
+; Escolher por texto e a unica forma que nao depende de foco: a letra digitada
+; vai para o controle que estiver com foco, e no Forms isso pode ser um campo
+; de texto que ja estava preenchido.
+EscolherOpcaoCombo(janela, classNN, opcao) {
+    try ControlChooseString(opcao, classNN, janela)
+    catch
+        return false
+    return true
+}
+
 LerCheckbox(janela, classNN) {
     try return ControlGetChecked(classNN, janela)
     catch
