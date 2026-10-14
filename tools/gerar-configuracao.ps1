@@ -125,16 +125,26 @@ $iconPath = Require-String $configuration.arquivos.icone 'arquivos.icone'
 $integrityLogName = Require-String $configuration.arquivos.log_integridade 'arquivos.log_integridade'
 $loaderDistribution = Require-String $configuration.arquivos.webview_loader.distribuicao 'arquivos.webview_loader.distribuicao'
 $loaderSource = Require-String $configuration.arquivos.webview_loader.source 'arquivos.webview_loader.source'
-$imageBaixaPaths = [ordered]@{}
-foreach ($name in $configuration.arquivos.imagens_baixa.PSObject.Properties.Name) {
-    $image = $configuration.arquivos.imagens_baixa.$name
-    $distribution = Require-String $image.distribuicao ("arquivos.imagens_baixa.$name.distribuicao")
-    $source = Require-String $image.source ("arquivos.imagens_baixa.$name.source")
-    Assert-RelativePath $distribution ("arquivos.imagens_baixa.$name.distribuicao")
-    Assert-RelativePath $source ("arquivos.imagens_baixa.$name.source")
-    $imageBaixaPaths[$name] = [ordered]@{
-        Distribuicao = $distribution
-        Source = $source
+# Imagens de runtime. Cada bloco diz de quem e a imagem (a tela ou o MV) e,
+# dentro dele, o que a imagem prova. O prefixo da propriedade gerada vem do
+# bloco, entao a Baixa continua recebendo os mesmos nomes.
+$imagePaths = [ordered]@{}
+foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv')) {
+    $blockImages = $configuration.arquivos.$imageBlock
+    if ($null -eq $blockImages) {
+        throw "Configuracao invalida: 'arquivos.$imageBlock' ausente."
+    }
+    $imagePrefix = 'CaminhoImagem' + (ConvertTo-AhkPropertySuffix $imageBlock.Replace('imagens_', ''))
+    foreach ($name in $blockImages.PSObject.Properties.Name) {
+        $image = $blockImages.$name
+        $distribution = Require-String $image.distribuicao ("arquivos.$imageBlock.$name.distribuicao")
+        $source = Require-String $image.source ("arquivos.$imageBlock.$name.source")
+        Assert-RelativePath $distribution ("arquivos.$imageBlock.$name.distribuicao")
+        Assert-RelativePath $source ("arquivos.$imageBlock.$name.source")
+        $imagePaths[$imagePrefix + (ConvertTo-AhkPropertySuffix $name)] = [ordered]@{
+            Distribuicao = $distribution
+            Source = $source
+        }
     }
 }
 $language = Require-String $configuration.idioma 'idioma'
@@ -292,10 +302,9 @@ $ahkPaths = [ordered]@{
     CaminhoLoaderSource = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $loaderSource)
     CaminhoLogIntegridade = 'Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade'
 }
-foreach ($name in $imageBaixaPaths.Keys) {
-    $suffix = ConvertTo-AhkPropertySuffix $name
-    $ahkPaths["CaminhoImagemBaixa${suffix}Source"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imageBaixaPaths[$name].Source)
-    $ahkPaths["CaminhoImagemBaixa${suffix}Distribuicao"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imageBaixaPaths[$name].Distribuicao)
+foreach ($name in $imagePaths.Keys) {
+    $ahkPaths["${name}Source"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imagePaths[$name].Source)
+    $ahkPaths["${name}Distribuicao"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imagePaths[$name].Distribuicao)
 }
 
 $ahkLines = @(

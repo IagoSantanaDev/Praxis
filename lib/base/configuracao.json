@@ -21,6 +21,34 @@
         "distribuicao": "ImageSearch\\baixa_salvou.png",
         "source": "assets\\baixa_documentos\\baixa_salvou.png"
       }
+    },
+    "imagens_envio": {
+      "setor_atual": {
+        "distribuicao": "ImageSearch\\envio_setor_atual.png",
+        "source": "assets\\envio_documentos\\envio_setor_atual.png"
+      },
+      "setor_envio": {
+        "distribuicao": "ImageSearch\\envio_setor_envio.png",
+        "source": "assets\\envio_documentos\\envio_setor_envio.png"
+      },
+      "campo_conta": {
+        "distribuicao": "ImageSearch\\envio_campo_conta.png",
+        "source": "assets\\envio_documentos\\envio_campo_conta.png"
+      }
+    },
+    "imagens_mv": {
+      "registro_salvou": {
+        "distribuicao": "ImageSearch\\mv_registro_salvou.png",
+        "source": "assets\\mv\\mv_registro_salvou.png"
+      },
+      "modal_aviso": {
+        "distribuicao": "ImageSearch\\mv_modal_aviso.png",
+        "source": "assets\\mv\\mv_modal_aviso.png"
+      },
+      "modal_erro": {
+        "distribuicao": "ImageSearch\\mv_modal_erro.png",
+        "source": "assets\\mv\\mv_modal_erro.png"
+      }
     }
   },
   "tempos_ms": {

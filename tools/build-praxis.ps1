@@ -384,20 +384,22 @@ $runtimeManifest = @(
         sha256 = (Get-FileHash -LiteralPath $RuntimeDependencySource -Algorithm SHA256).Hash.ToLowerInvariant()
     }
 )
-foreach ($name in $Configuration.arquivos.imagens_baixa.PSObject.Properties.Name) {
-    $image = $Configuration.arquivos.imagens_baixa.$name
-    $imageSource = Join-Path $ProjectRoot $image.source
-    if (-not (Test-Path -LiteralPath $imageSource -PathType Leaf)) {
-        throw "Imagem runtime obrigatória não encontrada: $imageSource"
+foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv')) {
+    foreach ($name in $Configuration.arquivos.$imageBlock.PSObject.Properties.Name) {
+        $image = $Configuration.arquivos.$imageBlock.$name
+        $imageSource = Join-Path $ProjectRoot $image.source
+        if (-not (Test-Path -LiteralPath $imageSource -PathType Leaf)) {
+            throw "Imagem runtime obrigatória não encontrada: $imageSource"
+        }
+        $imageDestination = Join-Path $DistributionDir $image.distribuicao
+        $imageDirectory = Split-Path -Parent $imageDestination
+        New-Item -ItemType Directory -Path $imageDirectory -Force | Out-Null
+        Copy-Item -LiteralPath $imageSource -Destination $imageDestination
+        $runtimeManifest += ,([ordered]@{
+            path = $image.distribuicao.Replace('\', '/')
+            sha256 = (Get-FileHash -LiteralPath $imageSource -Algorithm SHA256).Hash.ToLowerInvariant()
+        })
     }
-    $imageDestination = Join-Path $DistributionDir $image.distribuicao
-    $imageDirectory = Split-Path -Parent $imageDestination
-    New-Item -ItemType Directory -Path $imageDirectory -Force | Out-Null
-    Copy-Item -LiteralPath $imageSource -Destination $imageDestination
-    $runtimeManifest += ,([ordered]@{
-        path = $image.distribuicao.Replace('\', '/')
-        sha256 = (Get-FileHash -LiteralPath $imageSource -Algorithm SHA256).Hash.ToLowerInvariant()
-    })
 }
 
 $docsSource = Join-Path $ProjectRoot 'docs'

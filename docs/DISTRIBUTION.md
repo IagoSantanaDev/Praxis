@@ -21,12 +21,18 @@ Praxis-build-manifest.json
 WebView2Loader/WebView2Loader-x64.dll
 ImageSearch/baixa_consulta.png
 ImageSearch/baixa_salvou.png
+ImageSearch/envio_setor_atual.png
+ImageSearch/envio_setor_envio.png
+ImageSearch/envio_campo_conta.png
+ImageSearch/mv_registro_salvou.png
+ImageSearch/mv_modal_aviso.png
+ImageSearch/mv_modal_erro.png
 docs/
 ```
 
 A versão tem **fonte única**: o parâmetro `-Version` do build. Dele saem as três saídas, sempre com o mesmo valor — o recurso do executável, o artefato embutido `praxis_versao` (que cobre o modo source, onde não há `.exe` para ler) e o `Praxis-build-manifest.json`. Não há `VERSION.txt` no pacote: era uma quarta cópia do mesmo número, sem nenhum consumidor no código.
 
-`WebView2Loader-x64.dll` e as duas imagens usadas pelo fluxo Baixa ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. As imagens-fonte ficam em `assets/baixa_documentos/`. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
+`WebView2Loader-x64.dll` e as imagens usadas pelos fluxos ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. As imagens da tela de Baixa e da tela de Envio têm fonte em `assets/baixa_documentos/` e `assets/envio_documentos/`; as do MV — o registro salvo e os dois ícones de aviso e erro do modal — têm fonte em `assets/mv/`, porque servem a qualquer tela que reconheça esses estados. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
 
 O Base64 embutido é emitido em **várias linhas concatenadas**, e não em um literal único. O motivo é um defeito medido deste build do compilador: um literal com mais de **65.521 caracteres na mesma linha** é aceito com código de saída `0`, mas não é embutido, e o executável falha ao carregar com `Missing """`. O mesmo artefato carrega normalmente em modo source, então o defeito é do compilador e não do artefato gerado. Ver a seção "Defeito conhecido do compilador" em `docs/THIRD_PARTY_NOTICES.md`.
 
@@ -62,7 +68,7 @@ O build executa esse check e falha se encontrar conteúdo desatualizado.
 
 O `Praxis-build-manifest.json` é gerado e traz, além da lista de arquivos com SHA-256, o bloco `build` com `bitness`, e a versão e o SHA-256 do compilador, do *base* do AutoHotkey e da dependência externa de runtime. A versão do compilador é lida do próprio binário, nunca escrita à mão; `docs/THIRD_PARTY_NOTICES.md` é o documento narrativo e guarda o hash de conferência.
 
-**Cobertura atual da integridade (2026-10-12):** o manifesto embutido no executável verifica os **9 arquivos estáticos** que o build montou no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as duas imagens do fluxo Baixa em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
+**Cobertura atual da integridade (2026-10-13):** o manifesto embutido no executável verifica os **15 arquivos estáticos** que o build montou no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as oito imagens em `ImageSearch/` — duas da tela de Baixa, três da tela de Envio e três do MV. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
 
 A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. Consequência prática: esses dois sidecars continuam sem proteção de runtime, e o `Praxis-build-manifest.json` deve ser tratado como registro de build — inclusive para conferência manual — e não como arquivo protegido.
 
@@ -104,9 +110,9 @@ precisa para executar. A verificação é feita pelo próprio `Praxis.exe`, com 
 outra coisa na partida: com o Praxis servido pela rede, um arquivo alterado é risco real, e se a
 integridade falhar nada mais roda.
 
-Na implementação atual, o manifesto embutido confere os nove arquivos estáticos descritos na
+Na implementação atual, o manifesto embutido confere os quinze arquivos estáticos descritos na
 seção 2: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`,
-`WebView2Loader\WebView2Loader-x64.dll` e as duas imagens em `ImageSearch\`. O executável e `Praxis-build-manifest.json` não são
+`WebView2Loader\WebView2Loader-x64.dll` e as oito imagens em `ImageSearch\`. O executável e `Praxis-build-manifest.json` não são
 conferidos em runtime; os arquivos acrescentados depois da geração do pacote também ficam fora da
 allowlist.
 

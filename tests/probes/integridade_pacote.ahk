@@ -65,7 +65,16 @@ try {
         if !TemChaveComPrefixo(manifesto_integridade_runtime, prefixo)
             throw Error("Allowlist nao cobre o grupo " prefixo)
 
-    imagens := ["ImageSearch\baixa_consulta.png", "ImageSearch\baixa_salvou.png"]
+    imagens := [
+        "ImageSearch\baixa_consulta.png",
+        "ImageSearch\baixa_salvou.png",
+        "ImageSearch\envio_setor_atual.png",
+        "ImageSearch\envio_setor_envio.png",
+        "ImageSearch\envio_campo_conta.png",
+        "ImageSearch\mv_registro_salvou.png",
+        "ImageSearch\mv_modal_aviso.png",
+        "ImageSearch\mv_modal_erro.png"
+    ]
     for imagem in imagens {
         if !TemChave(manifesto_integridade_runtime, imagem)
             throw Error("Allowlist nao cobre a imagem runtime " imagem)
