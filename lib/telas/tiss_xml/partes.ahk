@@ -1,0 +1,164 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Passos do roteiro de gerar XML: preparar a tela, buscar a remessa, abrir a
+; tela embarcada, gravar o arquivo e sair. Todo passo é fatal: o XML não
+; gravado e a remessa errada não dão nenhum sinal na tela do Praxis.
+
+; A tela é um filho MDI do FFCV e o MV troca de tela no mesmo HWND: o que muda
+; é o título e a contagem de controles, não a existência da janela.
+AbrirTelaTiss(janela) {
+    controlesAntes := WinGetControlsHwnd(janela).Length
+    if !EnviarAtalho(janela, TISS_ATALHO)
+        throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+lmm.", "AbrirTelaTiss")
+    chegada := () => InStr(WinGetTitle(janela), TISS_TITULO)
+        && WinGetControlsHwnd(janela).Length != controlesAntes
+    return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+}
+
+; O botão de F7 é o que habilita a busca da remessa, e o texto de consulta da
+; tela é a prova de que a busca ficou disponível: sem ele o F8 consulta uma
+; tela que não recebeu nada.
+HabilitarBuscaDaRemessa(janela) {
+    if !ClicarBotao(janela, TISS_BOTAO_BUSCA)
+        throw ErroFatal("Não consegui acionar a busca (F7) na tela de XML.", "HabilitarBuscaDaRemessa")
+    if (AguardarImagem(janela, [CaminhoImagemTiss("consulta")], AreaCliente(janela)
+        , Configuracao.TimeoutTela) = 0)
+        throw ErroFatal("A tela de XML não mostrou o texto de consulta depois da busca.", "HabilitarBuscaDaRemessa")
+}
+
+InformarRemessaTiss(janela, remessa) {
+    if !EnviarAtalho(janela, "{Tab " TISS_TABS_CAMPO_REMESSA "}")
+        throw ErroFatal("Não consegui levar o foco ao campo da remessa.", "InformarRemessaTiss")
+    if !EscreverTexto(janela, TISS_CAMPO_REMESSA, remessa)
+        throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de XML.", "InformarRemessaTiss")
+}
+
+ConsultarRemessa(janela) {
+    if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
+        throw ErroFatal("Não consegui executar a consulta (F8) da remessa.", "ConsultarRemessa")
+
+    ; PENDENTE: falta a imagem que prova que a consulta terminou. Enquanto ela
+    ; não existir, o fluxo chega aqui sem prova e clica em "&1 Faturamento" por
+    ; conta própria — sem macro chamando esta tela, ninguém chega até aqui.
+}
+
+; "&1 Faturamento" abre a tela embarcada do XML. Qualquer modal aqui é erro
+; inesperado: o MV pode abrir vários neste ponto e a reação de cada um ainda
+; não foi decidida. Até lá, nenhum modal é tratado e todos são fatais.
+AbrirPainelXml(janela) {
+    if !ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
+        throw ErroFatal("Não consegui acionar &1 Faturamento na tela de XML.", "AbrirPainelXml")
+    if WinExist(MV_MODAL_MENSAGEM)
+        throw ErroFatal("O MV abriu um popup inesperado depois de &1 Faturamento. Hwnd: "
+            WinExist(MV_MODAL_MENSAGEM), "AbrirPainelXml")
+
+    ; O prazo é desta tela e não o do projeto: a tela embarcada pode levar de
+    ; alguns segundos a minutos.
+    if (AguardarImagem(janela, [CaminhoImagemTiss("painel_gerado")], AreaCliente(janela)
+        , TISS_TIMEOUT_TELA_XML_MS) = 0)
+        throw ErroFatal("A tela de XML não confirmou a abertura do painel em "
+            TISS_TIMEOUT_TELA_XML_MS " ms.", "AbrirPainelXml")
+    return EsperarTelaPronta(() => WinExist(janela) != 0, janela
+        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+}
+
+GravarXml(janela, caminhoXml) {
+    if !EscreverTexto(janela, TISS_CAMPO_CAMINHO, caminhoXml)
+        throw ErroFatal("Não consegui escrever o caminho do XML em " caminhoXml ".", "GravarXml")
+    if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR)
+        throw ErroFatal("Não consegui acionar Visualizar XML no painel.", "GravarXml")
+}
+
+; O popup é classificado pela imagem, não pelo texto nem pelo ClassNN: o
+; Window Spy do mesmo popup mostra Button1 e Button2 trocados entre si. O
+; botão é acionado pelo rótulo, que é o que o operador lê. A decisão fica
+; separada do transporte para poder ser provada sem o MV.
+ResultadoPopupXml(indice) {
+    switch indice {
+        case 1: return "sobrescrever"
+        case 2: return "sucesso"
+        default: return ""
+    }
+}
+
+TratarPopupDoXml(janela) {
+    hwnd := 0
+    if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTela)
+        throw ErroFatal("O MV não abriu popup depois de Visualizar XML.", "TratarPopupDoXml")
+    popup := "ahk_id " hwnd
+    if !TrazerAFrente(popup, Configuracao.TimeoutControle)
+        throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd
+            , "TratarPopupDoXml")
+
+    ; "Substitui-lo?" primeiro: quando o arquivo já existe, o MV pergunta antes
+    ; de gravar e só depois confirma. Os dois popups podem ter qualquer um dos
+    ; dois ícones, então a área é o Client inteiro do modal.
+    resultado := ResultadoPopupXml(AguardarImagem(popup
+        , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
+        , AreaCliente(popup), Configuracao.TimeoutTela))
+    if resultado = ""
+        throw ErroFatal("O popup do MV apareceu sem nenhuma das imagens conhecidas de resultado do XML."
+            " Hwnd: " hwnd, "TratarPopupDoXml")
+
+    if resultado = "sobrescrever" {
+        ; A resposta é Sim: o roteiro manda sobrescrever o .xml anterior.
+        if !ClicarBotaoPorTexto(popup, TISS_ROTULO_SUBSTITUIR)
+            throw ErroFatal("Não consegui responder Sim ao popup de substituição do XML.", "TratarPopupDoXml")
+        if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
+            throw ErroFatal("O popup de substituição do XML não fechou.", "TratarPopupDoXml")
+        if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTela)
+            throw ErroFatal("O MV não confirmou a gravação depois de sobrescrever o XML.", "TratarPopupDoXml")
+        popup := "ahk_id " hwnd
+    }
+
+    ; O popup de sucesso pergunta se o .xml deve ser aberto; a resposta é Não,
+    ; porque abrir o arquivo é trabalho do macro consumidor, se ele quiser.
+    if !ClicarBotaoPorTexto(popup, TISS_ROTULO_NAO_ABRIR)
+        throw ErroFatal("Não consegui responder Não ao popup de sucesso do XML.", "TratarPopupDoXml")
+    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
+        throw ErroFatal("O popup de sucesso do XML não fechou.", "TratarPopupDoXml")
+    return true
+}
+
+; O popup prova que o MV gerou o XML; o disco é quem prova que o arquivo
+; existe e é desta rodada.
+ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
+    if !Aguardar(() => GravacaoAtualizada(caminhoXml, dataAnterior), Configuracao.TimeoutControle)
+        throw ErroFatal("O MV confirmou o XML, mas o arquivo " caminhoXml " não foi gravado nesta rodada."
+            , "ConfirmarGravacaoDoXml")
+    return true
+}
+
+; A ausência do painel é o sinal de que o Voltar agiu. Ela só conta depois de
+; TISS_AUSENCIA_PAINEL_MS sem a imagem, porque o painel some e volta no
+; redraw; e o prazo total é o de tela do projeto, para um painel que nunca sai
+; virar erro nomeado em vez de espera infinita. Prazo por decorrido, nunca por
+; soma com A_TickCount, que zera depois de ~49,7 dias.
+VoltarDoPainelXml(janela) {
+    if !ClicarBotao(janela, TISS_BOTAO_VOLTAR)
+        throw ErroFatal("Não consegui acionar Voltar no painel de XML.", "VoltarDoPainelXml")
+    imagem := CaminhoImagemTiss("painel_gerado")
+    inicio := A_TickCount
+    ausenciaDesde := 0
+    Loop {
+        VerificarParada()
+        if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) = 0) {
+            if ausenciaDesde = 0
+                ausenciaDesde := A_TickCount
+            if (A_TickCount - ausenciaDesde >= TISS_AUSENCIA_PAINEL_MS)
+                return true
+        } else {
+            ; O painel voltou: a contagem de ausência recomeça.
+            ausenciaDesde := 0
+        }
+        if (A_TickCount - inicio >= Configuracao.TimeoutTela)
+            throw ErroFatal("A tela de XML não voltou da tela embarcada depois do Voltar.", "VoltarDoPainelXml")
+        Sleep(Configuracao.PollEspera)
+    }
+}
+
+SairDaTelaTiss(janela) {
+    if !ClicarBotao(janela, TISS_BOTAO_FECHAR)
+        throw ErroFatal("Não consegui acionar o fechamento (Ctrl+Q) da tela de XML.", "SairDaTelaTiss")
+    if !Aguardar(() => !InStr(WinGetTitle(janela), TISS_TITULO), Configuracao.TimeoutTela)
+        throw ErroFatal("A tela de XML não fechou.", "SairDaTelaTiss")
+}

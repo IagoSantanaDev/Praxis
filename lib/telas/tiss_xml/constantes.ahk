@@ -44,3 +44,8 @@ TISS_ROTULO_NAO_ABRIR := "&Não"
 ; prazo de tela do projeto. O valor e exclusivo desta tela, como
 ; FECHAMENTO_AUSENCIA_LOG_ERRO_MS.
 TISS_TIMEOUT_TELA_XML_MS := 180000
+
+; Tempo sem a imagem do painel antes de dar o Voltar por eficaz: a imagem
+; some e volta no redraw, e absence no primeiro instante fecharia a tela antes
+; da hora.
+TISS_AUSENCIA_PAINEL_MS := 1000

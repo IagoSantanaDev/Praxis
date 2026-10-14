@@ -36,8 +36,9 @@ try {
         throw Error("Rotulos do popup divergem dos valores aprovados")
 
     if (TISS_TABS_CAMPO_REMESSA != 5
-        || TISS_TIMEOUT_TELA_XML_MS != 180000)
-        throw Error("Tabs e prazo da tela embarcada divergem dos valores aprovados")
+        || TISS_TIMEOUT_TELA_XML_MS != 180000
+        || TISS_AUSENCIA_PAINEL_MS != 1000)
+        throw Error("Tabs, prazo da tela embarcada e ausencia do painel divergem dos valores aprovados")
 
     FileAppend("OK: tiss_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {
