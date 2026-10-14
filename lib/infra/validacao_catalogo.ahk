@@ -43,7 +43,7 @@ ValidarManifestoMacro(manifesto) {
     ; Dependencia de checkbox so faz sentido entre campos do mesmo manifesto, e
     ; e aqui que a lista inteira esta disponivel.
     for parametro in manifesto["parametros"] {
-        for chave in ["so_quando_marcado", "so_quando_desmarcado"] {
+        for chave in ["so_quando_marcado"] {
             if !parametro.Has(chave)
                 continue
             dependente := parametro[chave]
@@ -100,18 +100,13 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
 
     ; Dependencia de checkbox. O campo dependente nunca e obrigatorio: se fosse,
     ; bastaria desmarcar o checkbox para a execucao virar impossivel.
-    dependencias := 0
-    for chave in ["so_quando_marcado", "so_quando_desmarcado"] {
-        if !parametro.Has(chave)
-            continue
-        if (Type(parametro[chave]) != "String") || (Trim(parametro[chave]) = "")
-            throw ValueError("Chave " chave " do parametro deve ser texto nao vazio", "ValidarDefinicaoParametro", parametro["id"])
+    if parametro.Has("so_quando_marcado") {
+        dependente := parametro["so_quando_marcado"]
+        if (Type(dependente) != "String") || (Trim(dependente) = "")
+            throw ValueError("Chave so_quando_marcado do parametro deve ser texto nao vazio", "ValidarDefinicaoParametro", parametro["id"])
         if parametro["obrigatorio"]
             throw ValueError("Parametro obrigatorio nao pode depender de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
-        dependencias += 1
     }
-    if dependencias > 1
-        throw ValueError("Parametro nao pode declarar as duas dependencias de checkbox", "ValidarDefinicaoParametro", parametro["id"])
 
     if parametro.Has("padrao") {
         padrao := parametro["padrao"]

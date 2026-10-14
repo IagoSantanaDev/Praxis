@@ -163,7 +163,7 @@ try {
     manifestoDependencia["parametros"] := [
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox", "padrao", 1),
         Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
-            , "so_quando_desmarcado", "imprimir")
+)
     ]
     ValidarManifestoMacro(manifestoDependencia)
     MontarCatalogo([manifestoDependencia])
@@ -171,7 +171,7 @@ try {
     manifestoDependenciaDesconhecida := CriarManifestoProbe()
     manifestoDependenciaDesconhecida["parametros"] := [
         Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
-            , "so_quando_desmarcado", "imprimir")
+            , "so_quando_marcado", "imprimir")
     ]
     EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaDesconhecida)
         , "dependencia aponta para campo inexistente")
@@ -197,19 +197,10 @@ try {
     manifestoDependenciaObrigatoria["parametros"] := [
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"),
         Map("id", "copias", "rotulo", "Copias", "obrigatorio", true, "tipo", "numeros"
-            , "so_quando_desmarcado", "imprimir")
+            , "so_quando_marcado", "imprimir")
     ]
     EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaObrigatoria)
         , "parametro obrigatorio nao pode depender de outro campo")
-
-    manifestoDependenciaDupla := CriarManifestoProbe()
-    manifestoDependenciaDupla["parametros"] := [
-        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"),
-        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
-            , "so_quando_marcado", "imprimir", "so_quando_desmarcado", "imprimir")
-    ]
-    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaDupla)
-        , "parametro nao pode declarar as duas dependencias")
 
     manifestoDependenciaVazia := CriarManifestoProbe()
     manifestoDependenciaVazia["parametros"] := [

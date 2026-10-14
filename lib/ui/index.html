@@ -518,8 +518,37 @@ function problemaNoManifesto(macro) {
       return `parâmetro "${p.id}" é checkbox e não pode ser obrigatório`;
     if (p.tipo === CONTRATO.tipos_parametro.select && !Array.isArray(p.opcoes))
       return `parâmetro "${p.id}" do tipo select sem a lista de opções`;
+    if (p.so_quando_marcado !== undefined) {
+      if (typeof p.so_quando_marcado !== 'string' || p.so_quando_marcado === '')
+        return `parâmetro "${p.id}" com so_quando_marcado vazio ou não textual`;
+      if (p.so_quando_marcado === p.id)
+        return `parâmetro "${p.id}" depende de si mesmo`;
+      const alvo = macro.parametros.find(q => q && q.id === p.so_quando_marcado);
+      if (!alvo || alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
+        return `parâmetro "${p.id}" depende de "${p.so_quando_marcado}", que não é checkbox do macro`;
+    }
   }
   return null;
+}
+
+// Campo que só vale quando outro checkbox está marcado. A chave vem do
+// manifesto, e a UI não conhece nenhum campo de macro pelo nome: ela lê a
+// relação que o manifesto declarou. Campo desabilitado não entra na
+// execução — mandar valor de campo inacessível seria mandar dado que ninguém
+// pode ver.
+function aplicarCamposCondicionados() {
+  for (const p of current?.parametros ?? []) {
+    if (!p || typeof p !== 'object' || !p.so_quando_marcado) continue;
+    const alvo = document.getElementById(`p-${p.id}`);
+    constmarca = document.getElementById(`p-${p.so_quando_marcado}`);
+    if (!alvo || !marca) continue;
+    alvo.disabled = !marca.checked;
+    if (alvo.disabled) {
+      alvo.value = '';
+      const aviso = document.getElementById(`erro-${p.id}`);
+      if (aviso) aviso.textContent = '';
+    }
+  }
 }
 
 // Par de `renderForm`: os dois estados do painel são a mesma peça vista de dois
@@ -572,6 +601,7 @@ function renderForm(script) {
   }
 
   document.getElementById('form-grid').innerHTML = html;
+  aplicarCamposCondicionados();
 }
 
 // ─── Templates de campo ─────────────────────────────────────
@@ -656,6 +686,8 @@ function limparAvisoDoCampo(ev) {
 }
 document.getElementById('form-grid').addEventListener('input', limparAvisoDoCampo);
 document.getElementById('form-grid').addEventListener('change', limparAvisoDoCampo);
+// Marcar ou desmarcar o checkbox que rege outro campo muda o estado desse campo.
+document.getElementById('form-grid').addEventListener('change', () => aplicarCamposCondicionados());
 
 function avancarCampoComEnter(ev) {
   if (ev.key !== 'Enter') return;
@@ -686,12 +718,14 @@ function clearForm() {
       const aviso = document.getElementById(`erro-${p.id}`);
       if (aviso) aviso.textContent = '';
     });
+  aplicarCamposCondicionados();
 }
 
 function collectParams() {
   const parametros = {};
   for (const p of current.parametros) {
     const el  = document.getElementById(`p-${p.id}`);
+    if (el?.disabled) { parametros[p.id] = ''; continue; }
     const val = p.tipo === CONTRATO.tipos_parametro.checkbox ? (el?.checked ? 'true' : 'false') : (el?.value?.trim() ?? '');
     // "Não preenchido" é string vazia, não valor falso: `'false'` do checkbox é
     // uma resposta, e truthy, então `!val` deixava qualquer checkbox passar.
@@ -856,6 +890,7 @@ function setRunning(val) {
   document.querySelectorAll('#form-grid input, #form-grid select')
     .forEach(el => { el.disabled = val; });
   document.getElementById('script-list').classList.toggle('bloqueado', val);
+  if (!val) aplicarCamposCondicionados();
 }
 
 // `scrollTop` é fracionário em telas com escala; comparar com zero exato erraria.

@@ -114,6 +114,10 @@ OBRIGATORIOS_TELA = [
     # Único ponto que chama `setRunning`; destrava a tela no `fim` e trava no
     # clique de Executar.
     "setRunning",
+    # Unico ponto que aplica a dependencia declarada no manifesto: campo que so
+    # vale com outro checkbox marcado fica desabilitado, e valor de campo
+    # inacessivel nao entra na execucao.
+    "aplicarCamposCondicionados",
     # Par de `renderForm`: trocar um sem o outro deixa o painel vazio.
     "mostrarEstadoVazio",
     # Entrada do clique na sidebar; também onde o manifesto é recusado.
