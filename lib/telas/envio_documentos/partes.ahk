@@ -62,12 +62,15 @@ EnviarConta(janela, conta) {
 ; diz o que é, para só o aviso de erro pagar OCR.
 ; Devolve "aviso", "erro" ou "" (conta aceita).
 ClassificarModalEnvio(timeoutMs) {
-    hwnd := 0
-    if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, timeoutMs)
+    if !Aguardar(() => WinExist(MV_MODAL_MENSAGEM) != 0, timeoutMs)
         return ""
 
-    if !TrazerAFrente("ahk_id " hwnd, Configuracao.TimeoutControle)
-        throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "ClassificarModalEnvio")
+    ; A chegada já foi conferida acima, e o componente compartilhado confirma
+    ; de novo, foca e estabiliza: é o mesmo das outras telas e nomeia as quatro
+    ; causas, por isso a tela não escreve o próprio "recusou o foco". Se o
+    ; popup sumir nesse intervalo, o componente diz que ele sumiu.
+    hwnd := EsperarTelaPronta(() => true, MV_MODAL_MENSAGEM
+        , Configuracao.EstabilidadeTela, timeoutMs)
 
     ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
     ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
