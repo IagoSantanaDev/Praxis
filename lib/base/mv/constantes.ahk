@@ -7,5 +7,8 @@ MV_MODAL_BOTAO_OK := "Button1"
 ; pelo titulo "Forms", e este chega com o titulo proprio. O ahk_pid e o ahk_id
 ; do Window Spy ficam de fora de proposito: sao da sessao, nao da tela.
 MV_MODAL_MENSAGEM := "Mensagem ao Usuário do MV 2000 ahk_class ui60Modal_W32 ahk_exe ifrun60.EXE"
+; Cursor de espera que o MV pinta enquanto processa. Só aparece com o ponteiro
+; sobre a janela dele, e A_Cursor é somente leitura.
+MV_CURSOR_PROCESSANDO := "AppStarting"
 MV_CELULA_OFFSET_X := 15
 MV_CELULA_OFFSET_Y := 8

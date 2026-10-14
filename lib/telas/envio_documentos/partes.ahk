@@ -157,6 +157,20 @@ RetomarTelaEnvio(janela) {
         , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
 }
 
+; Depois do Enter o MV processa a conta, e cada Enter cria um campo novo — não
+; há campo que "esvazie" para observar, nem ClassNN que sirva. O cursor de
+; espera é a única prova por conta de que o MV terminou. Quando ele não
+; aparece (ponteiro fora da janela), o prazo manda: é o mesmo caminho dos 200 ms
+; que já existia, só que agora com um sinal quando o cursor está sobre a tela.
+AguardarProcessamentoDaConta(conta, timeoutMs) {
+    if !Aguardar(() => A_Cursor = MV_CURSOR_PROCESSANDO, timeoutMs)
+        return false
+
+    if !Aguardar(() => A_Cursor != MV_CURSOR_PROCESSANDO, Configuracao.TimeoutTela)
+        throw ErroFatal("O MV continuou com o cursor de espera depois da conta " conta ".", "AguardarProcessamentoDaConta")
+    return true
+}
+
 ; Feito uma vez só, na configuração: depois disso o foco fica no campo de conta
 ; e cada conta entra com texto e Enter. A imagem chega resolvida porque é o
 ; fluxo quem sabe qual passo é este.

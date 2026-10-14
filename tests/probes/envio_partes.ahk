@@ -133,6 +133,14 @@ try {
     if (LerTexto(janela, ENVIO_CAMPO_SETOR) != "356")
         falhas.Push("EnviarConta alterou o campo de setor")
 
+    ; Cursor de espera: nesta maquina o MV nao existe, entao o probe prova so o
+    ; caminho sem sinal — o prazo vence e o fluxo segue. A leitura do cursor de
+    ; verdade so se prova na rodada no MV.
+    if (MV_CURSOR_PROCESSANDO != "AppStarting")
+        falhas.Push("Nome do cursor de espera do MV divergiu do aprovado")
+    if AguardarProcessamentoDaConta("13023847", 200)
+        falhas.Push("AguardarProcessamentoDaConta viu cursor de espera sem MV")
+
     ; Extratores de texto do popup de erro.
     ; Mensagens medidas na V2 (protocolar.ahk:1607 e 1635).
     pendente := ExtrairProtocoloPendente("Documento pendente de recebimento. Protocolo n. 1234567 devolvido.")

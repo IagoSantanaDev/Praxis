@@ -77,6 +77,7 @@ EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo) {
     for conta in contas {
         VerificarParada()
         EnviarConta(janela, conta)
+        AguardarProcessamentoDaConta(conta, Configuracao.TimeoutModalEnvioMs)
         EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo)
     }
 }
