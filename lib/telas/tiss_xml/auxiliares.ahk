@@ -1,0 +1,63 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+
+; Validação do que o fluxo precisa antes de tocar no MV, e a resolução das
+; imagens da tela. O destino do .xml é uma decisão do macro e do roteiro da V2
+; (remessa_protocolo.ahk:1504-1508): Documentos\Praxis\XML\<remessa>.xml.
+
+CaminhoXml(remessa) {
+    if !RemessaValida(remessa)
+        throw ValueError("Remessa inválida para gerar o XML (recebido: "
+            DescreverValorRecusado(remessa) ")", "CaminhoXml", remessa)
+    return Configuracao.PastaXml "\" remessa ".xml"
+}
+
+; Criada antes do MV ser tocado: pasta ausente faz o MV recusar o caminho sem
+; devolver sinal, e o .xml nao seria gravado. O núcleo recebe a pasta porque
+; Configuracao.PastaXml é somente leitura e um probe não pode redirecioná-la,
+; o mesmo motivo de IniciarRegistroNaPasta.
+PrepararPastaXml() {
+    return PrepararPastaXmlEm(Configuracao.PastaXml)
+}
+
+PrepararPastaXmlEm(pasta) {
+    if (pasta is String) && Trim(pasta) != "" {
+        if DirExist(pasta)
+            return true
+        if DirCreate(pasta) || DirExist(pasta)
+            return true
+        throw ErroFatal("Não consegui criar a pasta " pasta
+            " para gravar o XML da remessa.", "PrepararPastaXmlEm")
+    }
+    throw ValueError("Pasta de XML inválida (recebido: "
+        DescreverValorRecusado(pasta) ")", "PrepararPastaXmlEm", pasta)
+}
+
+; Cada imagem nomeia o que prova, não a tela em que aparece. A área de busca é
+; o Client inteiro em todas elas: a posição de nenhuma delas foi medida, e a
+; faixa estreita das outras telas seria inferência.
+CaminhoImagemTiss(tipo) {
+    switch tipo {
+        case "consulta":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemTissXmlConsultaSource,
+                Configuracao.CaminhoImagemTissXmlConsultaDistribuicao
+            ])
+        case "painel_gerado":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemTissXmlPainelGeradoSource,
+                Configuracao.CaminhoImagemTissXmlPainelGeradoDistribuicao
+            ])
+        case "substituir":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemTissXmlSubstituirSource,
+                Configuracao.CaminhoImagemTissXmlSubstituirDistribuicao
+            ])
+        case "gerado_sucesso":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemTissXmlGeradoSucessoSource,
+                Configuracao.CaminhoImagemTissXmlGeradoSucessoDistribuicao
+            ])
+        default:
+            throw ValueError("Imagem da tela de XML desconhecida", "CaminhoImagemTiss", tipo)
+    }
+}
