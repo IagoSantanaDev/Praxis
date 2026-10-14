@@ -696,6 +696,17 @@ Quarto fluxo de tela, montado a partir de `Para fluxo de impressão de envio.txt
 - **[não verificado em 2026-10-13]** Nada rodou no MV. O componente está provado só contra janela sintética: o `SendText` com acento, o comportamento de `{Alt}` no mnemonic e a ordem foco→tecla no Forms real continuam sem prova.
 - **[código, erro meu em 2026-10-13]** Usei `git checkout --` para restaurar uma injeção de defeito em arquivo **não commitado** e apaguei o trabalho junto; repeti o mesmo erro já Having registrado a lição antes. O sintoma foi o aviso de carga do AGENTS 10.1 (`This global variable has never been assigned a value. Specifically: EnviarAtalho`) em diálogo modal, e a correção foi recriar o componente. **Como evitar:** restaurar injeção pelo script que a aplicou, nunca pelo Git; `git checkout --` só em arquivo já commitado.
 
+### 1.30 A revogação do prazo foi revertida no mesmo dia (2026-10-13)
+
+A seção 1.29 existiu por algumas horas e foi revertida por decisão sua no mesmo dia. O registro fica, porque o custo medido da revogação é informação de decisão: quem tentar de novo precisa saber que ele é conhecido.
+
+- **[você, decisão em 2026-10-13] A 1.29 inteira fica revogada.** Sete componentes voltam a receber o prazo do chamador, e o contrato "quem chama decide o prazo" da 1.28 volta a valer.
+- **[código, concluído em 2026-10-13]** Reverts: `42a957c` (registro), `1ea5e77` (helpers de tela) e `de0aac7` (`base/mv` e todas as chamadas). A árvore voltou **byte a byte** ao estado de `dc1a065`, conferido com `git diff dc1a065 HEAD` vazio.
+- **[código, medido em 2026-10-13]** Efeito colateral que volta a ser o de antes: `janelas` cai de 24,9 s para **1,3 s** e `imagens` de 12,3 s para **0,3 s**, porque os testes negativos voltam a usar prazos curtos de propósito (60, 300, 500 ms) em vez do prazo do componente.
+- **[código, medido em 2026-10-13]** O `SetTimer` que mantinha a janela do probe `imagens` ativa durante a espera também saiu com o revert: ele só existia porque a guarda de foco de `AguardarImagem` (`imagens.ahk:30`) dispara quando a espera é longa o bastante para alguém roubar o foco.
+- **[código, medido em 2026-10-13]** 37 probes no gate e os 9 probes de espera e tela verdes depois do revert: `janelas`, `imagens`, `modulos`, `popups`, `controles`, `baixa_fluxo`, `relatorio_fluxo`, `impressao_fluxo`, `impressao_envio`.
+- **[não verificado em 2026-10-13]** Nada rodou no MV, antes nem depois da revogação.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
