@@ -30,6 +30,13 @@ ENVIO_PROTOCOLO_Y := 115
 ; codigo de barras na mesma faixa do cliente.
 ENVIO_IMG_AREA := [0, 643, 378, 659]
 
+; Região da mensagem dentro do popup, em coordenada de cliente do modal. Origem:
+; "Tela de Envio\Novo(a) Documento de Texto.txt", linha "Area do popup para OCR".
+ENVIO_OCR_X := 62
+ENVIO_OCR_Y := 10
+ENVIO_OCR_LARGURA := 382
+ENVIO_OCR_ALTURA := 65
+
 ; Texto das opcoes do combo, por tipo. O valor semantico vem do macro; o
 ; texto e detalhe desta tela (1.2). "Ambulatorial" veio do teste validado de
 ; dropdown; "Hospitalar" segue o roteiro e precisa ser conferido na primeira

@@ -16,6 +16,23 @@ JoinCaminhosImagem(caminhos) {
     return texto
 }
 
+CaminhoImagemMv(tipo) {
+    switch tipo {
+        case "modal_aviso":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemMvModalAvisoSource,
+                Configuracao.CaminhoImagemMvModalAvisoDistribuicao
+            ])
+        case "modal_erro":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemMvModalErroSource,
+                Configuracao.CaminhoImagemMvModalErroDistribuicao
+            ])
+        default:
+            throw ValueError("Imagem do MV desconhecida", "CaminhoImagemMv", tipo)
+    }
+}
+
 AguardarImagem(janela, caminhos, area, timeoutMs) {
     for caminho in caminhos {
         if !FileExist(caminho)

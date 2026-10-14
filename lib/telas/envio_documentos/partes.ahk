@@ -47,6 +47,83 @@ SelecionarTipo(janela, tipo) {
             LerEscolhaCombo(janela, ENVIO_COMBO_TIPO), "SelecionarTipo")
 }
 
+; O foco já está no campo de conta desde a configuração. Colar é mais estável
+; que digitar número por número no Forms (V2, SendContaFast), e a conta entra
+; por Shift+Tab só uma vez.
+EnviarConta(janela, conta) {
+    if !EnviarTexto(janela, conta)
+        throw ErroFatal("Não consegui trazer a tela de envio para frente antes de escrever a conta " conta ".", "EnviarConta")
+    if !EnviarAtalho(janela, "{Enter}")
+        throw ErroFatal("Não consegui confirmar a conta " conta " com Enter.", "EnviarConta")
+}
+
+; Nenhum modal no prazo é o caso normal: a conta entrou. Modal que aparece é
+; classificado pelo ícone, não pelo texto — a janela chega primeiro e o ícone
+; diz o que é, para só o aviso de erro pagar OCR.
+; Devolve "aviso", "erro" ou "" (conta aceita).
+ClassificarModalEnvio(timeoutMs) {
+    hwnd := 0
+    if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, timeoutMs)
+        return ""
+
+    if !TrazerAFrente("ahk_id " hwnd, Configuracao.TimeoutControle)
+        throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "ClassificarModalEnvio")
+
+    ; O ícone fica no canto do popup e a região não foi medida; procurar na
+    ; área Client inteira do modal não depende de medida e não erra por recorte.
+    WinGetClientPos(&x, &y, &largura, &altura, "ahk_id " hwnd)
+    ; Aviso primeiro, porque os dois ícones convém no mesmo popup e o aviso é
+    ; o que não custa OCR.
+    indice := AguardarImagem("ahk_id " hwnd
+        , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
+        , [x, y, largura, altura], Configuracao.TimeoutControle)
+    if (indice = 1)
+        return "aviso"
+    if (indice = 2)
+        return "erro"
+    throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
+}
+
+; Aviso significa que o Enter chegou antes da conta: a conta não entrou. Um
+; reenvio só, porque dois avisos na mesma conta indicam erro de verdade.
+EnviarContaComAviso(janela, conta, avisos) {
+    EnviarConta(janela, conta)
+    classificacao := ClassificarModalEnvio(Configuracao.TimeoutControle)
+
+    if (classificacao = "aviso") {
+        avisos := avisos + 1
+        if avisos > 1
+            return avisos
+        FecharModalEnvio()
+        EnviarConta(janela, conta)
+        return avisos
+    }
+    if (classificacao = "")
+        return avisos
+    return avisos
+}
+
+; O texto do popup de aviso não é lido: ele não diz o que fazer, só que o
+; Enter foi adiantado. Ler por OCR aqui custaria uma chamada por conta sem
+; mudar a decisão.
+FecharModalEnvio() {
+    hwnd := WinExist(MV_MODAL_MENSAGEM)
+    if !hwnd
+        return true
+    if !ClicarBotao("ahk_id " hwnd, MV_MODAL_BOTAO_OK)
+        throw ErroFatal("Não consegui clicar no OK do popup do MV.", "FecharModalEnvio")
+    return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControle)
+}
+
+; Só o popup de erro paga OCR, e uma leitura só: o texto vem da região da
+; mensagem, que é o que o Window Spy mediu.
+LerMensagemDeErro() {
+    hwnd := WinExist(MV_MODAL_MENSAGEM)
+    if !hwnd
+        throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
+    return LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y, ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA)
+}
+
 ; Feito uma vez só, na configuração: depois disso o foco fica no campo de conta
 ; e cada conta entra com texto e Enter. A imagem chega resolvida porque é o
 ; fluxo quem sabe qual passo é este.

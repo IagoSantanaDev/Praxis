@@ -20,3 +20,101 @@ CaminhoImagemEnvio(tipo) {
             throw ValueError("Imagem da tela de envio desconhecida", "CaminhoImagemEnvio", tipo)
     }
 }
+
+; O MV desenha a mensagem e o OCR troca letras: "documenta", "recebimenta",
+; "Protocola n.0". As trocas abaixo são as medidas na V2 (protocolar.ahk:1709),
+; e o extrator aceita "canta"/"cont4" por causa delas.
+NormalizarParaCasarOcr(texto) {
+    texto := RemoverAcentos(StrLower(ColapsarEspacos(texto)))
+    for de, para in Map(
+        "n.º", "n", "n°", "n", "nº", "n", "n.0", "n", "n.o", "n", "n 0", "n",
+        "protocol0", "protocolo", "protoco1o", "protocolo"
+    )
+        texto := StrReplace(texto, de, para)
+    texto := RegExReplace(texto, "\b(canta|cont4|conla)\b", "conta")
+    return Trim(RegExReplace(texto, "\s+", " "))
+}
+
+ColapsarEspacos(texto) {
+    return Trim(RegExReplace(StrReplace(StrReplace(texto, "`r", " "), "`n", " "), "\s+", " "))
+}
+
+RemoverAcentos(texto) {
+    for de, para in Map(
+        "á", "a", "à", "a", "ã", "a", "â", "a", "ä", "a",
+        "é", "e", "è", "e", "ê", "e", "ë", "e",
+        "í", "i", "ì", "i", "î", "i", "ï", "i",
+        "ó", "o", "ò", "o", "õ", "o", "ô", "o", "ö", "o",
+        "ú", "u", "ù", "u", "û", "u", "ü", "u",
+        "ç", "c"
+    )
+        texto := StrReplace(texto, de, para)
+    return texto
+}
+
+; Protocolo do documento que ficou pendente. Exige os três sinais juntos —
+; "pendente", o verbo de devolução/recebimento e a palavra protocolo — porque
+; "recebimento" também aparece na mensagem de setor e confundir os dois faz o
+; fluxo baixar o protocolo errado.
+ExtrairProtocoloPendente(mensagem) {
+    texto := NormalizarParaCasarOcr(mensagem)
+    if !InStr(texto, "pendente")
+        return ""
+    if !(InStr(texto, "devolu") || InStr(texto, "receb") || InStr(texto, "document"))
+        return ""
+
+    ; Aceita Protocolo, Protocola, Protocol0 e "n.º", "n.0", "nº" lidos errado.
+    if RegExMatch(texto, "protoc[a-z0-9]*\s*(?:n|n\.|n0|no|numero|num)?\s*[\.:º°o0]*\s*(\d{4,})", &achado)
+        return achado[1]
+
+    ; Fallback seguro: em mensagem de pendência, o primeiro número longo depois
+    ; de "protoc*" é o protocolo.
+    posicao := RegExMatch(texto, "protoc[a-z0-9]*")
+    if !posicao
+        return ""
+    if RegExMatch(SubStr(texto, posicao), "(\d{4,})", &achado)
+        return achado[1]
+    return ""
+}
+
+; Setor que o MV devolve no registro de envio. Exige "setor", "diferente" e a
+; palavra conta: sem os três, a mensagem não é a de divergência.
+ExtrairSetorRecebido(mensagem) {
+    texto := NormalizarParaCasarOcr(mensagem)
+    if !(InStr(texto, "setor") && InStr(texto, "diferente") && InStr(texto, "conta"))
+        return ""
+
+    ; Prioridade: o número logo depois de "setor recebido".
+    if RegExMatch(texto, "setor\s*(?:recebido|recebida|recebid0|receb1do|receb|receh|recen|reced)[a-z0-9]*\s*[:;.,\-]?\s*(\d{1,4})", &achado)
+        return achado[1]
+
+    ; Fallback: o trecho entre "setor receb..." e "conta", com no máximo 4
+    ; dígitos, porque conta tem 7 ou mais.
+    posicao := RegExMatch(texto, "setor\s*(?:receb|receh|recen|reced)[a-z0-9]*")
+    if !posicao
+        posicao := RegExMatch(texto, "receb[a-z0-9]*")
+    if posicao {
+        trecho := SubStr(texto, posicao)
+        posicaoConta := InStr(trecho, "conta")
+        if posicaoConta
+            trecho := SubStr(trecho, 1, posicaoConta - 1)
+        if RegExMatch(trecho, "\b(\d{1,4})\b", &achado)
+            return achado[1]
+    }
+
+    ; Fallback para OCR muito distorcido: o último número curto entre
+    ; "diferente" e "conta".
+    inicio := InStr(texto, "diferente")
+    fim := InStr(texto, "conta")
+    if (inicio && fim && fim > inicio) {
+        numeros := []
+        posicaoNumero := 1
+        while (posicaoNumero := RegExMatch(SubStr(texto, inicio, fim - inicio), "\b\d{1,4}\b", &achado, posicaoNumero)) {
+            numeros.Push(achado[0])
+            posicaoNumero += StrLen(achado[0])
+        }
+        if numeros.Length
+            return numeros[numeros.Length]
+    }
+    return ""
+}

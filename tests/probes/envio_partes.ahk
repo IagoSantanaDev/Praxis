@@ -11,6 +11,8 @@
 #Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\base\mv\controles.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\vendor\OCR.ahk
+#Include ..\..\lib\base\mv\ocr\ocr.ahk
 #Include ..\..\lib\telas\envio_documentos\constantes.ahk
 #Include ..\..\lib\telas\envio_documentos\auxiliares.ahk
 #Include ..\..\lib\telas\envio_documentos\partes.ahk
@@ -59,6 +61,7 @@ try {
 
     ; Setor: preenche, e falha nomeada porque a imagem nao aparece na janela
     ; sintetica. O campo precisa ter ficado com o texto antes da falha.
+    TrazerAFrente(janela, Configuracao.TimeoutControle)
     setorCapturado := false
     try InformarSetor(janela, "356", imagemSetor)
     catch ErroFatal as erro {
@@ -94,6 +97,7 @@ try {
         falhas.Push("SelecionarTipo aceitou tipo fora do mapa")
 
     ; Foco no campo: falha nomeada porque a imagem nao aparece.
+    TrazerAFrente(janela, Configuracao.TimeoutControle)
     campoCapturado := false
     try IrParaCampoConta(janela, imagemCampo)
     catch ErroFatal as erro {
@@ -115,6 +119,55 @@ try {
     }
     if !abrirCapturado
         falhas.Push("AbrirTelaEnvio aceitou tela que nunca apareceu")
+
+    ; ─── Envio e modal ──────────────────────────────────────────────────
+    ; Nenhum modal existe no probe, entao a conta e aceita sem reenvio.
+    if (ClassificarModalEnvio(200) != "")
+        falhas.Push("ClassificarModalEnvio devolveu modal sem existir popup")
+    EnviarConta(janela, "13023847")
+    if (LerTexto(janela, ENVIO_CAMPO_SETOR) != "356")
+        falhas.Push("EnviarConta alterou o campo de setor")
+
+    ; Sem modal, a contagem de avisos volta como entrou: o ramo de reenvio so
+    ; existe quando existe popup, e popup nao existe no probe. A decisao de
+    ; quantos avisos transforming em item fica no fluxo, onde e pura.
+    for _avisos in [0, 1, 2]
+        if (EnviarContaComAviso(janela, "13023847", _avisos) != _avisos)
+            falhas.Push("EnviarContaComAviso alterou a contagem sem popup")
+
+    ; Extratores de texto do popup de erro.
+    ; Mensagens medidas na V2 (protocolar.ahk:1607 e 1635).
+    pendente := ExtrairProtocoloPendente("Documento pendente de recebimento. Protocolo n. 1234567 devolvido.")
+    if (pendente != "1234567")
+        falhas.Push("ExtrairProtocoloPendente nao achou 1234567; achou: " pendente)
+    if (ExtrairProtocoloPendente("Documento em recebimento no setor 34.") != "")
+        falhas.Push("ExtrairProtocoloPendente aceitou mensagem sem protocolo")
+    ; Guarda de "pendente": um texto que cita protocolo sem ser de pendencia nao
+    ; pode virar protocolo pendente. Texto montado para exercitar a guarda; o
+    ; que o MV diz na pratica e o caso medido acima.
+    if (ExtrairProtocoloPendente("Conta 13023847 tem protocolo 1234567 com documento recebido em setor diferente.") != "")
+        falhas.Push("ExtrairProtocoloPendente aceitou protocolo fora de mensagem de pendencia")
+    if (ExtrairProtocoloPendente("Setor no 34 esta diferente do Setor recebido: 356 para conta: 13023847") != "")
+        falhas.Push("ExtrairProtocoloPendente confundiu divergencia de setor com pendencia")
+
+    ; OCR trocou "conta" por "canta": e o caso que a normalizacao cobre.
+    setor := ExtrairSetorRecebido("Setor no 34 esta diferente do Setor recebido: 356 para canta: 13023847")
+    if (setor != "356")
+        falhas.Push("ExtrairSetorRecebido nao achou 356; achou: " setor)
+    if (ExtrairSetorRecebido("Documento pendente de recebimento. Protocolo n. 1234567") != "")
+        falhas.Push("ExtrairSetorRecebido aceitou mensagem de pendencia")
+    if (ExtrairSetorRecebido("Conta nao encontrada.") != "")
+        falhas.Push("ExtrairSetorRecebido aceitou mensagem sem setor")
+    ; Mensagem que cita setor recebido e conta, mas sem "diferente": nao e o
+    ; caso de divergencia, e a guarda existe para nao confundir.
+    if (ExtrairSetorRecebido("Setor recebido: 356 para conta: 13023847") != "")
+        falhas.Push("ExtrairSetorRecebido aceitou mensagem sem 'diferente'")
+
+    ; Normalizacao: acento e "n.0". A troca de "canta" por "conta" ja foi provada
+; acima, pelo texto que o OCR devolve.
+    normalizado := NormalizarParaCasarOcr("Protocola n.0 recebido. Setor Ação: 356")
+    if (normalizado != "protocola n recebido. setor acao: 356")
+        falhas.Push("NormalizarParaCasarOcr nao normalizou: " normalizado)
 
     if (falhas.Length)
         throw Error(JoinTextos(falhas, "`n"))
