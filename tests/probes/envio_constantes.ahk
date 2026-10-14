@@ -25,8 +25,8 @@ try {
         || ENVIO_IMG_AREA[3] != 378 || ENVIO_IMG_AREA[4] != 659)
         throw Error("Area ImageSearch Envio diverge dos valores aprovados")
     if (ENVIO_TIPO_ROTULOS.Count != 2
-        || ENVIO_TIPO_ROTULOS["ambulatorial"] != "Ambulatorial"
-        || ENVIO_TIPO_ROTULOS["hospitalar"] != "Hospitalar")
+        || ENVIO_TIPO_ROTULOS["ambulatorial"] != "A"
+        || ENVIO_TIPO_ROTULOS["hospitalar"] != "H")
         throw Error("Mapa de tipo divergem dos valores aprovados")
     FileAppend("OK: envio_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {

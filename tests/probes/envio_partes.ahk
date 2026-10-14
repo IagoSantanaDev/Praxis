@@ -30,7 +30,7 @@ janelaTeste.AddCheckBox("x10 y40", "")
 janelaTeste.AddEdit("x10 y70 w180 h22", "")
 for _preenchimento in [1, 2, 3, 4]
     janelaTeste.AddComboBox("x10 y110 w180")
-janelaTeste.AddComboBox("x200 y110 w180", ["Ambulatorial", "Hospitalar"])
+janelaTeste.AddComboBox("x200 y110 w180", ["A", "H"])
 
 ; As imagens sao resolvidas a partir da raiz do repositorio porque
 ; Configuracao.PastaAplicacao aponta para a pasta do probe.
@@ -87,11 +87,11 @@ try {
 
     ; Tipo: escolhe por texto, confirma por leitura, e recusa tipo fora do mapa.
     SelecionarTipo(janela, "hospitalar")
-    if (LerEscolhaCombo(janela, ENVIO_COMBO_TIPO) != "Hospitalar")
-        falhas.Push("SelecionarTipo nao deixou o combo em Hospitalar")
+    if (LerEscolhaCombo(janela, ENVIO_COMBO_TIPO) != "H")
+        falhas.Push("SelecionarTipo nao deixou o combo em H")
     SelecionarTipo(janela, "ambulatorial")
-    if (LerEscolhaCombo(janela, ENVIO_COMBO_TIPO) != "Ambulatorial")
-        falhas.Push("SelecionarTipo nao trocou o combo para Ambulatorial")
+    if (LerEscolhaCombo(janela, ENVIO_COMBO_TIPO) != "A")
+        falhas.Push("SelecionarTipo nao trocou o combo para A")
     tipoDesconhecidoCapturado := false
     try SelecionarTipo(janela, "internamento")
     catch ValueError as erro {

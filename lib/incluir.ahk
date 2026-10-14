@@ -79,6 +79,9 @@
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\baixa_documentos\macro.ahk
 #Include macros\baixa_documentos\manifesto.ahk
+#Include macros\protocolacao_documentos\regras.ahk
+#Include macros\protocolacao_documentos\macro.ahk
+#Include macros\protocolacao_documentos\manifesto.ahk
 
 ; ─── infra ────────────────────────────────────────────────────────────────
 ; Única camada que conhece os macros e a ponte. A partida fica por último:

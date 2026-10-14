@@ -28,7 +28,8 @@ IniciarPraxis() {
 
         ; 4. Catalogo: montado antes da janela porque a UI o pede na partida.
         ; 5. Dono do estado: ja nasce ocioso com o proprio include.
-        catalogo := MontarCatalogo([ManifestoMacroBaixaDocumentos()])
+        catalogo := MontarCatalogo([ManifestoMacroBaixaDocumentos()
+            , ManifestoMacroProtocolacaoDocumentos()])
 
         ; A base na conhece envelope nem WebView2 (1.5 e 1.9): quem entrega o
         ; destino da UI e a partida.

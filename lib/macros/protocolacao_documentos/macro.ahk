@@ -1,0 +1,110 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Macro de protocolacao de documentos: le as remessas informadas, gera o
+; relatorio de contas no FFCV e envia as contas do MOV DOC em protocolo.
+; Nenhum passo opcional e nenhuma tela e chamada por este arquivo: quem casa
+; janela, coordenada e tecla e a camada de telas.
+
+ExecutarMacroProtocolacaoDocumentos(parametros) {
+    remessas := ValidarListaRemessasProtocolacao(ParametroProtocolacao(parametros, "remessas"))
+    setorAtual := ValidarSetorProtocolacaoDocumentos("Setor atual", ParametroProtocolacao(parametros, "setor_atual"))
+    setorEnvio := ValidarSetorProtocolacaoDocumentos("Setor de envio", ParametroProtocolacao(parametros, "setor_envio"))
+    tipo := ChaveTipoProtocolacaoDocumentos(ParametroProtocolacao(parametros, "tipo"))
+    imprimir := ParametroProtocolacao(parametros, "imprimir") = "true"
+    umaRemessaUmProtocolo := ParametroProtocolacao(parametros, "uma_remessa_um_protocolo") = "true"
+    quantidadeCopias := parametros.Has("quantidade_copias") ? parametros["quantidade_copias"] : ""
+
+    regra := RegraProtocolacaoDocumentos(tipo)
+    ; O campo de texto do gerador do FFCV recebe a lista de remessas que o
+    ; operador digitou: é ela que restringe o relatório que o MV gera.
+    caminhoCsv := GerarRelatorioPersonalizado(
+        regra["downs"], regra["rotulo"], remessas, regra["nome_arquivo"])
+
+    contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+    agrupamento := AgruparContasPorRemessa(contasPorRemessa, remessas)
+
+    for deixada in agrupamento["deixadas"]
+        AdicionarItem(Configuracao.NivelItemAviso, "remessa " deixada["remessa"]
+            , StrReplace(Configuracao.TextoEnvioRemessaForaDaLista, "{quantidade}", deixada["quantidade"]))
+
+    gruposComContas := []
+    for grupo in agrupamento["grupos"] {
+        if (grupo["contas"].Length)
+            gruposComContas.Push(grupo)
+        else
+            AdicionarItem(Configuracao.NivelItemAviso, "remessa " grupo["remessa"]
+                , Configuracao.TextoEnvioRemessaSemContas)
+    }
+
+    envios := umaRemessaUmProtocolo
+        ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+        : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+
+    for envio in envios
+        AdicionarItem(Configuracao.NivelItemInformativo, "envio | " envio["protocolo"]
+            , StrReplace(Configuracao.TextoEnvioProtocoloGerado, "{quantidade}", envio["contas"]))
+
+    return FormarResultadoProtocolacaoDocumentos(envios)
+}
+
+ParametroProtocolacao(parametros, id) {
+    if !(parametros is Map) || !parametros.Has(id)
+        throw ValueError("Parâmetro " id " ausente", "ParametroProtocolacao", id)
+    return parametros[id]
+}
+
+; Uma chamada por remessa, na ordem digitada, e um protocolo por remessa.
+EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+    envios := []
+    for grupo in grupos {
+        protocolo := EnviarContasDocumentos(
+            grupo["contas"], setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+        envios.Push(Map(
+            "remessa", grupo["remessa"],
+            "protocolo", protocolo,
+            "contas", grupo["contas"].Length
+        ))
+    }
+    return envios
+}
+
+; Sem o checkbox marcado, todas as remessas informadas vao em uma chamada so e
+; saem em um protocolo so.
+EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+    contas := []
+    for grupo in grupos {
+        for conta in grupo["contas"]
+            contas.Push(conta)
+    }
+
+    if !contas.Length
+        return []
+    return [Map(
+        "remessa", "",
+        "protocolo", EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias),
+        "contas", contas.Length
+    )]
+}
+
+FormarResultadoProtocolacaoDocumentos(envios) {
+    categoria := Configuracao.CategoriaOk
+    for item in ItensAcumulados() {
+        if (item["nivel"] = Configuracao.NivelItemAviso
+            || item["nivel"] = Configuracao.NivelItemExigeAcao) {
+            categoria := Configuracao.CategoriaOkComAvisos
+            break
+        }
+    }
+
+    if !envios.Length
+        return Map("categoria", categoria, "resumo", Configuracao.TextoEnvioResumoSemEnvio)
+    if (envios.Length = 1)
+        return Map("categoria", categoria, "resumo", StrReplace(
+            Configuracao.TextoEnvioResumoUmProtocolo, "{quantidade}", envios[1]["contas"]))
+
+    totalContas := 0
+    for envio in envios
+        totalContas += envio["contas"]
+    return Map("categoria", categoria, "resumo", StrReplace(StrReplace(
+        Configuracao.TextoEnvioResumoVariosProtocolos, "{quantidade}", envios.Length)
+        , "{contas}", totalContas))
+}

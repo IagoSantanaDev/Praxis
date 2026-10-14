@@ -161,7 +161,13 @@
     "textos": {
       "conta_aviso_repetido": "A tela de envio continuou avisando depois do reenvio; a conta não entrou.",
       "documento_pendente_baixado": "Documento pendente baixado antes do envio da conta.",
-      "setor_divergente_corrigido": "Setor divergente corrigido e a conta reenviada com os setores trocados."
+      "setor_divergente_corrigido": "Setor divergente corrigido e a conta reenviada com os setores trocados.",
+      "protocolo_gerado": "Protocolo gerado com {quantidade} conta(s).",
+      "remessa_fora_da_lista": "{quantidade} conta(s) não entraram no envio porque a remessa não foi informada.",
+      "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi enviado para ela.",
+      "resumo_um_protocolo": "Envio concluído: 1 protocolo gerado com {quantidade} conta(s).",
+      "resumo_varios_protocolos": "Envio concluído: {quantidade} protocolos gerados com {contas} conta(s).",
+      "resumo_sem_envio": "Nenhuma conta das remessas informadas foi enviada."
     }
   },
   "codificacao": {

@@ -1,0 +1,58 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+ManifestoMacroProtocolacaoDocumentos() {
+    return Map(
+        "id", "protocolacao_documentos",
+        "nome", "Protocolação de documentos",
+        "categoria", "Movimentação",
+        "descricao", "Gera o relatório de contas no FFCV e envia ao protocolo as contas do MOV DOC das remessas informadas.",
+        "entrada", ExecutarMacroProtocolacaoDocumentos,
+        "parametros", [
+            Map(
+                "id", "remessas",
+                "tipo", Configuracao.TipoParametroNumeros,
+                "rotulo", "Remessas",
+                "obrigatorio", true
+            ),
+            Map(
+                "id", "setor_atual",
+                "tipo", Configuracao.TipoParametroNumeros,
+                "rotulo", "Setor atual",
+                "obrigatorio", true
+            ),
+            Map(
+                "id", "setor_envio",
+                "tipo", Configuracao.TipoParametroNumeros,
+                "rotulo", "Setor de envio",
+                "obrigatorio", true
+            ),
+            Map(
+                "id", "tipo",
+                "tipo", Configuracao.TipoParametroSelect,
+                "rotulo", "Tipo",
+                "obrigatorio", true,
+                "opcoes", ["Ambulatorial", "Hospitalar"]
+            ),
+            Map(
+                "id", "quantidade_copias",
+                "tipo", Configuracao.TipoParametroNumeros,
+                "rotulo", "Quantidade de cópias",
+                "obrigatorio", false,
+                "so_quando_marcado", "imprimir"
+            ),
+            Map(
+                "id", "imprimir",
+                "tipo", Configuracao.TipoParametroCheckbox,
+                "rotulo", "Imprimir registro de envio",
+                "obrigatorio", false,
+                "padrao", 1
+            ),
+            Map(
+                "id", "uma_remessa_um_protocolo",
+                "tipo", Configuracao.TipoParametroCheckbox,
+                "rotulo", "Uma remessa = um protocolo",
+                "obrigatorio", false,
+                "padrao", 0
+            )
+        ]
+    )
+}

@@ -46,6 +46,10 @@ ManifestoMacroBaixaDocumentos() {
     return Map()
 }
 
+ManifestoMacroProtocolacaoDocumentos() {
+    return Map()
+}
+
 class ProbeCore {
     __New() {
         this.mensagens := []
