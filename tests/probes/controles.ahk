@@ -56,6 +56,23 @@ try {
     if (A_CoordModeMouse != "Screen")
         throw Error("ClicarBotao nao restaurou CoordMode Mouse")
 
+    ; Rotulo e o alvo: o "&" do mnemonico pode vir ou nao, e a caixa nao altera
+    ; o botao clicado.
+    if !ClicarBotaoPorTexto(janela, "&OK")
+        throw Error("ClicarBotaoPorTexto nao encontrou o botao pelo rotulo com &")
+    if (probe_cliques != 2)
+        throw Error("ClicarBotaoPorTexto nao acionou exatamente um evento Click")
+    if !ClicarBotaoPorTexto(janela, "ok")
+        throw Error("ClicarBotaoPorTexto recusou o rotulo sem & e em outra caixa")
+    if (probe_cliques != 3)
+        throw Error("ClicarBotaoPorTexto nao acionou o evento com o rotulo normalizado")
+    if ClicarBotaoPorTexto(janela, "&Nao")
+        throw Error("ClicarBotaoPorTexto nao deveria aceitar rotulo ausente")
+    if ClicarBotaoPorTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "OK")
+        throw Error("ClicarBotaoPorTexto nao deveria aceitar janela inexistente")
+    if (A_CoordModeMouse != "Screen")
+        throw Error("ClicarBotaoPorTexto nao restaurou CoordMode Mouse")
+
     if EnviarAtalho("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "{End}")
         throw Error("EnviarAtalho nao deveria aceitar janela inexistente")
     if EnviarTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "1")

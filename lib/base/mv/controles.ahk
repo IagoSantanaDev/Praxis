@@ -47,6 +47,39 @@ ClicarBotao(janela, classNN) {
     return true
 }
 
+; Clica pelo rotulo que o operador ve, e nao por ClassNN. No MV o ButtonN e
+; reatribuido a cada render e o Window Spy do mesmo popup mostra Button1 e
+; Button2 com rotulos trocados; o rotulo e o que nao muda. O "&" do mnemonico
+; e ignorado, e a comparacao ignora a caixa: o mesmo botao aparece como "&Sim"
+; e como "SIM" nos dumps, e a V2 comparava o texto exato (mv_session.ahk:732),
+; o que so casaria com uma das duas formas. StrCompare recebe false, e nao
+; "On": medido em 2.0.30, "On" vale como verdadeiro e compara com caixa.
+; Devolve falso quando a janela nao esta ou nenhum botao tem o rotulo, para o
+; chamador nomear a falha.
+ClicarBotaoPorTexto(janela, texto) {
+    try {
+        if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+            return false
+        for hwnd in WinGetControlsHwnd(janela) {
+            try {
+                if (SubStr(ControlGetClassNN(hwnd), 1, 6) != "Button")
+                    continue
+                if (StrCompare(StrReplace(ControlGetText(hwnd), "&"), StrReplace(texto, "&"), false) != 0)
+                    continue
+                ControlClick(hwnd, , , , 1, "NA")
+                Sleep(Configuracao.AssentamentoTecla)
+                return true
+            } catch {
+                continue
+            }
+        }
+    } catch {
+        return false
+    }
+
+    return false
+}
+
 CheckboxHabilitado(janela, classNN) {
     try return ControlGetEnabled(classNN, janela)
     catch
