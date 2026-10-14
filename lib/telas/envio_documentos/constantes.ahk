@@ -42,4 +42,4 @@ ENVIO_OCR_ALTURA := 65
 ; dropdown; "Hospitalar" segue o roteiro e precisa ser conferido na primeira
 ; rodada no MV — se o MV mostrar outro texto, ControlChooseString recusa com
 ; erro nomeado e a correcao e uma linha aqui.
-ENVIO_TIPO_ROTULOS := Map("ambulatorial", "Ambulatorial", "hospitalar", "Hospitalar")
+ENVIO_TIPO_ROTULOS := Map("ambulatorial", "A", "hospitalar", "H")
