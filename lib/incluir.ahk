@@ -67,6 +67,10 @@
 #Include telas\envio_documentos\auxiliares.ahk
 #Include telas\envio_documentos\partes.ahk
 #Include telas\envio_documentos\fluxo.ahk
+#Include telas\fechar_remessa\constantes.ahk
+#Include telas\fechar_remessa\auxiliares.ahk
+#Include telas\fechar_remessa\partes.ahk
+#Include telas\fechar_remessa\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\baixa_documentos\macro.ahk
