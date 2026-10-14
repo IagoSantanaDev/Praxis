@@ -1,0 +1,42 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+;
+; Fluxo de tela da geração de XML (FFCV, Monitoração de Faturamento - TISS).
+; Ele consulta a remessa, abre a tela embarcada do XML, grava o arquivo em
+; Documentos\Praxis\XML e devolve o caminho completo.
+;
+; O número da remessa é do macro, e é também o nome do arquivo: quem chama já
+; conhece o número, e é o único que pode dizer qual remessa é esta.
+;
+; O fluxo abre a tela TISS e fecha no fim, e devolve o FFCV ao estado em que o
+; pegou. Todo passo é fatal; nenhum item de aviso é emitido aqui, porque quem
+; decide o que fazer com um XML que não saiu é o macro consumidor.
+
+GerarXmlTiss(remessa) {
+    ; O nome da variavel nao pode ser o da funcao: em AutoHotkey v2 os nomes nao
+    ; diferenciam caixa, e a variavel local esconderia CaminhoXml.
+    caminho := CaminhoXml(remessa)
+    PrepararPastaXml()
+
+    janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
+        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+
+    AbrirTelaTiss(janela)
+    HabilitarBuscaDaRemessa(janela)
+    InformarRemessaTiss(janela, remessa)
+    ConsultarRemessa(janela)
+    painel := AbrirPainelXml(janela)
+
+    ; Medido antes de o MV gravar: o Windows substitui o arquivo sem perguntar, e
+    ; só a hora de escrita separa o .xml desta rodada do que sobrou da anterior.
+    dataAnterior := DataGravacaoPrecisa(caminho)
+    GravarXml(painel, caminho)
+    TratarPopupDoXml(painel)
+    ConfirmarGravacaoDoXml(caminho, dataAnterior)
+    VoltarDoPainelXml(painel)
+    SairDaTelaTiss(janela)
+
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+        throw ErroFatal("O FFCV não voltou ao estado anterior à geração do XML.", "GerarXmlTiss")
+    return caminho
+}
