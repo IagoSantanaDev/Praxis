@@ -63,6 +63,10 @@
 #Include telas\relatorio_personalizado\auxiliares.ahk
 #Include telas\relatorio_personalizado\partes.ahk
 #Include telas\relatorio_personalizado\fluxo.ahk
+#Include telas\envio_documentos\constantes.ahk
+#Include telas\envio_documentos\auxiliares.ahk
+#Include telas\envio_documentos\partes.ahk
+#Include telas\envio_documentos\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\baixa_documentos\macro.ahk

@@ -124,6 +124,58 @@ LerMensagemDeErro() {
     return LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y, ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA)
 }
 
+; Depois da última conta o MV deixa uma linha em branco; sem excluir, o
+; registro nasce com essa linha e o protocolo sai errado.
+ExcluirLinhaVazia(janela) {
+    if !ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
+        throw ErroFatal("Não consegui excluir a linha vazia da tela de envio.", "ExcluirLinhaVazia")
+}
+
+; O registro salvo é o que gera o protocolo, e a imagem é a prova de que o MV
+; gravou — sem ela, o número lido adiante seria de uma execução anterior.
+SalvarEnvio(janela) {
+    if !ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
+        throw ErroFatal("Não consegui acionar Salvar na tela de envio.", "SalvarEnvio")
+    if (AguardarImagem(janela, [CaminhoImagemMv("registro_salvou")], ENVIO_IMG_AREA
+        , Configuracao.TimeoutTela) = 0)
+        throw ErroFatal("A tela de envio não confirmou o salvamento do registro.", "SalvarEnvio")
+}
+
+; O protocolo nasce na grade. Ler por Home, Shift+End e Ctrl+C e a leitura que
+; o projeto já usa nas grades, com duas leituras de clipboard e validação.
+LerProtocoloGerado(janela) {
+    protocolo := LerCampoPorClique(janela, ENVIO_PROTOCOLO_X, ENVIO_PROTOCOLO_Y, ProtocoloEnvioValido)
+    if protocolo = ""
+        throw ErroFatal("Não consegui ler o protocolo criado pela tela de envio.", "LerProtocoloGerado")
+    return protocolo
+}
+
+; Botão que abre o relatório de registro de envio. Quem imprime é o fluxo de
+; impressão, que já trata a tela, a instância de fundo e a quantidade de
+; cópias; aqui é só o clique.
+AcionarImpressaoRegistro(janela) {
+    if !ClicarBotao(janela, ENVIO_BOTAO_IMPRIMIR)
+        throw ErroFatal("Não consegui acionar a impressão do registro de envio.", "AcionarImpressaoRegistro")
+}
+
+; O fluxo fecha a própria tela e devolve o MOV DOC ao estado anterior (1.3).
+FecharTelaEnvio(janela, assinaturaAntes) {
+    if !ClicarBotao(janela, ENVIO_BOTAO_FECHAR)
+        throw ErroFatal("Não consegui acionar o fechamento da tela de envio.", "FecharTelaEnvio")
+    if !Aguardar(() => !InStr(WinGetTitle(janela), ENVIO_TITULO), Configuracao.TimeoutTela)
+        throw ErroFatal("A tela de envio não fechou.", "FecharTelaEnvio")
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+        throw ErroFatal("O MOV DOC não voltou ao estado anterior ao envio.", "FecharTelaEnvio")
+}
+
+; Depois de uma recuperação — baixa de pendência ou correção de setor — o MV
+; pode ter deixado outra tela na frente. Voltar para a tela de envio pelo
+; título é o que garante que a próxima conta vá para o campo certo.
+RetomarTelaEnvio(janela) {
+    return EsperarTelaPronta(() => InStr(WinGetTitle(janela), ENVIO_TITULO)
+        , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+}
+
 ; Feito uma vez só, na configuração: depois disso o foco fica no campo de conta
 ; e cada conta entra com texto e Enter. A imagem chega resolvida porque é o
 ; fluxo quem sabe qual passo é este.

@@ -21,6 +21,23 @@ CaminhoImagemEnvio(tipo) {
     }
 }
 
+; Validação antes de tocar no MV: conta e protocolo são dígitos, com o mínimo
+; que a configuração já guarda.
+ContaEnvioValida(conta) {
+    return conta != "" && RegExMatch(conta, "^\d+$") && StrLen(conta) >= Configuracao.DigitosContaMin
+}
+
+ProtocoloEnvioValido(protocolo) {
+    return protocolo != "" && RegExMatch(protocolo, "^\d+$") && StrLen(protocolo) >= Configuracao.DigitosProtocoloMin
+}
+
+; Uma conta recusada duas vezes pelo mesmo aviso vira item de aviso, e o lote
+; segue: quem avalia é o operador, o MV já avisou e a tela continua utilizável.
+; A decisão é pura para ficar provada sem tela.
+AvisoRepetidoRecusaConta(avisos) {
+    return avisos > 1
+}
+
 ; O MV desenha a mensagem e o OCR troca letras: "documenta", "recebimenta",
 ; "Protocola n.0". As trocas abaixo são as medidas na V2 (protocolar.ahk:1709),
 ; e o extrator aceita "canta"/"cont4" por causa delas.

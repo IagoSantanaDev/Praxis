@@ -179,7 +179,7 @@ foreach ($name in $configuration.baixa.limites.PSObject.Properties.Name) {
 }
 # Blocos de tela que trazem textos proprios. Cada bloco vira o prefixo
 # Texto<Tela>* na classe gerada. O bloco 'baixa' mantem o prefixo que ja tinha.
-$blocosDeTela = @('baixa', 'impressao')
+$blocosDeTela = @('baixa', 'impressao', 'envio')
 $textosPorTela = [ordered]@{}
 foreach ($tela in $blocosDeTela) {
     $bloco = $configuration.PSObject.Properties[$tela]

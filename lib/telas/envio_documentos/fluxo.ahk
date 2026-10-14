@@ -1,0 +1,143 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+;
+; Fluxo de tela da Protocolação de Envio de Documentos. Ele envia as contas do
+; macro, fecha o registro e devolve o número do protocolo gerado — e só isso.
+; Quem separa contas por remessa, quem escolhe o tipo e quem decide imprimir é
+; o macro, porque tudo isso muda por execução.
+;
+; Duas exceções conhecidas à regra de que fluxo de tela não chama outro fluxo:
+; a pendência chama BaixarProtocolo e a impressão chama ImprimirRelatorioEnvio.
+; As duas são a reação do próprio MV ao que esta tela fez, e as duas telas
+; existem. A correção de setor não é uma terceira: ela chama este mesmo fluxo.
+
+EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "") {
+    ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo)
+
+    clipboardSalvo := ClipboardAll()
+    try {
+        janela := GarantirModulo(MV_JANELA_MOVDOC, "MOV DOC"
+            , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+
+        AbrirTelaEnvio(janela)
+        InformarSetor(janela, setorAtual, CaminhoImagemEnvio("setor_atual"))
+        InformarSetor(janela, setorEnvio, CaminhoImagemEnvio("setor_envio"))
+        MarcarCodigoBarras(janela)
+        SelecionarTipo(janela, tipo)
+        IrParaCampoConta(janela, CaminhoImagemEnvio("campo_conta"))
+
+        EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo)
+
+        ExcluirLinhaVazia(janela)
+        SalvarEnvio(janela)
+        protocolo := LerProtocoloGerado(janela)
+
+        if imprimir {
+            AcionarImpressaoRegistro(janela)
+            ; Confirmação da impressão e aviso de andamento ausente são do fluxo
+            ; de impressão, que já trata tela, instância de fundo e cópias.
+            ImprimirRelatorioEnvio(quantidadeCopias)
+            RetomarTelaEnvio(janela)
+        }
+
+        FecharTelaEnvio(janela, assinaturaAntes)
+        return protocolo
+    } finally {
+        A_Clipboard := clipboardSalvo
+    }
+}
+
+; Entrada inválida é recusada antes de o MV ser tocado: uma conta com letra
+; viraria protocolo errado sem sinal na tela.
+ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo) {
+    if !(contas is Array) || contas.Length = 0
+        throw ValueError("A lista de contas do envio precisa ter ao menos uma conta (recebido: "
+            DescreverValorRecusado(contas) ")", "ValidarEnvioDocumentos", contas)
+    for conta in contas {
+        if !ContaEnvioValida(conta)
+            throw ValueError("Conta inválida para envio (recebido: "
+                DescreverValorRecusado(conta) ")", "ValidarEnvioDocumentos", conta)
+    }
+    if !(setorAtual is String) || !RegExMatch(setorAtual, "^\d+$")
+        throw ValueError("Setor atual inválido (recebido: "
+            DescreverValorRecusado(setorAtual) ")", "ValidarEnvioDocumentos", setorAtual)
+    if !(setorEnvio is String) || !RegExMatch(setorEnvio, "^\d+$")
+        throw ValueError("Setor de envio inválido (recebido: "
+            DescreverValorRecusado(setorEnvio) ")", "ValidarEnvioDocumentos", setorEnvio)
+    if !(tipo is String) || !ENVIO_TIPO_ROTULOS.Has(tipo)
+        throw ValueError("Tipo de envio inválido (recebido: "
+            DescreverValorRecusado(tipo) ")", "ValidarEnvioDocumentos", tipo)
+    return true
+}
+
+; Uma conta por vez: o popup é a resposta do MV para aquela conta, e a resposta
+; muda o que fazer com ela — reenviar, baixar um documento pendente ou corrigir
+; o setor. Nenhum item de resumo sai daqui; o macro é quem agrega.
+EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo) {
+    for conta in contas {
+        VerificarParada()
+        EnviarConta(janela, conta)
+        EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo)
+    }
+}
+
+; O Enter pode chegar antes da conta: o popup de aviso significa que a conta
+; não entrou e ela é reenviada. O segundo aviso da mesma conta vira item e o
+; lote segue. O popup de erro é o único que paga OCR.
+EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
+    Loop {
+        classificacao := ClassificarModalEnvio(Configuracao.TimeoutControle)
+        if classificacao = ""
+            return true
+
+        if classificacao = "aviso" {
+            FecharModalEnvio()
+            EnviarConta(janela, conta)
+            if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutControle) = "aviso" ? 2 : 1) {
+                AdicionarItem(Configuracao.NivelItemAviso, conta
+                    , Configuracao.TextoEnvioContaAvisoRepetido)
+                return false
+            }
+            continue
+        }
+
+        CorrigirPopupDeErro(janela, conta, LerMensagemDeErro(), setorAtual, setorEnvio, tipo)
+        RetomarTelaEnvio(janela)
+        return true
+    }
+}
+
+; O texto do popup de erro decide entre três destinos: documento pendente, que
+; exige baixar o protocolo antes de seguir; setor divergente, que se corrige
+; reenviando a conta com os setores trocados; e qualquer outra coisa, que é
+; modal inesperado e sempre fatal (1.3).
+CorrigirPopupDeErro(janela, conta, mensagem, setorAtual, setorEnvio, tipo) {
+    FecharModalEnvio()
+
+    protocoloPendente := ExtrairProtocoloPendente(mensagem)
+    if protocoloPendente != "" {
+        ; Sem coletar contas: aqui a pendência é o que importa, e coletar
+        ; custaria uma varredura da grade que o macro não pediu.
+        BaixarProtocolo(protocoloPendente, false)
+        AdicionarItem(Configuracao.NivelItemAviso, conta
+            , Configuracao.TextoEnvioDocumentoPendenteBaixado)
+        return true
+    }
+
+    setorRecebido := ExtrairSetorRecebido(mensagem)
+    if setorRecebido != "" {
+        ; A correção é este mesmo fluxo com uma conta e os setores invertidos:
+        ; Setor Atual passa a ser o recebido e Setor de Envio, o configurado.
+        ; Como o fluxo exclui a linha vazia, salva e lê o protocolo, a
+        ; auto-chamada devolve o protocolo novo e não há caminho de relatório
+        ; no meio.
+        protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
+        BaixarProtocolo(protocoloNovo, false)
+        AdicionarItem(Configuracao.NivelItemAviso, conta
+            , Configuracao.TextoEnvioSetorDivergenteCorrigido)
+        return true
+    }
+
+    throw ErroFatal("Popup não reconhecido ao enviar a conta " conta ". Texto lido: "
+        mensagem, "CorrigirPopupDeErro")
+}
