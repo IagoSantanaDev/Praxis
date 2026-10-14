@@ -100,6 +100,11 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
 
     ; Dependencia de checkbox. O campo dependente nunca e obrigatorio: se fosse,
     ; bastaria desmarcar o checkbox para a execucao virar impossivel.
+    if parametro.Has("mesma_linha")
+        && !(IsInteger(parametro["mesma_linha"])
+            && (parametro["mesma_linha"] = 0 || parametro["mesma_linha"] = 1))
+        throw ValueError("Chave mesma_linha do parametro deve ser 0 ou 1", "ValidarDefinicaoParametro", parametro["id"])
+
     if parametro.Has("so_quando_marcado") {
         dependente := parametro["so_quando_marcado"]
         if (Type(dependente) != "String") || (Trim(dependente) = "")

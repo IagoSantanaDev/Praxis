@@ -180,6 +180,10 @@ button, input, select { font: inherit; color: inherit; }
 .form-desc  { font-size: var(--fs-sm); color: var(--txt-muted); margin-top: 3px; }
 
 .form-grid { display: flex; flex-direction: column; gap: var(--sp-4); max-width: 420px; }
+/* Campos que o manifesto marcou como da mesma linha ocupam meia largura cada,
+   lado a lado. Quem decide é o manifesto; a tela não conhece campo nenhum. */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.form-row .form-field { min-width: 0; }
 
 .form-field { display: flex; flex-direction: column; gap: 4px; }
 .form-field.checkbox { flex-direction: row; align-items: center; gap: var(--sp-2); }
@@ -219,7 +223,7 @@ button, input, select { font: inherit; color: inherit; }
    Sem altura fixa: o formulário ocupa a altura do conteúdo e o log fica com
    a sobra, de modo que os campos do macro caibam na tela sem rolagem. */
 #log {
-  flex: 1 1 auto; min-height: 72px; background: var(--ink); overflow-y: auto; padding: var(--sp-2) var(--sp-4);
+  flex: 0 0 25vh; min-height: 72px; background: var(--ink); overflow-y: auto; padding: var(--sp-2) var(--sp-4);
   font-family: var(--font-num); font-size: var(--fs-xs);
   border-top: 1px solid var(--ink-line); user-select: text; white-space: pre-wrap;
 }
@@ -518,6 +522,8 @@ function problemaNoManifesto(macro) {
       return `parâmetro "${p.id}" é checkbox e não pode ser obrigatório`;
     if (p.tipo === CONTRATO.tipos_parametro.select && !Array.isArray(p.opcoes))
       return `parâmetro "${p.id}" do tipo select sem a lista de opções`;
+    if (p.mesma_linha !== undefined && typeof p.mesma_linha !== 'boolean')
+      return `parâmetro "${p.id}" com mesma_linha fora de true ou false`;
     if (p.so_quando_marcado !== undefined) {
       if (typeof p.so_quando_marcado !== 'string' || p.so_quando_marcado === '')
         return `parâmetro "${p.id}" com so_quando_marcado vazio ou não textual`;
@@ -639,6 +645,7 @@ const FieldInputTemplates = {
 function renderFields(params) {
   let html = '';
   let checkboxGroup = [];
+  let linhaPendente = null;
 
   const flushCheckboxGroup = () => {
     if (checkboxGroup.length === 0) return;
@@ -648,14 +655,32 @@ function renderFields(params) {
     checkboxGroup = [];
   };
 
+  // Dois campos seguidos marcados com `mesma_linha` saem numa linha de duas
+  // colunas. O agrupamento é do manifesto: a tela não sabe quais são.
+  const flushLinhaDupla = () => {
+    if (!linhaPendente) return;
+    html += linhaPendente.length === 2
+      ? `<div class="form-row">${linhaPendente.map(renderField).join('')}</div>`
+      : linhaPendente.map(renderField).join('');
+    linhaPendente = null;
+  };
+
   params.forEach(p => {
-    if (p.tipo === CONTRATO.tipos_parametro.checkbox) checkboxGroup.push(p);
-    else {
-      flushCheckboxGroup();
-      html += renderField(p);
+    if (p.tipo === CONTRATO.tipos_parametro.checkbox) {
+      flushLinhaDupla();
+      checkboxGroup.push(p);
+      return;
     }
+    flushCheckboxGroup();
+    if (p.mesma_linha) {
+      linhaPendente = linhaPendente ? [...linhaPendente, p] : [p];
+      return;
+    }
+    flushLinhaDupla();
+    html += renderField(p);
   });
   flushCheckboxGroup();
+  flushLinhaDupla();
   return html;
 }
 

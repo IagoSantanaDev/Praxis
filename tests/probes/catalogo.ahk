@@ -202,6 +202,12 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaObrigatoria)
         , "parametro obrigatorio nao pode depender de outro campo")
 
+    manifestoMesmaLinhaInvalida := CriarManifestoProbe()
+    manifestoMesmaLinhaInvalida["parametros"] := [
+        Map("id", "setor", "rotulo", "Setor", "obrigatorio", false, "tipo", "numeros", "mesma_linha", 2)
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoMesmaLinhaInvalida)
+        , "chave mesma_linha deve ser 0 ou 1")
     manifestoDependenciaVazia := CriarManifestoProbe()
     manifestoDependenciaVazia["parametros"] := [
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"),

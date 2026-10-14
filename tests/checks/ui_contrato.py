@@ -118,6 +118,9 @@ OBRIGATORIOS_TELA = [
     # vale com outro checkbox marcado fica desabilitado, e valor de campo
     # inacessivel nao entra na execucao.
     "aplicarCamposCondicionados",
+    # Campo marcado com `mesma_linha` no manifesto sai lado a lado; a tela
+    # nao conhece nenhum campo pelo nome.
+    "mesma_linha",
     # Par de `renderForm`: trocar um sem o outro deixa o painel vazio.
     "mostrarEstadoVazio",
     # Entrada do clique na sidebar; também onde o manifesto é recusado.

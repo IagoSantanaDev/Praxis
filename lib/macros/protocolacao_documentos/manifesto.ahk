@@ -14,13 +14,13 @@ ManifestoMacroProtocolacaoDocumentos() {
                 "obrigatorio", true
             ),
             Map(
-                "id", "setor_atual",
+                "id", "setor_atual", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Setor atual",
                 "obrigatorio", true
             ),
             Map(
-                "id", "setor_envio",
+                "id", "setor_envio", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Setor de envio",
                 "obrigatorio", true
