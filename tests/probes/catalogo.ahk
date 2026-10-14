@@ -7,6 +7,7 @@
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 
@@ -155,6 +156,69 @@ try {
         () => CatalogoParaUI(Map(manifestoParametroDuplicado["id"], manifestoParametroDuplicado)),
         "id de parametro duplicado na projecao para UI"
     )
+
+    ; Dependencia de checkbox: o campo dependente so pode apontar para um
+    ; checkbox do mesmo manifesto, e nunca pode ser obrigatorio.
+    manifestoDependencia := CriarManifestoProbe()
+    manifestoDependencia["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox", "padrao", 1),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_desmarcado", "imprimir")
+    ]
+    ValidarManifestoMacro(manifestoDependencia)
+    MontarCatalogo([manifestoDependencia])
+
+    manifestoDependenciaDesconhecida := CriarManifestoProbe()
+    manifestoDependenciaDesconhecida["parametros"] := [
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_desmarcado", "imprimir")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaDesconhecida)
+        , "dependencia aponta para campo inexistente")
+
+    manifestoDependenciaNaoCheckbox := CriarManifestoProbe()
+    manifestoDependenciaNaoCheckbox["parametros"] := [
+        Map("id", "setor", "rotulo", "Setor", "obrigatorio", false, "tipo", "numeros"),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_marcado", "setor")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaNaoCheckbox)
+        , "dependencia aponta para campo que nao e checkbox")
+
+    manifestoDependenciaPropria := CriarManifestoProbe()
+    manifestoDependenciaPropria["parametros"] := [
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"
+            , "so_quando_marcado", "marcar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaPropria)
+        , "dependencia aponta para o proprio campo")
+
+    manifestoDependenciaObrigatoria := CriarManifestoProbe()
+    manifestoDependenciaObrigatoria["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", true, "tipo", "numeros"
+            , "so_quando_desmarcado", "imprimir")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaObrigatoria)
+        , "parametro obrigatorio nao pode depender de outro campo")
+
+    manifestoDependenciaDupla := CriarManifestoProbe()
+    manifestoDependenciaDupla["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_marcado", "imprimir", "so_quando_desmarcado", "imprimir")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaDupla)
+        , "parametro nao pode declarar as duas dependencias")
+
+    manifestoDependenciaVazia := CriarManifestoProbe()
+    manifestoDependenciaVazia["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_marcado", "")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaVazia)
+        , "dependencia deve ser texto nao vazio")
 
     if (probe_entrada_chamadas != 0)
         throw Error("Validacao do catalogo executou entrada de macro")
