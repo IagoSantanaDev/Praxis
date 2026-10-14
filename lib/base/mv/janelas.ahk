@@ -14,6 +14,15 @@ TrazerAFrente(janela, timeoutMs) {
     return Aguardar(() => WinActive(janela), timeoutMs)
 }
 
+; Area Client inteira da janela, para quando o ImageSearch nao tem recorte
+; medido. WinGetClientPos devolve X e Y de tela e a largura e a altura do
+; client, entao so a medida entra: com CoordMode Pixel Client o ImageSearch
+; espera o canto do client, e passar a posicao da janela desloca a regiao.
+AreaCliente(janela) {
+    WinGetClientPos(&xTela, &yTela, &largura, &altura, janela)
+    return [0, 0, largura, altura]
+}
+
 AssinaturaTela(janela, campos := ["hwnd", "classe", "titulo"]) {
     assinatura := Map()
     for campo in campos {

@@ -25,6 +25,23 @@ try {
     if !TrazerAFrente(janela, 1000)
         throw Error("TrazerAFrente nao ativou a janela sintetica")
 
+    ; A area precisa nascer no canto do client, e nao na posicao da janela na
+    ; tela. A janela do probe abre em x100 y150, entao um X ou Y diferente de
+    ; zero seria a regiao deslocada.
+    janelaPosicionada := Gui("+ToolWindow", "Praxis Probe Area")
+    janelaPosicionada.AddText(, "Area")
+    janelaPosicionada.Show("x100 y150 w300 h200")
+    area := AreaCliente("ahk_id " janelaPosicionada.Hwnd)
+    WinGetClientPos(&cx, &cy, &cw, &ch, "ahk_id " janelaPosicionada.Hwnd)
+    if (area[1] != 0 || area[2] != 0)
+        throw Error("Area do client deveria nascer em 0,0: " area[1] "," area[2])
+    if (area[3] != cw || area[4] != ch)
+        throw Error("Area do client nao mede a largura e a altura do client: "
+            area[3] "x" area[4] " contra " cw "x" ch)
+    if (cx = 0 && cy = 0)
+        throw Error("Janela do probe nao foi posicionada; o teste da area nao provaria o deslocamento")
+    janelaPosicionada.Destroy()
+
     assinatura := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     if (assinatura["hwnd"] != janelaTeste.Hwnd || assinatura["titulo"] != "Praxis Probe Janelas"
         || assinatura["controles"] < 1)
