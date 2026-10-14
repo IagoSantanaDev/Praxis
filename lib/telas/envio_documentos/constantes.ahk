@@ -1,0 +1,35 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Origem dos seletores: Window Spy em "Tela de Envio\Novo(a) Documento de Texto.txt"
+; (2026-10-13). O comportamento de referencia esta em
+; "references\Praxis V2\scripts\protocolar.ahk", que nunca rodou no MV.
+; Nenhum valor de execucao mora aqui: os setores, o tipo e a quantidade de
+; copias chegam do macro, que e quem conhece a operacao.
+
+ENVIO_TITULO := "Protocolação de Envio de Documentos"
+; Alt pressionado durante o caminho inteiro, como na Baixa. A V2 soltava o Alt
+; entre as letras (protocolar.ahk:1099) e esse caminho nunca rodou no MV.
+ENVIO_ATALHO := "{Alt down}mpe{Alt up}"
+
+; Setor Atual e Setor de Envio sao o mesmo controle da tela.
+ENVIO_CAMPO_SETOR := "Edit1"
+; Despite o nome, e checkbox: marca com ControlSetChecked, nao com clique.
+ENVIO_CHECK_CODIGO_BARRAS := "Button2"
+ENVIO_COMBO_TIPO := "ComboBox5"
+
+ENVIO_BOTAO_EXCLUIR := "ui60Viewcore_W3211"
+ENVIO_BOTAO_SALVAR := "ui60Viewcore_W3215"
+ENVIO_BOTAO_FECHAR := "ui60Viewcore_W329"
+ENVIO_BOTAO_IMPRIMIR := "Button3"
+
+; Celula com o protocolo recem criado, em coordenada de cliente. Origem:
+; protocolar.ahk:496, que lia o valor com Ctrl+C depois do clique.
+ENVIO_PROTOCOLO_X := 60
+ENVIO_PROTOCOLO_Y := 115
+
+; Mesma area da tela Baixa (BAIXA_IMG_AREA): as duas telas leem a faixa do
+; codigo de barras na mesma faixa do cliente.
+ENVIO_IMG_AREA := [0, 643, 378, 659]
+
+; Letra do combo por tipo. O valor semantico vem do macro; a letra e detalhe
+; desta tela (1.2).
+ENVIO_TIPO_LETRAS := Map("ambulatorial", "A", "hospitalar", "H")
