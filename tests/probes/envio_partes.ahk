@@ -77,7 +77,11 @@ try {
     ; Checkbox do codigo de barras.
     if (LerCheckbox(janela, ENVIO_CHECK_CODIGO_BARRAS) != 0)
         falhas.Push("O checkbox de codigo de barras ja nasceu marcado")
-    MarcarCodigoBarras(janela)
+    try MarcarCodigoBarras(janela)
+    catch ErroFatal as erro {
+        falhas.Push("MarcarCodigoBarras falhou (habilitado="
+            CheckboxHabilitado(janela, ENVIO_CHECK_CODIGO_BARRAS) "): " erro.Message)
+    }
     if (LerCheckbox(janela, ENVIO_CHECK_CODIGO_BARRAS) != 1)
         falhas.Push("MarcarCodigoBarras nao marcou o checkbox")
 
@@ -121,19 +125,13 @@ try {
         falhas.Push("AbrirTelaEnvio aceitou tela que nunca apareceu")
 
     ; ─── Envio e modal ──────────────────────────────────────────────────
-    ; Nenhum modal existe no probe, entao a conta e aceita sem reenvio.
+    ; Nenhum modal existe no probe, entao a conta e aceita sem reenvio. O ramo de
+    ; aviso com reenvio mora no fluxo, onde a recusa vira item de aviso.
     if (ClassificarModalEnvio(200) != "")
         falhas.Push("ClassificarModalEnvio devolveu modal sem existir popup")
     EnviarConta(janela, "13023847")
     if (LerTexto(janela, ENVIO_CAMPO_SETOR) != "356")
         falhas.Push("EnviarConta alterou o campo de setor")
-
-    ; Sem modal, a contagem de avisos volta como entrou: o ramo de reenvio so
-    ; existe quando existe popup, e popup nao existe no probe. A decisao de
-    ; quantos avisos transforming em item fica no fluxo, onde e pura.
-    for _avisos in [0, 1, 2]
-        if (EnviarContaComAviso(janela, "13023847", _avisos) != _avisos)
-            falhas.Push("EnviarContaComAviso alterou a contagem sem popup")
 
     ; Extratores de texto do popup de erro.
     ; Mensagens medidas na V2 (protocolar.ahk:1607 e 1635).

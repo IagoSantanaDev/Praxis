@@ -86,14 +86,14 @@ EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo) {
 ; lote segue. O popup de erro é o único que paga OCR.
 EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
     Loop {
-        classificacao := ClassificarModalEnvio(Configuracao.TimeoutControle)
+        classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
         if classificacao = ""
             return true
 
         if classificacao = "aviso" {
             FecharModalEnvio()
             EnviarConta(janela, conta)
-            if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutControle) = "aviso" ? 2 : 1) {
+            if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs) = "aviso" ? 2 : 1) {
                 AdicionarItem(Configuracao.NivelItemAviso, conta
                     , Configuracao.TextoEnvioContaAvisoRepetido)
                 return false

@@ -84,25 +84,6 @@ ClassificarModalEnvio(timeoutMs) {
     throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
 }
 
-; Aviso significa que o Enter chegou antes da conta: a conta não entrou. Um
-; reenvio só, porque dois avisos na mesma conta indicam erro de verdade.
-EnviarContaComAviso(janela, conta, avisos) {
-    EnviarConta(janela, conta)
-    classificacao := ClassificarModalEnvio(Configuracao.TimeoutControle)
-
-    if (classificacao = "aviso") {
-        avisos := avisos + 1
-        if avisos > 1
-            return avisos
-        FecharModalEnvio()
-        EnviarConta(janela, conta)
-        return avisos
-    }
-    if (classificacao = "")
-        return avisos
-    return avisos
-}
-
 ; O texto do popup de aviso não é lido: ele não diz o que fazer, só que o
 ; Enter foi adiantado. Ler por OCR aqui custaria uma chamada por conta sem
 ; mudar a decisão.

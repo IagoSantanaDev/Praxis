@@ -55,7 +55,8 @@
     "handshake_ui": 60000,
     "controller_webview": 60000,
     "poll_handshake": 20,
-    "confirmacao_filho": 5000
+    "confirmacao_filho": 5000,
+    "timeout_modal_envio": 200
   },
   "limites": {
     "html_webview_bytes": 2097152,
