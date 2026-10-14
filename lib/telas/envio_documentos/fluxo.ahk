@@ -85,6 +85,7 @@ EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo) {
 ; não entrou e ela é reenviada. O segundo aviso da mesma conta vira item e o
 ; lote segue. O popup de erro é o único que paga OCR.
 EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
+    tentativas := 0
     Loop {
         classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
         if classificacao = ""
@@ -100,6 +101,15 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
             }
             continue
         }
+
+        ; Correção sem teto nunca termina: cada volta reenvia a conta e cria
+        ; protocolo no MV. Estourando ENVIO_TENTATIVAS_CORRECAO, o macro para
+        ; com o nome da conta, em vez de seguir gravando.
+        tentativas += 1
+        if (tentativas > ENVIO_TENTATIVAS_CORRECAO)
+            throw ErroFatal(Format(
+                "A conta {1} foi recusada pelo MV {2} vezes seguidas após a correção.",
+                conta, tentativas), "EnviarContaAteConcluir")
 
         CorrigirPopupDeErro(janela, conta, LerMensagemDeErro(), setorAtual, setorEnvio, tipo)
         ReenviarContaAposRecuperacao(janela, conta)

@@ -46,6 +46,11 @@ ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
 ; (fluxo.ahk:104). A terceira so corre quando ha divergencia.
 ENVIO_OCR_LEITURAS := 3
 
+; Tentativas de correção do popup de erro para a mesma conta. Sem teto, o laço
+; de erro nunca termina: cada volta reenvia a conta e cria protocolo de verdade
+; no MV. Estourando, o macro para com o nome da conta.
+ENVIO_TENTATIVAS_CORRECAO := 3
+
 ; Texto das opcoes do combo, por tipo. O valor semantico vem do macro; o
 ; texto e detalhe desta tela (1.2). "Ambulatorial" veio do teste validado de
 ; dropdown; "Hospitalar" segue o roteiro e precisa ser conferido na primeira
