@@ -71,6 +71,10 @@
 #Include telas\fechar_remessa\auxiliares.ahk
 #Include telas\fechar_remessa\partes.ahk
 #Include telas\fechar_remessa\fluxo.ahk
+#Include telas\tiss_xml\constantes.ahk
+#Include telas\tiss_xml\auxiliares.ahk
+#Include telas\tiss_xml\partes.ahk
+#Include telas\tiss_xml\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\baixa_documentos\macro.ahk
