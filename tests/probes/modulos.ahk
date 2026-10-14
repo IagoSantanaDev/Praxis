@@ -19,13 +19,14 @@ janelaTeste.AddText(, "Janela sintetica para probe")
 try {
     janelaTeste.Show("w240 h80")
     hwnd := janelaTeste.Hwnd
-    janela := GarantirModulo("ahk_id " hwnd, "MOV DOC de teste")
+    janela := GarantirModulo("ahk_id " hwnd, "MOV DOC de teste"
+        , Configuracao.EstabilidadeTela, 1000)
     if (WinGetID(janela) != hwnd || !WinActive(janela))
         throw Error("GarantirModulo nao devolveu/ativou a janela encontrada")
 
     ausenteCapturado := false
     try {
-        GarantirModulo("ahk_id 0", "MOV DOC de teste")
+        GarantirModulo("ahk_id 0", "MOV DOC de teste", 50, 100)
     } catch ErroFatal as erro {
         ausenteCapturado := true
         if !InStr(erro.Message, "não está aberto")

@@ -26,20 +26,13 @@ try {
         throw Error("Nao iniciou execucao de probe")
 
     modoPixelAnterior := CoordMode("Pixel", "Screen")
-    if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99]) != 1)
+    if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99], 1000) != 1)
         throw Error("ImageSearch nao encontrou a imagem exibida na GUI sintetica")
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel")
 
-    ; O prazo e o da propria AguardarImagem, entao este caso espera
-    ; TimeoutTela inteiro. A guarda de foco dela faz parte do contrato
-    ; (quem deixa a janela sair da frente e erro), entao o probe mantem a
-    ; janela ativa durante a espera para provar o caminho do timeout e nao
-    ; o caminho do foco.
-    SetTimer(ManterFocoDaJanela, 500)
-    if (AguardarImagem(janela, [imagemSalvou], [0, 0, 399, 99]) != 0)
+    if (AguardarImagem(janela, [imagemSalvou], [0, 0, 399, 99], 60) != 0)
         throw Error("AguardarImagem deveria retornar 0 no timeout sem correspondencia")
-    SetTimer(ManterFocoDaJanela, 0)
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel apos timeout")
 
@@ -65,11 +58,6 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: imagens")
 ExitApp()
-
-ManterFocoDaJanela() {
-    global janela
-    WinActivate(janela)
-}
 
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador

@@ -4,11 +4,11 @@ ModalAberto() {
     return WinExist(MV_MODAL_FORMS) != 0
 }
 
-FecharModal() {
+FecharModal(timeoutMs) {
     global MV_MODAL_BOTAO_OK, MV_MODAL_FORMS
     if !ModalAberto()
         return true
     if !ClicarBotao(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
         return false
-    return Aguardar(() => !ModalAberto(), Configuracao.TimeoutTela)
+    return Aguardar(() => !ModalAberto(), timeoutMs)
 }
