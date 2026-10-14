@@ -29,6 +29,14 @@ class Configuracao {
     static CaminhoImagemMvModalErroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_modal_erro.png"
     static CaminhoImagemFechamentoLogErroSource => Configuracao.PastaAplicacao "\" "assets\fechar_remessa\log_erro.png"
     static CaminhoImagemFechamentoLogErroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\log_erro.png"
+    static CaminhoImagemTissXmlConsultaSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\tiss_consulta.png"
+    static CaminhoImagemTissXmlConsultaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\tiss_consulta.png"
+    static CaminhoImagemTissXmlPainelGeradoSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\tiss_xml_gerado.png"
+    static CaminhoImagemTissXmlPainelGeradoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\tiss_xml_gerado.png"
+    static CaminhoImagemTissXmlSubstituirSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\xml_substituir.png"
+    static CaminhoImagemTissXmlSubstituirDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\xml_substituir.png"
+    static CaminhoImagemTissXmlGeradoSucessoSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\xml_gerado_sucesso.png"
+    static CaminhoImagemTissXmlGeradoSucessoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\xml_gerado_sucesso.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000

@@ -56,6 +56,24 @@
         "distribuicao": "ImageSearch\\log_erro.png",
         "source": "assets\\fechar_remessa\\log_erro.png"
       }
+    },
+    "imagens_tiss_xml": {
+      "consulta": {
+        "distribuicao": "ImageSearch\\tiss_consulta.png",
+        "source": "assets\\tiss_xml\\tiss_consulta.png"
+      },
+      "painel_gerado": {
+        "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
+        "source": "assets\\tiss_xml\\tiss_xml_gerado.png"
+      },
+      "substituir": {
+        "distribuicao": "ImageSearch\\xml_substituir.png",
+        "source": "assets\\tiss_xml\\xml_substituir.png"
+      },
+      "gerado_sucesso": {
+        "distribuicao": "ImageSearch\\xml_gerado_sucesso.png",
+        "source": "assets\\tiss_xml\\xml_gerado_sucesso.png"
+      }
     }
   },
   "tempos_ms": {
