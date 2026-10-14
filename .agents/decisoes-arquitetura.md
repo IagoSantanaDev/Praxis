@@ -705,7 +705,19 @@ A seção 1.29 existiu por algumas horas e foi revertida por decisão sua no mes
 - **[código, medido em 2026-10-13]** Efeito colateral que volta a ser o de antes: `janelas` cai de 24,9 s para **1,3 s** e `imagens` de 12,3 s para **0,3 s**, porque os testes negativos voltam a usar prazos curtos de propósito (60, 300, 500 ms) em vez do prazo do componente.
 - **[código, medido em 2026-10-13]** O `SetTimer` que mantinha a janela do probe `imagens` ativa durante a espera também saiu com o revert: ele só existia porque a guarda de foco de `AguardarImagem` (`imagens.ahk:30`) dispara quando a espera é longa o bastante para alguém roubar o foco.
 - **[código, medido em 2026-10-13]** 37 probes no gate e os 9 probes de espera e tela verdes depois do revert: `janelas`, `imagens`, `modulos`, `popups`, `controles`, `baixa_fluxo`, `relatorio_fluxo`, `impressao_fluxo`, `impressao_envio`.
+- **[código, 2026-10-13]** O motivo da reversão continua **não registrado**; a 1.31 explica a consequência que sobrou dela (a ativação com dois prazos), mas não por que a revogação foi desfeita.
 - **[não verificado em 2026-10-13]** Nada rodou no MV, antes nem depois da revogação.
+
+### 1.31 Quatro decisões fechadas sobre a KAN-18 (2026-10-13)
+
+Fechamento dos pontos que ficaram abertos depois da 1.29 e da 1.30, todos decididos por você neste dia.
+
+- **[você, decisão em 2026-10-13] `EnviarTexto` fica, com consumidor futuro previsto.** Você informou que um fluxo próximo vai usá-la. Registrado como previsão, não como consumo: enquanto o fluxo não existir, a regra 5 continua dizendo que ela é especulativa.
+- **[você, decisão em 2026-10-13] A ordem de Quant. Cópias antes de descartar a instância de fundo está aceita.** A decisão era minha e estava com etiqueta inválida; passa a ser sua. **Contrato com o arquivo de fluxo:** o arquivo lista descartar antes das cópias, e o código faz o contrário. A exigência do arquivo — descartar depois de abrir o relatório — continua atendida, e o motivo permanece: `ProcessClose` pode tirar o foco, e o passo de cópias depende dele.
+- **[você, decisão em 2026-10-13] `tests/probes/relatorio_ler_edit1.ahk` fica como script manual**, fora do padrão de marcador. O motivo que você deu: ele só serve para pegar informação do MV. É a exceção conhecida ao padrão da 1.13, e é por isso que a varredura de probes o reporta como TIMEOUT junto com os três `*_mv`.
+- **[você, decisão em 2026-10-13] A ativação usa `TimeoutControle` em toda parte.** `EsperarTelaPronta` passou a chamar `TrazerAFrente` com `Configuracao.TimeoutControle` em vez de repassar o prazo da sequência (`janelas.ahk:92`). `TrazerAFrente` deixa de ser chamada com dois prazos diferentes, e **nenhuma assinatura mudou**: appear e estabilizar continuam recebendo `TimeoutTela` do chamador.
+- **[código, medido em 2026-10-13]** O custo da linha 92 é zero, medido: `janelas` 1,4 s e `imagens` 0,3 s, contra 1,3 s e 0,3 s antes da linha. Foi o que diferenciou esta mudança da 1.29 — mudar **assinaturas** é que deixou os testes negativos esperando `TimeoutTela`; mudar **uma chamada** não toca nenhum caminho de estouro de prazo. Commit `9904858`; `janelas`, `controles`, `baixa_fluxo`, `relatorio_fluxo`, `impressao_fluxo`, `modulos`, `imagens`, `popups` e `impressao_envio` verdes.
+- **[não verificado em 2026-10-13]** Se o Forms leva mais de 3 s para ficar ativável logo após aparecer, `EsperarTelaPronta` passa a lançar `nao_ativou` onde antes seguia. A mensagem já traz o `hwnd`, então o diagnóstico é direto, e a volta é uma linha.
 
 ## 2. Fatos observados (não são decisões
 
