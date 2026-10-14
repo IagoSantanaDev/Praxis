@@ -31,6 +31,8 @@ janelaTeste.AddEdit("x10 y70 w180 h22", "")
 for _preenchimento in [1, 2, 3, 4]
     janelaTeste.AddComboBox("x10 y110 w180")
 janelaTeste.AddComboBox("x200 y110 w180", ["A", "H"])
+janelaRetomada := Gui("+ToolWindow", ENVIO_TITULO)
+janelaRetomada.AddEdit("x10 y10 w180 h22", "")
 
 ; As imagens sao resolvidas a partir da raiz do repositorio porque
 ; Configuracao.PastaAplicacao aponta para a pasta do probe.
@@ -45,6 +47,21 @@ try {
     janela := "ahk_id " janelaTeste.Hwnd
     if !IniciarExecucao("envio_partes_probe")
         throw Error("Nao iniciou execucao de probe")
+
+    janelaRetomada.Show("w240 h80")
+    inicioRetomada := A_TickCount
+    ReenviarContaAposRecuperacao("ahk_id " janelaRetomada.Hwnd, "13283833")
+    duracaoRetomada := A_TickCount - inicioRetomada
+    if (duracaoRetomada < Configuracao.EstabilidadeTela
+        || LerTexto("ahk_id " janelaRetomada.Hwnd, "Edit1") != "13283833")
+        throw Error("ReenviarContaAposRecuperacao nao esperou estabilidade e reenviou a conta")
+    if (A_Args.Length && A_Args[1] = "--reenvio-only") {
+        EncerrarExecucao(Configuracao.EstadoOciosa)
+        janelaRetomada.Destroy()
+        janelaTeste.Destroy()
+        FileAppend("OK: reenvio apos recuperacao`n", probe_marcador, "UTF-8")
+        ExitApp(0)
+    }
 
     ; A resolucao de caminho de imagem nao e testavel aqui: Configuracao.PastaAplicacao
     ; aponta para a pasta do probe. Quem prova e o probe de configuracao (caminhos
@@ -133,19 +150,14 @@ try {
     if (LerTexto(janela, ENVIO_CAMPO_SETOR) != "356")
         falhas.Push("EnviarConta alterou o campo de setor")
 
-    ; Cursor de espera: nesta maquina o MV nao existe, entao o probe prova so o
-    ; caminho sem sinal — o prazo vence e o fluxo segue. A leitura do cursor de
-    ; verdade so se prova na rodada no MV.
-    if (MV_CURSOR_PROCESSANDO != "AppStarting")
-        falhas.Push("Nome do cursor de espera do MV divergiu do aprovado")
-    if AguardarProcessamentoDaConta("13023847", 200)
-        falhas.Push("AguardarProcessamentoDaConta viu cursor de espera sem MV")
-
     ; Extratores de texto do popup de erro.
     ; Mensagens medidas na V2 (protocolar.ahk:1607 e 1635).
     pendente := ExtrairProtocoloPendente("Documento pendente de recebimento. Protocolo n. 1234567 devolvido.")
     if (pendente != "1234567")
         falhas.Push("ExtrairProtocoloPendente nao achou 1234567; achou: " pendente)
+    pendenteOcr := ExtrairProtocoloPendente("Atençâad Existe documento pendente de devoluçâo/recebimento. Protocolo n. 3344225")
+    if (pendenteOcr != "3344225")
+        falhas.Push("ExtrairProtocoloPendente nao extraiu o protocolo OCR 3344225; achou: " pendenteOcr)
     if (ExtrairProtocoloPendente("Documento em recebimento no setor 34.") != "")
         falhas.Push("ExtrairProtocoloPendente aceitou mensagem sem protocolo")
     ; Guarda de "pendente": um texto que cita protocolo sem ser de pendencia nao
@@ -160,6 +172,35 @@ try {
     setor := ExtrairSetorRecebido("Setor no 34 esta diferente do Setor recebido: 356 para canta: 13023847")
     if (setor != "356")
         falhas.Push("ExtrairSetorRecebido nao achou 356; achou: " setor)
+    setorSemCorrecao := ExtrairSetorRecebido(
+        "Setor no 34 esta diferente do Setor recebido: 355 para conta: 13023847")
+    if (setorSemCorrecao != "355")
+        falhas.Push("ExtrairSetorRecebido alterou o valor reconhecido pelo OCR")
+    mensagemSetorUm := "Setor no 34 esta diferente do Setor recebido: 355 para conta: 13023847"
+    mensagemSetorDois := "Setor no 34 está diferente do setor recebido: 356 para conta: 13023847"
+    leiturasDivergentesCapturadas := false
+    try ConfirmarLeiturasPopup(mensagemSetorUm, mensagemSetorDois)
+    catch ErroFatal as erro {
+        leiturasDivergentesCapturadas := true
+        if (erro.What != "LerMensagemDeErro")
+            falhas.Push("Leituras de setor divergentes nao identificaram LerMensagemDeErro")
+    }
+    if !leiturasDivergentesCapturadas
+        falhas.Push("Duas leituras com setores diferentes foram aceitas")
+    if (ConfirmarLeiturasPopup(mensagemSetorUm, mensagemSetorUm) != mensagemSetorUm)
+        falhas.Push("Duas leituras iguais de setor nao foram aceitas")
+
+    mensagemPendenteUm := "Documento pendente de devolucao. Protocolo n. 3344225"
+    mensagemPendenteDois := "Documento pendente de devolucao. Protocolo n. 3344226"
+    protocolosDivergentesCapturados := false
+    try ConfirmarLeiturasPopup(mensagemPendenteUm, mensagemPendenteDois)
+    catch ErroFatal as erro {
+        protocolosDivergentesCapturados := true
+        if (erro.What != "LerMensagemDeErro")
+            falhas.Push("Leituras de protocolo divergentes nao identificaram LerMensagemDeErro")
+    }
+    if !protocolosDivergentesCapturados
+        falhas.Push("Duas leituras com protocolos diferentes foram aceitas")
     if (ExtrairSetorRecebido("Documento pendente de recebimento. Protocolo n. 1234567") != "")
         falhas.Push("ExtrairSetorRecebido aceitou mensagem de pendencia")
     if (ExtrairSetorRecebido("Conta nao encontrada.") != "")
@@ -184,6 +225,7 @@ try {
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
         EncerrarExecucao("ociosa")
     janelaTeste.Destroy()
+    janelaRetomada.Destroy()
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")

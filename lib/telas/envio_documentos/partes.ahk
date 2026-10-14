@@ -69,14 +69,15 @@ ClassificarModalEnvio(timeoutMs) {
     if !TrazerAFrente("ahk_id " hwnd, Configuracao.TimeoutControle)
         throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "ClassificarModalEnvio")
 
-    ; O ícone fica no canto do popup e a região não foi medida; procurar na
-    ; área Client inteira do modal não depende de medida e não erra por recorte.
-    WinGetClientPos(&x, &y, &largura, &altura, "ahk_id " hwnd)
+    ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
+    ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
+    janela := "ahk_id " hwnd
+    area := AreaCliente(janela)
     ; Aviso primeiro, porque os dois ícones convém no mesmo popup e o aviso é
     ; o que não custa OCR.
-    indice := AguardarImagem("ahk_id " hwnd
+    indice := AguardarImagem(janela
         , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
-        , [x, y, largura, altura], Configuracao.TimeoutControle)
+        , area, Configuracao.TimeoutControle)
     if (indice = 1)
         return "aviso"
     if (indice = 2)
@@ -96,28 +97,39 @@ FecharModalEnvio() {
     return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControle)
 }
 
-; Só o popup de erro paga OCR, e uma leitura só: o texto vem da região da
-; mensagem, que é o que o Window Spy mediu.
+; Só o popup de erro paga OCR; duas leituras precisam concordar no protocolo
+; ou setor antes de o texto ser usado para decidir o fluxo.
 LerMensagemDeErro() {
     hwnd := WinExist(MV_MODAL_MENSAGEM)
     if !hwnd
         throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
-    return LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y, ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA)
+    primeiraLeitura := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
+        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, ENVIO_OCR_ESCALA)
+    Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
+    segundaLeitura := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
+        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, ENVIO_OCR_ESCALA_CONFERENCIA)
+    return ConfirmarLeiturasPopup(primeiraLeitura.Text, segundaLeitura.Text)
 }
 
 ; Depois da última conta o MV deixa uma linha em branco; sem excluir, o
 ; registro nasce com essa linha e o protocolo sai errado.
 ExcluirLinhaVazia(janela) {
+    imagemConsulta := ResolverCaminhoImagem([
+        Configuracao.CaminhoImagemBaixaConsultaSource,
+        Configuracao.CaminhoImagemBaixaConsultaDistribuicao
+    ])
     if !ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
         throw ErroFatal("Não consegui excluir a linha vazia da tela de envio.", "ExcluirLinhaVazia")
+    if (AguardarImagem(janela, [imagemConsulta], ENVIO_IMG_AREA, Configuracao.TimeoutTela) = 0)
+        throw ErroFatal("A tela de envio não confirmou a exclusão da linha vazia.", "ExcluirLinhaVazia")
 }
 
-; O registro salvo é o que gera o protocolo, e a imagem é a prova de que o MV
-; gravou — sem ela, o número lido adiante seria de uma execução anterior.
+; O retorno à tela de contas é a confirmação visual de que o MV gravou o
+; registro; sem essa imagem, o protocolo poderia ser de uma execução anterior.
 SalvarEnvio(janela) {
     if !ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
         throw ErroFatal("Não consegui acionar Salvar na tela de envio.", "SalvarEnvio")
-    if (AguardarImagem(janela, [CaminhoImagemMv("registro_salvou")], ENVIO_IMG_AREA
+    if (AguardarImagem(janela, [CaminhoImagemEnvio("campo_conta")], ENVIO_IMG_AREA
         , Configuracao.TimeoutTela) = 0)
         throw ErroFatal("A tela de envio não confirmou o salvamento do registro.", "SalvarEnvio")
 }
@@ -157,18 +169,9 @@ RetomarTelaEnvio(janela) {
         , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
 }
 
-; Depois do Enter o MV processa a conta, e cada Enter cria um campo novo — não
-; há campo que "esvazie" para observar, nem ClassNN que sirva. O cursor de
-; espera é a única prova por conta de que o MV terminou. Quando ele não
-; aparece (ponteiro fora da janela), o prazo manda: é o mesmo caminho dos 200 ms
-; que já existia, só que agora com um sinal quando o cursor está sobre a tela.
-AguardarProcessamentoDaConta(conta, timeoutMs) {
-    if !Aguardar(() => A_Cursor = MV_CURSOR_PROCESSANDO, timeoutMs)
-        return false
-
-    if !Aguardar(() => A_Cursor != MV_CURSOR_PROCESSANDO, Configuracao.TimeoutTela)
-        throw ErroFatal("O MV continuou com o cursor de espera depois da conta " conta ".", "AguardarProcessamentoDaConta")
-    return true
+ReenviarContaAposRecuperacao(janela, conta) {
+    RetomarTelaEnvio(janela)
+    EnviarConta(janela, conta)
 }
 
 ; Feito uma vez só, na configuração: depois disso o foco fica no campo de conta

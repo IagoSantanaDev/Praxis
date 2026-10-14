@@ -1,5 +1,5 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-LerRegiaoOcr(hwnd, x, y, largura, altura) {
+LerRegiaoOcr(hwnd, x, y, largura, altura, escala := Configuracao.EscalaOcr) {
     if !IsInteger(hwnd) || hwnd <= 0
         throw ValueError("HWND deve ser um inteiro positivo (recebido: " DescreverValorRecusado(hwnd) ")",
             "LerRegiaoOcr")
@@ -19,7 +19,7 @@ LerRegiaoOcr(hwnd, x, y, largura, altura) {
     modoPixelAnterior := CoordMode("Pixel", "Client")
     try return OCR.FromWindow("ahk_id " hwnd, {
         lang: Configuracao.Idioma,
-        scale: Configuracao.EscalaOcr,
+        scale: escala,
         x: x,
         y: y,
         w: largura,

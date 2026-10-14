@@ -18,7 +18,7 @@ ENVIO_COMBO_TIPO := "ComboBox5"
 
 ENVIO_BOTAO_EXCLUIR := "ui60Viewcore_W3211"
 ENVIO_BOTAO_SALVAR := "ui60Viewcore_W3215"
-ENVIO_BOTAO_FECHAR := "ui60Viewcore_W329"
+ENVIO_BOTAO_FECHAR := "ui60Viewcore_W323"
 ENVIO_BOTAO_IMPRIMIR := "Button3"
 
 ; Celula com o protocolo recem criado, em coordenada de cliente. Origem:
@@ -30,12 +30,15 @@ ENVIO_PROTOCOLO_Y := 115
 ; codigo de barras na mesma faixa do cliente.
 ENVIO_IMG_AREA := [0, 643, 378, 659]
 
-; Região da mensagem dentro do popup, em coordenada de cliente do modal. Origem:
-; "Tela de Envio\Novo(a) Documento de Texto.txt", linha "Area do popup para OCR".
-ENVIO_OCR_X := 62
-ENVIO_OCR_Y := 10
-ENVIO_OCR_LARGURA := 382
-ENVIO_OCR_ALTURA := 65
+; Cantos Client do recorte em teste: (76,20)-(386,53). LerRegiaoOcr recebe
+; origem e dimensões, não coordenadas do canto inferior direito.
+ENVIO_OCR_X := 76
+ENVIO_OCR_Y := 20
+ENVIO_OCR_LARGURA := 310
+ENVIO_OCR_ALTURA := 33
+ENVIO_OCR_ESCALA := 2
+ENVIO_OCR_ESCALA_CONFERENCIA := 2
+ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
 
 ; Texto das opcoes do combo, por tipo. O valor semantico vem do macro; o
 ; texto e detalhe desta tela (1.2). "Ambulatorial" veio do teste validado de

@@ -162,6 +162,25 @@
     }
   }
 
+  function verificarLayoutLogEMesmaLinha() {
+    const macroComLinha = macro('exemplo_mesma_linha', 'Mesma linha', [
+      { id: 'atual', rotulo: 'Setor atual', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: true, mesma_linha: true },
+      { id: 'envio', rotulo: 'Setor de envio', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: true, mesma_linha: true }
+    ]);
+    alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, macroComLinha] });
+    selectScript('exemplo_mesma_linha');
+
+    const atual = document.getElementById('p-atual').getBoundingClientRect();
+    const envio = document.getElementById('p-envio').getBoundingClientRect();
+    const log = document.getElementById('log').getBoundingClientRect();
+    ok('renderFields: campos mesma_linha ficam na mesma linha',
+      Math.abs(atual.top - envio.top) < 1 && envio.left > atual.left);
+    ok('log: ocupa no minimo 25% da viewport', log.height >= window.innerHeight * 0.25,
+      `log=${log.height}px viewport=${window.innerHeight}px`);
+    ok('log: pode crescer quando ha espaco livre',
+      getComputedStyle(document.getElementById('log')).flexGrow === '1');
+  }
+
   function verificarLimparSelecao() {
     selectScript('exemplo_sem_parametros');
     const estavaSelecionado = current !== null;
@@ -348,6 +367,7 @@
       try {
         verificarProblemasDoManifesto();
         alimenta(CATALOGO);
+        verificarLayoutLogEMesmaLinha();
         verificarNavegacaoCamposComEnter();
         verificarPodeExecutar();
         verificarLimparSelecao();

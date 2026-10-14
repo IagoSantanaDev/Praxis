@@ -27,11 +27,13 @@ CatalogoParaUI(catalogo) {
         parametros := []
         for parametro in manifesto["parametros"] {
             parametroTela := Map()
-            for campo in ["id", "tipo", "rotulo", "obrigatorio", "opcoes", "dica", "padrao"] {
+            for campo in ["id", "tipo", "rotulo", "obrigatorio", "opcoes", "dica", "padrao", "mesma_linha"] {
                 if parametro.Has(campo) {
                     valor := parametro[campo]
                     if (campo = "opcoes")
                         valor := valor.Clone()
+                    else if (campo = "mesma_linha")
+                        valor := valor ? JSON.true : JSON.false
                     parametroTela[campo] := valor
                 }
             }

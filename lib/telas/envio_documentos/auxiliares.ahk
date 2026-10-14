@@ -135,3 +135,17 @@ ExtrairSetorRecebido(mensagem) {
     }
     return ""
 }
+
+ConfirmarLeiturasPopup(primeira, segunda) {
+    protocoloPrimeiro := ExtrairProtocoloPendente(primeira)
+    protocoloSegundo := ExtrairProtocoloPendente(segunda)
+    setorPrimeiro := ExtrairSetorRecebido(primeira)
+    setorSegundo := ExtrairSetorRecebido(segunda)
+
+    if (protocoloPrimeiro != protocoloSegundo || setorPrimeiro != setorSegundo
+        || (protocoloPrimeiro = "" && setorPrimeiro = ""
+            && NormalizarParaCasarOcr(primeira) != NormalizarParaCasarOcr(segunda)))
+        throw ErroFatal("Leituras OCR do popup divergiram. Primeira: " primeira
+            "; segunda: " segunda, "LerMensagemDeErro")
+    return segunda
+}

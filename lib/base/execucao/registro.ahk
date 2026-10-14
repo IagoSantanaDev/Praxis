@@ -49,7 +49,7 @@ IniciarRegistroNaPasta(raiz) {
     }
 }
 
-Registrar(nivel, texto) {
+Registrar(nivel, texto, notificarUI := true) {
     global registro_execucao
 
     if (nivel != Configuracao.NivelRegistroDetalhe
@@ -63,7 +63,7 @@ Registrar(nivel, texto) {
     if !registro_execucao["indisponivel"]
         EscreverLinhaRegistro(PrefixarHorarioLog(texto))
 
-    if (nivel = Configuracao.NivelRegistroAviso || nivel = Configuracao.NivelRegistroErro) {
+    if (notificarUI && (nivel = Configuracao.NivelRegistroAviso || nivel = Configuracao.NivelRegistroErro)) {
         notificador := registro_execucao["notificador"]
         if IsObject(notificador)
             notificador(nivel, texto)

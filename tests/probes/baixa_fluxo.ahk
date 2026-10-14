@@ -22,6 +22,7 @@
 
 probe_marcador := A_Temp "\Praxis\baixa_fluxo-" A_ScriptHwnd ".txt"
 probe_raiz_log := A_Temp "\Praxis\baixa-fluxo-log-" A_ScriptHwnd
+probe_notificacoes_ui := []
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
@@ -84,6 +85,21 @@ try {
         throw Error("Finalizacao sem contas nao reportou devolvidas e contagens aproximadas")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
+    if !IniciarExecucao("baixa_fluxo_aninhado_probe")
+        throw Error("Nao iniciou execucao para testar saida aninhada")
+    IniciarRegistroNaPasta(probe_raiz_log)
+    DefinirNotificadorRegistro(CapturarNotificacaoUIProbe)
+    coletaAninhada := NovaColeta()
+    coletaAninhada["devolvidas"] := 2
+    FinalizarBaixa("janela sintetica", "1234567", coletaAninhada, false, false)
+    if (ItensAcumulados().Length != 0 || probe_notificacoes_ui.Length != 0)
+        throw Error("Baixa aninhada emitiu itens ou avisos para a interface")
+    caminhoLogAninhado := probe_raiz_log "\baixa_fluxo_aninhado_probe.txt"
+    if !InStr(FileRead(caminhoLogAninhado), "2 conta(s) devolvida(s); a conta não é lida neste modo.")
+        throw Error("Baixa aninhada deveria preservar o aviso no arquivo de log")
+    DefinirNotificadorRegistro("")
+    EncerrarExecucao(Configuracao.EstadoOciosa)
+
     A_Clipboard := clipboardAntes
     FileAppend("OK: baixa_fluxo`n", probe_marcador, "UTF-8")
 } catch Any as erro {
@@ -109,4 +125,9 @@ RegistrarFalhaProbe(erro, *) {
         detalhe .= " " erro
     FileAppend("FAIL: baixa_fluxo`n" detalhe "`n", probe_marcador, "UTF-8")
     ExitApp(1)
+}
+
+CapturarNotificacaoUIProbe(nivel, mensagem) {
+    global probe_notificacoes_ui
+    probe_notificacoes_ui.Push(Map("nivel", nivel, "mensagem", mensagem))
 }

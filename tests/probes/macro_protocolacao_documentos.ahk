@@ -7,6 +7,7 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\vendor\JSON.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\regras.ahk
@@ -78,6 +79,14 @@ try {
         if (esperadoUI["parametros"][indice]["id"] != idParametro)
             throw Error("Parâmetro " indice " fora da ordem aprovada: "
                 esperadoUI["parametros"][indice]["id"])
+    if (!esperadoUI["parametros"][2]["mesma_linha"]
+        || !esperadoUI["parametros"][3]["mesma_linha"])
+        throw Error("Setor atual e setor de envio não chegaram à UI como mesma linha")
+    catalogoSerializado := JSON.stringify(esperadoUI)
+    catalogoRecarregado := JSON.parse(catalogoSerializado, true)
+    if (catalogoRecarregado["parametros"][2]["mesma_linha"] != JSON.true
+        || catalogoRecarregado["parametros"][3]["mesma_linha"] != JSON.true)
+        throw Error("mesma_linha não foi serializada como booleano JSON")
 
     definicoes := Map()
     for definicao in manifesto["parametros"]
@@ -111,12 +120,13 @@ try {
     EsperarErro(() => ChaveTipoProtocolacaoDocumentos("A"), "Tipo de envio inválido")
 
     ; ─── Entrada do operador ───────────────────────────────────────────────
-    remessas := ValidarListaRemessasProtocolacao(" 518974 , 519141 ")
-    if (remessas.Length != 2 || remessas[1] != "518974" || remessas[2] != "519141")
+    remessas := ValidarListaRemessasProtocolacao(" 519823 , 513234,  ")
+    if (remessas.Length != 2 || remessas[1] != "519823" || remessas[2] != "513234")
         throw Error("Lista de remessas perdeu ordem, Trim ou texto")
     if (ValidarListaRemessasProtocolacao(" , 518974, ,  ").Length != 1)
         throw Error("Lista de remessas não ignorou item vazio")
-    EsperarErro(() => ValidarListaRemessasProtocolacao("5189A4"), "Remessa deve conter somente dígitos")
+    EsperarErro(() => ValidarListaRemessasProtocolacao("51982"), "Remessa deve conter somente dígitos e no mínimo 6 dígitos")
+    EsperarErro(() => ValidarListaRemessasProtocolacao("5189A4"), "Remessa deve conter somente dígitos e no mínimo 6 dígitos")
     EsperarErro(() => ValidarListaRemessasProtocolacao("518974, 518974"), "A lista contém remessa repetida")
     EsperarErro(() => ValidarListaRemessasProtocolacao(" , , "), "Informe ao menos uma remessa")
     if (ValidarSetorProtocolacaoDocumentos("Setor atual", " 34 ") != "34")
@@ -194,8 +204,9 @@ try {
     ))
     if (probe_relatorio_chamadas.Length != 1
         || probe_relatorio_chamadas[1]["downs"] != 121
+        || probe_relatorio_chamadas[1]["texto"] != "519141, 518974"
         || probe_relatorio_chamadas[1]["arquivo"] != "envio_ambulatorial")
-        throw Error("O relatório não foi gerado com a regra do ambulatorial")
+        throw Error("O relatório não recebeu a regra ou a lista CSV do ambulatorial")
     if (probe_envios.Length != 1 || probe_envios[1]["contas"].Length != 4)
         throw Error("Sem o checkbox, era uma chamada com todas as contas: "
             probe_envios.Length " chamada(s)")

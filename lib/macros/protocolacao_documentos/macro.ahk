@@ -14,10 +14,13 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
     quantidadeCopias := parametros.Has("quantidade_copias") ? parametros["quantidade_copias"] : ""
 
     regra := RegraProtocolacaoDocumentos(tipo)
-    ; O campo de texto do gerador do FFCV recebe a lista de remessas que o
-    ; operador digitou: é ela que restringe o relatório que o MV gera.
+    ; O campo TEdit1 recebe a lista como texto CSV; a lista tipada segue abaixo
+    ; para agrupar as contas na ordem digitada.
+    textoGerador := remessas[1]
+    Loop (remessas.Length - 1)
+        textoGerador .= ", " remessas[A_Index + 1]
     caminhoCsv := GerarRelatorioPersonalizado(
-        regra["downs"], regra["rotulo"], remessas, regra["nome_arquivo"])
+        regra["downs"], regra["rotulo"], textoGerador, regra["nome_arquivo"])
 
     contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
     agrupamento := AgruparContasPorRemessa(contasPorRemessa, remessas)

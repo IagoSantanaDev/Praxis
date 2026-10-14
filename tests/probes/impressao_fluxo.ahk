@@ -19,20 +19,34 @@
 
 probe_marcador := A_Temp "\Praxis\impressao_fluxo-" A_ScriptHwnd ".txt"
 probe_raiz_log := A_Temp "\Praxis\impressao-fluxo-log-" A_ScriptHwnd
+probe_titulo_relatorio := "ProbeRelatorioImpressao-" A_ScriptHwnd
+probe_relatorio_gui := ""
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
 try {
-    telaAusenteCapturada := false
-    try {
-        GarantirJanelaRelatorio(IMPRESSAO_JANELA_RELATORIO, IMPRESSAO_TITULO_RELATORIO)
-    } catch ErroFatal as erro {
-        telaAusenteCapturada := true
-        if (erro.What != "GarantirJanelaRelatorio")
-            throw Error("Tela ausente nao identificou GarantirJanelaRelatorio")
+    SetTimer(CriarJanelaRelatorioProbe, -300)
+    inicioEspera := A_TickCount
+    janela := GarantirJanelaRelatorio(probe_titulo_relatorio, "Relatório de prova")
+    duracaoEspera := A_TickCount - inicioEspera
+    if (duracaoEspera < 200 || !WinExist(janela))
+        throw Error("GarantirJanelaRelatorio nao esperou a tela sintetica aparecer")
+    probe_relatorio_gui.Destroy()
+    probe_relatorio_gui := ""
+
+    if !ConfirmarAcionamentoImpressao(false, true, "Relatório de prova")
+        throw Error("Andamento presente deveria confirmar impressao apesar de falha no clique")
+    if ConfirmarAcionamentoImpressao(true, false, "Relatório de prova")
+        throw Error("Clique sem andamento nao deveria confirmar impressao")
+    falhaAcionamentoCapturada := false
+    try ConfirmarAcionamentoImpressao(false, false, "Relatório de prova")
+    catch ErroFatal as erro {
+        falhaAcionamentoCapturada := true
+        if (erro.What != "AcionarImpressao")
+            throw Error("Falha sem clique e sem andamento nao nomeou AcionarImpressao")
     }
-    if !telaAusenteCapturada
-        throw Error("GarantirJanelaRelatorio aceitou a tela do relatorio ausente")
+    if !falhaAcionamentoCapturada
+        throw Error("Falha sem clique e sem andamento deveria ser fatal")
 
     if WinExist(IMPRESSAO_JANELA_FUNDO)
         throw Error("Ha instancia de fundo do RWRBE60.EXE nesta maquina; o caso so vale sem ela")
@@ -66,6 +80,13 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: impressao_fluxo")
 ExitApp()
+
+CriarJanelaRelatorioProbe() {
+    global probe_titulo_relatorio, probe_relatorio_gui
+    probe_relatorio_gui := Gui("+AlwaysOnTop", probe_titulo_relatorio)
+    probe_relatorio_gui.Add("Text", , "Relatorio sintetico")
+    probe_relatorio_gui.Show()
+}
 
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador

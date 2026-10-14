@@ -1,5 +1,5 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-BaixarProtocolo(protocolo, coletarContas := true) {
+BaixarProtocolo(protocolo, coletarContas := true, notificarUI := true) {
     if !ProtocoloBaixaValido(protocolo)
         throw ValueError("Protocolo invalido: " protocolo, "BaixarProtocolo", protocolo)
 
@@ -10,8 +10,10 @@ BaixarProtocolo(protocolo, coletarContas := true) {
         assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
         AbrirTelaBaixa(janela)
         ConsultarProtocolo(janela, protocolo)
-        coleta := coletarContas ? ColetarGrid(janela, protocolo) : PercorrerGrid(janela, protocolo)
-        FinalizarBaixa(janela, protocolo, coleta, coletarContas)
+        coleta := coletarContas
+            ? ColetarGrid(janela, protocolo)
+            : PercorrerGrid(janela, protocolo, notificarUI)
+        FinalizarBaixa(janela, protocolo, coleta, coletarContas, notificarUI)
         SairDaBaixa(janela, assinaturaAntes)
         return coleta["linhas"]
     } finally {

@@ -65,8 +65,8 @@ ValidarListaRemessasProtocolacao(texto) {
         remessa := Trim(bruto)
         if (remessa = "")
             continue
-        if !RegExMatch(remessa, "^\d+$")
-            throw ValueError("Remessa deve conter somente dígitos (recebido: "
+        if !RegExMatch(remessa, "^\d{6,}$")
+            throw ValueError("Remessa deve conter somente dígitos e no mínimo 6 dígitos (recebido: "
                 DescreverValorRecusado(remessa) ")", "ValidarListaRemessasProtocolacao", remessa)
         if vistas.Has(remessa)
             throw ValueError("A lista contém remessa repetida (recebido: "

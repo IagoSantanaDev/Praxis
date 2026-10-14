@@ -14,10 +14,13 @@ ImprimirRelatorioAtendimentos() {
 ; escrever, e isso fica na entrada de cada um.
 ImprimirRelatorioAberto(janela, titulo) {
     DescartarRelatoriosDeFundo()
-    AcionarImpressao(janela, titulo)
+    cliqueConfirmado := AcionarImpressao(janela)
 
     hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTela)
-    if !hwndAndamento {
+    andamentoApareceu := hwndAndamento != 0
+    impressaoConfirmada := ConfirmarAcionamentoImpressao(
+        cliqueConfirmado, andamentoApareceu, titulo)
+    if !impressaoConfirmada {
         AvisarAndamentoAusente(Configuracao.TimeoutTela)
         return false
     }

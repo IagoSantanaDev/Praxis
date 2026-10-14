@@ -77,7 +77,6 @@ EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo) {
     for conta in contas {
         VerificarParada()
         EnviarConta(janela, conta)
-        AguardarProcessamentoDaConta(conta, Configuracao.TimeoutModalEnvioMs)
         EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo)
     }
 }
@@ -103,8 +102,8 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
         }
 
         CorrigirPopupDeErro(janela, conta, LerMensagemDeErro(), setorAtual, setorEnvio, tipo)
-        RetomarTelaEnvio(janela)
-        return true
+        ReenviarContaAposRecuperacao(janela, conta)
+        continue
     }
 }
 
@@ -119,7 +118,7 @@ CorrigirPopupDeErro(janela, conta, mensagem, setorAtual, setorEnvio, tipo) {
     if protocoloPendente != "" {
         ; Sem coletar contas: aqui a pendência é o que importa, e coletar
         ; custaria uma varredura da grade que o macro não pediu.
-        BaixarProtocolo(protocoloPendente, false)
+        BaixarProtocolo(protocoloPendente, false, false)
         AdicionarItem(Configuracao.NivelItemAviso, conta
             , Configuracao.TextoEnvioDocumentoPendenteBaixado)
         return true
@@ -133,7 +132,7 @@ CorrigirPopupDeErro(janela, conta, mensagem, setorAtual, setorEnvio, tipo) {
         ; auto-chamada devolve o protocolo novo e não há caminho de relatório
         ; no meio.
         protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
-        BaixarProtocolo(protocoloNovo, false)
+        BaixarProtocolo(protocoloNovo, false, false)
         AdicionarItem(Configuracao.NivelItemAviso, conta
             , Configuracao.TextoEnvioSetorDivergenteCorrigido)
         return true

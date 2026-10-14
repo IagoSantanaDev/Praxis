@@ -3,9 +3,9 @@
 ; Esta tela nunca abre sozinha: quem a abriu no FFCV a mantém aberta e chama o
 ; fluxo para imprimir. Se ela sumir, a causa é do fluxo que chamou.
 GarantirJanelaRelatorio(criterio, titulo) {
-    hwnd := WinExist(criterio)
-    if !hwnd
-        throw ErroFatal("A tela " titulo " não está aberta. O fluxo que abre o relatório deve imprimi-lo antes de sair.", "GarantirJanelaRelatorio")
+    hwnd := 0
+    if !Aguardar(() => (hwnd := WinExist(criterio)) != 0, Configuracao.TimeoutTela)
+        throw ErroFatal("A tela " titulo " não apareceu em " Configuracao.TimeoutTela " ms.", "GarantirJanelaRelatorio")
     janela := "ahk_id " hwnd
     EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
@@ -22,9 +22,14 @@ DescartarRelatoriosDeFundo() {
     return true
 }
 
-AcionarImpressao(janela, titulo) {
-    if !ClicarBotao(janela, IMPRESSAO_BOTAO_IMPRIMIR)
+AcionarImpressao(janela) {
+    return ClicarBotao(janela, IMPRESSAO_BOTAO_IMPRIMIR)
+}
+
+ConfirmarAcionamentoImpressao(cliqueConfirmado, andamentoApareceu, titulo) {
+    if !cliqueConfirmado && !andamentoApareceu
         throw ErroFatal("Não consegui acionar Imprimir na tela " titulo ".", "AcionarImpressao")
+    return andamentoApareceu
 }
 
 EsperarJanelaAndamento(timeoutMs) {
