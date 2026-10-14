@@ -32,7 +32,3 @@ ValidarDatasFechamento(dataEntrega, dataVencimento) {
 DataFechamentoValida(data) {
     return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
 }
-
-RemessaValida(remessa) {
-    return (remessa is String) && RegExMatch(remessa, "^\d+$")
-}
