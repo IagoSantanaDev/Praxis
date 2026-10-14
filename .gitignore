@@ -50,6 +50,11 @@ coverage/
 .env
 .env.*
 
+# The ImageSearch copy that tests/probes/fechamento_partes.ahk makes to
+# exercise the ImageSearch. The probe deletes it; the rule covers the case
+# where the process is killed before the cleanup runs.
+tests/probes/ImageSearch/
+
 # Keep the project decision records and repo rules tracked
 !AGENTS.md
 !.agents/
