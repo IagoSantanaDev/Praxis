@@ -45,7 +45,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
 
     ; Medido antes do Salvar: o Windows substitui o arquivo sem confirmar, e
     ; só a hora de escrita prova que o .csv é desta rodada.
-    dataAnterior := DataGravacaoCsvPrecisa(caminhoCsv)
+    dataAnterior := DataGravacaoPrecisa(caminhoCsv)
     caminhoParaSalvar := CaminhoRelatorioCsvParaSalvar(caminhoCsv)
     if !EscreverTexto(RELATORIO_JANELA_SALVAR, RELATORIO_CAMPO_CAMINHO, caminhoParaSalvar)
         throw ErroFatal("Não consegui escrever o caminho do .csv na janela Salvar como.", "SalvarRelatorioCsv")

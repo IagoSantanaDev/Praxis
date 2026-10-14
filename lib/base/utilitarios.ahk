@@ -150,6 +150,45 @@ ObterCaminhoCompleto(caminho) {
     return StrGet(bufferCaminho, "UTF-16")
 }
 
+; ─── Prova de gravacao em disco ───────────────────────────────────────────
+
+; Mesmo instante de escrita com precisao de 100 ns, que e o que o Windows
+; guarda. FileGetTime so devolve segundo: medido em AutoHotkey 2.0.30, duas
+; escritas dentro do mesmo segundo ficam identicas em "M" e diferentes no
+; FILETIME (cerca de 1 ms), e e isso que evita o falso negativo de um arquivo
+; gravado no mesmo segundo da medicao.
+;
+; Sai como texto de 19 digitos porque a comparacao e de texto: um inteiro
+; desse tamanho nao cabe na precisao de double, e os dois valores diferem por
+; unidades de 100 ns. O valor bruto nao tem calendario, entao quem precisa de
+; data legivel usa o "M" do FileGetTime.
+DataGravacaoPrecisa(caminho) {
+    if !FileExist(caminho)
+        return ""
+    ; CreateFileW: GENERIC_READ, compartilhamento total, sem descritor de
+    ; seguranca, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, sem template.
+    handle := DllCall("CreateFileW", "Str", caminho, "UInt", 0x80000000, "UInt", 7
+        , "Ptr", 0, "UInt", 3, "UInt", 0x80, "Ptr", 0, "Ptr")
+    if (handle = -1 || handle = 0xFFFFFFFFFFFFFFFF)
+        return ""
+    criacao := 0, acesso := 0, escrita := 0
+    DllCall("GetFileTime", "Ptr", handle, "UInt64*", &criacao, "UInt64*", &acesso
+        , "UInt64*", &escrita, "Int")
+    DllCall("CloseHandle", "Ptr", handle)
+    return Format("{:019}", escrita)
+}
+
+GravacaoAtualizada(caminho, dataAnterior) {
+    atual := DataGravacaoPrecisa(caminho)
+    if atual == ""
+        return false
+    if dataAnterior == ""
+        return true
+    ; ">=" entre dois textos compara numero no AutoHotkey; a hora de gravacao e
+    ; texto de largura fixa e a comparacao de texto e a explicita.
+    return StrCompare(atual, dataAnterior, true) > 0
+}
+
 ; ─── Argumento de linha de comando ────────────────────────────────────────
 
 ; Aspas e barras conforme o parsing de CreateProcessW. O quoting fica num

@@ -45,46 +45,11 @@ TextoGeradorValido(textoGerador) {
 }
 
 ; O Windows substitui o .csv sem pedir confirmação, então só a data de gravação
-; separa o arquivo desta rodada do que sobrou da anterior.
+; separa o arquivo desta rodada do que sobrou da anterior. A leitura com
+; precisão de 100 ns e a comparação vivem na base (DataGravacaoPrecisa e
+; GravacaoAtualizada), compartilhadas com a tela de XML.
 DataGravacaoCsv(caminhoCsv) {
     if !FileExist(caminhoCsv)
         return ""
     return FileGetTime(caminhoCsv, "M")
-}
-
-; Mesmo instante de escrita com precisão de 100 ns, que é o que o Windows
-; guarda. FileGetTime só devolve segundo: medido em AutoHotkey 2.0.30, duas
-; escritas dentro do mesmo segundo ficam idênticas em "M" e diferentes no
-; FILETIME (cerca de 1 ms), e é isso que evita o falso negativo de um .csv
-; gravado no mesmo segundo da medição.
-;
-; Sai como texto de 19 dígitos porque a comparação é de texto: um inteiro
-; desse tamanho não cabe na precisão de double, e os dois valores diferem por
-; unidades de 100 ns. O relatório da rodada continua usando DataGravacaoCsv,
-; que é legível.
-DataGravacaoCsvPrecisa(caminhoCsv) {
-    if !FileExist(caminhoCsv)
-        return ""
-    ; CreateFileW: GENERIC_READ, compartilhamento total, sem descritor de
-    ; segurança, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, sem template.
-    handle := DllCall("CreateFileW", "Str", caminhoCsv, "UInt", 0x80000000, "UInt", 7
-        , "Ptr", 0, "UInt", 3, "UInt", 0x80, "Ptr", 0, "Ptr")
-    if (handle = -1 || handle = 0xFFFFFFFFFFFFFFFF)
-        return ""
-    criacao := 0, acesso := 0, escrita := 0
-    DllCall("GetFileTime", "Ptr", handle, "UInt64*", &criacao, "UInt64*", &acesso
-        , "UInt64*", &escrita, "Int")
-    DllCall("CloseHandle", "Ptr", handle)
-    return Format("{:019}", escrita)
-}
-
-GravacaoAtualizada(caminhoCsv, dataAnterior) {
-    atual := DataGravacaoCsvPrecisa(caminhoCsv)
-    if atual == ""
-        return false
-    if dataAnterior == ""
-        return true
-    ; ">=" entre dois textos compara número no AutoHotkey; a data de gravação
-    ; é texto de largura fixa e a comparação de texto é a explícita.
-    return StrCompare(atual, dataAnterior, true) > 0
 }

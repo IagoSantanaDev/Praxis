@@ -87,14 +87,14 @@ try {
     if (DataGravacaoCsv(probe_csv) != "")
     if (DataGravacaoCsv(probe_csv) != "")
         throw Error("Arquivo inexistente nao deveria ter data de gravacao")
-    if (DataGravacaoCsvPrecisa(probe_csv) != "")
+    if (DataGravacaoPrecisa(probe_csv) != "")
         throw Error("Arquivo inexistente nao deveria ter hora de escrita precisa")
     FileAppend("conteudo", probe_csv, "UTF-8")
-    if (DataGravacaoCsv(probe_csv) == "" || DataGravacaoCsvPrecisa(probe_csv) == "")
+    if (DataGravacaoCsv(probe_csv) == "" || DataGravacaoPrecisa(probe_csv) == "")
         throw Error("Arquivo existente nao devolveu hora de escrita")
-    if (StrLen(DataGravacaoCsvPrecisa(probe_csv)) != 19)
+    if (StrLen(DataGravacaoPrecisa(probe_csv)) != 19)
         throw Error("Hora de escrita precisa deveria sair em 19 digitos para ordenar como texto")
-    dataAntes := DataGravacaoCsvPrecisa(probe_csv)
+    dataAntes := DataGravacaoPrecisa(probe_csv)
     if (GravacaoAtualizada(probe_csv, dataAntes))
         throw Error("Arquivo sem reescrita nao deveria contar como gravacao nova")
     ; O caso que separa as duas leituras: reescrever dentro do MESMO segundo.
@@ -106,7 +106,7 @@ try {
     while (tentativas < 80 && !mesmoSegundo) {
         tentativas += 1
         segundoAntes := FileGetTime(probe_csv, "M")
-        dataAntes := DataGravacaoCsvPrecisa(probe_csv)
+        dataAntes := DataGravacaoPrecisa(probe_csv)
         FileAppend("conteudo numero " tentativas, probe_csv, "UTF-8")
         mesmoSegundo := FileGetTime(probe_csv, "M") = segundoAntes
             && GravacaoAtualizada(probe_csv, dataAntes)
