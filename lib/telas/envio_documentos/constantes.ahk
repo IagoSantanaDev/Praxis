@@ -30,6 +30,9 @@ ENVIO_PROTOCOLO_Y := 115
 ; codigo de barras na mesma faixa do cliente.
 ENVIO_IMG_AREA := [0, 643, 378, 659]
 
-; Letra do combo por tipo. O valor semantico vem do macro; a letra e detalhe
-; desta tela (1.2).
-ENVIO_TIPO_LETRAS := Map("ambulatorial", "A", "hospitalar", "H")
+; Texto das opcoes do combo, por tipo. O valor semantico vem do macro; o
+; texto e detalhe desta tela (1.2). "Ambulatorial" veio do teste validado de
+; dropdown; "Hospitalar" segue o roteiro e precisa ser conferido na primeira
+; rodada no MV — se o MV mostrar outro texto, ControlChooseString recusa com
+; erro nomeado e a correcao e uma linha aqui.
+ENVIO_TIPO_ROTULOS := Map("ambulatorial", "Ambulatorial", "hospitalar", "Hospitalar")
