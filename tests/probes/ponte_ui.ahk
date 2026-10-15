@@ -31,12 +31,20 @@
 #Include ..\..\lib\infra\ponte_ui.ahk
 #Include ..\..\lib\infra\partida.ahk
 
-; A partida monta o catalogo com os tres manifestos. Esta probe mede a ponte, nao
-; os manifestos, entao o terceiro entra como duble — como as telas na outra
-; probe. O manifesto real e medido em manifesto_remessa_protocolo.
+; A partida monta o catalogo com os quatro manifestos. Esta probe mede a ponte,
+; nao os manifestos, entao o terceiro e o quarto entram como duble — como as
+; telas na outra probe. Os manifestos reais sao medidos em
+; manifesto_remessa_protocolo e em manifesto_unir_remessas.
 ManifestoMacroRemessaProtocolo() {
     return Map("id", "remessa_protocolo", "nome", "Remessa por protocolo"
         , "categoria", "Movimentação", "descricao", "duble"
+        , "entrada", ExecutarMacroRemessaProtocoloProbe
+        , "parametros", [])
+}
+
+ManifestoMacroUnirRemessas() {
+    return Map("id", "unir_remessas", "nome", "Unir remessas"
+        , "categoria", "Faturamento", "descricao", "duble"
         , "entrada", ExecutarMacroRemessaProtocoloProbe
         , "parametros", [])
 }

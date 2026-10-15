@@ -218,6 +218,98 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaVazia)
         , "dependencia deve ser texto nao vazio")
 
+    ; Relacao por valor: o campo segue o valor de um select. As quatro recusas
+    ; sao as que a tela tambem faz — se um lado aceitar o que o outro recusa, a
+    ; divergencia so aparece em execucao.
+    manifestoValorValido := CriarManifestoProbe()
+    manifestoValorValido["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", "tipo:Hospitalar"
+            , "obrigatorio_quando_valor", "tipo:Hospitalar")
+    ]
+    ValidarManifestoMacro(manifestoValorValido)
+
+    manifestoValorFormato := CriarManifestoProbe()
+    manifestoValorFormato["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", "Hospitalar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorFormato)
+        , "relacao por valor deve ser texto no formato id:valor")
+
+    manifestoValorSemCampo := CriarManifestoProbe()
+    manifestoValorSemCampo["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", ":Hospitalar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorSemCampo)
+        , "relacao por valor nao nomeia o campo governante")
+
+    manifestoValorSemValor := CriarManifestoProbe()
+    manifestoValorSemValor["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "obrigatorio_quando_valor", "tipo:")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorSemValor)
+        , "relacao por valor nao nomeia o valor comparado")
+
+    manifestoValorDesconhecido := CriarManifestoProbe()
+    manifestoValorDesconhecido["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", "outro:Hospitalar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorDesconhecido)
+        , "relacao por valor aponta para campo inexistente")
+
+    manifestoValorProprio := CriarManifestoProbe()
+    manifestoValorProprio["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", "convenio:Hospitalar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorProprio)
+        , "relacao por valor aponta para o proprio campo")
+
+    manifestoValorNaoSelect := CriarManifestoProbe()
+    manifestoValorNaoSelect["parametros"] := [
+        Map("id", "setor", "rotulo", "Setor", "obrigatorio", true, "tipo", "numeros"),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", "setor:930")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorNaoSelect)
+        , "relacao por valor so pode apontar para um select")
+
+    manifestoValorOpcaoInexistente := CriarManifestoProbe()
+    manifestoValorOpcaoInexistente["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "obrigatorio_quando_valor", "tipo:Internado")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorOpcaoInexistente)
+        , "relacao por valor usa valor que nao e opcao do select")
+
+    manifestoValorObrigatorio := CriarManifestoProbe()
+    manifestoValorObrigatorio["parametros"] := [
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", true, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Hospitalar"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", true, "tipo", "numeros"
+            , "so_quando_valor", "tipo:Hospitalar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoValorObrigatorio)
+        , "parametro obrigatorio nao pode depender do valor de outro campo")
+
     ; As tres relacoes novas seguem a mesma regra de forma e de destino, e cada
     ; uma tem de recusar sozinha: um id que aponta para lugar nenhum e um id que
     ; aponta para o proprio campo viram campo que nunca desliga e nunca exige,
