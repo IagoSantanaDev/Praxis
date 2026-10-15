@@ -1,0 +1,214 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; Prova as partes da tela de manutencao de remessa com janelas sinteticas. O
+; MV nao esta aberto nesta maquina, entao o que depende dele fica sem prova e
+; este arquivo diz o que sobrou.
+;
+; As imagens precisam estar visiveis para o ImageSearch acha-las: o probe copia
+; os assets reais para o lado dele pelo nome de distribuicao e apaga no fim.
+
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\base\mv\modulos.ahk
+#Include ..\..\lib\base\mv\controles.ahk
+#Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
+#Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
+#Include ..\..\lib\telas\ffcv_remessa\partes.ahk
+
+probe_marcador := A_Temp "\Praxis\ffcv_remessa_partes-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+
+pastaImagemProbe := A_ScriptDir "\ImageSearch"
+DirCreate(pastaImagemProbe)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_conta.png"
+    , pastaImagemProbe "\ffcv_popup_conta.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_habilitada.png"
+    , pastaImagemProbe "\ffcv_consulta_habilitada.png", 1)
+
+janelasAbertas := []
+falhou := false
+
+try {
+    if !IniciarExecucao("ffcv_remessa_partes")
+        throw Error("Nao iniciou execucao de probe")
+
+    ; Sem FFCV na maquina, a entrada para no modulo e nomeia a causa.
+    semModulo := false
+    try {
+        GarantirJanelaRemessa()
+    } catch ErroFatal as erro {
+        semModulo := true
+        if !InStr(erro.Message, "não está aberto")
+            throw Error("FFCV ausente nao nomeou a causa: " erro.Message)
+    }
+    if !semModulo
+        throw Error("GarantirJanelaRemessa aceitou uma maquina sem FFCV")
+
+    ; Popup de conta: os quatro controles definem presenca, e a imagem sozinha
+    ; tambem vale, porque o roteiro aceita as duas formas.
+    telaComPopup := Gui("+ToolWindow", "Praxis Probe Popup Conta")
+    telaComPopup.BackColor := "0xFFFFFF"
+    telaComPopup.Add("Edit")
+    telaComPopup.AddComboBox().Add(["Ambulatorial", "Hospitalar"])
+    telaComPopup.AddComboBox().Add(["DESLIGADO", "3 OF 9 BARCODE"])
+    telaComPopup.AddButton(, "Retorna")
+    telaComPopup.AddButton(, "Confirma")
+    telaComPopup.Show("w420 h260")
+    janelaComPopup := "ahk_id " telaComPopup.Hwnd
+    janelasAbertas.Push(telaComPopup)
+    TrazerAFrente(janelaComPopup, Configuracao.TimeoutControle)
+
+    if !PopupContaTemControles(janelaComPopup)
+        throw Error("Os quatro controles do popup nao foram reconhecidos")
+    if !PopupContaAberto(janelaComPopup)
+        throw Error("Popup com os quatro controles nao foi reconhecido como aberto")
+
+    ; Sem os controles e sem a imagem, o popup nao esta aberto. E o mesmo que a
+    ; ausencia estavel do FecharPopupConta mede.
+    telaVazia := Gui("+ToolWindow", "Praxis Probe Sem Popup")
+    telaVazia.BackColor := "0xFFFFFF"
+    telaVazia.Show("w420 h260")
+    janelaVazia := "ahk_id " telaVazia.Hwnd
+    janelasAbertas.Push(telaVazia)
+    TrazerAFrente(janelaVazia, Configuracao.TimeoutControle)
+    if PopupContaAberto(janelaVazia)
+        throw Error("Janela sem popup foi reconhecida como popup aberto")
+
+    ; So a imagem, sem os controles: o roteiro aceita e o ImageSearch acha.
+    telaSoImagem := Gui("+ToolWindow", "Praxis Probe Popup por Imagem")
+    telaSoImagem.BackColor := "0xFFFFFF"
+    telaSoImagem.AddPicture("", pastaImagemProbe "\ffcv_popup_conta.png")
+    telaSoImagem.Show("w420 h260")
+    janelaSoImagem := "ahk_id " telaSoImagem.Hwnd
+    janelasAbertas.Push(telaSoImagem)
+    TrazerAFrente(janelaSoImagem, Configuracao.TimeoutControle)
+    if !PopupContaAberto(janelaSoImagem)
+        throw Error("A imagem do popup nao foi reconhecida na janela sintetica")
+
+    ; Retorna sem fechar nada e fatal: e o que impede o fluxo de seguir como se
+    ; o popup tivesse saido.
+    popupPreso := false
+    try {
+        FecharPopupConta(janelaComPopup)
+    } catch ErroFatal {
+        popupPreso := true
+    }
+    if !popupPreso
+        throw Error("FecharPopupConta aceitou um popup que continuou aberto")
+
+    ; Desfecho aceito pelo campo vazio: e a prova de que o MV aceitou a conta.
+    inicio := A_TickCount
+    desfecho := AguardarDesfechoConta(janelaComPopup, "123456", "Edit1")
+    decorrido := A_TickCount - inicio
+    if (desfecho["status"] != "aceita")
+        throw Error("Conta com campo vazio nao foi lida como aceita: " desfecho["status"])
+    if (decorrido < FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS)
+        throw Error("Campo vazio aceito antes da estabilidade: " decorrido " ms")
+
+    ; Desfecho aceito so pelo popup estavel, com o campo ainda cheio. Aqui o
+    ; piso de tempo e o que segura a conclusao: logo depois do clique o popup
+    ; continua aberto, e sem o piso a espera passaria no primeiro instante.
+    EscreverTexto(janelaComPopup, "Edit1", "999999")
+    inicio := A_TickCount
+    desfechoEstavel := AguardarDesfechoConta(janelaComPopup, "123456", "Edit1")
+    decorridoPiso := A_TickCount - inicio
+    if (desfechoEstavel["status"] != "aceita")
+        throw Error("Popup estavel nao foi lido como aceita: " desfechoEstavel["status"])
+    if (decorridoPiso < FFCV_REMESSA_CONTA_PRONTO_MIN_MS)
+        throw Error("Popup estavel aceito antes do piso de tempo: " decorridoPiso " ms")
+
+    ; Desfecho incerto: nem popup nem campo vazio.
+    desfechoIncerto := false
+    try {
+        AguardarDesfechoConta(janelaSoImagem, "123456", "Edit9")
+    } catch ErroFatal {
+        desfechoIncerto := true
+    }
+    if !desfechoIncerto
+        throw Error("Conta em estado incerto foi aceita como se tivesse desfecho")
+
+    ; Os dois dropdowns, escolhidos por texto e confirmados por releitura.
+    if !ConfigurarPopupConta(janelaComPopup, "ambulatorio")
+        throw Error("ConfigurarPopupConta recusou um tipo valido")
+    if (LerEscolhaCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE) != FFCV_REMESSA_COMBO_BARCODE_TEXTO)
+        throw Error("Dropdown de codigo de barras nao ficou no valor aprovado")
+    if (LerEscolhaCombo(janelaComPopup, FFCV_REMESSA_COMBO_TIPO) != "Ambulatorial")
+        throw Error("Dropdown de tipo nao ficou no rotulo do ambulatorial")
+
+    ; Combo que nao tem o rotulo do internamento: erro nomeado, nao escolha
+    ; silenciosa. O combo anterior tem os dois rotulos, entao nao serviria aqui.
+    telaSemOpcao := Gui("+ToolWindow", "Praxis Probe Combo Sem Opcao")
+    telaSemOpcao.BackColor := "0xFFFFFF"
+    telaSemOpcao.Add("Edit")
+    telaSemOpcao.AddComboBox().Add(["Ambulatorial"])
+    telaSemOpcao.AddComboBox().Add(["DESLIGADO", "3 OF 9 BARCODE"])
+    telaSemOpcao.AddButton(, "Retorna")
+    telaSemOpcao.AddButton(, "Confirma")
+    telaSemOpcao.Show("w420 h260")
+    janelaSemOpcao := "ahk_id " telaSemOpcao.Hwnd
+    janelasAbertas.Push(telaSemOpcao)
+    TrazerAFrente(janelaSemOpcao, Configuracao.TimeoutControle)
+
+    comboSemOpcao := false
+    try {
+        ConfigurarPopupConta(janelaSemOpcao, "internamento")
+    } catch ErroFatal as erro {
+        comboSemOpcao := true
+        if !InStr(erro.Message, "Hospitalar")
+            throw Error("Rotulo ausente nao nomeou a opcao pedida: " erro.Message)
+    }
+    if !comboSemOpcao
+        throw Error("ConfigurarPopupConta aceitou um rotulo que o combo nao tem")
+
+    ; A tela sem o botao W3223 para no primeiro passo. O ramo "a imagem da consulta
+    ; habilitada nao apareceu" nao e alcancavel aqui: um Gui do AutoHotkey nao
+    ; tem controle ClassNN ui60Viewcore_W3223, e sem o clique o passo nem chega
+    ; na espera. Fica para a rodada no MV.
+    consultaRecusada := false
+    try {
+        HabilitarConsulta(janelaVazia)
+    } catch ErroFatal {
+        consultaRecusada := true
+    }
+    if !consultaRecusada
+        throw Error("HabilitarConsulta seguiu em uma tela sem o botao da consulta")
+
+    FileAppend("OK: ffcv_remessa_partes`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    falhou := true
+    RegistrarFalhaProbe(erro)
+} finally {
+    for tela in janelasAbertas {
+        if WinExist("ahk_id " tela.Hwnd)
+            try WinClose("ahk_id " tela.Hwnd)
+    }
+    for nomeImagem in ["ffcv_popup_conta.png", "ffcv_consulta_habilitada.png"] {
+        if FileExist(pastaImagemProbe "\" nomeImagem)
+            FileDelete(pastaImagemProbe "\" nomeImagem)
+    }
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe)
+}
+
+ExitApp(falhou ? 1 : 0)
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalle .= " " erro
+    FileAppend("FAIL: ffcv_remessa_partes`n" detalhe "`n", probe_marcador, "UTF-8")
+}
