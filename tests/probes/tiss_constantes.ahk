@@ -19,8 +19,7 @@ try {
         || TISS_CAMPO_CAMINHO != "Edit1")
         throw Error("Campos divergem dos valores aprovados")
 
-    if (TISS_BOTAO_BUSCA != "ui60Viewcore_W3223"
-        || TISS_BOTAO_EXECUTAR != "ui60Viewcore_W3218"
+    if (TISS_BOTAO_EXECUTAR != "ui60Viewcore_W3218"
         || TISS_BOTAO_FECHAR != "ui60Viewcore_W323")
         throw Error("Botoes da tela de consulta divergem dos valores aprovados")
 

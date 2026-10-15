@@ -30,8 +30,10 @@ DirCreate(A_Temp "\Praxis")
 
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemPainel := pastaImagemProbe "\tiss_xml_gerado.png"
+imagemLista := pastaImagemProbe "\tiss_lista_valores.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_xml_gerado.png", imagemPainel, 1)
+FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_lista_valores.png", imagemLista, 1)
 telaAusente := "ahk_id 999999"
 falhou := false
 
@@ -54,7 +56,6 @@ try {
     ; Cada passo, com uma tela que nao existe, nomeia o proprio erro. Sem esse
     ; nome, o relato da rodada nao diz onde parou.
     casos := [
-        ["HabilitarBuscaDaRemessa", () => HabilitarBuscaDaRemessa(telaAusente)],
         ["InformarRemessaTiss", () => InformarRemessaTiss(telaAusente, "516837")],
         ["ConsultarRemessa", () => ConsultarRemessa(telaAusente)],
         ["AbrirPainelXml", () => AbrirPainelXml(telaAusente)],
@@ -96,6 +97,24 @@ try {
         throw Error("Nao consegui ativar a janela com a imagem do painel")
     if (AguardarImagem(janelaComPainel, [imagemPainel], AreaCliente(janelaComPainel), 0) = 0)
         throw Error("A imagem do painel exibida na janela sintetica nao foi encontrada")
+
+    ; O dispatch da imagem nova: o passo do F8 espera "lista_valores", e um caso
+    ; trocado em CaminhoImagemTiss so apareceria na rodada no MV. O arquivo vem
+    ; do mesmo asset que o fluxo usa, copiado para o lado do probe porque o
+    ; caminho de runtime e resolvido sob A_ScriptDir.
+    if !InStr(CaminhoImagemTiss("lista_valores"), "tiss_lista_valores.png")
+        throw Error("CaminhoImagemTiss nao devolveu a imagem da lista de valores")
+    telaComLista := Gui("+ToolWindow", "Praxis Probe TISS Lista")
+    telaComLista.BackColor := "0xFFFFFF"
+    telaComLista.AddPicture("", imagemLista)
+    telaComLista.Show("w420 h300")
+    janelaComLista := "ahk_id " telaComLista.Hwnd
+    if !TrazerAFrente(janelaComLista, Configuracao.TimeoutControle)
+        throw Error("Nao consegui ativar a janela com a imagem da lista")
+    if (AguardarImagem(janelaComLista, [CaminhoImagemTiss("lista_valores")]
+        , AreaCliente(janelaComLista), 0) = 0)
+        throw Error("A imagem da lista de valores exibida na janela sintetica nao foi encontrada")
+    telaComLista.Destroy()
 
     ; Com o painel na tela, o Voltar nao conclui: e o que separa "voltou" de
     ; "ainda esta aqui". AguardarImagem recusa a espera quando a janela perde o
@@ -188,6 +207,8 @@ try {
 } finally {
     if FileExist(imagemPainel)
         FileDelete(imagemPainel)
+    if FileExist(imagemLista)
+        FileDelete(imagemLista)
     if DirExist(pastaImagemProbe)
         DirDelete(pastaImagemProbe)
 }

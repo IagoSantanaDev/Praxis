@@ -79,7 +79,7 @@ try {
     ; aponta para tests\probes. Quem prova que os assets existem e o build,
     ; que aborta quando um asset obrigatorio falta.
     esperadoImagens := Map(
-        "consulta", ["CaminhoImagemTissXmlConsultaSource", "tiss_consulta.png", "tiss_consulta.png"],
+        "lista_valores", ["CaminhoImagemTissXmlListaValoresSource", "tiss_lista_valores.png", "tiss_lista_valores.png"],
         "painel_gerado", ["CaminhoImagemTissXmlPainelGeradoSource", "tiss_xml_gerado.png", "tiss_xml_gerado.png"],
         "substituir", ["CaminhoImagemTissXmlSubstituirSource", "xml_substituir.png", "xml_substituir.png"],
         "gerado_sucesso", ["CaminhoImagemTissXmlGeradoSucessoSource", "xml_gerado_sucesso.png", "xml_gerado_sucesso.png"])
@@ -91,8 +91,8 @@ try {
         if !InStr(origem, dados[3])
             throw Error("Nome do arquivo da imagem " tipo " fora do esperado: " origem)
     }
-    if !InStr(Configuracao.CaminhoImagemTissXmlConsultaDistribuicao, "ImageSearch\tiss_consulta.png")
-        throw Error("Distribuicao da imagem de consulta fora do esperado")
+    if !InStr(Configuracao.CaminhoImagemTissXmlListaValoresDistribuicao, "ImageSearch\tiss_lista_valores.png")
+        throw Error("Distribuicao da imagem da lista de valores fora do esperado")
     if !InStr(Configuracao.CaminhoImagemTissXmlPainelGeradoDistribuicao, "ImageSearch\tiss_xml_gerado.png")
         throw Error("Distribuicao da imagem do painel fora do esperado")
     if !InStr(Configuracao.CaminhoImagemTissXmlSubstituirDistribuicao, "ImageSearch\xml_substituir.png")
