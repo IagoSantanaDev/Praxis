@@ -75,6 +75,10 @@
 #Include telas\tiss_xml\auxiliares.ahk
 #Include telas\tiss_xml\partes.ahk
 #Include telas\tiss_xml\fluxo.ahk
+#Include telas\ffcv_remessa\constantes.ahk
+#Include telas\ffcv_remessa\auxiliares.ahk
+#Include telas\ffcv_remessa\partes.ahk
+#Include telas\ffcv_remessa\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\baixa_documentos\macro.ahk
