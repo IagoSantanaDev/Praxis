@@ -42,17 +42,30 @@ ParametroRemessa(parametros, id) {
 
 ; ─── A coleta ──────────────────────────────────────────────────────────────
 ; A baixa e por protocolo e nao devolve nada: quem decide o que fazer com cada
-; linha e este arquivo. Protocolo que devolveu so devolvida, ou nada, nao vira
-; grupo — ele nao teria conta para a remessa, e um aviso por protocolo e mais
-; util que uma remessa vazia com um item generico.
+; linha e este arquivo.
+;
+; A devolvida nao vai para a remessa — ela ja voltou do atendimento — mas nao
+; some: vira aviso por protocolo, com o mesmo texto que a Baixa ja tinha escrito
+; para este caso e que estava sem consumidor. Devolvida que trava o
+; protocolo inteiro nao gera remessa vazia nem item generico: o aviso das
+; devolvidas ja diz o que houve, e um segundo aviso "nenhuma conta a receber"
+; seria a mesma noticia duas vezes.
 
 ColetarContasPorProtocolo(protocolos) {
     porProtocolo := []
     for protocolo in protocolos {
         linhas := BaixarProtocolo(protocolo)
-        if !TemContaParaRemessa(linhas) {
+        devolvidas := ContasDevolvidas(linhas)
+
+        if (devolvidas.Length) {
             AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —"
-                , Configuracao.TextoRemessaProtocoloProtocoloSemContas)
+                , AvisoDasDevolvidas(protocolo, devolvidas))
+        }
+
+        if !TemContaParaRemessa(linhas) {
+            if !devolvidas.Length
+                AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —"
+                    , Configuracao.TextoRemessaProtocoloProtocoloSemContas)
             continue
         }
         porProtocolo.Push(Map("protocolo", protocolo, "linhas", linhas))
@@ -66,6 +79,29 @@ TemContaParaRemessa(linhas) {
             return true
     }
     return false
+}
+
+; A conta devolvida aparece uma vez no aviso, mesmo que a grade a repita em
+; mais de uma linha: o operador precisa do numero, nao da quantidade de linhas
+; em que ele estava escrito.
+
+ContasDevolvidas(linhas) {
+    vistas := Map()
+    contas := []
+    for linha in linhas {
+        if (linha["devolvido"] = 0) || vistas.Has(linha["conta"])
+            continue
+        vistas[linha["conta"]] := true
+        contas.Push(linha["conta"])
+    }
+    return contas
+}
+
+AvisoDasDevolvidas(protocolo, devolvidas) {
+    return TextoDaRemessa(Configuracao.TextoBaixaDevolvidasComContas
+        , ["{protocolo}", protocolo
+        , "{quantidade}", devolvidas.Length
+        , "{contas}", JoinTextos(devolvidas, ", ")])
 }
 
 ; ─── Uma remessa ───────────────────────────────────────────────────────────
