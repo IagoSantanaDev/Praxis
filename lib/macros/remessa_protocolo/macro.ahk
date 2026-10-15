@@ -1,0 +1,198 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Macro de remessa por protocolo: da baixa nos protocolos informados, separa as
+; contas por convenio, monta a remessa no FFCV e, havendo data de entrega, fecha
+; a remessa e gera o XML. Nenhum passo opcional e nenhuma tela e chamada por este
+; arquivo: quem casa janela, coordenada e tecla e a camada de telas.
+
+ExecutarMacroRemessaProtocolo(parametros) {
+    ConfirmarTiposConhecidosPelaTela()
+
+    protocolos := ValidarListaProtocolosRemessa(ParametroRemessa(parametros, "protocolos"))
+    tipo := ChaveTipoContaRemessa(ParametroRemessa(parametros, "tipo"))
+    umaPorProtocolo := ParametroRemessa(parametros, "uma_por_protocolo") = "true"
+    imprimir := ParametroRemessa(parametros, "imprimir") = "true"
+    remessa := ValidarRemessaUnica(ParametroRemessa(parametros, "remessa"))
+    competencia := ValidarCompetenciaRemessa(ParametroRemessa(parametros, "competencia"))
+    datas := ValidarDatasDoMacro(
+        ParametroRemessa(parametros, "data_entrega"),
+        ParametroRemessa(parametros, "data_vencimento"))
+
+    ; Com o checkbox marcado a remessa e sempre nova e sempre sem competencia
+    ; (Para macro de remessa_protocolo.txt:17). O formulario ja desliga os dois
+    ; campos nesse caso; repetir aqui e o que impede que uma chamada fora da tela
+    ; peca para o FFCV uma remessa que o operador nao pode escolher.
+    if umaPorProtocolo {
+        remessa := ""
+        competencia := ""
+    }
+
+    porProtocolo := ColetarContasPorProtocolo(protocolos)
+    remessas := []
+    for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
+        remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas))
+
+    return FormarResultadoRemessa(remessas, protocolos.Length)
+}
+
+ParametroRemessa(parametros, id) {
+    if !(parametros is Map) || !parametros.Has(id)
+        throw ValueError("Parâmetro " id " ausente", "ParametroRemessa", id)
+    return parametros[id]
+}
+
+; ─── A coleta ──────────────────────────────────────────────────────────────
+; A baixa e por protocolo e nao devolve nada: quem decide o que fazer com cada
+; linha e este arquivo. Protocolo que devolveu so devolvida, ou nada, nao vira
+; grupo — ele nao teria conta para a remessa, e um aviso por protocolo e mais
+; util que uma remessa vazia com um item generico.
+
+ColetarContasPorProtocolo(protocolos) {
+    porProtocolo := []
+    for protocolo in protocolos {
+        linhas := BaixarProtocolo(protocolo)
+        if !TemContaParaRemessa(linhas) {
+            AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —"
+                , Configuracao.TextoRemessaProtocoloProtocoloSemContas)
+            continue
+        }
+        porProtocolo.Push(Map("protocolo", protocolo, "linhas", linhas))
+    }
+    return porProtocolo
+}
+
+TemContaParaRemessa(linhas) {
+    for linha in linhas {
+        if linha["devolvido"] = 0
+            return true
+    }
+    return false
+}
+
+; ─── Uma remessa ───────────────────────────────────────────────────────────
+; Tudo que a remessa produz sai daqui, porque e aqui que se sabe o numero dela.
+; O numero da remessa e o primeiro rotulo das linhas: enquanto ele nao existe,
+; nenhum item desta remessa pode ser escrito.
+
+MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
+    selecao := ContasDaRemessa(grupo["linhas"])
+    if !selecao["contas"].Length
+        return Map("protocolos", grupo["protocolos"], "fechada", false, "itens", 0)
+
+    contas := []
+    for linha in selecao["contas"]
+        contas.Push(linha["conta"])
+
+    resultado := InserirContasNaRemessa(selecao["convenio"], competencia, remessa
+        , tipo, contas, imprimir)
+
+    numeroRemessa := resultado["remessa"]
+    rotulo := RotuloDaRemessa(numeroRemessa, grupo["protocolos"])
+
+    ; As contas de outro convenio sao ditas antes das inseridas: sao as que o
+    ; operador precisa ver primeiro para saber por que a quantidade da remessa
+    ; nao bate com a quantidade de contas do protocolo.
+    ; Os pares de `{marcador}` vao para TextoDaRemessa porque StrReplace reescreve a
+    ; propria fonte: a propriedade da configuracao nao e variavel, e aninhar duas
+    ; chamadas passa o resultado da primeira, que tambem nao e.
+    for linha in selecao["fora"] {
+        AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaConvenioDiferente
+                , ["{conta}", linha["conta"]
+                , "{convenio}", linha["convenio"]]))
+    }
+
+    for conta in resultado["aceitas"] {
+        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaInserida
+                , ["{conta}", conta]))
+    }
+
+    for recusada in resultado["recusadas"] {
+        recusa := RecusaDaConta(recusada["motivo"])
+        AdicionarItem(recusa["nivel"], rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaRecusada
+                , ["{conta}", recusada["conta"]
+                , "{motivo}", recusa["texto"]]))
+    }
+
+    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+        , TextoDaRemessa(Configuracao.TextoRemessaProtocoloResumoRemessa
+            , ["{quantidade}", resultado["aceitas"].Length
+            , "{convenio}", selecao["convenio"]]))
+
+    ; A variavel nao pode se chamar como a funcao: em AutoHotkey v2 os nomes nao
+    ; diferenciam caixa, e `itensDaRemessa := ItensDaRemessa(...)` esconderia a
+    ; propria funcao — o mesmo tropeço que GerarXmlTiss ja registra.
+    itensDa := ItensDaRemessa(rotulo)
+    return ConcluirRemessa(numeroRemessa, grupo["protocolos"], datas, itensDa)
+}
+
+; Fechar e gerar XML e o ultimo passo, e so acontece quando a remessa esta
+; limpa. Qualquer aviso ou conta que exige acao barra: o arquivo XML de uma
+; remessa com conta recusada desvia o rastreio do hospital, e o fechamento dela
+; entrega o conjunto incompleto.
+
+ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
+    if !datas["fechar"]
+        return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
+
+    rotulo := RotuloDaRemessa(numeroRemessa, protocolos)
+    if RemessaBarrada(itensDaRemessa) {
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo
+            , Configuracao.TextoRemessaProtocoloRemessaPoupada)
+        return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
+    }
+
+    FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
+    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+        , TextoDaRemessa(Configuracao.TextoRemessaProtocoloRemessaFechada
+            , ["{entrega}", datas["entrega"]
+            , "{vencimento}", datas["vencimento"]]))
+
+    caminho := GerarXmlTiss(numeroRemessa)
+    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+        , TextoDaRemessa(Configuracao.TextoRemessaProtocoloXmlGerado, ["{caminho}", caminho]))
+
+    return Map("protocolos", protocolos, "fechada", true, "itens", itensDaRemessa.Length)
+}
+
+; ─── Como o resultado e lido ───────────────────────────────────────────────
+; O rotulo e a chave de tudo: e ele que separa os itens de uma remessa dos itens
+; das outras, sem a tela e sem o macro saberem nada uma da outra.
+
+RotuloDaRemessa(remessa, protocolos) {
+    return (remessa ? remessa : "—") " | " JoinTextos(protocolos, ", ")
+}
+
+ItensDaRemessa(rotulo) {
+    itens := []
+    for item in ItensAcumulados() {
+        if item["rotulo"] = rotulo
+            itens.Push(item)
+    }
+    return itens
+}
+
+RemessaBarrada(itens) {
+    for item in itens {
+        if (item["nivel"] = Configuracao.NivelItemAviso)
+            || (item["nivel"] = Configuracao.NivelItemExigeAcao)
+            return true
+    }
+    return false
+}
+
+FormarResultadoRemessa(remessas, quantidadeProtocolos) {
+    categoria := Configuracao.CategoriaOk
+    for item in ItensAcumulados() {
+        if (item["nivel"] = Configuracao.NivelItemAviso)
+            || (item["nivel"] = Configuracao.NivelItemExigeAcao) {
+            categoria := Configuracao.CategoriaOkComAvisos
+            break
+        }
+    }
+
+    return Map("categoria", categoria
+        , "resumo", TextoDaRemessa(Configuracao.TextoRemessaProtocoloResumoMacro
+            , ["{quantidade}", quantidadeProtocolos]))
+}

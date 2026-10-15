@@ -87,6 +87,7 @@
 #Include macros\protocolacao_documentos\macro.ahk
 #Include macros\protocolacao_documentos\manifesto.ahk
 #include macros\remessa_protocolo\regras.ahk
+#include macros\remessa_protocolo\macro.ahk
 
 ; ─── infra ────────────────────────────────────────────────────────────────
 ; Única camada que conhece os macros e a ponte. A partida fica por último:

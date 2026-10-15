@@ -46,6 +46,25 @@ RotulosTipoContaRemessa() {
     )
 }
 
+; ─── Os textos ────────────────────────────────────────────────────────────
+; O texto vem da configuracao como propriedade, e StrReplace reescreve a propria
+; variavel fonte: passar `Configuracao.Algo` na primeira chamada e recusado, e
+; aninhar duas chamadas passa o resultado da primeira, que tambem nao e variavel.
+; Aqui o texto entra num parametro — que e variavel — e as trocas sao pares
+;{variacao, valor} na ordem em que aparecem no texto.
+
+TextoDaRemessa(texto, pares) {
+    if Mod(pares.Length, 2)
+        throw ValueError("Os pares de {marcador} precisam vir em dupla: "
+            DescreverValorRecusado(pares), "TextoDaRemessa", pares)
+    indice := 1
+    while (indice <= pares.Length) {
+        texto := StrReplace(texto, pares[indice], pares[indice + 1])
+        indice += 2
+    }
+    return texto
+}
+
 ChaveTipoContaRemessa(rotulo) {
     rotulos := RotulosTipoContaRemessa()
     for chave, texto in rotulos {

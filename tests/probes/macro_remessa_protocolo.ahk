@@ -1,0 +1,338 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; Macro de remessa por protocolo: mede a orquestracao sem MV. As tres telas que
+; o macro chama — baixa, manutencao de remessa, fechamento e XML — sao dublês
+; aqui; o que o probe afirma e a ordem das chamadas, quem recebe o que, e quais
+; itens saem com que rotulo e que nivel.
+
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
+#Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
+#Include ..\..\lib\macros\remessa_protocolo\regras.ahk
+#Include ..\..\lib\macros\remessa_protocolo\macro.ahk
+
+probe_marcador := A_Temp "\Praxis\macro_remessa_protocolo-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+
+probe_baixadas := Map()
+probe_insercoes := []
+probe_fechamentos := []
+probe_xmls := []
+
+; A baixa devolve o que a rodada montou. `probe_baixadas` mapeia protocolo para
+; a lista de linhas, e o que faltar vira linha vazia — o macro tem de aguentar.
+BaixarProtocolo(protocolo, coletarContas := true, notificarUI := true) {
+    global probe_baixadas
+    if !probe_baixadas.Has(protocolo)
+        return []
+    return probe_baixadas[protocolo].Clone()
+}
+
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
+    global probe_insercoes
+    numero := probe_insercoes.Length + 1
+    probe_insercoes.Push(Map(
+        "convenio", convenio,
+        "competencia", competencia,
+        "remessa", remessa,
+        "tipo", tipo,
+        "contas", contas,
+        "imprimir", imprimir,
+        "remessa_devolvida", "55" numero
+    ))
+    ; A conta que comeca com 9 e a recusada, para o macro ter o que dizer dela.
+    aceitas := []
+    recusadas := []
+    for conta in contas {
+        if (SubStr(conta, 1, 1) = "9")
+            recusadas.Push(Map("conta", conta, "motivo", "ja_inclusa"))
+        else
+            aceitas.Push(conta)
+    }
+    return Map("aceitas", aceitas, "recusadas", recusadas
+        , "remessa", "55" numero)
+}
+
+FecharRemessa(remessa, dataEntrega, dataVencimento) {
+    global probe_fechamentos
+    probe_fechamentos.Push(Map("remessa", remessa
+        , "entrega", dataEntrega, "vencimento", dataVencimento))
+    return remessa
+}
+
+GerarXmlTiss(remessa) {
+    global probe_xmls
+    probe_xmls.Push(remessa)
+    return "C:\Documentos\Praxis\XML\" remessa ".xml"
+}
+
+Linha(protocolo, conta, convenio, devolvido := 0) {
+    return Map("protocolo", protocolo, "conta", conta
+        , "convenio", convenio, "devolvido", devolvido, "recebido", 1)
+}
+
+ConferirIgual(obtido, esperado, contexto) {
+    if (obterTexto(obtido) != obterTexto(esperado))
+        throw Error("Divergencia em " contexto ": obtido " obterTexto(obtido)
+            , ", esperado " obterTexto(esperado))
+}
+
+obterTexto(valor) {
+    if valor is Array {
+        partes := []
+        for item in valor
+            partes.Push(obterTexto(item))
+        return "[" JoinTextos(partes, ",") "]"
+    }
+    if valor is Map {
+        partes := []
+        for chave, item in valor
+            partes.Push(chave "=" obterTexto(item))
+        return "{" JoinTextos(partes, ",") "}"
+    }
+    if Type(valor) = "String"
+        return '"' valor '"'
+    return "" valor
+}
+
+; Atribuir direto dentro do `try` criaria uma variavel local que sombreia o
+; global, e o duplo da baixa passaria a devolver sempre vazio sem erro nenhum.
+; A execucao anterior precisa ser encerrada: IniciarExecucao devolve falso e
+; nao limpa nada quando o estado ja e "rodando", e os itens do cenario anterior
+; ficariam no fim do proximo. E o duplo da baixa precisa de uma variavel global
+; de verdade — atribuir direto aqui criaria uma local que a sombrearia.
+PrepararColeta(coleta) {
+    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls
+    if (EstadoAtual() = Configuracao.EstadoRodando)
+        EncerrarExecucao(Configuracao.EstadoOciosa)
+    if !IniciarExecucao("macro_remessa_protocolo")
+        throw Error("A execucao de teste nao iniciou")
+    probe_baixadas := coleta
+    probe_insercoes := []
+    probe_fechamentos := []
+    probe_xmls := []
+}
+
+itensComRotulo(rotulo) {
+    encontrados := []
+    for item in ItensAcumulados() {
+        if item["rotulo"] = rotulo
+            encontrados.Push(item)
+    }
+    return encontrados
+}
+
+try {
+    ; ─── Um protocolo, convenio unico, sem data ──────────────────────────────
+    ; O caminho mais curto: um protocolo, contas do mesmo convenio, sem data de
+    ; entrega. Nada fecha, nada gera XML, e a remessa criada entra no item.
+    PrepararColeta(Map("99887766", [
+        Linha("99887766", "55667788", "7788"),
+        Linha("99887766", "55667799", "7788")
+    ]))
+
+    resultado := ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    ConferirIgual(probe_insercoes.Length, 1, "uma chamada de insercao")
+    ConferirIgual(probe_insercoes[1]["convenio"], "7788", "o convenio predominante alimenta a tela")
+    ConferirIgual(probe_insercoes[1]["contas"], ["55667788", "55667799"]
+        , "as contas vao no texto, nao as linhas")
+    ConferirIgual(probe_insercoes[1]["imprimir"], true, "imprimir chega a tela")
+    ConferirIgual(probe_fechamentos.Length, 0, "sem data nao fecha remessa")
+    ConferirIgual(probe_xmls.Length, 0, "sem data nao gera xml")
+
+    itens := itensComRotulo("551 | 99887766")
+    ConferirIgual(itens.Length, 3, "duas contas inseridas e o resumo da remessa")
+    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemInformativo, "conta inserida e informativa")
+    ConferirIgual(itens[3]["nivel"], Configuracao.NivelItemInformativo, "resumo da remessa e informativo")
+    ConferirIgual(resultado["categoria"], Configuracao.CategoriaOk, "sem aviso a categoria e ok")
+
+    ; ─── Convênio diferente vira exige ação e barra o fechamento ───────────────
+    PrepararColeta(Map("99887766", [
+        Linha("99887766", "55667788", "7788"),
+        Linha("99887766", "55667799", "9900")
+    ]))
+
+    resultado := ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Emergência",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "false",
+        "uma_por_protocolo", "false"
+    ))
+
+    ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
+        , "so o convenio predominante entra na remessa")
+    itens := itensComRotulo("551 | 99887766")
+    niveis := []
+    for item in itens
+        niveis.Push(item["nivel"])
+    ConferirIgual(niveis, [Configuracao.NivelItemExigeAcao
+        , Configuracao.NivelItemInformativo, Configuracao.NivelItemInformativo
+        , Configuracao.NivelItemAviso]
+        , "convenio diferente exige acao e a remessa poupada e aviso")
+    ConferirIgual(probe_fechamentos.Length, 0, "exige acao impede o fechamento")
+    ConferirIgual(probe_xmls.Length, 0, "exige acao impede o xml")
+    ConferirIgual(resultado["categoria"], Configuracao.CategoriaOkComAvisos
+        , "com exige acao a categoria nao e ok")
+
+    ; ─── Só aviso tambem barra ───────────────────────────────────────────────
+; A conta recusada como "ja inclusa" e aviso, nao exige acao. E aviso sozinha
+; ainda impede o fechamento: a remessa sai incompleta do mesmo jeito.
+    PrepararColeta(Map("99887766", [Linha("99887766", "95667788", "7788")]))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    itens := itensComRotulo("551 | 99887766")
+    niveis := []
+    for item in itens
+        niveis.Push(item["nivel"])
+    ConferirIgual(niveis, [Configuracao.NivelItemAviso
+        , Configuracao.NivelItemInformativo, Configuracao.NivelItemAviso]
+        , "recusa de aviso fica aviso e a remessa e poupada")
+    ConferirIgual(probe_fechamentos.Length, 0, "aviso tambem impede o fechamento")
+    ConferirIgual(probe_xmls.Length, 0, "aviso tambem impede o xml")
+
+    ; ─── Data sem pendencia: fecha e gera xml ────────────────────────────────
+    PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Internamento",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    ConferirIgual(probe_fechamentos.Length, 1, "remessa limpa fecha")
+    ConferirIgual(probe_fechamentos[1]["entrega"], "01/02/2026", "a entrega chega ao fechamento")
+    ConferirIgual(probe_fechamentos[1]["vencimento"], "10/02/2026", "o vencimento chega ao fechamento")
+    ConferirIgual(probe_xmls, ["551"], "o xml sai depois do fechamento, para a remessa fechada")
+
+    ; ─── Um protocolo = uma remessa ─────────────────────────────────────────
+    ; Com o checkbox a tela cria remessa nova e sem competencia, mesmo com o
+    ; formulario preenchido; e sao duas chamadas, uma por protocolo.
+    PrepararColeta(Map(
+        "99887766", [Linha("99887766", "55667788", "7788")],
+        "44556677", [Linha("44556677", "55667800", "7788")]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766,44556677",
+        "tipo", "Ambulatório",
+        "remessa", "518974",
+        "competencia", "10/2026",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "true"
+    ))
+
+    ConferirIgual(probe_insercoes.Length, 2, "uma remessa por protocolo sao duas chamadas")
+    ConferirIgual(probe_insercoes[1]["remessa"], "", "remessa nova ignora a remessa informada")
+    ConferirIgual(probe_insercoes[1]["competencia"], "", "sem competencia no modo um por um")
+    ConferirIgual(itensComRotulo("551 | 99887766").Length, 2, "primeira remessa")
+    ConferirIgual(itensComRotulo("552 | 44556677").Length, 2, "segunda remessa")
+
+    ; ─── Tudo junto ─────────────────────────────────────────────────────────
+    ; Sem o checkbox uma unica chamada leva as contas de todos os protocolos, na
+    ; ordem digitada, na remessa informada e com a competencia informada.
+    PrepararColeta(Map(
+        "99887766", [Linha("99887766", "55667788", "7788")],
+        "44556677", [Linha("44556677", "55667800", "7788")]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766,44556677",
+        "tipo", "Ambulatório",
+        "remessa", "518974",
+        "competencia", "10/2026",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    ConferirIgual(probe_insercoes.Length, 1, "tudo junto e uma chamada so")
+    ConferirIgual(probe_insercoes[1]["contas"], ["55667788", "55667800"]
+        , "tudo junto leva as contas de todos na ordem")
+    ConferirIgual(probe_insercoes[1]["remessa"], "518974", "usa a remessa informada")
+    ConferirIgual(probe_insercoes[1]["competencia"], "10/2026", "usa a competencia informada")
+    ConferirIgual(itensComRotulo("551 | 99887766, 44556677").Length, 3
+        , "o rotulo junta os protocolos quando a remessa e uma so")
+
+    ; ─── Protocolo sem conta ────────────────────────────────────────────────
+    ; So devolvida, ou nada: avisa por protocolo e nao chega a chamar a tela.
+    PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788", 1)]))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    ConferirIgual(probe_insercoes.Length, 0, "protocolo so com devolvida nao monta remessa")
+    itens := itensComRotulo("99887766 | —")
+    ConferirIgual(itens.Length, 1, "o aviso sai com o protocolo no rotulo")
+    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
+
+    FileAppend("OK: macro_remessa_protocolo`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    RegistrarFalhaProbe(erro)
+}
+
+if (A_Args.Length && A_Args[1] = "--quiet")
+    ExitApp()
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: macro_remessa_protocolo`n" detalhe "`n", probe_marcador, "UTF-8")
+    ExitApp(1)
+}
