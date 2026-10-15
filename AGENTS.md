@@ -137,6 +137,7 @@ Só o que atrapalha quem tenta ler ou tratar um erro de script AHK:
 
 - `/ErrorStdOut=utf-8` cobre **apenas erro de sintaxe** (vai para o stderr, com linha). Não cobre erro de runtime nem aviso de carga.
 - Nome de função inexistente (`Range()` é o caso real) gera aviso "This local variable appears to never be assigned a value" num diálogo modal **durante a carga**: antes de qualquer `FileAppend`, sem stderr e sem código de saída. É o único erro que exige ler a janela (10.4).
+- Um probe que inclui um módulo precisa incluir também os módulos que definem **todos** os helpers referenciados por suas funções, mesmo quando o caso de teste não executa esses caminhos. Sem isso, chamadas como `ResolverCaminhoImagem`, `ErroFatal`, `VerificarParada` ou `JoinTextos` viram aviso de variável não atribuída durante a carga e abrem diálogo antes do probe. Inclua a cadeia de dependências; não suprima `#Warn`.
 - `e.StackTrace` não existe. Ler essa propriedade dentro de um `catch` gera um erro novo, não tratado, que abre diálogo e trava — ou seja, a tentativa de diagnosticar mata o diagnóstico. Para achar a linha do erro, use prints no log ou `FileAppend`.
 - `OnError` não substitui o diálogo: o handler roda, mas **se apenas retornar, o diálogo de erro aparece do mesmo jeito**. Para uma saída controlada, o handler precisa terminar em `ExitApp`.
 - Erro críptico de GUI: `OnEvent("Action")` em botão falha com "Parameter #1 of ... OnEvent is invalid" sem dizer o valor certo. O evento de botão é `Click` (ou `DoubleClick`).
@@ -148,6 +149,7 @@ Erro de sintaxe sai no stderr com número da linha e não trava automação; bas
 - Não existe `for i := 1 to N`. Contagem é `Loop N` com `A_Index`. No v2 o `for` só itera enumeráveis (`for x in ...` e `for k, v in ...`).
 - `class X extends Y {}` numa linha só não compila ("Missing {"). Corpo sempre em linhas próprias.
 - `%` em expressão pode ser lido como referência dinâmica e quebrar com "Missing ending %" quando o que vem depois parece número. Use `Mod(a, b)`.
+- No OCR do popup de pendência, `n.º` foi lido como `n.e`. Não exija fidelidade de pontuação entre o rótulo semântico e o número: valide a mensagem completa, ancore em `Protocolo`, limite o tamanho mínimo do identificador e confirme o valor em leituras independentes.
 - Corpo sem chaves na linha seguinte **funciona** em `Try`/`Catch`/`Finally`, `for ... in` e `Loop` — não é erro.
 
 ### 10.3 Executar e validar sem travar
