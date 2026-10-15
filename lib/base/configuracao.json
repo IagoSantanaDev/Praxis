@@ -242,6 +242,19 @@
       "resumo_macro": "Remessa concluída para {quantidade} protocolo(s)."
     }
   },
+  "unir_remessas": {
+    "textos": {
+      "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi desvinculado dela.",
+      "conta_inserida": "Conta {conta} inserida na remessa.",
+      "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
+      "resumo_remessa": "{quantidade} conta(s) na remessa unida.",
+      "remessa_poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
+      "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
+      "xml_gerado": "XML gravado em {caminho}.",
+      "resumo_macro": "Remessa única montada a partir de {quantidade} remessa(s).",
+      "resumo_sem_conta": "Nenhuma conta encontrada nas remessas informadas."
+    }
+  },
   "codificacao": {
     "utf8": "UTF-8"
   },

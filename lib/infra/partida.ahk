@@ -30,7 +30,8 @@ IniciarPraxis() {
         ; 5. Dono do estado: ja nasce ocioso com o proprio include.
         catalogo := MontarCatalogo([ManifestoMacroBaixaDocumentos()
             , ManifestoMacroProtocolacaoDocumentos()
-            , ManifestoMacroRemessaProtocolo()])
+            , ManifestoMacroRemessaProtocolo()
+            , ManifestoMacroUnirRemessas()])
 
         ; A base na conhece envelope nem WebView2 (1.5 e 1.9): quem entrega o
         ; destino da UI e a partida.

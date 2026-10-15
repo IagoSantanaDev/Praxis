@@ -1,0 +1,154 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Macro de unir remessas: le as remessas informadas no relatorio do FFCV,
+; desvincula as contas de cada uma, monta uma remessa so com todas elas e,
+; com data de entrega, fecha essa remessa e gera o XML.
+;
+; Nenhum passo opcional e nenhuma tela e chamada por este arquivo: quem casa
+; janela, coordenada e tecla e a camada de telas.
+;
+; Ordem (1.37): relatorio pessoal, desvinculacao de todas as remessas, uma
+; insercao so, fechamento e XML da remessa de destino quando ela esta limpa.
+
+ExecutarMacroUnirRemessas(parametros) {
+    ConfirmarTiposConhecidosPelaTelaUnir()
+
+    remessas := ValidarListaRemessasUnir(ParametroUnir(parametros, "remessas"))
+    tipoConta := ChaveTipoContaUnir(ParametroUnir(parametros, "tipo"))
+    competencia := ValidarCompetenciaUnir(ParametroUnir(parametros, "competencia"))
+    regra := RegraUnirRemessas(tipoConta)
+
+    remessaDestino := ValidarRemessaUnica(ParametroUnir(parametros, "remessa"))
+    datas := ValidarDatasDoMacro(
+        ParametroUnir(parametros, "data_entrega"),
+        ParametroUnir(parametros, "data_vencimento"))
+
+    textoGerador := remessas[1]
+    Loop (remessas.Length - 1)
+        textoGerador .= ", " remessas[A_Index + 1]
+    caminhoCsv := GerarRelatorioPersonalizado(
+        regra["downs"], regra["rotulo"], textoGerador, regra["nome_arquivo"])
+
+    relatorio := LerLinhasCsv(caminhoCsv)
+    contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+    convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
+    contas := ContasOrdenadas(contasPorRemessa, remessas)
+
+    AvisarRemessaSemConta(contasPorRemessa, remessas)
+    if !contas.Length
+        return Map("categoria", CategoriaDoLote()
+            , "resumo", Configuracao.TextoUnirRemessasResumoSemConta)
+
+    for remessa in remessas {
+        if !TemConta(contasPorRemessa, remessa)
+            continue
+        DesvincularRemessa(convenio, competencia, remessa)
+    }
+
+    resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true)
+    return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
+}
+
+ParametroUnir(parametros, id) {
+    if !(parametros is Map) || !parametros.Has(id)
+        throw ValueError("Parâmetro " id " ausente", "ParametroUnir", id)
+    return parametros[id]
+}
+
+; A lista sai na ordem digitada, nao na ordem do arquivo: o operador ve as
+; contas das remessas que ele pediu, na ordem em que pediu. Conta repetida em
+; outra remessa do relatorio entra uma vez — mandar duas vezes daria recusa
+; "conta ja na remessa" na segunda.
+ContasOrdenadas(contasPorRemessa, remessas) {
+    contas := []
+    vistas := Map()
+    for remessa in remessas {
+        if !TemConta(contasPorRemessa, remessa)
+            continue
+        for conta in contasPorRemessa[remessa] {
+            if vistas.Has(conta)
+                continue
+            vistas[conta] := true
+            contas.Push(conta)
+        }
+    }
+    return contas
+}
+
+TemConta(contasPorRemessa, remessa) {
+    return contasPorRemessa.Has(remessa) && (contasPorRemessa[remessa].Length > 0)
+}
+
+AvisarRemessaSemConta(contasPorRemessa, remessas) {
+    for remessa in remessas {
+        if !TemConta(contasPorRemessa, remessa)
+            AdicionarItem(Configuracao.NivelItemAviso, remessa " | —"
+                , Configuracao.TextoUnirRemessasRemessaSemContas)
+    }
+}
+
+; ─── O convenio ────────────────────────────────────────────────────────────
+; Ambulatorial le a coluna do relatorio; hospitalar depende do formulario,
+; porque o relatorio dele nao tem coluna de convenio (1.37). Nos dois casos uma
+; remessa sozinha nao pode seguir sem convênio — o fluxo recusa antes.
+ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta) {
+    lido := ConvenioPorRemessa(contasPorRemessa, relatorio, ConvenioDoRelatorio(regra))
+    if !lido["precisa_do_formulario"]
+        return lido["convenio"]
+    return ValidarConvenioDoFormulario(ParametroUnir(parametros, "convenio"), tipoConta)
+}
+
+; A competencia e obrigatoria neste macro, e a forma (mm/aaaa, aceitando
+; AAAA-MM da tela) e a regra compartilhada com o outro macro do FFCV.
+ValidarCompetenciaUnir(texto) {
+    if Type(texto) != "String" || Trim(texto) = ""
+        throw ValueError("Informe a competência (recebido: "
+            DescreverValorRecusado(texto) ")", "ValidarCompetenciaUnir", texto)
+    return ValidarCompetenciaRemessa(texto)
+}
+
+; ─── Fechar e gerar XML ────────────────────────────────────────────────────
+; A remessa de destino e a unica que recebeu contas. Ela so fecha e gera XML
+; quando nao tem item de aviso nem conta que exige acao — a mesma regra da
+; remessa por protocolo (1.36), porque os dois motivos sao os mesmos: XML de
+; remessa incompleta desvia o rastreio do hospital.
+ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
+    rotulo := RotuloDaRemessa(numeroRemessa, remessas)
+
+    for conta in resultado["aceitas"]
+        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+            , TextoDaRemessa(Configuracao.TextoUnirRemessasContaInserida
+                , ["{conta}", conta]))
+
+    for recusada in resultado["recusadas"] {
+        recusa := RecusaDaConta(recusada["motivo"])
+        AdicionarItem(recusa["nivel"], rotulo
+            , TextoDaRemessa(Configuracao.TextoUnirRemessasContaRecusada
+                , ["{conta}", recusada["conta"]
+                , "{motivo}", recusa["texto"]]))
+    }
+
+    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+        , TextoDaRemessa(Configuracao.TextoUnirRemessasResumoRemessa
+            , ["{quantidade}", resultado["aceitas"].Length]))
+
+    itensDa := ItensDoRotulo(rotulo)
+    if datas["fechar"] && !RemessaBarrada(itensDa) {
+        FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
+        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+            , TextoDaRemessa(Configuracao.TextoUnirRemessasRemessaFechada
+                , ["{entrega}", datas["entrega"]
+                , "{vencimento}", datas["vencimento"]]))
+
+        caminho := GerarXmlTiss(numeroRemessa)
+        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+            , TextoDaRemessa(Configuracao.TextoUnirRemessasXmlGerado, ["{caminho}", caminho]))
+    } else if datas["fechar"] {
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo
+            , Configuracao.TextoUnirRemessasRemessaPoupada)
+    }
+
+    return Map("categoria", CategoriaDoLote()
+        , "resumo", TextoDaRemessa(Configuracao.TextoUnirRemessasResumoMacro
+            , ["{quantidade}", remessas.Length]))
+}
+

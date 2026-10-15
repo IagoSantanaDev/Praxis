@@ -91,6 +91,9 @@
 #include macros\remessa_protocolo\regras.ahk
 #include macros\remessa_protocolo\macro.ahk
 #include macros\remessa_protocolo\manifesto.ahk
+#include macros\unir_remessas\regras.ahk
+#include macros\unir_remessas\macro.ahk
+#include macros\unir_remessas\manifesto.ahk
 
 ; ─── infra ────────────────────────────────────────────────────────────────
 ; Única camada que conhece os macros e a ponte. A partida fica por último:
