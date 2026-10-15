@@ -99,6 +99,14 @@ OBRIGATORIOS_GUARDA = [
     # desabilitado contaria como preenchido.
     "problemaDeRelacao",
     "campoPreenchido",
+    # Relações por valor de select: `so_quando_valor` habilita o campo só
+    # enquanto o select manda naquele valor, e `obrigatorio_quando_valor` o
+    # torna obrigatório só ali. `partesDaRelacao` é a quebra do "id:valor" e
+    # `campoObrigatorio` é a regra única de obrigatoriedade — sem ela,
+    # `collectParams` continuaria lendo `p.obrigatorio` direto.
+    "problemaDeValor",
+    "partesDaRelacao",
+    "campoObrigatorio",
 ]
 
 # Tratadores de mensagem. Sem isto, renomear ou apagar um deles passa: o nome do

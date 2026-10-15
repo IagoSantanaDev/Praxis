@@ -157,6 +157,104 @@
     ok('problemaNoManifesto: relações bem declaradas passam',
       problemaNoManifesto(EXEMPLO_RELACOES) === null,
       problemaNoManifesto(EXEMPLO_RELACOES));
+
+    // As relações por valor: um select define, o campo segue.
+    const valorDe = (chave, valor) => macro('exemplo_valor', 'Por valor', [
+      { id: 'tipo', rotulo: 'Tipo', tipo: CONTRATO.tipos_parametro.select,
+        opcoes: ['Ambulatorial', 'Hospitalar'] },
+      { id: 'convenio', rotulo: 'Convênio', tipo: CONTRATO.tipos_parametro.numeros,
+        [chave]: valor }
+    ]);
+    ok('problemaNoManifesto: relação por valor fora do formato id:valor é recusada',
+      problemaNoManifesto(valorDe('so_quando_valor', 'Hospitalar')) !== null);
+    ok('problemaNoManifesto: relação por valor sem campo governante é recusada',
+      problemaNoManifesto(valorDe('so_quando_valor', ':Hospitalar')) !== null);
+    ok('problemaNoManifesto: relação por valor sem valor comparado é recusada',
+      problemaNoManifesto(valorDe('obrigatorio_quando_valor', 'tipo:')) !== null);
+    ok('problemaNoManifesto: relação por valor apontando para campo inexistente é recusada',
+      problemaNoManifesto(valorDe('so_quando_valor', 'outro:Hospitalar')) !== null);
+    ok('problemaNoManifesto: relação por valor apontando para si mesmo é recusada',
+      problemaNoManifesto(valorDe('so_quando_valor', 'convenio:Hospitalar')) !== null);
+    ok('problemaNoManifesto: relação por valor sobre campo que não é select é recusada',
+      problemaNoManifesto(macro('exemplo_valor_texto', 'Valor em texto', [
+        { id: 'tipo', rotulo: 'Tipo', tipo: CONTRATO.tipos_parametro.numeros },
+        { id: 'convenio', rotulo: 'Convênio', tipo: CONTRATO.tipos_parametro.numeros,
+          so_quando_valor: 'tipo:930' }
+      ])) !== null);
+    ok('problemaNoManifesto: valor que não é opção do select é recusado',
+      problemaNoManifesto(valorDe('obrigatorio_quando_valor', 'tipo:Internado')) !== null);
+    ok('problemaNoManifesto: campo obrigatório com so_quando_valor é recusado',
+      problemaNoManifesto(macro('exemplo_valor_obrigatorio', 'Obrigatório por valor', [
+        { id: 'tipo', rotulo: 'Tipo', tipo: CONTRATO.tipos_parametro.select,
+          opcoes: ['Ambulatorial', 'Hospitalar'] },
+        { id: 'convenio', rotulo: 'Convênio', tipo: CONTRATO.tipos_parametro.numeros,
+          obrigatorio: true, so_quando_valor: 'tipo:Hospitalar' }
+      ])) !== null);
+    ok('problemaNoManifesto: relações por valor bem declaradas passam',
+      problemaNoManifesto(valorDe('so_quando_valor', 'tipo:Hospitalar')) === null,
+      problemaNoManifesto(valorDe('so_quando_valor', 'tipo:Hospitalar')));
+  }
+
+  // As quatro relações juntas, como o macro de remessa vai declarar, mais as
+  // duas por valor: o convênio só vale quando o select manda em Hospitalar.
+  const EXEMPLO_VALOR = macro('exemplo_valor', 'Por valor', [
+    { id: 'tipo', rotulo: 'Tipo', tipo: CONTRATO.tipos_parametro.select,
+      opcoes: ['Ambulatorial', 'Hospitalar'], obrigatorio: true },
+    { id: 'convenio', rotulo: 'Convênio', tipo: CONTRATO.tipos_parametro.numeros,
+      so_quando_valor: 'tipo:Hospitalar',
+      obrigatorio_quando_valor: 'tipo:Hospitalar',
+      dica: 'Ex: 930' }
+  ]);
+
+  function verificarRelacoesPorValor() {
+    selectScript('exemplo_valor');
+    const campo = id => document.getElementById(`p-${id}`);
+    const escolher = (id, valor) => {
+      campo(id).value = valor;
+      campo(id).dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const digitar = (id, valor) => {
+      campo(id).value = valor;
+      campo(id).dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    // Em Ambulatorial o convênio não existe: desligado e vazio.
+    escolher('tipo', 'Ambulatorial');
+    ok('so_quando_valor: campo desliga no valor que não é o declarado',
+      campo('convenio').disabled === true && campo('convenio').value === '',
+      'convenio.disabled=' + campo('convenio')?.disabled +
+      ' valor="' + campo('convenio')?.value + '"');
+    ok('so_quando_valor: campo desligado não entra na execução',
+      campoPreenchido('convenio') === false);
+
+    // Em Hospitalar ele passa a valer e a ser exigido.
+    escolher('tipo', 'Hospitalar');
+    ok('so_quando_valor: campo vale no valor declarado',
+      campo('convenio').disabled === false);
+
+    const antes = contaLog();
+    ok('obrigatorio_quando_valor: campo vazio no valor declarado não collecta',
+      collectParams() === null);
+    ok('obrigatorio_quando_valor: o aviso cai no campo que falta',
+      document.getElementById('erro-convenio').textContent === 'Campo obrigatório');
+    ok('obrigatorio_quando_valor: o aviso também vai para o log',
+      novasLinhas(antes).some(t => t.includes('Convênio')));
+
+    digitar('convenio', '930');
+    ok('obrigatorio_quando_valor: campo preenchido collecta',
+      collectParams() !== null);
+    ok('obrigatorio_quando_valor: valor chega no envelope',
+      collectParams().convenio === '930');
+
+    // Voltar ao outro valor desliga o campo e dispensa a obrigatoriedade: o
+    // operador que mudou o select não pode ficar travado por um campo que a
+    // tela mesma acabou de desligar.
+    escolher('tipo', 'Ambulatorial');
+    ok('obrigatorio_quando_valor: campo desligado não exige preenchimento',
+      collectParams() !== null);
+    ok('obrigatorio_quando_valor: campo desligado vai vazio no envelope',
+      collectParams().convenio === '');
+    escolher('tipo', 'Hospitalar');
   }
 
   // As quatro relações juntas, como o macro de remessa vai declarar.
@@ -529,7 +627,11 @@
       try {
         verificarProblemasDoManifesto();
         alimenta(CATALOGO);
+        // O macro por valor entra num segundo catálogo: é o mesmo caminho que
+        // o host percorre ao recarregar a UI com um catálogo novo.
+        alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, EXEMPLO_VALOR] });
         verificarRelacoesEntreCampos();
+        verificarRelacoesPorValor();
         verificarLayoutLogEMesmaLinha();
         verificarNavegacaoCamposComEnter();
         verificarPodeExecutar();

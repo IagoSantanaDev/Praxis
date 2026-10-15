@@ -32,12 +32,14 @@ ValidarManifestoMacro(manifesto) {
         throw ValueError("Entrada do macro deve ser chamavel", "ValidarManifestoMacro", id)
 
     idsParametros := Map()
+    parametrosPorId := Map()
     for indice, parametro in manifesto["parametros"] {
         ValidarDefinicaoParametro(parametro, id, indice)
         idParametro := parametro["id"]
         if idsParametros.Has(idParametro)
             throw ValueError("Id de parametro duplicado no manifesto", "ValidarManifestoMacro", idParametro)
         idsParametros[idParametro] := parametro["tipo"]
+        parametrosPorId[idParametro] := parametro
     }
 
     ; Dependencia de checkbox so faz sentido entre campos do mesmo manifesto, e
@@ -59,6 +61,43 @@ ValidarManifestoMacro(manifesto) {
                     dependente " e do tipo " idsParametros[dependente], "ValidarManifestoMacro", dependente)
         }
 
+        ; As relacoes por valor carregam o id e o texto da opcao no mesmo
+        ; texto, separados por dois-pontos: "tipo:Internamento". As duas
+        ; conferencias sao obrigatorias. Sem a de select, a chave aponta para
+        ; um campo de texto e compara com o valor dele, que e digitado; sem a
+        ; de opção, o texto digitado nao existe no combo e o campo nunca
+        ; habilita. Nenhum dos dois aparece em execucao sem defeito visivel.
+        for chave in ["so_quando_valor", "obrigatorio_quando_valor"] {
+            if !parametro.Has(chave)
+                continue
+            relacao := parametro[chave]
+            if (Type(relacao) != "String") || !InStr(relacao, ":")
+                throw ValueError("Chave " chave " do parametro deve ser texto no formato id:valor"
+                    , "ValidarManifestoMacro", parametro["id"])
+            posicao := InStr(relacao, ":")
+            dependente := SubStr(relacao, 1, posicao - 1)
+            valor := SubStr(relacao, posicao + 1)
+            if (dependente = "")
+                throw ValueError("Chave " chave " do parametro nao nomeia o campo governante"
+                    , "ValidarManifestoMacro", parametro["id"])
+            if (Trim(valor) = "")
+                throw ValueError("Chave " chave " do parametro nao nomeia o valor comparado"
+                    , "ValidarManifestoMacro", parametro["id"])
+            if !idsParametros.Has(dependente)
+                throw ValueError("Parametro " chave " aponta para campo inexistente: "
+                    DescreverValorRecusado(dependente), "ValidarManifestoMacro", dependente)
+            if dependente = parametro["id"]
+                throw ValueError("Parametro " chave " aponta para ele mesmo", "ValidarManifestoMacro", dependente)
+            if idsParametros[dependente] != Configuracao.TipoParametroSelect
+                throw ValueError("Parametro " chave " so pode apontar para um select; "
+                    dependente " e do tipo " idsParametros[dependente]
+                    , "ValidarManifestoMacro", dependente)
+            if !ParametroTemOpcao(parametrosPorId[dependente], valor)
+                throw ValueError("Parametro " chave " usa o valor "
+                    DescreverValorRecusado(valor) ", que nao e opção de " dependente
+                    , "ValidarManifestoMacro", parametro["id"])
+        }
+
         for chave in ["exige_quando", "desligado_quando"] {
             if !parametro.Has(chave)
                 continue
@@ -71,6 +110,18 @@ ValidarManifestoMacro(manifesto) {
             }
         }
     }
+}
+
+; Opção que o select de fato oferece. A conferencia mora aqui porque e a mesma
+; que a tela faz, e as duas tem de reprovar os mesmos manifestos: um deles
+; aceitando o que o outro recusa e divergencia que so aparece em execucao.
+ParametroTemOpcao(parametro, valor) {
+    if !parametro.Has("opcoes") || !(parametro["opcoes"] is Array)
+        return false
+    for opcao in parametro["opcoes"]
+        if (opcao = valor)
+            return true
+    return false
 }
 
 ValidarDefinicaoParametro(parametro, macroId, indice) {
@@ -153,6 +204,12 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
     ; campo desligado a execucao nunca seria possivel.
     if parametro.Has("desligado_quando") && parametro["obrigatorio"]
         throw ValueError("Parametro obrigatorio nao pode depender de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
+
+    ; O mesmo para o so_quando_valor: com o select em outro valor o campo fica
+    ; desligado e vazio. Quem precisa de obrigatoriedade por valor declara
+    ; obrigatorio_quando_valor, que a tela confere no clique.
+    if parametro.Has("so_quando_valor") && parametro["obrigatorio"]
+        throw ValueError("Parametro obrigatorio nao pode depender do valor de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
 
     if parametro.Has("padrao") {
         padrao := parametro["padrao"]

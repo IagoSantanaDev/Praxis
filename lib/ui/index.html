@@ -546,8 +546,46 @@ function problemaNoManifesto(macro) {
       if (!alvo || alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
         return `parâmetro "${p.id}" com ligado_quando apontando para "${p.ligado_quando}", que não é checkbox do macro`;
     }
+    if (p.so_quando_valor !== undefined && p.obrigatorio)
+      return `parâmetro "${p.id}" é obrigatório e tem so_quando_valor: com o campo rege em outro valor a execução nunca seria possível`;
+    for (const chave of CHAVES_VALOR) {
+      const problema = problemaDeValor(p, chave, macro);
+      if (problema) return problema;
+    }
   }
   return null;
+}
+
+// `so_quando_valor` e `obrigatorio_quando_valor` carregam o id do campo que
+// manda e o texto da opção comparada no mesmo texto, separados por dois-pontos:
+// "tipo:Internamento". O alvo tem de ser um select e o texto tem de ser uma das
+// opções — sem as duas conferências a chave vira um campo que nunca habilita,
+// em silêncio, que é o mesmo modo de falha que o `so_quando_marcado` já teve.
+const CHAVES_VALOR = ['so_quando_valor', 'obrigatorio_quando_valor'];
+
+function problemaDeValor(p, chave, macro) {
+  if (p[chave] === undefined) return null;
+  if (typeof p[chave] !== 'string' || p[chave] === '')
+    return `parâmetro "${p.id}" com ${chave} vazio ou não textual`;
+  const partes = partesDaRelacao(p[chave]);
+  if (!partes)
+    return `parâmetro "${p.id}" com ${chave} fora do formato "id:valor"`;
+  if (partes.campo === p.id)
+    return `parâmetro "${p.id}" com ${chave} apontando para si mesmo`;
+  const alvo = macro.parametros.find(q => q && q.id === partes.campo);
+  if (!alvo)
+    return `parâmetro "${p.id}" com ${chave} apontando para "${partes.campo}", que não existe no macro`;
+  if (alvo.tipo !== CONTRATO.tipos_parametro.select)
+    return `parâmetro "${p.id}" com ${chave} apontando para "${partes.campo}", que não é select do macro`;
+  if (!(alvo.opcoes || []).includes(partes.valor))
+    return `parâmetro "${p.id}" com ${chave} usando "${partes.valor}", que não é opção de "${partes.campo}"`;
+  return null;
+}
+
+function partesDaRelacao(chave) {
+  const corte = chave.indexOf(':');
+  if (corte < 1 || corte === chave.length - 1) return null;
+  return { campo: chave.slice(0, corte), valor: chave.slice(corte + 1) };
 }
 
 // `exige_quando` e `desligado_quando` apontam para uma ou mais chaves, então
@@ -602,6 +640,24 @@ function aplicarCamposCondicionados() {
     const marca = document.getElementById(`p-${p.so_quando_marcado}`);
     if (!alvo || !marca) continue;
     alvo.disabled = !marca.checked;
+    if (alvo.disabled) {
+      alvo.value = '';
+      const aviso = document.getElementById(`erro-${p.id}`);
+      if (aviso) aviso.textContent = '';
+    }
+  }
+
+  // Campo que só vale a partir do valor de outro campo. É o caso do convênio,
+  // que só existe quando o tipo é o Internamento: nos outros tipos o campo
+  // fica desligado e vai vazio, e a execução continua possível.
+  for (const p of parametros) {
+    if (!p || typeof p !== 'object' || typeof p.so_quando_valor !== 'string') continue;
+    const partes = partesDaRelacao(p.so_quando_valor);
+    if (!partes) continue;
+    const alvo = document.getElementById(`p-${p.id}`);
+    const mestre = document.getElementById(`p-${partes.campo}`);
+    if (!alvo || !mestre) continue;
+    alvo.disabled = (mestre.value ?? '') !== partes.valor;
     if (alvo.disabled) {
       alvo.value = '';
       const aviso = document.getElementById(`erro-${p.id}`);
@@ -841,7 +897,7 @@ function collectParams() {
     // "Não preenchido" é string vazia, não valor falso: `'false'` do checkbox é
     // uma resposta, e truthy, então `!val` deixava qualquer checkbox passar.
     // Checkbox obrigatório é recusado por `problemaNoManifesto`.
-    if (p.obrigatorio && val === '') {
+    if (campoObrigatorio(p) && val === '') {
       appendLog(`Campo obrigatório não preenchido: ${p.rotulo}`, 'w');
       const aviso = document.getElementById(`erro-${p.id}`);
       if (aviso) aviso.textContent = 'Campo obrigatório';
@@ -869,9 +925,21 @@ function collectParams() {
   return parametros;
 }
 
+// Obrigatório de verdade é o que o manifesto declara mais o que a relação
+// declara: o convênio é obrigatório só quando o tipo é o Internamento, e essa
+// é a forma que faz o operador ver o erro no campo antes de clicar, em vez de
+// receber `fim erro` depois.
+function campoObrigatorio(p) {
+  if (p.obrigatorio) return true;
+  if (typeof p.obrigatorio_quando_valor !== 'string') return false;
+  const partes = partesDaRelacao(p.obrigatorio_quando_valor);
+  if (!partes) return false;
+  const mestre = document.getElementById(`p-${partes.campo}`);
+  return !!mestre && (mestre.value ?? '') === partes.valor;
+}
+
 // ─── Run / Stop ───────────────────────────────────────────────
-function runScript() {
-  if (!podeExecutar()) return;
+function runScript() {  if (!podeExecutar()) return;
   const parametros = collectParams();
   if (!parametros) return;
   setRunning(true);
