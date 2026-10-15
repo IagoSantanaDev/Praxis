@@ -184,6 +184,7 @@
       "blocos_sem_novo_com_contas": 2,
       "digitos_protocolo_min": 7,
       "digitos_conta_min": 6,
+      "digitos_remessa_min": 6,
       "digitos_convenio_min": 2,
       "digitos_convenio_max": 4
     },

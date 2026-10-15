@@ -95,6 +95,7 @@ class Configuracao {
     static BaixaBlocosSemNovoComContas => 2
     static DigitosProtocoloMin => 7
     static DigitosContaMin => 6
+    static DigitosRemessaMin => 6
     static DigitosConvenioMin => 2
     static DigitosConvenioMax => 4
     static TextoBaixaSemRegistros => "Nenhuma conta encontrada para o protocolo."

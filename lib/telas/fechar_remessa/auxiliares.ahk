@@ -29,6 +29,6 @@ ValidarDatasFechamento(dataEntrega, dataVencimento) {
 
 ; Só o formato. Dia e mes impossiveis são problema do MV, que recusa a data na
 ; tela; o que o fluxo precisa é não levar texto livre para o campo.
-DataFechamentoValida(data) {
-    return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
-}
+; A regra em si mora em base/execucao/identificadores.ahk, ao lado de
+; `ContaValida` e `RemessaValida`, porque o macro de remessa por protocolo
+; tambem precisa dela.

@@ -28,3 +28,13 @@ RemessaValida(remessa) {
 ContaValida(conta) {
     return DigitosValidos(conta, Configuracao.DigitosContaMin)
 }
+
+; A data de entrega e a de vencimento nasceram na tela de fechamento de remessa e
+; o macro de remessa por protocolo precisa conferir o par antes de dar baixa,
+; porque data errada reprova depois de o MOV DOC ja ter sido mexido. Mora aqui
+; pelo mesmo motivo de `ContaValida`: mesma regra, dois lugares, e cada um com o
+; seu nome e a sua copia. Dia e mes impossiveis sao problema do MV, que recusa a
+; data na tela; o que se valida aqui e so a forma.
+DataFechamentoValida(data) {
+    return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
+}
