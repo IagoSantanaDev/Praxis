@@ -46,7 +46,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 
     modoPixelAnterior := CoordMode("Pixel", "Client")
     try {
-        limite := A_TickCount + timeoutMs
+        inicio := A_TickCount
         Loop {
             VerificarParada()
             if !WinActive(janela)
@@ -55,7 +55,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
                 if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
                     return indice
             }
-            if (A_TickCount >= limite)
+            if (A_TickCount - inicio >= timeoutMs)
                 return 0
             Sleep(Configuracao.PollImagem)
         }

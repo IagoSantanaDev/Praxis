@@ -49,7 +49,7 @@ AssinaturasIguais(a, b) {
 
 AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
     campos := ["hwnd", "classe", "titulo", "controles"]
-    limite := A_TickCount + timeoutMs
+    inicio := A_TickCount
     ultima := ""
     estavelDesde := 0
     Loop {
@@ -62,7 +62,7 @@ AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
             estavelDesde := A_TickCount
         }
         ultima := atual
-        if (A_TickCount >= limite)
+        if (A_TickCount - inicio >= timeoutMs)
             return false
         Sleep(Configuracao.PollEspera)
     }

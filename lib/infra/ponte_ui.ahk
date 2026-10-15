@@ -27,9 +27,11 @@ EsperarHandshakePonteUI() {
     global ponte_ui
 
     ; A thread da partida espera aqui; o callback do WebView2 roda em outra.
-    limite := A_TickCount + Configuracao.TimeoutHandshakeMs
+    ; Prazo por decorrido, pela mesma razão das esperas do MV: a soma com
+    ; A_TickCount zera em ~49,7 dias de máquina ligada.
+    inicio := A_TickCount
     while !ponte_ui["pronta"] {
-        if (A_TickCount - limite) > 0
+        if (A_TickCount - inicio >= Configuracao.TimeoutHandshakeMs)
             throw ErroFatal("A interface nao respondeu em "
                 Configuracao.TimeoutHandshakeMs / 1000 " segundos", "IniciarPonteUI")
         Sleep(Configuracao.IntervaloHandshakeMs)
