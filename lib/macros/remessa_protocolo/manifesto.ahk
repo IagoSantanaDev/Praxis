@@ -66,7 +66,7 @@ ManifestoMacroRemessaProtocolo() {
             Map(
                 "id", "imprimir",
                 "tipo", Configuracao.TipoParametroCheckbox,
-                "rotulo", "Imprimir",
+                "rotulo", "Imprimir relatório de remessa",
                 "obrigatorio", false,
                 "padrao", 1,
                 ; O mesmo campo e desligado por data e forcado pelo checkbox. O
