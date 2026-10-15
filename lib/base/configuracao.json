@@ -119,6 +119,10 @@
       "erro_conta_outra_remessa": {
         "distribuicao": "ImageSearch\\erro_conta_outra_remessa.png",
         "source": "assets\\ffcv_remessa\\erro_conta_outra_remessa.png"
+      },
+      "consulta_sem_registros": {
+        "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
+        "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
       }
     }
   },

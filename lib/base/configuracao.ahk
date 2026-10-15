@@ -59,6 +59,8 @@ class Configuracao {
     static CaminhoImagemFfcvRemessaErroForaDoFiltroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_fora_do_filtro.png"
     static CaminhoImagemFfcvRemessaErroContaOutraRemessaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_outra_remessa.png"
     static CaminhoImagemFfcvRemessaErroContaOutraRemessaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_outra_remessa.png"
+    static CaminhoImagemFfcvRemessaConsultaSemRegistrosSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
+    static CaminhoImagemFfcvRemessaConsultaSemRegistrosDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_consulta_sem_registros.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000
