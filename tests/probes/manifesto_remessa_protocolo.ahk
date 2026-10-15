@@ -129,8 +129,8 @@ try {
     ; So mes e ano, sem dia. A dica e o texto que o operador le antes de
     ; digitar: prometer "dd/aaaa" manda preencher um dia que o campo nao tem, e
     ; o tipo do campo e o que decide se a tela abre o seletor de data.
-    ConferirIgual(campo(manifesto, "competencia")["tipo"], Configuracao.TipoParametroData
-        , "competencia e campo de data")
+    ConferirIgual(campo(manifesto, "competencia")["tipo"], Configuracao.TipoParametroMes
+        , "competencia e campo de mes: input month mostra mm/aaaa e nao aceita dia")
     if !InStr(campo(manifesto, "competencia")["dica"], "mm/aaaa")
         throw Error("a dica da competencia nao diz mm/aaaa")
     if InStr(campo(manifesto, "competencia")["dica"], "dd/")

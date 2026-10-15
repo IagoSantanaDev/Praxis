@@ -41,7 +41,7 @@ ManifestoMacroRemessaProtocolo() {
             ),
             Map(
                 "id", "competencia", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
+                "tipo", Configuracao.TipoParametroMes,
                 "rotulo", "Competência",
                 "dica", "mm/aaaa.",
                 "obrigatorio", false,

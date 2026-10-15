@@ -274,6 +274,7 @@
     "tipos_parametro": {
       "numeros": "numeros",
       "data": "date",
+      "mes": "month",
       "select": "select",
       "checkbox": "checkbox"
     },

@@ -177,14 +177,24 @@ ValidarRemessaUnica(texto) {
     return remessa
 }
 
+; A tela entrega a competencia no valor do input month, que e `AAAA-MM` — o
+; navegador nao escreve `mm/aaaa`. A conversao para `mm/aaaa` e a ultima coisa
+; que a macro faz com o campo, porque e assim que o campo da tela do FFCV
+; espera. Aceitar `mm/aaaa` tambem deixa a chamada fora da tela funcionar.
+
 ValidarCompetenciaRemessa(texto) {
     if Type(texto) != "String" || Trim(texto) = ""
         return ""
+
     competencia := Trim(texto)
-    if !RegExMatch(competencia, "^\d{2}/\d{4}$")
-        throw ValueError("A competencia deve vir como mm/aaaa (recebido: "
-            DescreverValorRecusado(texto) ")", "ValidarCompetenciaRemessa", texto)
-    return competencia
+    if RegExMatch(competencia, "^\d{2}/\d{4}$")
+        return competencia
+
+    if RegExMatch(competencia, "^\d{4}-\d{2}$")
+        return SubStr(competencia, 6, 2) "/" SubStr(competencia, 1, 4)
+
+    throw ValueError("A competencia deve vir como mm/aaaa (recebido: "
+        DescreverValorRecusado(texto) ")", "ValidarCompetenciaRemessa", texto)
 }
 
 ; As duas datas sao o par do fechamento: uma sem a outra nao fecha remessa

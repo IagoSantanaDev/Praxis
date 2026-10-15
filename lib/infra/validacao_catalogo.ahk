@@ -93,6 +93,7 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
         throw ValueError("Tipo de parametro deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
     if (tipo != Configuracao.TipoParametroNumeros
         && tipo != Configuracao.TipoParametroData
+        && tipo != Configuracao.TipoParametroMes
         && tipo != Configuracao.TipoParametroSelect
         && tipo != Configuracao.TipoParametroCheckbox)
         throw ValueError("Tipo de parametro nao suportado", "ValidarDefinicaoParametro", tipo)
@@ -161,7 +162,9 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
         } else {
             if (Type(padrao) != "String")
                 throw ValueError("Padrao de parametro deve ser texto", "ValidarDefinicaoParametro", parametro["id"])
-            if (tipo = Configuracao.TipoParametroNumeros || tipo = Configuracao.TipoParametroData)
+            if (tipo = Configuracao.TipoParametroNumeros
+                || tipo = Configuracao.TipoParametroData
+                || tipo = Configuracao.TipoParametroMes)
                 ValidarValorParametro(parametro, padrao)
         }
     }
@@ -213,6 +216,11 @@ ValidarValorParametro(definicao, valor) {
         case Configuracao.TipoParametroData:
             if !RegExMatch(valor, "^\d{4}-\d{2}-\d{2}$") || !IsTime(StrReplace(valor, "-", ""))
                 throw ValueError("Data deve usar formato YYYY-MM-DD e ser valida", "ValidarValorParametro", id)
+        case Configuracao.TipoParametroMes:
+            if !RegExMatch(valor, "^\d{4}-\d{2}$")
+                throw ValueError("Mes deve usar formato YYYY-MM (ex.: 2026-10)", "ValidarValorParametro", id)
+            if (SubStr(valor, 6, 2) = "00" || SubStr(valor, 6, 2) > "12")
+                throw ValueError("Mes invalido", "ValidarValorParametro", id)
         case Configuracao.TipoParametroSelect:
             for opcao in definicao["opcoes"] {
                 if (valor = opcao)

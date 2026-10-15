@@ -301,19 +301,46 @@
       !(Math.abs(esquerda.top - direita.top) < 1 && direita.left > esquerda.left),
       `esquerda.top=${esquerda.top} direita.top=${direita.top}`);
 
-    // O navegador ignora placeholder em input[type=date] e escreve o formato do
-    // idioma: a dica da competência chega a prometer um dia que o campo não tem.
-    // Por isso a dica de data é uma linha visível.
-    alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, macro('exemplo_dica_data', 'Dica de data', [
-      { id: 'competencia', rotulo: 'Competência', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, dica: 'mm/aaaa.' }
+    // Dois pares seguidos, quatro campos marcados: cada par fecha em dois. Se a
+    // pendente só esvaziasse no fim, os quatro iam para um grupo só e nenhum
+    // par viraria linha — foi o que aconteceu com Remessa/Competência e com as
+    // duas datas.
+    alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, macro('exemplo_dois_pares', 'Dois pares', [
+      { id: 'a1', rotulo: 'A1', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, mesma_linha: true, dica: 'dd/mm/aaaa.' },
+      { id: 'a2', rotulo: 'A2', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, mesma_linha: true },
+      { id: 'b1', rotulo: 'B1', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, mesma_linha: true },
+      { id: 'b2', rotulo: 'B2', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, mesma_linha: true }
     ])] });
-    selectScript('exemplo_dica_data');
-    const hint = document.getElementById('hint-competencia');
-    ok('renderField: a dica de campo de data aparece em texto visivel',
-      !!hint && hint.textContent === 'mm/aaaa.',
-      hint ? `texto=${hint.textContent}` : 'elemento hint-competencia ausente');
-    ok('renderField: a dica de data nao vira placeholder do navegador',
-      !document.getElementById('p-competencia').getAttribute('placeholder'));
+    selectScript('exemplo_dois_pares');
+    const linha = id => document.getElementById(`p-${id}`).getBoundingClientRect();
+    ok('renderFields: dois pares seguidos viram duas linhas de dois',
+      Math.abs(linha('a1').top - linha('a2').top) < 1 && linha('a2').left > linha('a1').left
+      && Math.abs(linha('b1').top - linha('b2').top) < 1 && linha('b2').left > linha('b1').left
+      && linha('b1').top > linha('a1').top,
+      `a1=${linha('a1').top} a2=${linha('a2').top} b1=${linha('b1').top} b2=${linha('b2').top}`);
+
+    // A competência é mm/aaaa. Um `input[type=date]` aceita dia e escreve o
+    // formato do idioma no lugar do placeholder — que é como a tela passou a
+    // prometer `dd/mm/aaaa` num campo que não tem dia. O tipo `month` resolve:
+    // o navegador escreve `mm/aaaa`, aceita só mês e ano, e a dica volta a ser
+    // o placeholder que o campo de texto sempre teve.
+    alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, macro('exemplo_competencia', 'Competência', [
+      { id: 'competencia', rotulo: 'Competência', tipo: CONTRATO.tipos_parametro.mes, obrigatorio: false, dica: 'mm/aaaa.' },
+      { id: 'entrega', rotulo: 'Data de entrega', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, dica: 'dd/mm/aaaa.' }
+    ])] });
+    selectScript('exemplo_competencia');
+    const competencia = document.getElementById('p-competencia');
+    const entrega = document.getElementById('p-entrega');
+    ok('renderField: competencia usa input month',
+      competencia.type === 'month', `type=${competencia.type}`);
+    ok('renderField: entrega continua em input date',
+      entrega.type === 'date', `type=${entrega.type}`);
+    ok('renderField: a dica volta a ser o placeholder do campo',
+      competencia.getAttribute('placeholder') === 'mm/aaaa.'
+      && entrega.getAttribute('placeholder') === 'dd/mm/aaaa.',
+      `competencia=${competencia.getAttribute('placeholder')} entrega=${entrega.getAttribute('placeholder')}`);
+    ok('renderField: nao sobra linha de dica fora do campo',
+      !document.getElementById('hint-competencia') && !document.querySelector('.form-hint'));
   }
 
   function verificarLimparSelecao() {

@@ -147,6 +147,7 @@ class Configuracao {
     static NivelItemExigeAcao => "exige_acao"
     static TipoParametroNumeros => "numeros"
     static TipoParametroData => "date"
+    static TipoParametroMes => "month"
     static TipoParametroSelect => "select"
     static TipoParametroCheckbox => "checkbox"
     static MensagemInterfacePronta => "interface_pronta"
