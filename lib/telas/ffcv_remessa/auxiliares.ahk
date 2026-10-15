@@ -126,20 +126,12 @@ ValidarDatasInsercao(dataEntrega, dataVencimento) {
     return true
 }
 
-DigitosValidos(valor) {
-    return (valor is String) && (valor != "") && RegExMatch(valor, "^\d+$")
-}
-
-; Só o formato. Dia e mes impossiveis sao problema do MV, que recusa a data na
+; So o formato. Dia e mes impossiveis sao problema do MV, que recusa a data na
 ; tela; o que o fluxo precisa e nao levar texto livre para o campo. A competencia
 ; e dd/aaaa no roteiro do macro, e o mesmo padrao de dd/aaaa serve para mm/aaaa,
 ; porque o que se valida aqui e a forma.
 CompetenciaValida(competencia) {
     return RegExMatch(competencia, "^\d{2}/\d{4}$")
-}
-
-ContaValida(conta) {
-    return DigitosValidos(conta) && (StrLen(conta) >= Configuracao.DigitosContaMin)
 }
 
 ; Os quatro ClassNN do campo de conta dependem de dois estados independentes: se

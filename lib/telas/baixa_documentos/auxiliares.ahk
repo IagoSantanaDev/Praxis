@@ -6,10 +6,6 @@ SoDigitosBaixa(valor, minimo, maximo := 0) {
     return tamanho >= minimo && (maximo = 0 || tamanho <= maximo)
 }
 
-ContaValida(valor) {
-    return SoDigitosBaixa(valor, Configuracao.DigitosContaMin)
-}
-
 ConvenioValido(valor) {
     return SoDigitosBaixa(valor, Configuracao.DigitosConvenioMin
         , Configuracao.DigitosConvenioMax)
