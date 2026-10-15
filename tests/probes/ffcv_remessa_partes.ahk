@@ -52,8 +52,7 @@ try {
     if !semModulo
         throw Error("GarantirJanelaRemessa aceitou uma maquina sem FFCV")
 
-    ; Popup de conta: os quatro controles definem presenca, e a imagem sozinha
-    ; tambem vale, porque o roteiro aceita as duas formas.
+    ; Popup de conta: os quatro controles definem presenca.
     telaComPopup := Gui("+ToolWindow", "Praxis Probe Popup Conta")
     telaComPopup.BackColor := "0xFFFFFF"
     telaComPopup.Add("Edit")
@@ -71,8 +70,19 @@ try {
     if !PopupContaAberto(janelaComPopup)
         throw Error("Popup com os quatro controles nao foi reconhecido como aberto")
 
-    ; Sem os controles e sem a imagem, o popup nao esta aberto. E o mesmo que a
-    ; ausencia estavel do FecharPopupConta mede.
+    ; Janela que tem o botao da tela, sem os controles do popup.
+    telaComBotaoInserir := Gui("+ToolWindow", "Praxis Probe Botao Inserir")
+    telaComBotaoInserir.BackColor := "0xFFFFFF"
+    for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        telaComBotaoInserir.AddButton(, "Botao " numeroBotao)
+    telaComBotaoInserir.AddButton(, "Inserir Conta")
+    telaComBotaoInserir.Show("w420 h260")
+    janelaComBotaoInserir := "ahk_id " telaComBotaoInserir.Hwnd
+    janelasAbertas.Push(telaComBotaoInserir)
+    TrazerAFrente(janelaComBotaoInserir, Configuracao.TimeoutControle)
+
+    ; Janela sem popup: e o mesmo que a ausencia estavel do FecharPopupConta
+    ; mede.
     telaVazia := Gui("+ToolWindow", "Praxis Probe Sem Popup")
     telaVazia.BackColor := "0xFFFFFF"
     telaVazia.Show("w420 h260")
@@ -81,6 +91,30 @@ try {
     TrazerAFrente(janelaVazia, Configuracao.TimeoutControle)
     if PopupContaAberto(janelaVazia)
         throw Error("Janela sem popup foi reconhecida como popup aberto")
+
+    ; A tela inteira e reconhecida pelo botao "Inserir Conta", e nao pelos
+    ; controles do popup: os dois aparecem e somem juntos, e usar os do popup
+    ; como chegada faria a tela nunca parecer pronta, porque o popup ainda nao
+    ; abriu. E o inverso tambem vale.
+    if (TelaRemessaPresente(janelaVazia))
+        throw Error("Janela sem o botao Inserir Conta foi reconhecida como a manutencao de remessa")
+    if (TelaRemessaPresente(janelaComPopup))
+        throw Error("Janela so com os controles do popup foi reconhecida como a manutencao de remessa")
+    if !TelaRemessaPresente(janelaComBotaoInserir)
+        throw Error("Janela com o botao Inserir Conta nao foi reconhecida como a manutencao de remessa")
+
+    ; A chegada e o botao mais a troca na contagem de controles. O MV troca de
+    ; tela no mesmo HWND, entao a contagem e o que separa "a tela abriu" de "a
+    ; tela ja estava aberta antes do atalho".
+    controlesBotao := WinGetControlsHwnd(janelaComBotaoInserir).Length
+    if !ChegadaDaTelaRemessa(janelaComBotaoInserir, controlesBotao - 1)
+        throw Error("Chegada nao reconheceu a tela que tem o botao e mudou de controles")
+    if ChegadaDaTelaRemessa(janelaComBotaoInserir, controlesBotao)
+        throw Error("Chegada reconheceu a tela sem nenhuma troca de controles")
+    if ChegadaDaTelaRemessa(janelaVazia, 0)
+        throw Error("Chegada reconheceu uma tela sem o botao da manutencao de remessa")
+    if ChegadaDaTelaRemessa(janelaComPopup, 0)
+        throw Error("Chegada reconheceu uma tela so com os controles do popup")
 
 
     ; Retorna sem fechar nada e fatal: e o que impede o fluxo de seguir como se

@@ -137,9 +137,10 @@ PosEnvioDaRemessa(janela, imprimir, dataEntrega, dataVencimento) {
 
 ; Imprimir e fechar remessa abrem outra tela e a devolvem. A manutencao de
 ; remessa tem que estar de volta antes do FecharTelaRemessa, senao o clique de
-; fechamento vai para a janela errada.
+; fechamento vai para a janela errada. O sinal e o mesmo do passo de chegada,
+; o botao "Inserir Conta", que so existe nesta tela.
 VoltarParaTelaRemessa(janela) {
-    if !Aguardar(() => PopupContaTemControles(janela), Configuracao.TimeoutTela)
+    if !Aguardar(() => TelaRemessaPresente(janela), Configuracao.TimeoutTela)
         throw ErroFatal("A manutenção de remessa não voltou depois do relatório ou do fechamento.", "VoltarParaTelaRemessa")
     return true
 }

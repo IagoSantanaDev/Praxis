@@ -19,10 +19,17 @@ GarantirJanelaRemessa() {
     ; mesmo HWND: sem ela, o Button10 que ja existisse no menu anterior faria a
     ; tela parecer pronta antes de abrir.
     controlesAntes := WinGetControlsHwnd(janela).Length
-    chegada := () => PopupContaTemControles(janela)
-        && (WinGetControlsHwnd(janela).Length != controlesAntes)
-    EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(() => ChegadaDaTelaRemessa(janela, controlesAntes)
+        , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     return janela
+}
+
+; Fica em funcao propria para ser provada sem o MV: dentro de
+; GarantirJanelaRemessa ela so roda com o FFCV aberto, e um defeito nela passava
+; pelo gate inteiro.
+ChegadaDaTelaRemessa(janela, controlesAntes) {
+    return TelaRemessaPresente(janela)
+        && (WinGetControlsHwnd(janela).Length != controlesAntes)
 }
 
 ; F7 habilita a consulta; o texto que aparece e o que prova que a busca ficou
@@ -160,6 +167,16 @@ PopupContaTemControles(janela) {
     return true
 }
 
+; A tela inteira, pelo botao que so existe nela. E o mesmo sinal usado na
+; chegada, e nao os controles do popup: os dois aparecem e somem juntos, mas
+; "a manutencao de remessa voltou" nao tem nada a ver com popup de conta.
+TelaRemessaPresente(janela) {
+    try ControlGetHwnd(FFCV_REMESSA_BOTAO_SENTINELA, janela)
+    catch
+        return false
+    return true
+}
+
 AbrirPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
         throw ErroFatal("Não consegui acionar Inserir Conta no FFCV.", "AbrirPopupConta")
@@ -286,7 +303,7 @@ SalvarRemessa(janela) {
 FecharTelaRemessa(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_FECHAR)
         throw ErroFatal("Não consegui fechar a tela de manutenção de remessa.", "FecharTelaRemessa")
-    if !Aguardar(() => !PopupContaTemControles(janela), Configuracao.TimeoutTela)
+    if !Aguardar(() => !TelaRemessaPresente(janela), Configuracao.TimeoutTela)
         throw ErroFatal("A tela de manutenção de remessa não fechou.", "FecharTelaRemessa")
     return true
 }
