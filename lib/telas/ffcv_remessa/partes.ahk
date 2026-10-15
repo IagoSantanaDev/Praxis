@@ -12,13 +12,12 @@ GarantirJanelaRemessa() {
     janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
 
+    controlesAntes := WinGetControlsHwnd(janela).Length
     if !EnviarAtalho(janela, FFCV_REMESSA_ATALHO)
         throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+l m.", "GarantirJanelaRemessa")
 
-    ; A contagem de controles entra na chegada porque o MV troca de tela no
-    ; mesmo HWND: sem ela, o Button10 que ja existisse no menu anterior faria a
-    ; tela parecer pronta antes de abrir.
-    controlesAntes := WinGetControlsHwnd(janela).Length
+    ; A contagem anterior ao atalho distingue a tela de destino da que ja
+    ; estava aberta, mesmo quando o MV troca de tela antes da proxima leitura.
     EsperarTelaPronta(() => ChegadaDaTelaRemessa(janela, controlesAntes)
         , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     return janela
@@ -38,7 +37,7 @@ HabilitarConsulta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
         throw ErroFatal("Não consegui acionar a lista de valores do convênio.", "HabilitarConsulta")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_habilitada")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O FFCV não informou que a consulta ficou disponível.", "HabilitarConsulta")
     return true
 }
@@ -66,7 +65,7 @@ ExecutarConsulta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
         throw ErroFatal("Não consegui executar a consulta do convênio.", "ExecutarConsulta")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("lista_valores")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("A consulta do convênio não deixou a lista de valores disponível.", "ExecutarConsulta")
     return true
 }
@@ -77,7 +76,7 @@ AvancarBloco(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_PROXIMO_BLOCO)
         throw ErroFatal("Não consegui avançar para o próximo bloco da grade.", "AvancarBloco")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dados_controles")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O próximo bloco da grade não carregou.", "AvancarBloco")
     return true
 }
@@ -88,17 +87,17 @@ AvancarBloco(janela) {
 ; validou (remessa_protocolo.ahk:770-777). Os demais campos, que o roteiro
 ; nomeia, são escritos por ClassNN com releitura.
 SelecionarRemessaExistente(janela, remessa) {
-    if !ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA_REMESSA)
+    if !ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
         throw ErroFatal("Não consegui acionar a lista de valores da remessa.", "SelecionarRemessaExistente")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_habilitada")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O FFCV não informou que a consulta da remessa ficou disponível.", "SelecionarRemessaExistente")
     if !EnviarTexto(janela, remessa)
         throw ErroFatal("Não consegui escrever a remessa " remessa " na manutenção de remessa.", "SelecionarRemessaExistente")
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
         throw ErroFatal("Não consegui confirmar a remessa " remessa ".", "SelecionarRemessaExistente")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dados_controles")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("A remessa " remessa " não carregou depois do F8.", "SelecionarRemessaExistente")
     return true
 }
@@ -108,7 +107,7 @@ CriarRemessaNova(janela, tipo, campos) {
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
         throw ErroFatal("Não consegui acionar a criação de remessa nova.", "CriarRemessaNova")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dados_controles")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O formulário de remessa nova não abriu.", "CriarRemessaNova")
 
     hoje := FormatTime(, "dd/MM/yyyy")
@@ -118,7 +117,7 @@ CriarRemessaNova(janela, tipo, campos) {
     if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_TIPO "}")
         throw ErroFatal("Não consegui avançar até o campo de tipo de conta.", "CriarRemessaNova")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_tipo")]
-        , AreaCliente(janela), Configuracao.TimeoutControle)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutControle)
         throw ErroFatal("O campo de tipo de conta não ficou disponível.", "CriarRemessaNova")
 
     if !EscreverTexto(janela, campos["tipo"], FFCV_REMESSA_TIPO_CODIGO[tipo])
@@ -128,7 +127,7 @@ CriarRemessaNova(janela, tipo, campos) {
         throw ErroFatal("Não consegui salvar a remessa nova.", "CriarRemessaNova")
     ; O cabecalho da remessa com o numero e a prova de que o F10 criou ela.
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("remessa_criada")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O F10 não criou a remessa nova.", "CriarRemessaNova")
     return true
 }
@@ -146,17 +145,14 @@ CopiarNumeroRemessa(janela) {
 }
 
 ; O popup "Informações da Conta" é embarcado na tela do FFCV e não tem janela
-; própria. A detecção é pelos quatro controles, sem imagem: o roteiro aceitava
-; as duas formas (Para fluxo de ffcv.txt:124,133), e o controle é o mesmo
-; padrão que prova a chegada da própria tela, o que deixa uma regra só.
+; própria. O estado é identificado pelo ClassNN deslocado do botão do menu.
 PopupContaAberto(janela) {
-    return PopupContaTemControles(janela)
+    try return StrCompare(ControlGetText(FFCV_REMESSA_BOTAO_INSERIR_POPUP, janela)
+        , FFCV_REMESSA_BOTAO_INSERIR_TEXTO, false) = 0
+    catch
+        return false
 }
 
-; Existe no base um leitor de combo que devolve string vazia quando o controle
-; nao esta, mas ele nao serve aqui: o que importa e a presenca dos dois
-; dropdowns, nao o texto deles. Por isso o helper e local desta tela em vez de
-; entrar em controles.ahk como primitiva compartilhada.
 PopupContaTemControles(janela) {
     for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
         FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA] {
@@ -167,12 +163,19 @@ PopupContaTemControles(janela) {
     return true
 }
 
-; A tela inteira, pelo botao que so existe nela. E o sinal usado na chegada.
+; O ClassNN do menu também muda com o popup; o rótulo identifica a tela nos
+; dois estados sem depender do índice atribuído pelo MV.
 TelaRemessaPresente(janela) {
-    try ControlGetHwnd(FFCV_REMESSA_BOTAO_SENTINELA, janela)
-    catch
-        return false
-    return true
+    for classNN in [FFCV_REMESSA_BOTAO_SENTINELA, FFCV_REMESSA_BOTAO_INSERIR_POPUP] {
+        try {
+            if (StrCompare(ControlGetText(classNN, janela)
+                , FFCV_REMESSA_BOTAO_INSERIR_TEXTO, false) = 0)
+                return true
+        } catch {
+            continue
+        }
+    }
+    return false
 }
 
 ; A volta da tela depois do relatorio. Fica em funcao propria para ser provada:
@@ -186,7 +189,7 @@ TelaRemessaVoltou(janela, assinatura) {
 AbrirPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
         throw ErroFatal("Não consegui acionar Inserir Conta no FFCV.", "AbrirPopupConta")
-    if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutControle)
+    if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutTela)
         throw ErroFatal("O popup Informações da Conta não apareceu.", "AbrirPopupConta")
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutControle)
         throw ErroFatal("O popup Informações da Conta não estabilizou.", "AbrirPopupConta")
@@ -205,6 +208,8 @@ ConfirmarEscolhaCombo(janela, classNN, esperado) {
 }
 
 ConfigurarPopupConta(janela, tipo) {
+    EsperarTelaPronta(() => PopupContaAberto(janela), janela
+        , Configuracao.EstabilidadeTela, Configuracao.TimeoutControle)
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_BARCODE_TEXTO)
         throw ErroFatal("O popup de conta recusou a opção " FFCV_REMESSA_COMBO_BARCODE_TEXTO ".", "ConfigurarPopupConta")
     if !ConfirmarEscolhaCombo(janela, FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_BARCODE_TEXTO)
@@ -217,6 +222,11 @@ ConfigurarPopupConta(janela, tipo) {
     if !ConfirmarEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta ficou em "
             LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
+    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
+    ClicarNaCelula(janela, 350, 154)
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
     return true
 }
 
@@ -226,8 +236,11 @@ ConfigurarPopupConta(janela, tipo) {
 EnviarContaRemessa(janela, conta, campo) {
     if !EscreverTexto(janela, campo, conta)
         throw ErroFatal("Não consegui escrever a conta " conta " no popup de conta.", "EnviarContaRemessa")
-    if !ClicarBotao(janela, FFCV_REMESSA_POPUP_CONFIRMAR)
+    if !ClicarBotao(janela, FFCV_REMESSA_POPUP_CONFIRMAR) {
+        if Aguardar(() => WinExist(MV_MODAL_FORMS), Configuracao.TimeoutControle)
+            return AguardarDesfechoConta(janela, conta, campo)
         throw ErroFatal("Não consegui confirmar a conta " conta " no popup de conta.", "EnviarContaRemessa")
+    }
     return AguardarDesfechoConta(janela, conta, campo)
 }
 
@@ -286,9 +299,24 @@ AguardarDesfechoConta(janela, conta, campo) {
 FecharPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
         throw ErroFatal("Não consegui fechar o popup de conta com Retorna.", "FecharPopupConta")
-    if !Aguardar(() => !PopupContaAberto(janela), FFCV_REMESSA_AUSENCIA_POPUP_MS)
-        throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
-    return true
+
+    inicio := A_TickCount
+    ausenciaDesde := 0
+    Loop {
+        VerificarParada()
+        if PopupContaAberto(janela) {
+            ausenciaDesde := 0
+        } else {
+            if !ausenciaDesde
+                ausenciaDesde := A_TickCount
+            if (A_TickCount - ausenciaDesde >= FFCV_REMESSA_AUSENCIA_POPUP_MS)
+                return true
+        }
+
+        if (A_TickCount - inicio >= Configuracao.TimeoutControle)
+            throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
+        Sleep(Configuracao.PollEspera)
+    }
 }
 
 ; F10 grava. As duas imagens aceitas são o cabeçalho da remessa e a linha de
@@ -300,7 +328,7 @@ SalvarRemessa(janela) {
     if !AguardarImagem(janela, [
             CaminhoImagemFfcvRemessa("remessa_criada"),
             CaminhoImagemFfcvRemessa("conta_inserida")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O F10 não confirmou a gravação da remessa.", "SalvarRemessa")
     return true
 }
@@ -344,7 +372,7 @@ ConsultaSemRegistrosEstavel(janela) {
     caminho := CaminhoImagemFfcvRemessa("consulta_sem_registros")
     inicio := A_TickCount
     while (A_TickCount - inicio < Configuracao.EstabilidadeTela) {
-        if !AguardarImagem(janela, [caminho], AreaCliente(janela), 0)
+        if !AguardarImagem(janela, [caminho], FFCV_REMESSA_IMG_AREA, 0)
             return false
         Sleep(Configuracao.PollImagem)
     }
@@ -357,7 +385,7 @@ VoltarAoBlocoDaRemessa(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_BLOCO_ANTERIOR)
         throw ErroFatal("Não consegui voltar ao bloco da remessa.", "VoltarAoBlocoDaRemessa")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dados_controles")]
-        , AreaCliente(janela), Configuracao.TimeoutTela)
+        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("O bloco da remessa não carregou depois do bloco anterior.",
             "VoltarAoBlocoDaRemessa")
     return true
@@ -375,8 +403,9 @@ VoltarAoBlocoDaRemessa(janela) {
 ExcluirRemessaVazia(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_EXCLUIR)
         throw ErroFatal("Não consegui excluir a remessa vazia.", "ExcluirRemessaVazia")
-    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutControle)
-        throw ErroFatal("A tela não estabilizou depois da exclusão da remessa vazia.",
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("remessa_excluida")]
+        , FFCV_REMESSA_EXCLUSAO_IMG_AREA, Configuracao.TimeoutTela)
+        throw ErroFatal("A exclusão da remessa vazia não foi confirmada pela imagem esperada.",
             "ExcluirRemessaVazia")
     return true
 }

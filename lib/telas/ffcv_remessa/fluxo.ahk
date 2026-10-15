@@ -49,22 +49,16 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
 
     numeroRemessa := PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos)
 
-    ; A assinatura e guardada antes do primeiro Button10, e nao antes do
-    ; relatorio: e ela que prova a volta depois de abrir o popup de conta e
-    ; depois de imprimir. O Button10 esta sempre presente enquanto a manutencao
-    ; de remessa existe, entao a presenca dele nao distingue "voltou" de "nunca
-    ; saiu"; o que muda e a assinatura, porque popup de conta e relatorio
-    ; trocam o estado da tela.
-    assinaturaTela := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+    assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     resultado := InserirContas(janela, contas, campos["conta"], tipo)
 
     FecharPopupConta(janela)
-    VoltarParaTelaRemessa(janela, assinaturaTela)
+    VoltarParaTelaRemessa(janela, assinaturaAntes)
     SalvarRemessa(janela)
 
     ImprimirRelatorioDaRemessa(janela, imprimir)
     if imprimir
-        VoltarParaTelaRemessa(janela, assinaturaTela)
+        VoltarParaTelaRemessa(janela, assinaturaAntes)
 
     FecharTelaRemessa(janela)
 

@@ -123,6 +123,14 @@
       "consulta_sem_registros": {
         "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
         "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
+      },
+      "remessa_excluida": {
+        "distribuicao": "ImageSearch\\ffcv_remessa_excluida.png",
+        "source": "assets\\ffcv_remessa\\ffcv_remessa_excluida.png"
+      },
+      "campo_conta": {
+        "distribuicao": "ImageSearch\\ffcv_campo_conta.png",
+        "source": "assets\\ffcv_remessa\\ffcv_campo_conta.png"
       }
     }
   },

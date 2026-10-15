@@ -68,6 +68,16 @@ CaminhoImagemFfcvRemessa(nome) {
                 Configuracao.CaminhoImagemFfcvRemessaConsultaSemRegistrosSource,
                 Configuracao.CaminhoImagemFfcvRemessaConsultaSemRegistrosDistribuicao
             ])
+        case "remessa_excluida":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemFfcvRemessaRemessaExcluidaSource,
+                Configuracao.CaminhoImagemFfcvRemessaRemessaExcluidaDistribuicao
+            ])
+        case "campo_conta":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemFfcvRemessaCampoContaSource,
+                Configuracao.CaminhoImagemFfcvRemessaCampoContaDistribuicao
+            ])
         default:
             throw ValueError("Imagem da tela de remessa desconhecida (recebido: "
                 DescreverValorRecusado(nome) ")", "CaminhoImagemFfcvRemessa", nome)
@@ -215,7 +225,7 @@ ClassificarErroConta(modal) {
         chaves.Push(chave)
     }
 
-    indice := AguardarImagem(modal, caminhos, AreaCliente(modal), 0)
+    indice := AguardarImagem(modal, caminhos, AreaCliente(modal), Configuracao.TimeoutControle)
     if (indice = 0)
         throw ErroFatal("O FFCV recusou a conta com um aviso que não é um dos cinco conhecidos: "
             chaves.Length " imagens verificadas.", "ClassificarErroConta")
