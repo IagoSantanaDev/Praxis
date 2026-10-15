@@ -116,9 +116,9 @@
         "distribuicao": "ImageSearch\\erro_fora_do_filtro.png",
         "source": "assets\\ffcv_remessa\\erro_fora_do_filtro.png"
       },
-      "erro_conta_indisponivel": {
-        "distribuicao": "ImageSearch\\erro_conta_indisponivel.png",
-        "source": "assets\\ffcv_remessa\\erro_conta_indisponivel.png"
+      "erro_conta_outra_remessa": {
+        "distribuicao": "ImageSearch\\erro_conta_outra_remessa.png",
+        "source": "assets\\ffcv_remessa\\erro_conta_outra_remessa.png"
       }
     }
   },
@@ -215,6 +215,14 @@
       "resumo_um_protocolo": "Envio concluído: 1 protocolo gerado com {quantidade} conta(s).",
       "resumo_varios_protocolos": "Envio concluído: {quantidade} protocolos gerados com {contas} conta(s).",
       "resumo_sem_envio": "Nenhuma conta das remessas informadas foi enviada."
+    }
+  },
+  "ffcv_remessa": {
+    "textos": {
+      "motivo_ja_inclusa": "a conta já consta nesta remessa",
+      "motivo_conta_aberta": "a conta está com atendimento aberto",
+      "motivo_fora_do_filtro": "a conta está fora do filtro da remessa",
+      "motivo_outra_remessa": "a conta está em outra remessa"
     }
   },
   "remessa_protocolo": {

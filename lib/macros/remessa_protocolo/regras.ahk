@@ -120,24 +120,77 @@ ContasDaRemessa(linhas) {
 
 ; Uma remessa por protocolo ou todas juntas: o que muda e quantas chamadas a
 ; tela da manutencao de remessa recebem, e nao o conteudo de cada uma. Com o
-; checkbox marcado cada protocolo vira um grupo; sem ele, todos os grupos viram
-; um so, na ordem digitada.
+; checkbox marcado cada protocolo e um grupo; sem ele, todos os protocolos viram
+; um grupo so, na ordem digitada. O grupo e a unidade de tudo que vem depois:
+; o convenio predominante e a remessa sao do grupo, nunca do macro inteiro.
 
-GruposDeContas(gruposPorProtocolo, umaPorProtocolo) {
+GruposDeEnvio(porProtocolo, umaPorProtocolo) {
     if !umaPorProtocolo {
-        return [Map("protocolos", gruposPorProtocolo, "contas", JuntarContas(gruposPorProtocolo))]
+        protocolos := []
+        linhas := []
+        for grupo in porProtocolo {
+            protocolos.Push(grupo["protocolo"])
+            for linha in grupo["linhas"]
+                linhas.Push(linha)
+        }
+        return [Map("protocolos", protocolos, "linhas", linhas)]
     }
 
     grupos := []
-    for grupo in gruposPorProtocolo
-        grupos.Push(Map("protocolos", [grupo], "contas", grupo["contas"]))
+    for grupo in porProtocolo
+        grupos.Push(Map("protocolos", [grupo["protocolo"]], "linhas", grupo["linhas"]))
     return grupos
 }
 
-JuntarContas(grupos) {
-    contas := []
-    for grupo in grupos
-        for linha in grupo["contas"]
-            contas.Push(linha)
-    return contas
+; ─── O resto da entrada ────────────────────────────────────────────────────
+; A remassa e uma so, porque sem o checkbox tudo vai numa remessa so
+; (Para macro de remessa_protocolo.txt:6 e :17). Competencia e data de entrega
+; sao dd/aaaa e dd/mm/aaaa: a competencia preenche mm/aaaa, e a forma e a mesma.
+
+ValidarRemessaUnica(texto) {
+    if Type(texto) != "String" || Trim(texto) = ""
+        return ""
+    remessa := Trim(texto)
+    if !DigitosValidos(remessa, Configuracao.DigitosRemessaMin)
+        throw ValueError("A remessa deve conter somente digitos e no minimo "
+            Configuracao.DigitosRemessaMin " caracteres"
+            , "ValidarRemessaUnica", texto)
+    return remessa
+}
+
+ValidarCompetenciaRemessa(texto) {
+    if Type(texto) != "String" || Trim(texto) = ""
+        return ""
+    competencia := Trim(texto)
+    if !RegExMatch(competencia, "^\d{2}/\d{4}$")
+        throw ValueError("A competencia deve vir como mm/aaaa (recebido: "
+            DescreverValorRecusado(texto) ")", "ValidarCompetenciaRemessa", texto)
+    return competencia
+}
+
+; As duas datas sao o par do fechamento: uma sem a outra nao fecha remessa
+; nenhuma. A tela ja recusa o par pela metade, mas so depois de a baixa ter
+; mexido no MOV DOC, e por isso o macro confere antes de dar baixa.
+
+ValidarDatasDoMacro(entrega, vencimento) {
+    temEntrega := Type(entrega) = "String" && (Trim(entrega) != "")
+    temVencimento := Type(vencimento) = "String" && (Trim(vencimento) != "")
+
+    if !temEntrega && !temVencimento
+        return Map("fechar", false, "entrega", "", "vencimento", "")
+
+    if !(temEntrega && temVencimento)
+        throw ValueError("Data de entrega e data de vencimento andam juntas: "
+            . "informe as duas ou nenhuma", "ValidarDatasDoMacro", temEntrega ? entrega : vencimento)
+
+    entrega := Trim(entrega)
+    vencimento := Trim(vencimento)
+    if !DataFechamentoValida(entrega)
+        throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
+            DescreverValorRecusado(entrega) ")", "ValidarDatasDoMacro", entrega)
+    if !DataFechamentoValida(vencimento)
+        throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
+            DescreverValorRecusado(vencimento) ")", "ValidarDatasDoMacro", vencimento)
+
+    return Map("fechar", true, "entrega", entrega, "vencimento", vencimento)
 }

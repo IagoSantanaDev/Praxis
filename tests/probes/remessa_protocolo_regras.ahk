@@ -4,6 +4,9 @@
 ; Regras do macro de remessa por protocolo: o que o operador pode digitar, como
 ; o rotulo do tipo vira a chave que a tela entende, e como a coleta da baixa se
 ; separa por convenio. O probe nao abre MV: ele mede as regras puras.
+;
+; A tabela das recusas da tela nao esta aqui: ela e da tela, em
+; ffcv_remessa/auxiliares.ahk, e quem a prova e o probe da tela.
 
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
@@ -63,22 +66,18 @@ Linha(protocolo, conta, convenio, devolvido := 0) {
 try {
     ; ─── Lista de protocolos ─────────────────────────────────────────────────
     ; A lista vem colada do MOV DOC: virgula, espaco e linha em branco nao contam.
-    ConferirIgual(ValidarListaProtocolosRemessa("99887766,44556677"), ["99887766", "44556677"]
-        , "virgula separa")
+    ConferirIgual(ValidarListaProtocolosRemessa("99887766,44556677")
+        , ["99887766", "44556677"], "virgula separa")
     ConferirIgual(ValidarListaProtocolosRemessa(" 99887766 , , 44556677 ,")
         , ["99887766", "44556677"], "espaco e vazio sao ignorados")
     ConferirIgual(ValidarListaProtocolosRemessa("99887766,99887766")
         , ["99887766", "99887766"], "protocolo repetido nao e recusado")
     ConferirIgual(ValidarListaProtocolosRemessa("1234567").Length, 1, "um protocolo so")
 
-    EsperarValueError(() => ValidarListaProtocolosRemessa("")
-        , "Informe ao menos um protocolo")
-    EsperarValueError(() => ValidarListaProtocolosRemessa(" , , ")
-        , "Informe ao menos um protocolo")
-    EsperarValueError(() => ValidarListaProtocolosRemessa("123456")
-        , "no minimo 7 caracteres")
-    EsperarValueError(() => ValidarListaProtocolosRemessa("9988776a")
-        , "no minimo 7 caracteres")
+    EsperarValueError(() => ValidarListaProtocolosRemessa(""), "Informe ao menos um protocolo")
+    EsperarValueError(() => ValidarListaProtocolosRemessa(" , , "), "Informe ao menos um protocolo")
+    EsperarValueError(() => ValidarListaProtocolosRemessa("123456"), "no minimo 7 caracteres")
+    EsperarValueError(() => ValidarListaProtocolosRemessa("9988776a"), "no minimo 7 caracteres")
 
     ; ─── Tipo de conta ──────────────────────────────────────────────────────
     ; O formulario fala "Internamento" e a tela fala "Hospitalar": quem traduz
@@ -87,8 +86,7 @@ try {
     ConferirIgual(ChaveTipoContaRemessa("Ambulatório"), "ambulatorio", "rotulo ambulatorio")
     ConferirIgual(ChaveTipoContaRemessa("Emergência"), "emergencia", "rotulo emergencia")
     ConferirIgual(ChaveTipoContaRemessa("Internamento"), "internamento", "rotulo internamento")
-    EsperarValueError(() => ChaveTipoContaRemessa("Hospitalar")
-        , "Tipo de conta fora do contrato")
+    EsperarValueError(() => ChaveTipoContaRemessa("Hospitalar"), "Tipo de conta fora do contrato")
 
     ; ─── Contas da remessa ───────────────────────────────────────────────────
     ; Devolvida nao entra, e o convenio com mais contas alimenta a tela.
@@ -121,22 +119,43 @@ try {
 
     ; ─── Grupos ─────────────────────────────────────────────────────────────
     ; Uma remessa por protocolo: um grupo por protocolo. Tudo junto: um grupo so,
-    ; com as contas de todos na ordem digitada.
+    ; com as linhas de todos na ordem digitada.
     porProtocolo := [
-        Map("protocolo", "99887766", "contas", [Linha("99887766", "1", "7788")
+        Map("protocolo", "99887766", "linhas", [Linha("99887766", "1", "7788")
             , Linha("99887766", "2", "7788")]),
-        Map("protocolo", "44556677", "contas", [Linha("44556677", "3", "7788")])
+        Map("protocolo", "44556677", "linhas", [Linha("44556677", "3", "7788")])
     ]
-    umAUm := GruposDeContas(porProtocolo, true)
+    umAUm := GruposDeEnvio(porProtocolo, true)
     ConferirIgual(umAUm.Length, 2, "uma remessa por protocolo da um grupo por protocolo")
-    ConferirIgual(umAUm[1]["contas"].Length, 2, "o primeiro grupo traz as contas do primeiro")
-    ConferirIgual(umAUm[2]["protocolos"][1]["protocolo"], "44556677", "grupo indica o protocolo")
+    ConferirIgual(umAUm[1]["linhas"].Length, 2, "o primeiro grupo traz as linhas do primeiro")
+    ConferirIgual(umAUm[2]["protocolos"][1], "44556677", "grupo indica o protocolo")
 
-    junto := GruposDeContas(porProtocolo, false)
+    junto := GruposDeEnvio(porProtocolo, false)
     ConferirIgual(junto.Length, 1, "tudo junto da um grupo so")
-    ConferirIgual(junto[1]["contas"].Length, 3, "tudo junto junta as contas de todos")
-    ConferirIgual(junto[1]["contas"][1]["conta"], "1", "tudo junto comeca pelo primeiro protocolo")
-    ConferirIgual(junto[1]["contas"][3]["conta"], "3", "tudo junto guarda a ordem digitada")
+    ConferirIgual(junto[1]["linhas"].Length, 3, "tudo junto junta as linhas de todos")
+    ConferirIgual(junto[1]["linhas"][1]["conta"], "1", "tudo junto comeca pelo primeiro protocolo")
+    ConferirIgual(junto[1]["linhas"][3]["conta"], "3", "tudo junto guarda a ordem digitada")
+    ConferirIgual(junto[1]["protocolos"].Length, 2, "tudo junto guarda os protocolos todos")
+
+    ; ─── Remessa, competencia e o par de datas ───────────────────────────────
+    ConferirIgual(ValidarRemessaUnica(""), "", "remessa vazia e ausencia, nao erro")
+    ConferirIgual(ValidarRemessaUnica(" 518974 "), "518974", "remessa aceita com espaco")
+    EsperarValueError(() => ValidarRemessaUnica("51897"), "A remessa deve conter somente digitos")
+    EsperarValueError(() => ValidarRemessaUnica("51897a"), "A remessa deve conter somente digitos")
+
+    ConferirIgual(ValidarCompetenciaRemessa(""), "", "competencia vazia")
+    ConferirIgual(ValidarCompetenciaRemessa(" 10/2026 "), "10/2026", "competencia mm/aaaa")
+    EsperarValueError(() => ValidarCompetenciaRemessa("2026-10"), "A competencia deve vir como mm/aaaa")
+
+    semData := ValidarDatasDoMacro("", "")
+    ConferirIgual(semData["fechar"], false, "sem data nao ha fechamento")
+    comData := ValidarDatasDoMacro("01/02/2026", "10/02/2026")
+    ConferirIgual(comData["fechar"], true, "com as duas datas ha fechamento")
+    ConferirIgual(comData["entrega"], "01/02/2026", "a entrega volta como digitada")
+    EsperarValueError(() => ValidarDatasDoMacro("01/02/2026", ""), "andam juntas")
+    EsperarValueError(() => ValidarDatasDoMacro("", "10/02/2026"), "andam juntas")
+    EsperarValueError(() => ValidarDatasDoMacro("01/02/26", "10/02/2026")
+        , "A data de entrega deve vir como dd/mm/aaaa")
 
     FileAppend("OK: remessa_protocolo_regras`n", probe_marcador, "UTF-8")
 } catch Any as erro {
@@ -151,7 +170,7 @@ RegistrarFalhaProbe(erro, *) {
     DirCreate(A_Temp "\Praxis")
     detalhe := Type(erro)
     if (erro is Error)
-        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+        detalle := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
     else if !IsObject(erro)
         detalhe .= " " erro
     FileAppend("FAIL: remessa_protocolo_regras`n" detalhe "`n", probe_marcador, "UTF-8")

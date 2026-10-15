@@ -57,8 +57,8 @@ class Configuracao {
     static CaminhoImagemFfcvRemessaErroContaJaInclusaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_ja_inclusa.png"
     static CaminhoImagemFfcvRemessaErroForaDoFiltroSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_fora_do_filtro.png"
     static CaminhoImagemFfcvRemessaErroForaDoFiltroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_fora_do_filtro.png"
-    static CaminhoImagemFfcvRemessaErroContaIndisponivelSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_indisponivel.png"
-    static CaminhoImagemFfcvRemessaErroContaIndisponivelDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_indisponivel.png"
+    static CaminhoImagemFfcvRemessaErroContaOutraRemessaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_outra_remessa.png"
+    static CaminhoImagemFfcvRemessaErroContaOutraRemessaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_outra_remessa.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000
@@ -116,6 +116,10 @@ class Configuracao {
     static TextoEnvioResumoUmProtocolo => "Envio concluído: 1 protocolo gerado com {quantidade} conta(s)."
     static TextoEnvioResumoVariosProtocolos => "Envio concluído: {quantidade} protocolos gerados com {contas} conta(s)."
     static TextoEnvioResumoSemEnvio => "Nenhuma conta das remessas informadas foi enviada."
+    static TextoFfcvRemessaMotivoJaInclusa => "a conta já consta nesta remessa"
+    static TextoFfcvRemessaMotivoContaAberta => "a conta está com atendimento aberto"
+    static TextoFfcvRemessaMotivoForaDoFiltro => "a conta está fora do filtro da remessa"
+    static TextoFfcvRemessaMotivoOutraRemessa => "a conta está em outra remessa"
     static TextoRemessaProtocoloContaInserida => "Conta {conta} inserida na remessa."
     static TextoRemessaProtocoloContaRecusada => "Conta {conta} recusada pela tela: {motivo}."
     static TextoRemessaProtocoloContaConvenioDiferente => "Conta {conta} do convênio {convenio} não segue para a remessa."

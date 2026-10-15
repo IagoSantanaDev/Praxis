@@ -34,7 +34,7 @@ nomesImagem := [
     "ffcv_consulta_habilitada", "ffcv_lista_valores", "ffcv_dados_controles",
     "ffcv_campo_tipo", "ffcv_remessa_criada", "ffcv_conta_inserida",
     "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
-    "erro_fora_do_filtro", "erro_conta_indisponivel"
+    "erro_fora_do_filtro", "erro_conta_outra_remessa"
 ]
 for nomeImagem in nomesImagem {
     FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\" nomeImagem ".png"
@@ -51,7 +51,7 @@ try {
         "consulta_habilitada", "lista_valores", "dados_controles", "campo_tipo",
         "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
-        "erro_fora_do_filtro", "erro_conta_indisponivel"
+        "erro_fora_do_filtro", "erro_conta_outra_remessa"
     ]
     for chaveImagem in chavesImagem {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))
@@ -121,6 +121,43 @@ try {
         throw Error("A imagem exibida na janela sintetica nao foi classificada")
     tela.Destroy()
     telaPopup := ""
+
+    ; O que cada recusa significa: o popup de erro exige acao, o aviso so avisa, e
+    ; os dois levels existen. A tabela mora aqui e nao no macro porque a chave e o
+    ; vocabulario da tela — e o nivel nao e escolha de quem consome o resultado.
+    if (RecusaDaConta("ja_inclusa")["nivel"] != Configuracao.NivelItemAviso)
+        throw Error("A recusa ja_inclusa deveria ser aviso")
+    for chaveErro in ["conta_aberta", "fora_do_filtro", "outra_remessa"] {
+        if (RecusaDaConta(chaveErro)["nivel"] != Configuracao.NivelItemExigeAcao)
+            throw Error("A recusa " chaveErro " deveria exigir acao")
+    }
+    ; Toda recusa da tabela precisa ter imagem, e o texto nao pode vir vazio: e o
+    ; que o operador le.
+    for chaveErro in ["ja_inclusa", "conta_aberta", "fora_do_filtro", "outra_remessa"] {
+        recusa := RecusaDaConta(chaveErro)
+        if !reconhecimento.Has(chaveErro)
+            throw Error("Recusa sem imagem: " chaveErro)
+        if (Trim(recusa["texto"]) = "")
+            throw Error("Recusa sem texto: " chaveErro)
+    }
+    ; `campo_vazio` nao vira item: a tela reenvia a conta e so vira fatal quando
+    ; o reenvio estoura, entao ela nao pode estar na tabela de itens.
+    campoVazioRecusado := false
+    try {
+        RecusaDaConta("campo_vazio")
+    } catch ValueError {
+        campoVazioRecusado := true
+    }
+    if !campoVazioRecusado
+        throw Error("campo_vazio nao deveria virar item: a tela reenvia a conta")
+    recusaInexistenteRecusada := false
+    try {
+        RecusaDaConta("inexistente")
+    } catch ValueError {
+        recusaInexistenteRecusada := true
+    }
+    if !recusaInexistenteRecusada
+        throw Error("Recusa fora do contrato passou sem erro")
 
     ; Popup sem nenhuma das cinco imagens e modal inesperado: fatal (1.3).
     telaVazia := Gui("+ToolWindow", "Praxis Probe Erro FFCV Vazio")

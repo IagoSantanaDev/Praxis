@@ -58,10 +58,10 @@ CaminhoImagemFfcvRemessa(nome) {
                 Configuracao.CaminhoImagemFfcvRemessaErroForaDoFiltroSource,
                 Configuracao.CaminhoImagemFfcvRemessaErroForaDoFiltroDistribuicao
             ])
-        case "erro_conta_indisponivel":
+        case "erro_conta_outra_remessa":
             return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaErroContaIndisponivelSource,
-                Configuracao.CaminhoImagemFfcvRemessaErroContaIndisponivelDistribuicao
+                Configuracao.CaminhoImagemFfcvRemessaErroContaOutraRemessaSource,
+                Configuracao.CaminhoImagemFfcvRemessaErroContaOutraRemessaDistribuicao
             ])
         default:
             throw ValueError("Imagem da tela de remessa desconhecida (recebido: "
@@ -151,13 +151,37 @@ ImagensErroConta() {
     reconhecimento["ja_inclusa"] := CaminhoImagemFfcvRemessa("erro_conta_ja_inclusa")
     reconhecimento["conta_aberta"] := CaminhoImagemFfcvRemessa("erro_conta_aberta")
     reconhecimento["fora_do_filtro"] := CaminhoImagemFfcvRemessa("erro_fora_do_filtro")
-    reconhecimento["indisponivel"] := CaminhoImagemFfcvRemessa("erro_conta_indisponivel")
+    reconhecimento["outra_remessa"] := CaminhoImagemFfcvRemessa("erro_conta_outra_remessa")
     return reconhecimento
 }
 
+; O que cada recusa significa para quem consome o resultado: o texto que o
+; operador le e o nivel do item que ela vira. Fica aqui, e nao no macro, porque o
+; nivel nao e escolha de quem consome: um popup de erro exige acao em qualquer
+; macro que use esta tela. O texto e o nivel sao os das duas natures do popup —
+; erro exige acao, aviso so avisa — e os dois barram o fechamento da remessa.
+; `campo_vazio` nao entra: o popup fecha e a conta e reenviada, e so vira erro
+; fatal quando o reenvio estoura.
+RecusaDaConta(motivo) {
+    recusas := Map()
+    recusas["ja_inclusa"] := Map("nivel", Configuracao.NivelItemAviso
+        , "texto", Configuracao.TextoFfcvRemessaMotivoJaInclusa)
+    recusas["conta_aberta"] := Map("nivel", Configuracao.NivelItemExigeAcao
+        , "texto", Configuracao.TextoFfcvRemessaMotivoContaAberta)
+    recusas["fora_do_filtro"] := Map("nivel", Configuracao.NivelItemExigeAcao
+        , "texto", Configuracao.TextoFfcvRemessaMotivoForaDoFiltro)
+    recusas["outra_remessa"] := Map("nivel", Configuracao.NivelItemExigeAcao
+        , "texto", Configuracao.TextoFfcvRemessaMotivoOutraRemessa)
+
+    if !recusas.Has(motivo)
+        throw ValueError("Recusa fora do contrato da tela de manutencao de remessa: "
+            DescreverValorRecusado(motivo), "RecusaDaConta", motivo)
+    return recusas[motivo]
+}
+
 ; Popup desconhecido e modal inesperado, e modal inesperado e fatal (1.3). As
-; cinco recusas conhecidas nao param o lote: elas viram resultado por conta e
-; quem decide o nivel do item e o macro.
+; cinco recusas conhecidas nao param o lote: elas viram resultado por conta, e
+; quem escreve o item e o macro — a tela so diz o que o popup era.
 ClassificarErroConta(modal) {
     caminhos := []
     chaves := []
