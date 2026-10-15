@@ -81,6 +81,7 @@
 #Include telas\ffcv_remessa\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
+#Include macros\relatorios_ffcv.ahk
 #Include macros\baixa_documentos\macro.ahk
 #Include macros\baixa_documentos\manifesto.ahk
 #Include macros\protocolacao_documentos\regras.ahk

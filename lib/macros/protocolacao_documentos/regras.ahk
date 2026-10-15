@@ -4,34 +4,35 @@
 ; As telas do envio e do relatorio nao conhecem nada disto.
 
 ; ─── O que muda por tipo ───────────────────────────────────────────────────
-; Origem: "Para macro de Protocolação de Documentos.txt" e os dois .csv medidos.
+; Downs, rotulo, coluna da conta e coluna do convenio moram em
+; lib\macros\relatorios_ffcv.ahk: sao do relatorio do MV, e o macro de unir
+; remessas le o mesmo relatorio. O que e deste macro — o nome do arquivo
+; gerado — continua aqui.
+;
 ; A chave interna e a mesma que ENVIO_TIPO_ROTULOS usa na tela do envio; o texto
 ; do combo da tela continua la, e o texto que o operador ve no formulario
 ; continua no manifesto.
 
-RegrasPorTipoProtocolacaoDocumentos() {
+NomeArquivoProtocolacao() {
     return Map(
-        "ambulatorial", Map(
-            "downs", 121,
-            "rotulo", "RELATÓRIO DE ATENDIMENTOS DAS REMESSAS AMBULATORIAIS",
-            "nome_arquivo", "envio_ambulatorial",
-            "coluna_conta", "CD_REG_AMB"
-        ),
-        "hospitalar", Map(
-            "downs", 177,
-            "rotulo", "CONSULTA REMESSA E MAQUINETA DAS CONTAS DE INTERNAÇÃO",
-            "nome_arquivo", "envio_hospitalar",
-            "coluna_conta", "CONTA"
-        )
+        "ambulatorial", "envio_ambulatorial",
+        "hospitalar", "envio_hospitalar"
     )
 }
 
+; O nome do arquivo e o que separa os dois tipos no Documentos\Praxis: um macro
+; nao pode sobrescrever o .csv do outro.
 RegraProtocolacaoDocumentos(tipo) {
-    regras := RegrasPorTipoProtocolacaoDocumentos()
-    if !(tipo is String) || !regras.Has(tipo)
-        throw ValueError("Tipo de envio inválido (recebido: "
-            DescreverValorRecusado(tipo) ")", "RegraProtocolacaoDocumentos", tipo)
-    return regras[tipo]
+    relatorio := RegraDoTipoDeEnvio(tipo)
+    nomes := NomeArquivoProtocolacao()
+
+    return Map(
+        "downs", relatorio["downs"],
+        "rotulo", relatorio["rotulo"],
+        "nome_arquivo", nomes[tipo],
+        "coluna_conta", relatorio["coluna_conta"],
+        "coluna_convenio", ConvenioDoRelatorio(relatorio)
+    )
 }
 
 ; O select entrega o texto da opcao; a chave interna e esse texto em minusculas,
@@ -42,7 +43,7 @@ ChaveTipoProtocolacaoDocumentos(texto) {
             DescreverValorRecusado(texto) ")", "ChaveTipoProtocolacaoDocumentos", texto)
 
     chave := StrLower(Trim(texto))
-    if !RegrasPorTipoProtocolacaoDocumentos().Has(chave)
+    if !RelatoriosPorTipoDeEnvio().Has(chave)
         throw ValueError("Tipo de envio inválido (recebido: "
             DescreverValorRecusado(texto) ")", "ChaveTipoProtocolacaoDocumentos", texto)
     return chave

@@ -10,6 +10,7 @@
 #Include ..\..\vendor\JSON.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
+#Include ..\..\lib\macros\relatorios_ffcv.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\regras.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\macro.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\manifesto.ahk
@@ -105,13 +106,25 @@ try {
     if (ambulatorial["downs"] != 121
         || ambulatorial["rotulo"] != "RELATÓRIO DE ATENDIMENTOS DAS REMESSAS AMBULATORIAIS"
         || ambulatorial["nome_arquivo"] != "envio_ambulatorial"
-        || ambulatorial["coluna_conta"] != "CD_REG_AMB")
+        || ambulatorial["coluna_conta"] != "CD_REG_AMB"
+        || ambulatorial["coluna_convenio"] != "CD_CONVENIO")
         throw Error("Regra do ambulatorial divergiu dos valores medidos")
     if (hospitalar["downs"] != 177
         || hospitalar["rotulo"] != "CONSULTA REMESSA E MAQUINETA DAS CONTAS DE INTERNAÇÃO"
         || hospitalar["nome_arquivo"] != "envio_hospitalar"
-        || hospitalar["coluna_conta"] != "CONTA")
+        || hospitalar["coluna_conta"] != "CONTA"
+        || hospitalar["coluna_convenio"] != "")
         throw Error("Regra do hospitalar divergiu dos valores medidos")
+
+    ; O relatorio e a mesma peca para os dois macros: ambulatorio e emergencia
+    ; leem o ambulatorial, internamento le o hospitalar. RelatorioDoTipoDeConta
+    ; e quem decide, e a tela do FFCV continua tratando os tres como tipos
+    ; diferentes — o par de conversao e dela.
+    if (RelatorioDoTipoDeConta("ambulatorio")["rotulo"] != ambulatorial["rotulo"]
+        || RelatorioDoTipoDeConta("emergencia")["rotulo"] != ambulatorial["rotulo"]
+        || RelatorioDoTipoDeConta("internamento")["rotulo"] != hospitalar["rotulo"])
+        throw Error("Tipo de conta nao caiu no relatorio correspondente")
+    EsperarErro(() => RelatorioDoTipoDeConta("Emergencial"), "Tipo de conta sem relatorio")
 
     if (ChaveTipoProtocolacaoDocumentos("Ambulatorial") != "ambulatorial"
         || ChaveTipoProtocolacaoDocumentos("Hospitalar") != "hospitalar")
