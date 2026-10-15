@@ -1,0 +1,169 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; Prova os auxiliares da tela de manutencao de remessa: resolucao das doze
+; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta e
+; o significado dos cinco popups de erro.
+;
+; O caminho de runtime das imagens e resolvido sob A_ScriptDir, e aqui isso e
+; tests\probes, entao o probe copia os assets reais para o lado dele pelo nome de
+; distribuicao e apaga tudo no fim.
+
+#Include ajudantes.ahk
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
+#Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
+
+probe_marcador := A_Temp "\Praxis\ffcv_remessa_auxiliares-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+
+pastaImagemProbe := A_ScriptDir "\ImageSearch"
+DirCreate(pastaImagemProbe)
+
+nomesImagem := [
+    "ffcv_consulta_habilitada", "ffcv_lista_valores", "ffcv_dados_controles",
+    "ffcv_campo_tipo", "ffcv_remessa_criada", "ffcv_popup_conta", "ffcv_conta_inserida",
+    "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
+    "erro_fora_do_filtro", "erro_conta_indisponivel"
+]
+for nomeImagem in nomesImagem {
+    FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\" nomeImagem ".png"
+        , pastaImagemProbe "\" nomeImagem ".png", 1)
+}
+
+telaPopup := ""
+falhou := false
+
+try {
+    ; Toda imagem declarada precisa resolver: um caminho que so existe em source
+    ; quebra o pacote, e um que so existe em distribuicao quebra a rodada.
+    chavesImagem := [
+        "consulta_habilitada", "lista_valores", "dados_controles", "campo_tipo",
+        "remessa_criada", "popup_conta", "conta_inserida",
+        "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
+        "erro_fora_do_filtro", "erro_conta_indisponivel"
+    ]
+    for chaveImagem in chavesImagem {
+        if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))
+            throw Error("Imagem nao resolvida: " chaveImagem)
+    }
+    EsperarValueError(() => CaminhoImagemFfcvRemessa("inexistente"), "imagem desconhecida")
+
+    ; Entrada aceita.
+    if !ValidarInsercaoRemessa("123", "", "", "ambulatorio", ["123456"], false, "", "")
+        throw Error("Entrada valida foi recusada")
+    if !ValidarInsercaoRemessa("123", "01/2026", "4567", "emergencia", ["123456"], true
+        , "01/02/2026", "10/02/2026")
+        throw Error("Entrada valida com competencia, remessa e datas foi recusada")
+
+    ; Entrada recusada antes de o MV ser tocado.
+    EsperarValueError(() => ValidarInsercaoRemessa("12a", "", "", "ambulatorio", ["123456"]
+        , false, "", ""), "convenio com letra")
+    EsperarValueError(() => ValidarInsercaoRemessa("", "", "", "ambulatorio", ["123456"]
+        , false, "", ""), "convenio vazio")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "2026", "", "ambulatorio"
+        , ["123456"], false, "", ""), "competencia fora de dd/aaaa")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "abc", "ambulatorio"
+        , ["123456"], false, "", ""), "remessa com letra")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorial"
+        , ["123456"], false, "", ""), "tipo com acento")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
+        , [], false, "", ""), "lista de contas vazia")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
+        , "123456", false, "", ""), "contas fora de lista")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
+        , ["123"], false, "", ""), "conta curta demais")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
+        , ["123456"], false, "01/02/2026", ""), "so uma das duas datas")
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
+        , ["123456"], false, "", "10/02/2026"), "so a data de vencimento")
+
+    ; Os quatro ClassNN do campo de conta. Duas combinações repetem o mesmo
+    ; nome, e é essa repetição que faz o campo ser escolhido por estado.
+    seRemessa := CamposDaRemessa("4567", false)
+    seCompetencia := CamposDaRemessa("4567", true)
+    novaRemessa := CamposDaRemessa("", false)
+    novaCompetencia := CamposDaRemessa("", true)
+    if (seRemessa["conta"] != "Edit2" || seCompetencia["conta"] != "Edit3"
+        || novaRemessa["conta"] != "Edit3" || novaCompetencia["conta"] != "Edit4")
+        throw Error("Campo de conta divergente da tabela das quatro combinacoes")
+    if (seRemessa["data"] != "Edit2" || seCompetencia["data"] != "Edit3")
+        throw Error("Campo de data divergente da combinacao de competencia")
+    if (novaRemessa["tipo"] != "Edit3" || novaCompetencia["tipo"] != "Edit4")
+        throw Error("Campo de tipo divergente da combinacao de competencia")
+
+    ; As cinco recusas conhecidas, cada uma com o arquivo que a prova.
+    reconhecimento := ImagensErroConta()
+    if (reconhecimento.Count != 5)
+        throw Error("Quantidade de recusas conhecidas diverge de cinco")
+    for chaveErro, caminhoErro in reconhecimento {
+        if !FileExist(caminhoErro)
+            throw Error("Recusa sem imagem resolvida: " chaveErro)
+    }
+
+    ; Com a imagem de uma recusa na tela, a classificacao devolve aquela chave.
+    tela := Gui("+ToolWindow", "Praxis Probe Erro FFCV")
+    tela.BackColor := "0xFFFFFF"
+    tela.AddPicture("", pastaImagemProbe "\erro_conta_ja_inclusa.png")
+    tela.Show("w420 h220")
+    telaPopup := "ahk_id " tela.Hwnd
+    TrazerAFrente(telaPopup, Configuracao.TimeoutControle)
+    if (ClassificarErroConta(telaPopup) != "ja_inclusa")
+        throw Error("A imagem exibida na janela sintetica nao foi classificada")
+    tela.Destroy()
+    telaPopup := ""
+
+    ; Popup sem nenhuma das cinco imagens e modal inesperado: fatal (1.3).
+    telaVazia := Gui("+ToolWindow", "Praxis Probe Erro FFCV Vazio")
+    telaVazia.BackColor := "0xFFFFFF"
+    telaVazia.Show("w420 h220")
+    janelaVazia := "ahk_id " telaVazia.Hwnd
+    TrazerAFrente(janelaVazia, Configuracao.TimeoutControle)
+    popupDesconhecido := false
+    try {
+        ClassificarErroConta(janelaVazia)
+    } catch ErroFatal {
+        popupDesconhecido := true
+    }
+    telaVazia.Destroy()
+    if !popupDesconhecido
+        throw Error("Popup sem recusa conhecida foi aceito em silencio")
+
+    FileAppend("OK: ffcv_remessa_auxiliares`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    falhou := true
+    RegistrarFalhaProbe(erro)
+} finally {
+    if (telaPopup != "" && WinExist(telaPopup))
+        try WinClose(telaPopup)
+    for nomeImagem in nomesImagem {
+        caminhoImagem := pastaImagemProbe "\" nomeImagem ".png"
+        if FileExist(caminhoImagem)
+            FileDelete(caminhoImagem)
+    }
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe)
+}
+
+ExitApp(falhou ? 1 : 0)
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: ffcv_remessa_auxiliares`n" detalhe "`n", probe_marcador, "UTF-8")
+}
