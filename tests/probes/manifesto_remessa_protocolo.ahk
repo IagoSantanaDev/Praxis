@@ -148,22 +148,25 @@ try {
             throw Error("Opcao sem chave: " rotulo)
     }
 
-    ; ─── Os tres pares e o padrao do Imprimir ──────────────────────────────
-    ; `mesma_linha` vai no primeiro de cada par: o campo continua a linha de
-    ; quem vem antes. Os tres pares sao remessa/competencia, entrega/vencimento
-    ; e os dois checkbox.
-    ConferirIgual(campo(manifesto, "remessa")["mesma_linha"], true
-        , "remessa e competencia na mesma linha")
+    ; ─── Os pares na mesma linha e o padrao do Imprimir ─────────────────────
+    ; `mesma_linha` vai nos **dois** campos de cada par: a tela so monta a linha
+    ; de duas colunas quando encontra dois seguidos marcados. Com a chave num
+    ; lado so, os dois saem empilhados e parece que a chave nao fez nada.
+    ; Os dois checkbox nao usam a chave porque a tela agrupa checkbox por conta
+    ; propria.
+    for id in ["remessa", "competencia", "data_entrega", "data_vencimento"] {
+        if (campo(manifesto, id)["mesma_linha"] != true)
+            throw Error("mesma_linha de " id " ausente: o par so junta com a chave nos dois campos")
+    }
+    for id in ["imprimir", "uma_por_protocolo"] {
+        if campo(manifesto, id).Has("mesma_linha")
+            throw Error(id " nao precisa de mesma_linha: a tela agrupa checkbox por conta propria")
+    }
+
     ConferirIgual(campo(manifesto, "data_entrega")["exige_quando"], ["data_vencimento"]
         , "a entrega exige o vencimento")
     ConferirIgual(campo(manifesto, "data_vencimento")["exige_quando"], ["data_entrega"]
         , "o vencimento exige a entrega")
-    ConferirIgual(campo(manifesto, "data_vencimento")["mesma_linha"], true
-        , "as duas datas na mesma linha")
-    ConferirIgual(campo(manifesto, "imprimir")["mesma_linha"], true
-        , "o primeiro checkbox puxa o segundo para a linha")
-    if (campo(manifesto, "uma_por_protocolo").Has("mesma_linha"))
-        throw Error("o segundo checkbox nao precisa de mesma_linha: repetir a chave nao repete a linha")
     ConferirIgual(campo(manifesto, "imprimir")["padrao"], 1
         , "o imprimir vem ativo por padrao")
     ConferirIgual(campo(manifesto, "uma_por_protocolo")["padrao"], 0
@@ -191,12 +194,14 @@ try {
     ConferirIgual(paraTela["parametros"].Length, 8, "oito campos para a tela")
     ConferirIgual(paraTela["cabecalho"], "Remessa | Protocolo | Descrição"
         , "o cabecalho do registro chega a tela")
-    for id in ["remessa", "data_vencimento", "imprimir"] {
+    for id in ["remessa", "competencia", "data_entrega", "data_vencimento"] {
         if (CampoDaTela(paraTela, id)["mesma_linha"] != JSON.true)
             throw Error("mesma_linha de " id " nao chegou serializada como JSON.true")
     }
-    if CampoDaTela(paraTela, "uma_por_protocolo").Has("mesma_linha")
-        throw Error("o segundo checkbox nao leva mesma_linha para a tela")
+    for id in ["imprimir", "uma_por_protocolo"] {
+        if CampoDaTela(paraTela, id).Has("mesma_linha")
+            throw Error(id " nao deveria levar mesma_linha para a tela")
+    }
     ConferirIgual(CampoDaTela(paraTela, "imprimir")["padrao"], 1
         , "o imprimir chega ativo para a tela")
 

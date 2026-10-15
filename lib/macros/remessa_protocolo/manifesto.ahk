@@ -40,7 +40,7 @@ ManifestoMacroRemessaProtocolo() {
                 "desligado_quando", ["uma_por_protocolo"]
             ),
             Map(
-                "id", "competencia",
+                "id", "competencia", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroData,
                 "rotulo", "Competência",
                 "dica", "mm/aaaa.",
@@ -48,7 +48,7 @@ ManifestoMacroRemessaProtocolo() {
                 "desligado_quando", ["uma_por_protocolo"]
             ),
             Map(
-                "id", "data_entrega",
+                "id", "data_entrega", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroData,
                 "rotulo", "Data de entrega",
                 "dica", "dd/mm/aaaa.",
@@ -64,7 +64,7 @@ ManifestoMacroRemessaProtocolo() {
                 "exige_quando", ["data_entrega"]
             ),
             Map(
-                "id", "imprimir", "mesma_linha", true,
+                "id", "imprimir",
                 "tipo", Configuracao.TipoParametroCheckbox,
                 "rotulo", "Imprimir",
                 "obrigatorio", false,
@@ -84,3 +84,8 @@ ManifestoMacroRemessaProtocolo() {
         ]
     )
 }
+
+; Os três pares levam `mesma_linha` nos **dois** campos: a tela só monta a
+; linha de duas colunas quando encontra dois seguidos marcados, e um par com a
+; chave só de um lado renderiza os dois em linhas separadas. Os dois checkbox
+; não usam a chave porque a tela agrupa checkbox por conta própria.

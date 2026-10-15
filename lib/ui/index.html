@@ -193,6 +193,9 @@ button, input, select { font: inherit; color: inherit; }
 .form-label { font-size: var(--fs-sm); font-weight: 600; color: var(--txt); }
 .form-label .req { color: var(--red); margin-left: 3px; font-weight: 700; }
 .form-erro { font-size: var(--fs-xs); color: var(--red); }
+/* A dica de campo de data. Não é placeholder porque o navegador não mostra
+   placeholder em input[type=date]: ele escreve o formato do idioma no lugar. */
+.form-hint { font-size: var(--fs-xs); color: var(--txt-muted); }
 
 .form-input, .form-select {
   height: 32px; padding: 0 8px; border: none; border-bottom: 2px solid var(--field-line);
@@ -690,9 +693,12 @@ function renderForm(script) {
 // por `problemaNoManifesto`.
 // Os dois campos de texto do contrato (lista de números e data) dividem o
 // mesmo markup; o `type` do HTML é literal daqui, nunca o `tipo` do manifesto.
-function CampoTexto(tipoHtml) {
+// `comPlaceholder` é falso para data porque o navegador ignora o atributo e
+// escreve o formato do próprio idioma no lugar — a dica vira linha visível, em
+// `renderField`.
+function CampoTexto(tipoHtml, comPlaceholder = true) {
   return (p, req) => {
-    const dica = p.padrao ? '' : (p.dica ?? '');
+    const dica = (comPlaceholder && !p.padrao) ? (p.dica ?? '') : '';
     return `<input class="form-input" type="${tipoHtml}" id="p-${esc(p.id)}"
             value="${esc(p.padrao ?? '')}"
             ${req?'required':''} ${dica?`placeholder="${esc(dica)}"`:''}>`;
@@ -701,7 +707,7 @@ function CampoTexto(tipoHtml) {
 
 const FieldInputTemplates = {
   [CONTRATO.tipos_parametro.numeros]: CampoTexto('text'),
-  [CONTRATO.tipos_parametro.data]: CampoTexto('date'),
+  [CONTRATO.tipos_parametro.data]: CampoTexto('date', false),
   [CONTRATO.tipos_parametro.select](p, req) {
     const opts = p.opcoes
       .map(o => `<option value="${esc(o)}"${o === p.padrao?' selected':''}>${esc(o)}</option>`).join('');
@@ -766,9 +772,15 @@ function renderField(p) {
   // obrigatório (o checkbox não aceita): assim collectParams escreve nele e o
   // delegate de input o limpa, sem criar e remover nó.
   const erro = `<div class="form-erro" id="erro-${esc(p.id)}"></div>`;
+  // O navegador ignora `placeholder` em `<input type="date">` e desenha o
+  // formato do próprio idioma — para a competência isso chega a mostrar um dia
+  // que o campo não tem. A dica de data é então uma linha visível, e não um
+  // placeholder que ninguém lê.
+  const dica = (!checkbox && p.tipo === CONTRATO.tipos_parametro.data && !p.padrao && p.dica)
+    ? `<div class="form-hint" id="hint-${esc(p.id)}">${esc(p.dica)}</div>` : '';
   return `
     <div class="form-field${checkbox?' checkbox':''}">
-      ${checkbox ? input + label : label + input + erro}
+      ${checkbox ? input + label : label + input + dica + erro}
     </div>`;
 }
 

@@ -279,11 +279,41 @@
     const envio = document.getElementById('p-envio').getBoundingClientRect();
     const log = document.getElementById('log').getBoundingClientRect();
     ok('renderFields: campos mesma_linha ficam na mesma linha',
-      Math.abs(atual.top - envio.top) < 1 && envio.left > atual.left);
+      Math.abs(atual.top - envio.top) < 1 && envio.left > atual.left,
+      `atual.top=${atual.top} envio.top=${envio.top}`);
     ok('log: ocupa no minimo 25% da viewport', log.height >= window.innerHeight * 0.25,
       `log=${log.height}px viewport=${window.innerHeight}px`);
     ok('log: pode crescer quando ha espaco livre',
       getComputedStyle(document.getElementById('log')).flexGrow === '1');
+
+    // `mesma_linha` é dos DOIS campos do par. Com a chave só de um lado, a linha
+    // pendente fica com um item e `flushLinhaDupla` renderiza os dois
+    // empilhados — foi o que aconteceu com Remessa/Competência e com as duas
+    // datas, que pareciam empilhados mesmo com a chave declarada.
+    alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, macro('exemplo_meio_par', 'Meio par', [
+      { id: 'esquerda', rotulo: 'Esquerda', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: false, mesma_linha: true },
+      { id: 'direita', rotulo: 'Direita', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: false }
+    ])] });
+    selectScript('exemplo_meio_par');
+    const esquerda = document.getElementById('p-esquerda').getBoundingClientRect();
+    const direita = document.getElementById('p-direita').getBoundingClientRect();
+    ok('renderFields: mesma_linha so num dos lados nao forma par',
+      !(Math.abs(esquerda.top - direita.top) < 1 && direita.left > esquerda.left),
+      `esquerda.top=${esquerda.top} direita.top=${direita.top}`);
+
+    // O navegador ignora placeholder em input[type=date] e escreve o formato do
+    // idioma: a dica da competência chega a prometer um dia que o campo não tem.
+    // Por isso a dica de data é uma linha visível.
+    alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, macro('exemplo_dica_data', 'Dica de data', [
+      { id: 'competencia', rotulo: 'Competência', tipo: CONTRATO.tipos_parametro.data, obrigatorio: false, dica: 'mm/aaaa.' }
+    ])] });
+    selectScript('exemplo_dica_data');
+    const hint = document.getElementById('hint-competencia');
+    ok('renderField: a dica de campo de data aparece em texto visivel',
+      !!hint && hint.textContent === 'mm/aaaa.',
+      hint ? `texto=${hint.textContent}` : 'elemento hint-competencia ausente');
+    ok('renderField: a dica de data nao vira placeholder do navegador',
+      !document.getElementById('p-competencia').getAttribute('placeholder'));
   }
 
   function verificarLimparSelecao() {
