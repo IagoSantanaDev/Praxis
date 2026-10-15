@@ -14,17 +14,6 @@ AbrirTelaTiss(janela) {
     return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
 }
 
-; O botão de F7 é o que habilita a busca da remessa, e o texto de consulta da
-; tela é a prova de que a busca ficou disponível: sem ele o F8 consulta uma
-; tela que não recebeu nada.
-HabilitarBuscaDaRemessa(janela) {
-    if !ClicarBotao(janela, TISS_BOTAO_BUSCA)
-        throw ErroFatal("Não consegui acionar a busca (F7) na tela de XML.", "HabilitarBuscaDaRemessa")
-    if (AguardarImagem(janela, [CaminhoImagemTiss("consulta")], AreaCliente(janela)
-        , Configuracao.TimeoutTela) = 0)
-        throw ErroFatal("A tela de XML não mostrou o texto de consulta depois da busca.", "HabilitarBuscaDaRemessa")
-}
-
 InformarRemessaTiss(janela, remessa) {
     if !EnviarAtalho(janela, "{Tab " TISS_TABS_CAMPO_REMESSA "}")
         throw ErroFatal("Não consegui levar o foco ao campo da remessa.", "InformarRemessaTiss")
@@ -32,13 +21,19 @@ InformarRemessaTiss(janela, remessa) {
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de XML.", "InformarRemessaTiss")
 }
 
+; A lista de valores do MV é a prova de que a consulta terminou: sem ela o
+; passo seguinte acionaria "&1 Faturamento" com a remessa ainda carregando, e
+; um XML de outra remessa poderia nascer sem nenhum sinal na tela. O prazo é o
+; mesmo da tela embarcada porque ninguém mediu quanto a consulta demora, e um
+; prazo curto aqui viraria erro falso no meio do fluxo.
 ConsultarRemessa(janela) {
     if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui executar a consulta (F8) da remessa.", "ConsultarRemessa")
 
-    ; PENDENTE: falta a imagem que prova que a consulta terminou. Enquanto ela
-    ; não existir, o fluxo chega aqui sem prova e clica em "&1 Faturamento" por
-    ; conta própria — sem macro chamando esta tela, ninguém chega até aqui.
+    if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")], AreaCliente(janela)
+        , TISS_TIMEOUT_TELA_XML_MS) = 0)
+        throw ErroFatal("A tela de XML não mostrou a lista de valores depois de consultar a remessa."
+            , "ConsultarRemessa")
 }
 
 ; "&1 Faturamento" abre a tela embarcada do XML. Qualquer modal aqui é erro

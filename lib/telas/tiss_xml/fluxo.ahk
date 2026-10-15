@@ -22,7 +22,6 @@ GerarXmlTiss(remessa) {
     assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
     AbrirTelaTiss(janela)
-    HabilitarBuscaDaRemessa(janela)
     InformarRemessaTiss(janela, remessa)
     ConsultarRemessa(janela)
     painel := AbrirPainelXml(janela)

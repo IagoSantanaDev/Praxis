@@ -37,10 +37,10 @@ PrepararPastaXmlEm(pasta) {
 ; faixa estreita das outras telas seria inferência.
 CaminhoImagemTiss(tipo) {
     switch tipo {
-        case "consulta":
+        case "lista_valores":
             return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemTissXmlConsultaSource,
-                Configuracao.CaminhoImagemTissXmlConsultaDistribuicao
+                Configuracao.CaminhoImagemTissXmlListaValoresSource,
+                Configuracao.CaminhoImagemTissXmlListaValoresDistribuicao
             ])
         case "painel_gerado":
             return ResolverCaminhoImagem([

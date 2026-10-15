@@ -15,9 +15,6 @@ TISS_TITULO := "Monitoração de Faturamento - TISS"
 TISS_ATALHO := "{Alt down}lmm{Enter}{Alt up}"
 
 TISS_CAMPO_REMESSA := "Edit4"
-; Despite o nome, e o botao de F7 da tela: e ele que habilita a busca da
-; remessa. Sem essa tela mostrar o texto de consulta, a remessa nao e buscada.
-TISS_BOTAO_BUSCA := "ui60Viewcore_W3223"
 TISS_BOTAO_EXECUTAR := "ui60Viewcore_W3218"
 TISS_BOTAO_FECHAR := "ui60Viewcore_W323"
 
