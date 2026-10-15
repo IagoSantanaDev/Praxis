@@ -130,7 +130,7 @@ $loaderSource = Require-String $configuration.arquivos.webview_loader.source 'ar
 # dentro dele, o que a imagem prova. O prefixo da propriedade gerada vem do
 # bloco, entao a Baixa continua recebendo os mesmos nomes.
 $imagePaths = [ordered]@{}
-foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv', 'imagens_fechamento', 'imagens_tiss_xml')) {
+foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv', 'imagens_fechamento', 'imagens_tiss_xml', 'imagens_ffcv_remessa')) {
     $blockImages = $configuration.arquivos.$imageBlock
     if ($null -eq $blockImages) {
         throw "Configuracao invalida: 'arquivos.$imageBlock' ausente."

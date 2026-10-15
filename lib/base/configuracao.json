@@ -74,6 +74,56 @@
         "distribuicao": "ImageSearch\\xml_gerado_sucesso.png",
         "source": "assets\\tiss_xml\\xml_gerado_sucesso.png"
       }
+    },
+    "imagens_ffcv_remessa": {
+      "consulta_habilitada": {
+        "distribuicao": "ImageSearch\\ffcv_consulta_habilitada.png",
+        "source": "assets\\ffcv_remessa\\ffcv_consulta_habilitada.png"
+      },
+      "lista_valores": {
+        "distribuicao": "ImageSearch\\ffcv_lista_valores.png",
+        "source": "assets\\ffcv_remessa\\ffcv_lista_valores.png"
+      },
+      "dados_controles": {
+        "distribuicao": "ImageSearch\\ffcv_dados_controles.png",
+        "source": "assets\\ffcv_remessa\\ffcv_dados_controles.png"
+      },
+      "campo_tipo": {
+        "distribuicao": "ImageSearch\\ffcv_campo_tipo.png",
+        "source": "assets\\ffcv_remessa\\ffcv_campo_tipo.png"
+      },
+      "remessa_criada": {
+        "distribuicao": "ImageSearch\\ffcv_remessa_criada.png",
+        "source": "assets\\ffcv_remessa\\ffcv_remessa_criada.png"
+      },
+      "popup_conta": {
+        "distribuicao": "ImageSearch\\ffcv_popup_conta.png",
+        "source": "assets\\ffcv_remessa\\ffcv_popup_conta.png"
+      },
+      "conta_inserida": {
+        "distribuicao": "ImageSearch\\ffcv_conta_inserida.png",
+        "source": "assets\\ffcv_remessa\\ffcv_conta_inserida.png"
+      },
+      "erro_conta_aberta": {
+        "distribuicao": "ImageSearch\\erro_conta_aberta.png",
+        "source": "assets\\ffcv_remessa\\erro_conta_aberta.png"
+      },
+      "erro_campo_obrigatorio": {
+        "distribuicao": "ImageSearch\\erro_campo_obrigatorio.png",
+        "source": "assets\\ffcv_remessa\\erro_campo_obrigatorio.png"
+      },
+      "erro_conta_ja_inclusa": {
+        "distribuicao": "ImageSearch\\erro_conta_ja_inclusa.png",
+        "source": "assets\\ffcv_remessa\\erro_conta_ja_inclusa.png"
+      },
+      "erro_fora_do_filtro": {
+        "distribuicao": "ImageSearch\\erro_fora_do_filtro.png",
+        "source": "assets\\ffcv_remessa\\erro_fora_do_filtro.png"
+      },
+      "erro_conta_indisponivel": {
+        "distribuicao": "ImageSearch\\erro_conta_indisponivel.png",
+        "source": "assets\\ffcv_remessa\\erro_conta_indisponivel.png"
+      }
     }
   },
   "tempos_ms": {
