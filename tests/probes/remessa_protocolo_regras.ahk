@@ -146,6 +146,8 @@ try {
     ConferirIgual(ValidarCompetenciaRemessa(""), "", "competencia vazia")
     ConferirIgual(ValidarCompetenciaRemessa(" 10/2026 "), "10/2026", "competencia mm/aaaa")
     EsperarValueError(() => ValidarCompetenciaRemessa("2026-10"), "A competencia deve vir como mm/aaaa")
+    ; A competencia e so mes e ano: dd/mm/aaaa tem o dia a mais e e recusado.
+    EsperarValueError(() => ValidarCompetenciaRemessa("01/10/2026"), "A competencia deve vir como mm/aaaa")
 
     semData := ValidarDatasDoMacro("", "")
     ConferirIgual(semData["fechar"], false, "sem data nao ha fechamento")

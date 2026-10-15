@@ -163,8 +163,8 @@ GruposDeEnvio(porProtocolo, umaPorProtocolo) {
 
 ; ─── O resto da entrada ────────────────────────────────────────────────────
 ; A remassa e uma so, porque sem o checkbox tudo vai numa remessa so
-; (Para macro de remessa_protocolo.txt:6 e :17). Competencia e data de entrega
-; sao dd/aaaa e dd/mm/aaaa: a competencia preenche mm/aaaa, e a forma e a mesma.
+; (Para macro de remessa_protocolo.txt:6 e :17). A competencia e **mm/aaaa** —
+; so mes e ano, sem dia —; as duas datas do fechamento sao dd/mm/aaaa.
 
 ValidarRemessaUnica(texto) {
     if Type(texto) != "String" || Trim(texto) = ""

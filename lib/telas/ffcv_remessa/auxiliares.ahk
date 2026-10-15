@@ -77,7 +77,7 @@ ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
             DescreverValorRecusado(convenio) ")", "ValidarInsercaoRemessa", convenio)
 
     if (competencia != "" && !CompetenciaValida(competencia))
-        throw ValueError("A competência deve vir como dd/aaaa quando preenchida (recebido: "
+        throw ValueError("A competência deve vir como mm/aaaa quando preenchida (recebido: "
             DescreverValorRecusado(competencia) ")", "ValidarInsercaoRemessa", competencia)
 
     if (remessa != "" && !RemessaValida(remessa))
@@ -106,10 +106,10 @@ ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     return true
 }
 
-; So o formato. Dia e mes impossiveis sao problema do MV, que recusa a data na
-; tela; o que o fluxo precisa e nao levar texto livre para o campo. A competencia
-; e dd/aaaa no roteiro do macro, e o mesmo padrao de dd/aaaa serve para mm/aaaa,
-; porque o que se valida aqui e a forma.
+; Só a forma. A competência é **mm/aaaa** — só mês e ano, sem dia — e a data de
+; entrega e de vencimento são dd/mm/aaaa. Mes impossivel e problema do MV, que
+; recusa a data na tela; o que se valida aqui e não levar texto livre, e a mesma
+; forma `dd/aaaa` serve para `mm/aaaa` porque o que interessa é o padrão.
 CompetenciaValida(competencia) {
     return RegExMatch(competencia, "^\d{2}/\d{4}$")
 }

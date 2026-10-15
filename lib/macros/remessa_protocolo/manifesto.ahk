@@ -10,8 +10,8 @@ ManifestoMacroRemessaProtocolo() {
     return Map(
         "id", "remessa_protocolo",
         "nome", "Remessa por protocolo",
-        "categoria", "Movimentação",
-        "descricao", "Dá baixa nas contas dos protocolos informados, monta a remessa no FFCV pelo convênio predominante e, com data de entrega, fecha a remessa e gera o XML.",
+        "categoria", "Faturamento",
+        "descricao", "Baixar as contas dos protocolos, montar a remessa no FFCV e, com data de entrega, fecha a remessa e gera o XML.",
         "entrada", ExecutarMacroRemessaProtocolo,
         "registro", Map(
             "cabeçalho", "Remessa | Protocolo | Descrição"
@@ -32,7 +32,7 @@ ManifestoMacroRemessaProtocolo() {
                 "opcoes", ["Ambulatório", "Emergência", "Internamento"]
             ),
             Map(
-                "id", "remessa",
+                "id", "remessa", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Remessa existente",
                 "dica", "Mínimo 6 dígitos. Vazio cria uma remessa nova.",
@@ -64,18 +64,18 @@ ManifestoMacroRemessaProtocolo() {
                 "exige_quando", ["data_entrega"]
             ),
             Map(
-                "id", "imprimir",
+                "id", "imprimir", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroCheckbox,
                 "rotulo", "Imprimir",
                 "obrigatorio", false,
-                "padrao", 0,
+                "padrao", 1,
                 ; O mesmo campo e desligado por data e forcado pelo checkbox. O
                 ; conflito e resolvido pela ordem de aplicacao: forcado vence.
                 "desligado_quando", ["data_entrega", "data_vencimento"],
                 "ligado_quando", "uma_por_protocolo"
             ),
             Map(
-                "id", "uma_por_protocolo", "mesma_linha", true,
+                "id", "uma_por_protocolo",
                 "tipo", Configuracao.TipoParametroCheckbox,
                 "rotulo", "Um protocolo = uma remessa",
                 "obrigatorio", false,

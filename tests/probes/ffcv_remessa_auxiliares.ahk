@@ -71,7 +71,12 @@ try {
     EsperarValueError(() => ValidarInsercaoRemessa("", "", "", "ambulatorio", ["123456"]
         , false), "convenio vazio")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "2026", "", "ambulatorio"
-        , ["123456"], false), "competencia fora de dd/aaaa")
+        , ["123456"], false), "competencia fora de mm/aaaa")
+    ; A competencia e so mes e ano: dd/mm/aaaa tem o dia a mais e nao entra.
+    EsperarValueError(() => ValidarInsercaoRemessa("123", "01/10/2026", "", "ambulatorio"
+        , ["123456"], false), "competencia com dia")
+    if !CompetenciaValida("10/2026")
+        throw Error("mm/aaaa deveria passar na competencia")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "abc", "ambulatorio"
         , ["123456"], false), "remessa com letra")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorial"

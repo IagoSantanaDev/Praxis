@@ -8,12 +8,18 @@
 ; errado aqui vira campo que nunca desliga e nunca exige, que e falha silenciosa.
 
 #Include ..\..\lib\base\configuracao.ahk
-#Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\utilitarios.ahk
+; CatalogoParaUI converte `mesma_linha` com JSON.true, e JSON so existe com a
+; biblioteca versionada. Sem este include o probe falha em runtime dentro de
+; catalogo.ahk — e e a origem do aviso "#Warn JSON" que a aplicacao tambem
+; mostrava, sem ele perceber de onde vinha.
+#include ..\..\vendor\JSON.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
+#include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 #Include ..\..\lib\macros\remessa_protocolo\macro.ahk
 #Include ..\..\lib\macros\remessa_protocolo\manifesto.ahk
@@ -84,7 +90,19 @@ EsperarValueError(acao, trecho) {
         throw Error("Era esperado erro contendo: " trecho)
 }
 
-campo(manifesto, id) {
+MacroDaTela(macros, id) {
+    for macro in macros {
+        if macro["id"] = id
+            return macro
+    }
+    throw Error("O catalogo para a tela nao tem o macro " id)
+}
+
+CampoDaTela(paraTela, id) {
+    return Campo(paraTela, id)
+}
+
+Campo(manifesto, id) {
     for parametro in manifesto["parametros"] {
         if parametro["id"] = id
             return parametro
@@ -106,6 +124,23 @@ try {
     ConferirIgual(campo(manifesto, "remessa")["obrigatorio"], false, "remessa e opcional")
     ConferirIgual(campo(manifesto, "tipo")["opcoes"]
         , ["Ambulatório", "Emergência", "Internamento"], "as tres opcoes do tipo")
+
+    ; ─── A competencia é mm/aaaa ────────────────────────────────────────────
+    ; So mes e ano, sem dia. A dica e o texto que o operador le antes de
+    ; digitar: prometer "dd/aaaa" manda preencher um dia que o campo nao tem, e
+    ; o tipo do campo e o que decide se a tela abre o seletor de data.
+    ConferirIgual(campo(manifesto, "competencia")["tipo"], Configuracao.TipoParametroData
+        , "competencia e campo de data")
+    if !InStr(campo(manifesto, "competencia")["dica"], "mm/aaaa")
+        throw Error("a dica da competencia nao diz mm/aaaa")
+    if InStr(campo(manifesto, "competencia")["dica"], "dd/")
+        throw Error("a dica da competencia promete dia, e o campo e so mes e ano")
+    for id in ["data_entrega", "data_vencimento"] {
+        ConferirIgual(campo(manifesto, id)["tipo"], Configuracao.TipoParametroData
+            , id " e campo de data")
+        if !InStr(campo(manifesto, id)["dica"], "dd/mm/aaaa")
+            throw Error("a dica de " id " nao diz dd/mm/aaaa")
+    }
     ; O rotulo do formulario e o que a tela traduz; nenhum rotulo pode ser o do
     ; combo da tela, que sao outros.
     for rotulo in campo(manifesto, "tipo")["opcoes"] {
@@ -113,13 +148,26 @@ try {
             throw Error("Opcao sem chave: " rotulo)
     }
 
-    ; ─── O par de datas ────────────────────────────────────────────────────
+    ; ─── Os tres pares e o padrao do Imprimir ──────────────────────────────
+    ; `mesma_linha` vai no primeiro de cada par: o campo continua a linha de
+    ; quem vem antes. Os tres pares sao remessa/competencia, entrega/vencimento
+    ; e os dois checkbox.
+    ConferirIgual(campo(manifesto, "remessa")["mesma_linha"], true
+        , "remessa e competencia na mesma linha")
     ConferirIgual(campo(manifesto, "data_entrega")["exige_quando"], ["data_vencimento"]
         , "a entrega exige o vencimento")
     ConferirIgual(campo(manifesto, "data_vencimento")["exige_quando"], ["data_entrega"]
         , "o vencimento exige a entrega")
     ConferirIgual(campo(manifesto, "data_vencimento")["mesma_linha"], true
         , "as duas datas na mesma linha")
+    ConferirIgual(campo(manifesto, "imprimir")["mesma_linha"], true
+        , "o primeiro checkbox puxa o segundo para a linha")
+    if (campo(manifesto, "uma_por_protocolo").Has("mesma_linha"))
+        throw Error("o segundo checkbox nao precisa de mesma_linha: repetir a chave nao repete a linha")
+    ConferirIgual(campo(manifesto, "imprimir")["padrao"], 1
+        , "o imprimir vem ativo por padrao")
+    ConferirIgual(campo(manifesto, "uma_por_protocolo")["padrao"], 0
+        , "uma remessa por protocolo continua desligado por padrao")
 
     ; ─── O Imprimir: desligado por data e forcado pelo checkbox ─────────────
     imprimir := campo(manifesto, "imprimir")
@@ -132,6 +180,25 @@ try {
     for id in ["remessa", "competencia"]
         ConferirIgual(campo(manifesto, id)["desligado_quando"], ["uma_por_protocolo"]
             , id " desliga com uma remessa por protocolo")
+
+    ; ─── O que a tela recebe ────────────────────────────────────────────────
+    ; `mesma_linha` e `padrao` sao declarados em AHK e a tela so aceita boolean
+    ; em `mesma_linha`. A ponte e `CatalogoParaUI`, que converte o inteiro da
+    ; aplicacao em `JSON.true` — e `JSON.true` e um ComValue, nao o booleano
+    ; `true`, e por isso a comparacao e contra ele. O cabecalho do registro
+    ; atravessa a mesma ponte.
+    paraTela := MacroDaTela(CatalogoParaUI(MontarCatalogo([manifesto])), "remessa_protocolo")
+    ConferirIgual(paraTela["parametros"].Length, 8, "oito campos para a tela")
+    ConferirIgual(paraTela["cabecalho"], "Remessa | Protocolo | Descrição"
+        , "o cabecalho do registro chega a tela")
+    for id in ["remessa", "data_vencimento", "imprimir"] {
+        if (CampoDaTela(paraTela, id)["mesma_linha"] != JSON.true)
+            throw Error("mesma_linha de " id " nao chegou serializada como JSON.true")
+    }
+    if CampoDaTela(paraTela, "uma_por_protocolo").Has("mesma_linha")
+        throw Error("o segundo checkbox nao leva mesma_linha para a tela")
+    ConferirIgual(CampoDaTela(paraTela, "imprimir")["padrao"], 1
+        , "o imprimir chega ativo para a tela")
 
     ; ─── O que o manifesto nao pode declarar ────────────────────────────────
     ; Um checkbox nao pode ser obrigatorio, e um campo que desliga nao pode ser
