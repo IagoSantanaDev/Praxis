@@ -1,0 +1,159 @@
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+
+; Regras do macro de remessa por protocolo: o que o operador pode digitar, como
+; o rotulo do tipo vira a chave que a tela entende, e como a coleta da baixa se
+; separa por convenio. O probe nao abre MV: ele mede as regras puras.
+
+#Include ..\..\lib\base\configuracao.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
+#Include ..\..\lib\macros\remessa_protocolo\regras.ahk
+
+probe_marcador := A_Temp "\Praxis\remessa_protocolo_regras-" A_ScriptHwnd ".txt"
+OnError(RegistrarFalhaProbe)
+DirCreate(A_Temp "\Praxis")
+
+; Array e Map comparam por identidade no AutoHotkey, entao a conferencia passa
+; pelo texto dos valores. Scalar continua comparado pelo valor.
+ConferirIgual(obtido, esperado, contexto) {
+    if (obterTexto(obtido) != obterTexto(esperado))
+        throw Error("Divergencia em " contexto ": obtido " obterTexto(obtido)
+            ", esperado " obterTexto(esperado))
+}
+
+obterTexto(valor) {
+    if valor is Array {
+        partes := []
+        for item in valor
+            partes.Push(obterTexto(item))
+        return "[" JoinTextos(partes, ",") "]"
+    }
+    if valor is Map {
+        partes := []
+        for chave, item in valor
+            partes.Push(chave "=" obterTexto(item))
+        return "{" JoinTextos(partes, ",") "}"
+    }
+    if Type(valor) = "String"
+        return '"' valor '"'
+    return "" valor
+}
+
+EsperarValueError(acao, trecho) {
+    capturado := false
+    try {
+        acao.Call()
+    } catch ValueError as erro {
+        capturado := true
+        if !InStr(erro.Message, trecho)
+            throw Error("Erro sem o trecho esperado (" trecho "): " erro.Message)
+    }
+    if !capturado
+        throw Error("Era esperado erro contendo: " trecho)
+}
+
+Linha(protocolo, conta, convenio, devolvido := 0) {
+    return Map("protocolo", protocolo, "conta", conta
+        , "convenio", convenio, "devolvido", devolvido, "recebido", 1)
+}
+
+try {
+    ; ─── Lista de protocolos ─────────────────────────────────────────────────
+    ; A lista vem colada do MOV DOC: virgula, espaco e linha em branco nao contam.
+    ConferirIgual(ValidarListaProtocolosRemessa("99887766,44556677"), ["99887766", "44556677"]
+        , "virgula separa")
+    ConferirIgual(ValidarListaProtocolosRemessa(" 99887766 , , 44556677 ,")
+        , ["99887766", "44556677"], "espaco e vazio sao ignorados")
+    ConferirIgual(ValidarListaProtocolosRemessa("99887766,99887766")
+        , ["99887766", "99887766"], "protocolo repetido nao e recusado")
+    ConferirIgual(ValidarListaProtocolosRemessa("1234567").Length, 1, "um protocolo so")
+
+    EsperarValueError(() => ValidarListaProtocolosRemessa("")
+        , "Informe ao menos um protocolo")
+    EsperarValueError(() => ValidarListaProtocolosRemessa(" , , ")
+        , "Informe ao menos um protocolo")
+    EsperarValueError(() => ValidarListaProtocolosRemessa("123456")
+        , "no minimo 7 caracteres")
+    EsperarValueError(() => ValidarListaProtocolosRemessa("9988776a")
+        , "no minimo 7 caracteres")
+
+    ; ─── Tipo de conta ──────────────────────────────────────────────────────
+    ; O formulario fala "Internamento" e a tela fala "Hospitalar": quem traduz
+    ; e esta regra, e nenhuma das duas tabelas pode inventar chave sozinha.
+    ConfirmarTiposConhecidosPelaTela()
+    ConferirIgual(ChaveTipoContaRemessa("Ambulatório"), "ambulatorio", "rotulo ambulatorio")
+    ConferirIgual(ChaveTipoContaRemessa("Emergência"), "emergencia", "rotulo emergencia")
+    ConferirIgual(ChaveTipoContaRemessa("Internamento"), "internamento", "rotulo internamento")
+    EsperarValueError(() => ChaveTipoContaRemessa("Hospitalar")
+        , "Tipo de conta fora do contrato")
+
+    ; ─── Contas da remessa ───────────────────────────────────────────────────
+    ; Devolvida nao entra, e o convenio com mais contas alimenta a tela.
+    contas := ContasDaRemessa([
+        Linha("99887766", "1", "7788"),
+        Linha("44556677", "2", "7788"),
+        Linha("99887766", "3", "9900"),
+        Linha("44556677", "4", "9900", 1)
+    ])
+    ConferirIgual(contas["convenio"], "7788", "predominante por contagem")
+    ConferirIgual(contas["contas"].Length, 2, "so o predominante entra")
+    ConferirIgual(contas["fora"].Length, 1, "a devolvida nem conta como fora")
+    ConferirIgual(contas["fora"][1]["conta"], "3", "conta de outro convenio")
+
+    ; Empate: fica o convenio que apareceu primeiro, nao o maior nem o primeiro
+    ; do mapa.
+    empate := ContasDaRemessa([
+        Linha("99887766", "1", "9900"),
+        Linha("44556677", "2", "7788")
+    ])
+    ConferirIgual(empate["convenio"], "9900", "empate fica com o primeiro da coleta")
+    ConferirIgual(empate["contas"].Length, 1, "empate manda so a conta do primeiro")
+    ConferirIgual(empate["fora"].Length, 1, "empate deixa a outra de fora")
+
+    ; Tudo devolvido nao tem predominante: convenio vazio e nenhuma conta.
+    vazio := ContasDaRemessa([Linha("99887766", "1", "7788", 1)])
+    ConferirIgual(vazio["convenio"], "", "sem conta nao ha convenio predominante")
+    ConferirIgual(vazio["contas"].Length, 0, "sem conta nao entra nada")
+    ConferirIgual(ContasDaRemessa([])["contas"].Length, 0, "coleta vazia")
+
+    ; ─── Grupos ─────────────────────────────────────────────────────────────
+    ; Uma remessa por protocolo: um grupo por protocolo. Tudo junto: um grupo so,
+    ; com as contas de todos na ordem digitada.
+    porProtocolo := [
+        Map("protocolo", "99887766", "contas", [Linha("99887766", "1", "7788")
+            , Linha("99887766", "2", "7788")]),
+        Map("protocolo", "44556677", "contas", [Linha("44556677", "3", "7788")])
+    ]
+    umAUm := GruposDeContas(porProtocolo, true)
+    ConferirIgual(umAUm.Length, 2, "uma remessa por protocolo da um grupo por protocolo")
+    ConferirIgual(umAUm[1]["contas"].Length, 2, "o primeiro grupo traz as contas do primeiro")
+    ConferirIgual(umAUm[2]["protocolos"][1]["protocolo"], "44556677", "grupo indica o protocolo")
+
+    junto := GruposDeContas(porProtocolo, false)
+    ConferirIgual(junto.Length, 1, "tudo junto da um grupo so")
+    ConferirIgual(junto[1]["contas"].Length, 3, "tudo junto junta as contas de todos")
+    ConferirIgual(junto[1]["contas"][1]["conta"], "1", "tudo junto comeca pelo primeiro protocolo")
+    ConferirIgual(junto[1]["contas"][3]["conta"], "3", "tudo junto guarda a ordem digitada")
+
+    FileAppend("OK: remessa_protocolo_regras`n", probe_marcador, "UTF-8")
+} catch Any as erro {
+    RegistrarFalhaProbe(erro)
+}
+
+if (A_Args.Length && A_Args[1] = "--quiet")
+    ExitApp()
+
+RegistrarFalhaProbe(erro, *) {
+    global probe_marcador
+    DirCreate(A_Temp "\Praxis")
+    detalhe := Type(erro)
+    if (erro is Error)
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+    else if !IsObject(erro)
+        detalhe .= " " erro
+    FileAppend("FAIL: remessa_protocolo_regras`n" detalhe "`n", probe_marcador, "UTF-8")
+    ExitApp(1)
+}
