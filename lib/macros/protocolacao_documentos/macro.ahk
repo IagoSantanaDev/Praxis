@@ -44,6 +44,7 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
 
     for envio in envios
         AdicionarItem(Configuracao.NivelItemInformativo, "envio | " envio["protocolo"]
+            . " | " JoinTextos(envio["remessas"], ", ")
             , StrReplace(Configuracao.TextoEnvioProtocoloGerado, "{quantidade}", envio["contas"]))
 
     return FormarResultadoProtocolacaoDocumentos(envios)
@@ -62,7 +63,7 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
         protocolo := EnviarContasDocumentos(
             grupo["contas"], setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
         envios.Push(Map(
-            "remessa", grupo["remessa"],
+            "remessas", [grupo["remessa"]],
             "protocolo", protocolo,
             "contas", grupo["contas"].Length
         ))
@@ -74,7 +75,10 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
 ; saem em um protocolo so.
 EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
     contas := []
+    remessas := []
     for grupo in grupos {
+        if grupo["contas"].Length
+            remessas.Push(grupo["remessa"])
         for conta in grupo["contas"]
             contas.Push(conta)
     }
@@ -82,7 +86,7 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
     if !contas.Length
         return []
     return [Map(
-        "remessa", "",
+        "remessas", remessas,
         "protocolo", EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias),
         "contas", contas.Length
     )]

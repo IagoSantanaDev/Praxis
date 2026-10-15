@@ -231,6 +231,11 @@ try {
         throw Error("A chamada do envio não recebeu os parâmetros do macro")
     if (resultado["resumo"] != "Envio concluído: 1 protocolo gerado com 4 conta(s).")
         throw Error("Resumo singular divergiu: " resultado["resumo"])
+    itens := ItensAcumulados()
+    if (itens.Length != 1
+        || itens[1]["rotulo"] != "envio | PROT1 | 519141, 518974"
+        || itens[1]["mensagem"] != "Protocolo gerado com 4 conta(s).")
+        throw Error("Registro do protocolo não trouxe protocolo, remessas e quantidade")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
@@ -255,6 +260,13 @@ try {
         throw Error("Checkbox desmarcado não zerou a impressão nem as cópias")
     if (resultado["resumo"] != "Envio concluído: 2 protocolos gerados com 4 conta(s).")
         throw Error("Resumo plural divergiu: " resultado["resumo"])
+    itens := ItensAcumulados()
+    if (itens.Length != 2
+        || itens[1]["rotulo"] != "envio | PROT2 | 519141"
+        || itens[2]["rotulo"] != "envio | PROT3 | 518974"
+        || itens[1]["mensagem"] != "Protocolo gerado com 1 conta(s)."
+        || itens[2]["mensagem"] != "Protocolo gerado com 3 conta(s).")
+        throw Error("Registro por remessa não associou cada protocolo à remessa correta")
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
     ; ─── Remessa fora da lista vira aviso e eleva a categoria ───────────────
