@@ -9,6 +9,7 @@
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
+#Include ..\..\vendor\JSON.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 
 probe_entrada_chamadas := 0
