@@ -66,18 +66,20 @@ Linha(protocolo, conta, convenio, devolvido := 0) {
 try {
     ; ─── Lista de protocolos ─────────────────────────────────────────────────
     ; A lista vem colada do MOV DOC: virgula, espaco e linha em branco nao contam.
-    ConferirIgual(ValidarListaProtocolosRemessa("99887766,44556677")
+    ; A regra e a compartilhada, provada com o mesmo nome no probe da baixa.
+    ConferirIgual(ListaDeProtocolos("99887766,44556677")
         , ["99887766", "44556677"], "virgula separa")
-    ConferirIgual(ValidarListaProtocolosRemessa(" 99887766 , , 44556677 ,")
+    ConferirIgual(ListaDeProtocolos(" 99887766 , , 44556677 ,")
         , ["99887766", "44556677"], "espaco e vazio sao ignorados")
-    ConferirIgual(ValidarListaProtocolosRemessa("99887766,99887766")
-        , ["99887766", "99887766"], "protocolo repetido nao e recusado")
-    ConferirIgual(ValidarListaProtocolosRemessa("1234567").Length, 1, "um protocolo so")
+    ConferirIgual(ListaDeProtocolos(" 0012345 , 1234567 ").Length, 2, "zeros a esquerda sobrevivem")
+    ConferirIgual(ListaDeProtocolos("1234567").Length, 1, "um protocolo so")
 
-    EsperarValueError(() => ValidarListaProtocolosRemessa(""), "Informe ao menos um protocolo")
-    EsperarValueError(() => ValidarListaProtocolosRemessa(" , , "), "Informe ao menos um protocolo")
-    EsperarValueError(() => ValidarListaProtocolosRemessa("123456"), "no minimo 7 caracteres")
-    EsperarValueError(() => ValidarListaProtocolosRemessa("9988776a"), "no minimo 7 caracteres")
+    EsperarValueError(() => ListaDeProtocolos(""), "Informe ao menos um protocolo")
+    EsperarValueError(() => ListaDeProtocolos(" , , "), "Informe ao menos um protocolo")
+    EsperarValueError(() => ListaDeProtocolos("123456"), "no minimo 7 caracteres")
+    EsperarValueError(() => ListaDeProtocolos("9988776a"), "no minimo 7 caracteres")
+    ; Decisao sua: protocolo repetido e recusado nos dois macros.
+    EsperarValueError(() => ListaDeProtocolos("99887766, 99887766"), "protocolo duplicado")
 
     ; ─── Tipo de conta ──────────────────────────────────────────────────────
     ; O formulario fala "Internamento" e a tela fala "Hospitalar": quem traduz

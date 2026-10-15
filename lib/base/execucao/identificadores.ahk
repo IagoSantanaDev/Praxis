@@ -38,3 +38,39 @@ ContaValida(conta) {
 DataFechamentoValida(data) {
     return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
 }
+
+; A lista de protocolos que o operador digita: separados por virgula, só
+; dígitos, no mínimo `DigitosProtocoloMin`, e espaços e vazios não contam —
+; quem digita protocolo por protocolo cola a lista e não quer descobrir onde
+; errou por causa de um espaço sobrando. Protocolo repetido é recusado: dar
+; baixa duas vezes no mesmo protocolo é trabalho que já foi feito, e o
+; operador que repete por engano precisa saber disso.
+;
+; A regra nasceu em `baixa_documentos/macro.ahk` e foi copiada para o macro de
+; remessa por protocolo. Mesma duplicação de `ContaValida`: mesmo nome, mesma
+; regra, dois lugares — e dois lugares divergem sem ninguém ver. O texto das
+; recusas é o mesmo dos dois macros, porque os dois probes o conferem.
+ListaDeProtocolos(texto) {
+    if (Type(texto) != "String") || (Trim(texto) = "")
+        throw ValueError("Informe ao menos um protocolo", "ListaDeProtocolos", texto)
+
+    protocolos := []
+    vistos := Map()
+    for bruto in StrSplit(texto, ",") {
+        protocolo := Trim(bruto)
+        if (protocolo = "")
+            continue
+        if !DigitosValidos(protocolo, Configuracao.DigitosProtocoloMin)
+            throw ValueError("Protocolo deve conter somente digitos e no minimo "
+                Configuracao.DigitosProtocoloMin " caracteres"
+                , "ListaDeProtocolos", protocolo)
+        if vistos.Has(protocolo)
+            throw ValueError("A lista contem protocolo duplicado", "ListaDeProtocolos", protocolo)
+        vistos[protocolo] := true
+        protocolos.Push(protocolo)
+    }
+
+    if !protocolos.Length
+        throw ValueError("Informe ao menos um protocolo", "ListaDeProtocolos", texto)
+    return protocolos
+}

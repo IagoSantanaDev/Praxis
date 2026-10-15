@@ -1,30 +1,13 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-ValidarListaProtocolosBaixa(texto) {
-    if (Type(texto) != "String" || Trim(texto) = "")
-        throw ValueError("Informe ao menos um protocolo", "ValidarListaProtocolosBaixa", texto)
-
-    protocolos := []
-    vistos := Map()
-    for bruto in StrSplit(texto, ",") {
-        protocolo := Trim(bruto)
-        if (protocolo = "")
-            continue
-        if !ProtocoloBaixaValido(protocolo)
-            throw ValueError("Protocolo deve conter somente digitos e no minimo " Configuracao.DigitosProtocoloMin " caracteres", "ValidarListaProtocolosBaixa", protocolo)
-        if vistos.Has(protocolo)
-            throw ValueError("A lista contem protocolo duplicado", "ValidarListaProtocolosBaixa", protocolo)
-        vistos[protocolo] := true
-        protocolos.Push(protocolo)
-    }
-    if (protocolos.Length = 0)
-        throw ValueError("Informe ao menos um protocolo", "ValidarListaProtocolosBaixa", texto)
-    return protocolos
-}
+; Macro de baixa de documentos: marca como Recebidas as contas pendentes dos
+; protocolos informados no MOV DOC. A regra da lista de protocolos é a
+; compartilhada, `ListaDeProtocolos`, que vive com os demais formatos em
+; base/execucao/identificadores.ahk.
 
 ExecutarMacroBaixaDocumentos(parametros) {
     if !(parametros is Map) || !parametros.Has("protocolos")
         throw ValueError("Parametro protocolos ausente", "ExecutarMacroBaixaDocumentos")
-    protocolos := ValidarListaProtocolosBaixa(parametros["protocolos"])
+    protocolos := ListaDeProtocolos(parametros["protocolos"])
 
     processados := 0
     for protocolo in protocolos {

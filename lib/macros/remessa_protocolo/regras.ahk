@@ -5,31 +5,13 @@
 ; Nenhuma tela do FFCV conhece nada disto.
 
 ; ─── O que o operador digita ──────────────────────────────────────────────
-; A lista aceita virgula, espaco e linha em branco: quem digita protocolo por
-; protocolo colou a lista e nao quer descobrir onde errou por causa de um espaco
-; sobrando. Protocolo repetido nao e recusado aqui — a baixa trata cada
-; ocorrencia como uma passagem sua, e e ela que decide se repete trabalho.
+; A lista de protocolos e a regra compartilhada, `ListaDeProtocolos`, que vive
+; com os demais formatos em base/execucao/identificadores.ahk: virgula separa,
+; so digitos, no minimo `DigitosProtocoloMin`, espacos e vazios nao contam, e
+; protocolo repetido e recusado. Este macro tinha uma copia que aceitava
+; repetido; a diferenca sumiu por decisao sua, e uma regra so e uma regra so.
 
-ValidarListaProtocolosRemessa(texto) {
-    if (Type(texto) != "String") || (Trim(texto) = "")
-        throw ValueError("Informe ao menos um protocolo", "ValidarListaProtocolosRemessa", texto)
-
-    protocolos := []
-    for bruto in StrSplit(texto, ",") {
-        protocolo := Trim(bruto)
-        if (protocolo = "")
-            continue
-        if !DigitosValidos(protocolo, Configuracao.DigitosProtocoloMin)
-            throw ValueError("Protocolo deve conter somente digitos e no minimo "
-                Configuracao.DigitosProtocoloMin " caracteres"
-                , "ValidarListaProtocolosRemessa", protocolo)
-        protocolos.Push(protocolo)
-    }
-
-    if !protocolos.Length
-        throw ValueError("Informe ao menos um protocolo", "ValidarListaProtocolosRemessa", texto)
-    return protocolos
-}
+; ─── O tipo de conta ──────────────────────────────────────────────────────
 
 ; O rotulo e o que o operador le no formulario; a chave e a que a tela do FFCV
 ; valida e converte em codigo e em rotulo do combo. A lista de chaves e da tela,

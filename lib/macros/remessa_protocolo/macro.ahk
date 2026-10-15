@@ -7,7 +7,7 @@
 ExecutarMacroRemessaProtocolo(parametros) {
     ConfirmarTiposConhecidosPelaTela()
 
-    protocolos := ValidarListaProtocolosRemessa(ParametroRemessa(parametros, "protocolos"))
+    protocolos := ListaDeProtocolos(ParametroRemessa(parametros, "protocolos"))
     tipo := ChaveTipoContaRemessa(ParametroRemessa(parametros, "tipo"))
     umaPorProtocolo := ParametroRemessa(parametros, "uma_por_protocolo") = "true"
     imprimir := ParametroRemessa(parametros, "imprimir") = "true"
