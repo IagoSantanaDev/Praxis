@@ -30,8 +30,6 @@ DirCreate(A_Temp "\Praxis")
 
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_conta.png"
-    , pastaImagemProbe "\ffcv_popup_conta.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_habilitada.png"
     , pastaImagemProbe "\ffcv_consulta_habilitada.png", 1)
 
@@ -84,16 +82,6 @@ try {
     if PopupContaAberto(janelaVazia)
         throw Error("Janela sem popup foi reconhecida como popup aberto")
 
-    ; So a imagem, sem os controles: o roteiro aceita e o ImageSearch acha.
-    telaSoImagem := Gui("+ToolWindow", "Praxis Probe Popup por Imagem")
-    telaSoImagem.BackColor := "0xFFFFFF"
-    telaSoImagem.AddPicture("", pastaImagemProbe "\ffcv_popup_conta.png")
-    telaSoImagem.Show("w420 h260")
-    janelaSoImagem := "ahk_id " telaSoImagem.Hwnd
-    janelasAbertas.Push(telaSoImagem)
-    TrazerAFrente(janelaSoImagem, Configuracao.TimeoutControle)
-    if !PopupContaAberto(janelaSoImagem)
-        throw Error("A imagem do popup nao foi reconhecida na janela sintetica")
 
     ; Retorna sem fechar nada e fatal: e o que impede o fluxo de seguir como se
     ; o popup tivesse saido.
@@ -127,10 +115,24 @@ try {
     if (decorridoPiso < FFCV_REMESSA_CONTA_PRONTO_MIN_MS)
         throw Error("Popup estavel aceito antes do piso de tempo: " decorridoPiso " ms")
 
-    ; Desfecho incerto: nem popup nem campo vazio.
+    ; Desfecho incerto: popup ausente E campo da conta com texto. O campo
+    ; precisa existir e estar preenchido de proposito: LerTexto devolve string
+    ; vazia quando o controle nao existe, e um campo inexistente seria lido
+    ; como "campo vazio", ou seja, como conta aceita.
+    telaSemPopupComCampo := Gui("+ToolWindow", "Praxis Probe Sem Popup Com Campo")
+    telaSemPopupComCampo.BackColor := "0xFFFFFF"
+    telaSemPopupComCampo.Add("Edit")
+    telaSemPopupComCampo.Show("w420 h260")
+    janelaSemPopupComCampo := "ahk_id " telaSemPopupComCampo.Hwnd
+    janelasAbertas.Push(telaSemPopupComCampo)
+    TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControle)
+    EscreverTexto(janelaSemPopupComCampo, "Edit1", "123456")
+    if PopupContaAberto(janelaSemPopupComCampo)
+        throw Error("Janela so com Edit foi reconhecida como popup aberto")
+
     desfechoIncerto := false
     try {
-        AguardarDesfechoConta(janelaSoImagem, "123456", "Edit9")
+        AguardarDesfechoConta(janelaSemPopupComCampo, "123456", "Edit1")
     } catch ErroFatal {
         desfechoIncerto := true
     }
@@ -192,7 +194,7 @@ try {
         if WinExist("ahk_id " tela.Hwnd)
             try WinClose("ahk_id " tela.Hwnd)
     }
-    for nomeImagem in ["ffcv_popup_conta.png", "ffcv_consulta_habilitada.png"] {
+    for nomeImagem in ["ffcv_consulta_habilitada.png"] {
         if FileExist(pastaImagemProbe "\" nomeImagem)
             FileDelete(pastaImagemProbe "\" nomeImagem)
     }

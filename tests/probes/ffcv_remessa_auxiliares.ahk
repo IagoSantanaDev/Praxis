@@ -32,7 +32,7 @@ DirCreate(pastaImagemProbe)
 
 nomesImagem := [
     "ffcv_consulta_habilitada", "ffcv_lista_valores", "ffcv_dados_controles",
-    "ffcv_campo_tipo", "ffcv_remessa_criada", "ffcv_popup_conta", "ffcv_conta_inserida",
+    "ffcv_campo_tipo", "ffcv_remessa_criada", "ffcv_conta_inserida",
     "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
     "erro_fora_do_filtro", "erro_conta_indisponivel"
 ]
@@ -49,7 +49,7 @@ try {
     ; quebra o pacote, e um que so existe em distribuicao quebra a rodada.
     chavesImagem := [
         "consulta_habilitada", "lista_valores", "dados_controles", "campo_tipo",
-        "remessa_criada", "popup_conta", "conta_inserida",
+        "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_indisponivel"
     ]

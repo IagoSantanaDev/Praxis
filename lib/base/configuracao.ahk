@@ -47,8 +47,6 @@ class Configuracao {
     static CaminhoImagemFfcvRemessaCampoTipoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_campo_tipo.png"
     static CaminhoImagemFfcvRemessaRemessaCriadaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_remessa_criada.png"
     static CaminhoImagemFfcvRemessaRemessaCriadaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_remessa_criada.png"
-    static CaminhoImagemFfcvRemessaPopupContaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_popup_conta.png"
-    static CaminhoImagemFfcvRemessaPopupContaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_popup_conta.png"
     static CaminhoImagemFfcvRemessaContaInseridaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_conta_inserida.png"
     static CaminhoImagemFfcvRemessaContaInseridaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_conta_inserida.png"
     static CaminhoImagemFfcvRemessaErroContaAbertaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_aberta.png"

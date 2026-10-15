@@ -96,10 +96,6 @@
         "distribuicao": "ImageSearch\\ffcv_remessa_criada.png",
         "source": "assets\\ffcv_remessa\\ffcv_remessa_criada.png"
       },
-      "popup_conta": {
-        "distribuicao": "ImageSearch\\ffcv_popup_conta.png",
-        "source": "assets\\ffcv_remessa\\ffcv_popup_conta.png"
-      },
       "conta_inserida": {
         "distribuicao": "ImageSearch\\ffcv_conta_inserida.png",
         "source": "assets\\ffcv_remessa\\ffcv_conta_inserida.png"

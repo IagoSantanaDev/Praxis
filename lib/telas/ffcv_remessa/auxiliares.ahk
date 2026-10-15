@@ -33,11 +33,6 @@ CaminhoImagemFfcvRemessa(nome) {
                 Configuracao.CaminhoImagemFfcvRemessaRemessaCriadaSource,
                 Configuracao.CaminhoImagemFfcvRemessaRemessaCriadaDistribuicao
             ])
-        case "popup_conta":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaPopupContaSource,
-                Configuracao.CaminhoImagemFfcvRemessaPopupContaDistribuicao
-            ])
         case "conta_inserida":
             return ResolverCaminhoImagem([
                 Configuracao.CaminhoImagemFfcvRemessaContaInseridaSource,

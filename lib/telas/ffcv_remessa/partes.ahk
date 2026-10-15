@@ -139,14 +139,11 @@ CopiarNumeroRemessa(janela) {
 }
 
 ; O popup "Informações da Conta" é embarcado na tela do FFCV e não tem janela
-; própria. O roteiro aceita imagem ou controles, o que for mais rápido
-; (Para fluxo de ffcv.txt:124,133); a imagem entra como prova visual e os
-; controles como sinal rápido de presença.
+; própria. A detecção é pelos quatro controles, sem imagem: o roteiro aceitava
+; as duas formas (Para fluxo de ffcv.txt:124,133), e o controle é o mesmo
+; padrão que prova a chegada da própria tela, o que deixa uma regra só.
 PopupContaAberto(janela) {
-    if PopupContaTemControles(janela)
-        return true
-    return AguardarImagem(janela, [CaminhoImagemFfcvRemessa("popup_conta")]
-        , AreaCliente(janela), 0) != 0
+    return PopupContaTemControles(janela)
 }
 
 ; Existe no base um leitor de combo que devolve string vazia quando o controle
@@ -261,8 +258,8 @@ AguardarDesfechoConta(janela, conta, campo) {
     }
 }
 
-; O popup só fecha quando a imagem some E os controles somem, e só depois de um
-; tempo sem nenhum dos dois: ausência no primeiro instante é redraw.
+; O popup fecha quando os quatro controles somem. Ausencia no primeiro instante
+; e redraw, entao so conta depois de FFCV_REMESSA_AUSENCIA_POPUP_MS sem eles.
 FecharPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
         throw ErroFatal("Não consegui fechar o popup de conta com Retorna.", "FecharPopupConta")
