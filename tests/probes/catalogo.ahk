@@ -217,6 +217,91 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoDependenciaVazia)
         , "dependencia deve ser texto nao vazio")
 
+    ; As tres relacoes novas seguem a mesma regra de forma e de destino, e cada
+    ; uma tem de recusar sozinha: um id que aponta para lugar nenhum e um id que
+    ; aponta para o proprio campo viram campo que nunca desliga e nunca exige,
+    ; que e falha silenciosa.
+    manifestoRelacoes := CriarManifestoProbe()
+    manifestoRelacoes["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"
+            , "exige_quando", ["vencimento"]),
+        Map("id", "vencimento", "rotulo", "Vencimento", "obrigatorio", false, "tipo", "date"
+            , "exige_quando", ["entrega"]),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "desligado_quando", ["entrega", "vencimento"]),
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", "marcar"),
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox")
+    ]
+    ValidarManifestoMacro(manifestoRelacoes)
+    MontarCatalogo([manifestoRelacoes])
+
+    manifestoExigeDesconhecida := CriarManifestoProbe()
+    manifestoExigeDesconhecida["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"
+            , "exige_quando", ["vencimento"])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoExigeDesconhecida)
+        , "exige_quando aponta para campo inexistente")
+
+    manifestoDesligadoProprio := CriarManifestoProbe()
+    manifestoDesligadoProprio["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"
+            , "desligado_quando", ["entrega"])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDesligadoProprio)
+        , "desligado_quando aponta para ele mesmo")
+
+    manifestoDesligadoNaoLista := CriarManifestoProbe()
+    manifestoDesligadoNaoLista["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"
+            , "desligado_quando", "vencimento")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDesligadoNaoLista)
+        , "desligado_quando do parametro deve ser lista nao vazia de ids")
+
+    manifestoExigeListaVazia := CriarManifestoProbe()
+    manifestoExigeListaVazia["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"
+            , "exige_quando", [])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoExigeListaVazia)
+        , "exige_quando do parametro deve ser lista nao vazia de ids")
+
+    manifestoExigeIdNaoTexto := CriarManifestoProbe()
+    manifestoExigeIdNaoTexto["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"
+            , "exige_quando", [7])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoExigeIdNaoTexto)
+        , "exige_quando do parametro so aceita ids em texto")
+
+    manifestoLigadoNaoCheckbox := CriarManifestoProbe()
+    manifestoLigadoNaoCheckbox["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"),
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", "entrega")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoNaoCheckbox)
+        , "ligado_quando so pode apontar para um checkbox")
+
+    manifestoLigadoVazio := CriarManifestoProbe()
+    manifestoLigadoVazio["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", "")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoVazio)
+        , "ligado_quando do parametro deve ser texto nao vazio")
+
+    manifestoDesligadoObrigatorio := CriarManifestoProbe()
+    manifestoDesligadoObrigatorio["parametros"] := [
+        Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", true, "tipo", "numeros"
+            , "desligado_quando", ["entrega"])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoDesligadoObrigatorio)
+        , "parametro obrigatorio nao pode depender de outro campo")
+
     if (probe_entrada_chamadas != 0)
         throw Error("Validacao do catalogo executou entrada de macro")
     FileAppend("OK: catalogo`n", probe_marcador, "UTF-8")

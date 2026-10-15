@@ -41,9 +41,11 @@ ValidarManifestoMacro(manifesto) {
     }
 
     ; Dependencia de checkbox so faz sentido entre campos do mesmo manifesto, e
-    ; e aqui que a lista inteira esta disponivel.
+    ; e aqui que a lista inteira esta disponivel. O mesmo vale para a relacao que
+    ; so aponta para um campo: no fim das contas as duas sao a mesma chave com
+    ; nomes diferentes, entao valem a mesma regra.
     for parametro in manifesto["parametros"] {
-        for chave in ["so_quando_marcado"] {
+        for chave in ["so_quando_marcado", "ligado_quando"] {
             if !parametro.Has(chave)
                 continue
             dependente := parametro[chave]
@@ -55,6 +57,18 @@ ValidarManifestoMacro(manifesto) {
             if idsParametros[dependente] != Configuracao.TipoParametroCheckbox
                 throw ValueError("Parametro " chave " so pode apontar para um checkbox; "
                     dependente " e do tipo " idsParametros[dependente], "ValidarManifestoMacro", dependente)
+        }
+
+        for chave in ["exige_quando", "desligado_quando"] {
+            if !parametro.Has(chave)
+                continue
+            for dependente in parametro[chave] {
+                if !idsParametros.Has(dependente)
+                    throw ValueError("Parametro " chave " aponta para campo inexistente: "
+                        DescreverValorRecusado(dependente), "ValidarManifestoMacro", dependente)
+                if dependente = parametro["id"]
+                    throw ValueError("Parametro " chave " aponta para ele mesmo", "ValidarManifestoMacro", dependente)
+            }
         }
     }
 }
@@ -112,6 +126,32 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
         if parametro["obrigatorio"]
             throw ValueError("Parametro obrigatorio nao pode depender de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
     }
+
+    ; As relacoes que apontam para um campo por vez seguem o formato do
+    ; so_quando_marcado; as que apontam para varios, como "qualquer um destes
+    ; campos", sao lista de ids.
+    for chave in ["ligado_quando"] {
+        if !parametro.Has(chave)
+            continue
+        dependente := parametro[chave]
+        if (Type(dependente) != "String") || (Trim(dependente) = "")
+            throw ValueError("Chave " chave " do parametro deve ser texto nao vazio", "ValidarDefinicaoParametro", parametro["id"])
+    }
+
+    for chave in ["exige_quando", "desligado_quando"] {
+        if !parametro.Has(chave)
+            continue
+        if !(parametro[chave] is Array) || !parametro[chave].Length
+            throw ValueError("Chave " chave " do parametro deve ser lista nao vazia de ids", "ValidarDefinicaoParametro", parametro["id"])
+        for dependente in parametro[chave]
+            if (Type(dependente) != "String") || (Trim(dependente) = "")
+                throw ValueError("Chave " chave " do parametro so aceita ids em texto", "ValidarDefinicaoParametro", parametro["id"])
+    }
+
+    ; Desligado por outro campo e o mesmo caso do so_quando_marcado: com o
+    ; campo desligado a execucao nunca seria possivel.
+    if parametro.Has("desligado_quando") && parametro["obrigatorio"]
+        throw ValueError("Parametro obrigatorio nao pode depender de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
 
     if parametro.Has("padrao") {
         padrao := parametro["padrao"]
