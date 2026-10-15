@@ -23,8 +23,16 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
 
     FecharPopupConta(janela)
     SalvarRemessa(janela)
+
+    ; A assinatura e guardada antes de abrir outra tela. O Button10 esta sempre
+    ; presente enquanto a manutencao de remessa existe, entao a presenca dele nao
+    ; distingue "voltou" de "nunca saiu"; abrir o relatorio troca a child da raiz
+    ; MDI e muda a assinatura, que e o que prova a volta.
+    assinaturaTela := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     ImprimirRelatorioDaRemessa(janela, imprimir)
-    VoltarParaTelaRemessa(janela)
+    if imprimir
+        VoltarParaTelaRemessa(janela, assinaturaTela)
+
     FecharTelaRemessa(janela)
 
     resultado["remessa"] := numeroRemessa
@@ -128,12 +136,13 @@ ImprimirRelatorioDaRemessa(janela, imprimir) {
     return ImprimirRelatorioAtendimentos()
 }
 
-; Imprimir abre outra tela e a devolve. A manutencao de remessa tem que estar
-; de volta antes do FecharTelaRemessa, senao o clique de fechamento vai para a
-; janela errada. O sinal e o mesmo do passo de chegada, o botao "Inserir
-; Conta", que so existe nesta tela.
-VoltarParaTelaRemessa(janela) {
-    if !Aguardar(() => TelaRemessaPresente(janela), Configuracao.TimeoutTela)
-        throw ErroFatal("A manutenção de remessa não voltou depois do relatório ou do fechamento.", "VoltarParaTelaRemessa")
+; Esperar tela pronta, e nao so a presenca de um botao: o relatorio de
+; atendimentos sai da manutencao de remessa e a volta so interessa quando a
+; tela esta pronta de novo, com a mesma assinatura de quando foi salva a
+; remessa. Sem isso o passo passaria no primeiro instante, porque o Button10
+; continua la o tempo todo.
+VoltarParaTelaRemessa(janela, assinatura) {
+    EsperarTelaPronta(() => TelaRemessaVoltou(janela, assinatura)
+        , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     return true
 }

@@ -116,6 +116,33 @@ try {
     if ChegadaDaTelaRemessa(janelaComPopup, 0)
         throw Error("Chegada reconheceu uma tela so com os controles do popup")
 
+    ; A volta da tela e comparada com a assinatura, e nao com o botao: o
+    ; Button10 esta sempre la, entao esperar por ele passaria no primeiro
+    ; instante. Uma janela com o mesmo numero de controles e outro titulo e a
+    ; que representa a outra tela aberta.
+    campos := ["hwnd", "classe", "titulo", "controles"]
+    assinaturaAntes := AssinaturaTela(janelaComBotaoInserir, campos)
+    if !TelaRemessaVoltou(janelaComBotaoInserir, assinaturaAntes)
+        throw Error("Volta da tela nao reconheceu a tela que nao mudou")
+
+    ; Mesma contagem de controles e mesmo botao Inserir Conta, mas outro titulo:
+    ; e o relatorio de atendimentos aberto. Se a volta fosse checada so pelo
+    ; botao, ela passaria nesta janela e o fluxo fecharia a tela errada.
+    telaDoRelatorio := Gui("+ToolWindow", "Praxis Probe Relatorio de Atendimentos")
+    telaDoRelatorio.BackColor := "0xFFFFFF"
+    for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        telaDoRelatorio.AddButton(, "Botao " numeroBotao)
+    telaDoRelatorio.AddButton(, "Inserir Conta")
+    telaDoRelatorio.Show("w420 h260")
+    janelaDoRelatorio := "ahk_id " telaDoRelatorio.Hwnd
+    janelasAbertas.Push(telaDoRelatorio)
+    TrazerAFrente(janelaDoRelatorio, Configuracao.TimeoutControle)
+    if (WinGetControlsHwnd(janelaDoRelatorio).Length
+        != WinGetControlsHwnd(janelaComBotaoInserir).Length)
+        throw Error("O fixture do relatorio tem outra contagem de controles e nao isola o titulo")
+    if TelaRemessaVoltou(janelaDoRelatorio, assinaturaAntes)
+        throw Error("Volta da tela reconheceu o relatorio como se fosse a manutencao de remessa")
+
 
     ; Retorna sem fechar nada e fatal: e o que impede o fluxo de seguir como se
     ; o popup tivesse saido.

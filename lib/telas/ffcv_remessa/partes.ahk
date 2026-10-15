@@ -167,14 +167,20 @@ PopupContaTemControles(janela) {
     return true
 }
 
-; A tela inteira, pelo botao que so existe nela. E o mesmo sinal usado na
-; chegada, e nao os controles do popup: os dois aparecem e somem juntos, mas
-; "a manutencao de remessa voltou" nao tem nada a ver com popup de conta.
+; A tela inteira, pelo botao que so existe nela. E o sinal usado na chegada.
 TelaRemessaPresente(janela) {
     try ControlGetHwnd(FFCV_REMESSA_BOTAO_SENTINELA, janela)
     catch
         return false
     return true
+}
+
+; A volta da tela depois do relatorio. Fica em funcao propria para ser provada:
+; e a mesma razao de ChegadaDaTelaRemessa, so que aqui a prova e a assinatura
+; e nao um botao.
+TelaRemessaVoltou(janela, assinatura) {
+    return AssinaturasIguais(
+        AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"]), assinatura)
 }
 
 AbrirPopupConta(janela) {
