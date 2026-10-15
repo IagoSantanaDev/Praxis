@@ -58,9 +58,9 @@
       }
     },
     "imagens_tiss_xml": {
-      "consulta": {
-        "distribuicao": "ImageSearch\\tiss_consulta.png",
-        "source": "assets\\tiss_xml\\tiss_consulta.png"
+      "lista_valores": {
+        "distribuicao": "ImageSearch\\tiss_lista_valores.png",
+        "source": "assets\\tiss_xml\\tiss_lista_valores.png"
       },
       "painel_gerado": {
         "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
@@ -214,6 +214,19 @@
       "resumo_um_protocolo": "Envio concluído: 1 protocolo gerado com {quantidade} conta(s).",
       "resumo_varios_protocolos": "Envio concluído: {quantidade} protocolos gerados com {contas} conta(s).",
       "resumo_sem_envio": "Nenhuma conta das remessas informadas foi enviada."
+    }
+  },
+  "remessa_protocolo": {
+    "textos": {
+      "conta_inserida": "Conta {conta} inserida na remessa.",
+      "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
+      "conta_convenio_diferente": "Conta {conta} do convênio {convenio} não segue para a remessa.",
+      "resumo_remessa": "{quantidade} conta(s) do convênio {convenio}.",
+      "protocolo_sem_contas": "Nenhuma conta a receber deste protocolo.",
+      "remessa_poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
+      "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
+      "xml_gerado": "XML gravado em {caminho}.",
+      "resumo_macro": "Remessa concluída para {quantidade} protocolo(s)."
     }
   },
   "codificacao": {
