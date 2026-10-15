@@ -70,6 +70,5 @@ AvancarGrid(janela) {
     }
     if ModalAberto()
         return FecharPopupFim()
-    ClicarNaCelula(janela, BAIXA_GRID_CONTA_X, BAIXA_GRID_LINHAS_Y[1])
     return false
 }
