@@ -74,7 +74,7 @@ try {
         ["InformarDatas", () => InformarDatas(telaAusente, "01/01/2026", "31/12/2026")],
         ["MarcarSemFaturas", () => MarcarSemFaturas(telaAusente)],
         ["ConfirmarEntrega", () => ConfirmarEntrega(telaAusente)],
-        ["FecharPopupFechamento", () => FecharPopupFechamento(0)],
+        ["TextoPopupFechamento", () => TextoPopupFechamento("ahk_id " telaAusente)],
         ["AbrirAtendimentos", () => AbrirAtendimentos(telaAusente)],
         ["FecharTelaFechamento", () => FecharTelaFechamento(telaAusente)]
     ]
@@ -89,6 +89,72 @@ try {
         if !capturou
             throw Error(caso[1] " aceitou uma tela que nao existe")
     }
+
+    ; O popup do fechamento e lido antes do OK: a mesma janela que confirma
+    ; carrega erro, e fecha-la sem ler engolia o erro em silencio.
+    telaPopupErro := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
+    telaPopupErro.AddText(, "Erro: remessa já fechada")
+    telaPopupErro.AddButton(, "OK")
+    telaPopupErro.Show("w320 h120")
+    janelaPopupErro := "ahk_id " telaPopupErro.Hwnd
+    recusaCapturada := false
+    try {
+        TextoPopupFechamento(janelaPopupErro)
+    } catch ErroFatal as erro {
+        recusaCapturada := true
+        if (erro.What != "TextoPopupFechamento")
+            throw Error("Recusa do popup de erro nao nomeou o passo: " erro.What)
+        if !InStr(erro.Message, "remessa já fechada")
+            throw Error("A mensagem da recusa nao trouxe o texto do popup: " erro.Message)
+    }
+    if !recusaCapturada
+        throw Error("Popup com texto de erro foi aceito como confirmacao")
+    ; O OK nao e clicado: o popup fica na tela para o operador ler.
+    if !WinExist(janelaPopupErro)
+        throw Error("O fluxo fechou o popup de erro antes de ler")
+    fechamentoErrou := false
+    try {
+        FecharPopupFechamento(telaPopupErro.Hwnd)
+    } catch ErroFatal as erro {
+        fechamentoErrou := true
+        if (erro.What != "TextoPopupFechamento")
+            throw Error("FecharPopupFechamento seguiu com o popup de erro: " erro.What)
+    }
+    if !fechamentoErrou
+        throw Error("FecharPopupFechamento aceitou o popup de erro")
+    if !WinExist(janelaPopupErro)
+        throw Error("FecharPopupFechamento fechou o popup de erro sem ler")
+    telaPopupErro.Destroy()
+
+    ; Sem texto legivel tambem nao e confirmacao.
+    telaPopupMudo := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
+    telaPopupMudo.Show("w320 h120")
+    mudoRecusado := false
+    try {
+        TextoPopupFechamento("ahk_id " telaPopupMudo.Hwnd)
+    } catch ErroFatal as erro {
+        mudoRecusado := true
+        if (erro.What != "TextoPopupFechamento" || !InStr(erro.Message, "sem texto"))
+            throw Error("Popup sem texto nao nomeou a causa: " erro.Message)
+    }
+    if !mudoRecusado
+        throw Error("Popup sem texto foi aceito como confirmacao")
+    telaPopupMudo.Destroy()
+
+    ; Confirmacao: o texto e devolvido e o passo fecha o popup pelo OK.
+    telaPopupOk := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
+    telaPopupOk.AddText(, "Fechamento realizado com sucesso")
+    telaPopupOk.AddButton(, "OK").OnEvent("Click", (*) => telaPopupOk.Destroy())
+    telaPopupOk.Show("w320 h120")
+    janelaPopupOk := "ahk_id " telaPopupOk.Hwnd
+    textoLido := TextoPopupFechamento(janelaPopupOk)
+    if !InStr(textoLido, "Fechamento realizado")
+        throw Error("Texto de confirmacao nao foi devolvido: " textoLido)
+    if !FecharPopupFechamento(telaPopupOk.Hwnd)
+        throw Error("FecharPopupFechamento recusou o popup de confirmacao")
+    if WinExist(janelaPopupOk)
+        throw Error("O popup de confirmacao nao foi fechado pelo OK")
+    telaPopupOk.Destroy()
 
     ; A tela que o fluxo abre precisa do MV: com uma janela sintetica o atalho
     ; vai e a tela nunca chega.
