@@ -29,6 +29,8 @@ try {
         || FFCV_REMESSA_TECLA_CONSULTA_REMESSA != "ui60Viewcore_W3219"
         || FFCV_REMESSA_TECLA_EXECUTA != "ui60Viewcore_W3224"
         || FFCV_REMESSA_TECLA_PROXIMO_BLOCO != "ui60Viewcore_W3213"
+        || FFCV_REMESSA_TECLA_BLOCO_ANTERIOR != "ui60Viewcore_W3214"
+        || FFCV_REMESSA_TECLA_EXCLUIR != "ui60Viewcore_W3217"
         || FFCV_REMESSA_TECLA_NOVA_REMESSA != "ui60Viewcore_W3220"
         || FFCV_REMESSA_TECLA_SALVAR != "ui60Viewcore_W3221"
         || FFCV_REMESSA_BOTAO_FECHAR != "ui60Viewcore_W329")
@@ -85,6 +87,9 @@ try {
         || FFCV_REMESSA_CONTA_ESTAVEL_MS != 100
         || FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS != 100)
         throw Error("Tempos do desfecho da conta divergem dos valores da V2 (remessa_protocolo.ahk:120-123)")
+
+    if (FFCV_REMESSA_DESVINCULAR_TETO != 100)
+        throw Error("Teto de desvincular diverge do roteiro (Para fluxo de ffcv para desvincular.txt:97)")
 
     FileAppend("OK: ffcv_remessa_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {

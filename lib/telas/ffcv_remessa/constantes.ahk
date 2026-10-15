@@ -40,6 +40,11 @@ FFCV_REMESSA_TECLA_CONSULTA := "ui60Viewcore_W3223"
 FFCV_REMESSA_TECLA_CONSULTA_REMESSA := "ui60Viewcore_W3219"
 FFCV_REMESSA_TECLA_EXECUTA := "ui60Viewcore_W3224"
 FFCV_REMESSA_TECLA_PROXIMO_BLOCO := "ui60Viewcore_W3213"
+; Bloco anterior e Del sao usados so pela desvinculacao: depois de desvincular
+; todas as contas o fluxo volta ao bloco da remessa e apaga a remessa, que ficou
+; vazia (Para fluxo de ffcv para desvincular.txt:99-101).
+FFCV_REMESSA_TECLA_BLOCO_ANTERIOR := "ui60Viewcore_W3214"
+FFCV_REMESSA_TECLA_EXCLUIR := "ui60Viewcore_W3217"
 FFCV_REMESSA_TECLA_NOVA_REMESSA := "ui60Viewcore_W3220"
 FFCV_REMESSA_TECLA_SALVAR := "ui60Viewcore_W3221"
 FFCV_REMESSA_BOTAO_FECHAR := "ui60Viewcore_W329"
@@ -103,6 +108,13 @@ FFCV_REMESSA_CELULA_REMESSA_Y := 196
 ; dois, pelo mesmo motivo de FECHAMENTO_AUSENCIA_LOG_ERRO_MS e
 ; TISS_AUSENCIA_PAINEL_MS.
 FFCV_REMESSA_AUSENCIA_POPUP_MS := 1000
+
+; Teto de cliques em "&2-Desvincular Cta". O roteiro clica 100 vezes sem
+; condicao (Para fluxo de ffcv para desvincular.txt:97); aqui o laço para
+; quando a grade fica sem registro, e o numero vira o limite do erro — 100
+; cliques que nao esvaziam a grade nao sao uma remessa grande, sao um clique
+; que o MV nao aceitou.
+FFCV_REMESSA_DESVINCULAR_TETO := 100
 
 ; "Campo Obrigatorio - Preencha o Campo Conta" significa que o Button2 foi
 ; clicado antes do texto chegar: nao e recusa do MV. O roteiro fecha o popup e
