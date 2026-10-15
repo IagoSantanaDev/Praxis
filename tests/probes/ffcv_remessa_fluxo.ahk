@@ -8,7 +8,7 @@
 ;
 ; O que fica sem prova e o que depende do MV real: a tela abrir pelo atalho, o
 ; popup de recusa do MV (classe ui60Modal_W32, que um Gui do AutoHotkey nao
-; tem), o reenvio da conta com campo vazio e os dois caminhos de pos-envio.
+; tem), o reenvio da conta com campo vazio e o relatorio de atendimentos.
 
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
@@ -31,10 +31,6 @@
 #Include ..\..\lib\telas\janela_impressao\auxiliares.ahk
 #Include ..\..\lib\telas\janela_impressao\partes.ahk
 #Include ..\..\lib\telas\janela_impressao\fluxo.ahk
-#Include ..\..\lib\telas\fechar_remessa\constantes.ahk
-#Include ..\..\lib\telas\fechar_remessa\auxiliares.ahk
-#Include ..\..\lib\telas\fechar_remessa\partes.ahk
-#Include ..\..\lib\telas\fechar_remessa\fluxo.ahk
 #Include ..\..\lib\telas\ffcv_remessa\fluxo.ahk
 
 probe_marcador := A_Temp "\Praxis\ffcv_remessa_fluxo-" A_ScriptHwnd ".txt"
@@ -51,7 +47,7 @@ try {
     ; Entrada invalida para antes do MV: nem chega a procurar o FFCV.
     entradaRecusada := false
     try {
-        InserirContasNaRemessa("12a", "", "", "ambulatorio", ["123456"], false, "", "")
+        InserirContasNaRemessa("12a", "", "", "ambulatorio", ["123456"], false)
     } catch ValueError {
         entradaRecusada := true
     }
@@ -61,7 +57,7 @@ try {
     ; Entrada valida, maquina sem FFCV: a falha nomeia o modulo.
     semModulo := false
     try {
-        InserirContasNaRemessa("123", "", "", "ambulatorio", ["123456"], false, "", "")
+        InserirContasNaRemessa("123", "", "", "ambulatorio", ["123456"], false)
     } catch ErroFatal as erro {
         semModulo := true
         if !InStr(erro.Message, "FFCV")
@@ -69,6 +65,12 @@ try {
     }
     if !semModulo
         throw Error("A entrada seguiu em uma maquina sem FFCV")
+
+    ; A entrada tem seis parametros: a entrega da remessa saiu da tela em
+    ; 2026-10-14 e as duas datas nao entram mais. A aridade nao pode ser
+    ; verificada por probe: passar parametro a mais e erro de carga, nao de
+    ; runtime. Quem pega a volta da chamada e o gate de includes, porque
+    ; FecharRemessaAberta moraria em fechar_remessa e o probe nao a inclui.
 
     ; O lote de contas. A tela sintetica tem os dois dropdowns, os botoes do
     ; popup e o Button10 que o fluxo clica para abrir o popup — por isso sao

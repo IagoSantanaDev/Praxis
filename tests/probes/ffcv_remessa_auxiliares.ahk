@@ -60,33 +60,28 @@ try {
     EsperarValueError(() => CaminhoImagemFfcvRemessa("inexistente"), "imagem desconhecida")
 
     ; Entrada aceita.
-    if !ValidarInsercaoRemessa("123", "", "", "ambulatorio", ["123456"], false, "", "")
+    if !ValidarInsercaoRemessa("123", "", "", "ambulatorio", ["123456"], false)
         throw Error("Entrada valida foi recusada")
-    if !ValidarInsercaoRemessa("123", "01/2026", "4567", "emergencia", ["123456"], true
-        , "01/02/2026", "10/02/2026")
-        throw Error("Entrada valida com competencia, remessa e datas foi recusada")
+    if !ValidarInsercaoRemessa("123", "01/2026", "4567", "emergencia", ["123456"], true)
+        throw Error("Entrada valida com competencia, remessa e impressao foi recusada")
 
     ; Entrada recusada antes de o MV ser tocado.
     EsperarValueError(() => ValidarInsercaoRemessa("12a", "", "", "ambulatorio", ["123456"]
-        , false, "", ""), "convenio com letra")
+        , false), "convenio com letra")
     EsperarValueError(() => ValidarInsercaoRemessa("", "", "", "ambulatorio", ["123456"]
-        , false, "", ""), "convenio vazio")
+        , false), "convenio vazio")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "2026", "", "ambulatorio"
-        , ["123456"], false, "", ""), "competencia fora de dd/aaaa")
+        , ["123456"], false), "competencia fora de dd/aaaa")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "abc", "ambulatorio"
-        , ["123456"], false, "", ""), "remessa com letra")
+        , ["123456"], false), "remessa com letra")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorial"
-        , ["123456"], false, "", ""), "tipo com acento")
+        , ["123456"], false), "tipo com acento")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
-        , [], false, "", ""), "lista de contas vazia")
+        , [], false), "lista de contas vazia")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
-        , "123456", false, "", ""), "contas fora de lista")
+        , "123456", false), "contas fora de lista")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
-        , ["123"], false, "", ""), "conta curta demais")
-    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
-        , ["123456"], false, "01/02/2026", ""), "so uma das duas datas")
-    EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
-        , ["123456"], false, "", "10/02/2026"), "so a data de vencimento")
+        , ["123"], false), "conta curta demais")
 
     ; Os quatro ClassNN do campo de conta. Duas combinações repetem o mesmo
     ; nome, e é essa repetição que faz o campo ser escolhido por estado.

@@ -71,8 +71,7 @@ CaminhoImagemFfcvRemessa(nome) {
 
 ; Entrada recusada antes de o MV ser tocado. O MV aceita o texto que receber e
 ; nao devolve sinal, entao um valor errado aqui vira remessa errada.
-ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir
-    , dataEntrega, dataVencimento) {
+ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     if !DigitosValidos(convenio)
         throw ValueError("O código do convênio deve conter apenas dígitos (recebido: "
             DescreverValorRecusado(convenio) ")", "ValidarInsercaoRemessa", convenio)
@@ -104,20 +103,6 @@ ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     ; nao valida e decide por teste de verdade. Em v2.0.30 `x is Boolean` nao
     ; reconhece nem o proprio literal true, medido, entao exigir Boolean aqui
     ; recusaria entrada legitima.
-    ValidarDatasInsercao(dataEntrega, dataVencimento)
-    return true
-}
-
-; So o pareamento. O formato dd/mm/aaaa e do fluxo de fechamento de remessa, que
-; e quem dona os campos: la a recusa acontece antes de o MV ser tocado e a tela
-; daqui ja inseriu as contas, entao duplicar a regra aqui seria copiar a regra
-; de outra tela sem dono.
-ValidarDatasInsercao(dataEntrega, dataVencimento) {
-    if !((dataEntrega = "") && (dataVencimento = ""))
-        && !((dataEntrega != "") && (dataVencimento != ""))
-        throw ValueError("Informe as duas datas de entrega e vencimento, ou nenhuma (recebido: "
-            DescreverValorRecusado(dataEntrega) " / " DescreverValorRecusado(dataVencimento) ")"
-            , "ValidarDatasInsercao", [dataEntrega, dataVencimento])
     return true
 }
 

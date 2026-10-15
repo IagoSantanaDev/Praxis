@@ -12,10 +12,8 @@
 ; Nao ha nada opcional. Erro de tela, popup de recusa desconhecido, conta em
 ; estado incerto e remessa que nao fecha sao fatais (1.3).
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
-    , dataEntrega, dataVencimento) {
-    ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir
-        , dataEntrega, dataVencimento)
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
+    ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
 
     janela := GarantirJanelaRemessa()
     campos := CamposDaRemessa(remessa, competencia)
@@ -25,7 +23,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
 
     FecharPopupConta(janela)
     SalvarRemessa(janela)
-    PosEnvioDaRemessa(janela, imprimir, dataEntrega, dataVencimento)
+    ImprimirRelatorioDaRemessa(janela, imprimir)
     VoltarParaTelaRemessa(janela)
     FecharTelaRemessa(janela)
 
@@ -114,31 +112,26 @@ AguardarPopupConta(janela) {
     return true
 }
 
-; O relatorio de atendimentos e a entrega sao caminhos alternativos, e quem
-; escolhe e o macro pelos parametros. Os dois botoes abrem outra tela, e quem
-; cuida do conteudo delas e o fluxo correspondente.
-PosEnvioDaRemessa(janela, imprimir, dataEntrega, dataVencimento) {
-    if (dataEntrega != "") {
-        if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_ENTREGAR)
-            throw ErroFatal("Não consegui acionar Entregar Remessa.", "PosEnvioDaRemessa")
-        ; A tela de fechamento ja foi aberta pelo botao, entao a entrada que
-        ; espera a tela aberta e a que cabe (1.33).
-        return FecharRemessaAberta(dataEntrega, dataVencimento)
-    }
+; Imprimir e o unico desfecho desta tela. A entrega da remessa saiu daqui em
+; 2026-10-14: o botao "Entregar Rem." nao e clicado e o fluxo de fechamento de
+; remessa nao e chamado, entao as duas datas nao entram mais na entrada.
+;
+; O relatorio de atendimentos e o unico motivo para a tela abrir outra: o
+; botao e acionado aqui porque o fluxo de impressao nao abre a tela (1.24), e o
+; conteudo e dele.
+ImprimirRelatorioDaRemessa(janela, imprimir) {
+    if !imprimir
+        return ""
 
-    if imprimir {
-        if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_RELATORIO)
-            throw ErroFatal("Não consegui abrir o relatório de atendimentos.", "PosEnvioDaRemessa")
-        return ImprimirRelatorioAtendimentos()
-    }
-
-    return ""
+    if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_RELATORIO)
+        throw ErroFatal("Não consegui abrir o relatório de atendimentos.", "ImprimirRelatorioDaRemessa")
+    return ImprimirRelatorioAtendimentos()
 }
 
-; Imprimir e fechar remessa abrem outra tela e a devolvem. A manutencao de
-; remessa tem que estar de volta antes do FecharTelaRemessa, senao o clique de
-; fechamento vai para a janela errada. O sinal e o mesmo do passo de chegada,
-; o botao "Inserir Conta", que so existe nesta tela.
+; Imprimir abre outra tela e a devolve. A manutencao de remessa tem que estar
+; de volta antes do FecharTelaRemessa, senao o clique de fechamento vai para a
+; janela errada. O sinal e o mesmo do passo de chegada, o botao "Inserir
+; Conta", que so existe nesta tela.
 VoltarParaTelaRemessa(janela) {
     if !Aguardar(() => TelaRemessaPresente(janela), Configuracao.TimeoutTela)
         throw ErroFatal("A manutenção de remessa não voltou depois do relatório ou do fechamento.", "VoltarParaTelaRemessa")
