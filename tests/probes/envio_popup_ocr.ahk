@@ -8,10 +8,14 @@
 #Include ..\..\vendor\OCR.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\base\mv\controles.ahk
 #Include ..\..\lib\base\mv\ocr\ocr.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\telas\envio_documentos\constantes.ahk
 #Include ..\..\lib\telas\envio_documentos\auxiliares.ahk
+#Include ..\..\lib\telas\envio_documentos\partes.ahk
 
 probe_saida := A_Temp "\Praxis\envio_popup_ocr-" A_ScriptHwnd ".txt"
 probe_marcador := A_Temp "\Praxis\envio_popup_ocr-" A_ScriptHwnd ".status.txt"
@@ -50,17 +54,12 @@ try {
     relatorio .= "escala2_leitura1=[" Trim(primeiraEscala2.Text) "] setor=[" ExtrairSetorRecebido(primeiraEscala2.Text) "]`n"
     relatorio .= "escala2_leitura2=[" Trim(segundaEscala2.Text) "] setor=[" ExtrairSetorRecebido(segundaEscala2.Text) "]`n"
     relatorio .= "escala2_leitura3=[" Trim(terceiraEscala2.Text) "] setor=[" ExtrairSetorRecebido(terceiraEscala2.Text) "]`n"
-    leituraConfigurada1 := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, ENVIO_OCR_ESCALA)
-    Sleep(150)
-    leituraConfigurada2 := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, ENVIO_OCR_ESCALA_CONFERENCIA)
-    setorConfigurado1 := ExtrairSetorRecebido(leituraConfigurada1.Text)
-    setorConfigurado2 := ExtrairSetorRecebido(leituraConfigurada2.Text)
-    relatorio .= "escalasConfiguradas=" ENVIO_OCR_ESCALA "/" ENVIO_OCR_ESCALA_CONFERENCIA
-        . " setores=" setorConfigurado1 "/" setorConfigurado2 "`n"
-    if (setorConfigurado1 != "356" || setorConfigurado2 != "356")
-        throw Error("As escalas configuradas nao reconheceram 356: " setorConfigurado1 " / " setorConfigurado2)
+    leituraConfirmada := LerMensagemDeErro()
+    relatorio .= "leituraConfirmada setor=[" leituraConfirmada["setorRecebido"]
+        . "] textoCompleto=[" leituraConfirmada["texto"] "]`n"
+    if (leituraConfirmada["setorRecebido"] != "356")
+        throw Error("A leitura confirmada nao recuperou o setor 356: "
+            leituraConfirmada["setorRecebido"])
 } catch as erro {
     falha := erro.Message
 }

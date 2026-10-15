@@ -39,6 +39,11 @@ ENVIO_OCR_ALTURA := 33
 ENVIO_OCR_ESCALA := 2
 ENVIO_OCR_ESCALA_CONFERENCIA := 2
 ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
+ENVIO_OCR_COMPLEMENTAR_X := 61
+ENVIO_OCR_COMPLEMENTAR_Y := 32
+ENVIO_OCR_COMPLEMENTAR_LARGURA := 325
+ENVIO_OCR_COMPLEMENTAR_ALTURA := 25
+ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO := 128
 ; Leituras do popup de erro. Duas convivendo ja era a regra; a terceira
 ; arbitra quando as duas divergem. Motivo medido: a captura vem vazia em
 ; cerca de 1 leitura em 400 e o motor perde digito em fonte pequena, e nenhum

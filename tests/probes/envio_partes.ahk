@@ -176,6 +176,17 @@ try {
         "Setor no 34 esta diferente do Setor recebido: 355 para conta: 13023847")
     if (setorSemCorrecao != "355")
         falhas.Push("ExtrairSetorRecebido alterou o valor reconhecido pelo OCR")
+    mensagemSetorOcrReal := "Atençâad O Setor no 34 EEtá diferente do Setor recebida* para conta, 13273872"
+    linhaSetorOcrReal := "356 para conta: 13273872"
+    if (ExtrairSetorRecebido(mensagemSetorOcrReal) != "")
+        falhas.Push("ExtrairSetorRecebido inventou um numero ausente na leitura completa")
+    if (ExtrairSetorRecebidoDaLinha(mensagemSetorOcrReal, linhaSetorOcrReal) != "356")
+        falhas.Push("ExtrairSetorRecebidoDaLinha nao recuperou 356 no contexto do popup")
+    if (ExtrairSetorRecebidoDaLinha("Setor recebido: 356 para conta: 13273872"
+        , linhaSetorOcrReal) != "")
+        falhas.Push("ExtrairSetorRecebidoDaLinha aceitou mensagem sem divergencia")
+    if (ExtrairSetorRecebidoDaLinha(mensagemSetorOcrReal, "13273872 para conta") != "")
+        falhas.Push("ExtrairSetorRecebidoDaLinha aceitou numero longo")
     mensagemSetorUm := "Setor no 34 esta diferente do Setor recebido: 355 para conta: 13023847"
     mensagemSetorDois := "Setor no 34 está diferente do setor recebido: 356 para conta: 13023847"
     ; Leitura com o número perdido pelo motor: o texto chega, o digito não.
@@ -184,6 +195,12 @@ try {
         falhas.Push("Duas leituras iguais de setor nao foram aceitas")
     if LeiturasPopupConvencem(mensagemSetorUm, mensagemSetorDois)
         falhas.Push("Duas leituras com setores diferentes foram aceitas")
+    if !LeiturasPopupConvencem(mensagemSetorOcrReal, mensagemSetorOcrReal
+        , linhaSetorOcrReal, linhaSetorOcrReal)
+        falhas.Push("Duas leituras do setor recuperado nao foram aceitas")
+    if LeiturasPopupConvencem(mensagemSetorOcrReal, mensagemSetorOcrReal
+        , linhaSetorOcrReal, "355 para conta: 13273872")
+        falhas.Push("Duas leituras complementares com setores diferentes foram aceitas")
     if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorUm]) != mensagemSetorUm)
         falhas.Push("Par que convence nao devolveu a leitura confirmada")
     if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorDois]) != "")
@@ -198,6 +215,22 @@ try {
         falhas.Push("Terceira leitura nao confirmou a segunda")
     if (TextoConfirmadoPopup([mensagemSetorUm, mensagemSetorDois, mensagemSetorParcial]) != "")
         falhas.Push("Tres leituras sem par convincente foram aceitas")
+    if IsObject(LeituraConfirmadaPopup(
+        [mensagemSetorOcrReal, mensagemSetorOcrReal], ["", ""]))
+        falhas.Push("Divergencia de setor foi confirmada sem numero recebido")
+    leituraSetorSemNumeroNaPrimeira := LeituraConfirmadaPopup(
+        [mensagemSetorOcrReal, mensagemSetorOcrReal, mensagemSetorOcrReal],
+        ["", linhaSetorOcrReal, linhaSetorOcrReal])
+    if (!IsObject(leituraSetorSemNumeroNaPrimeira)
+        || leituraSetorSemNumeroNaPrimeira["setorRecebido"] != "356")
+        falhas.Push("LeituraConfirmadaPopup nao aguardou duas leituras do setor recebido")
+    leituraSetorRecuperada := LeituraConfirmadaPopup(
+        [mensagemSetorOcrReal, mensagemSetorOcrReal, mensagemSetorOcrReal],
+        ["355 para conta: 13273872", linhaSetorOcrReal, linhaSetorOcrReal])
+    if (!IsObject(leituraSetorRecuperada)
+        || leituraSetorRecuperada["texto"] != mensagemSetorOcrReal
+        || leituraSetorRecuperada["setorRecebido"] != "356")
+        falhas.Push("Terceira leitura nao confirmou o setor recuperado")
 
     mensagemPendenteUm := "Documento pendente de devolucao. Protocolo n. 3344225"
     mensagemPendenteDois := "Documento pendente de devolucao. Protocolo n. 3344226"

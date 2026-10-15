@@ -73,11 +73,16 @@ RemoverAcentos(texto) {
 ; "pendente", o verbo de devolução/recebimento e a palavra protocolo — porque
 ; "recebimento" também aparece na mensagem de setor e confundir os dois faz o
 ; fluxo baixar o protocolo errado.
+MensagemIndicaDocumentoPendente(mensagem) {
+    texto := NormalizarParaCasarOcr(mensagem)
+    return InStr(texto, "pendente")
+        && (InStr(texto, "devolu") || InStr(texto, "receb") || InStr(texto, "document"))
+        && RegExMatch(texto, "protoc[a-z0-9]*")
+}
+
 ExtrairProtocoloPendente(mensagem) {
     texto := NormalizarParaCasarOcr(mensagem)
-    if !InStr(texto, "pendente")
-        return ""
-    if !(InStr(texto, "devolu") || InStr(texto, "receb") || InStr(texto, "document"))
+    if !MensagemIndicaDocumentoPendente(texto)
         return ""
 
     ; Aceita Protocolo, Protocola, Protocol0 e "n.º", "n.0", "nº" lidos errado.
@@ -94,8 +99,36 @@ ExtrairProtocoloPendente(mensagem) {
     return ""
 }
 
+ExtrairProtocoloPendenteDaLinha(mensagem, linha) {
+    if !MensagemIndicaDocumentoPendente(mensagem)
+        return ""
+
+    texto := NormalizarParaCasarOcr(linha)
+    posicao := RegExMatch(texto, "protoc[a-z0-9]*", &rotulo)
+    if !posicao
+        return ""
+
+    restante := SubStr(texto, posicao + StrLen(rotulo[0]))
+    padraoNumero := "\b(\d{" Configuracao.DigitosProtocoloMin ",})\b"
+    if RegExMatch(restante, padraoNumero, &achado)
+        return achado[1]
+    return ""
+}
+
+ProtocoloPendenteNaLeitura(mensagem, linhaComplementar := "") {
+    protocolo := ExtrairProtocoloPendente(mensagem)
+    if (StrLen(protocolo) >= Configuracao.DigitosProtocoloMin)
+        return protocolo
+    return ExtrairProtocoloPendenteDaLinha(mensagem, linhaComplementar)
+}
+
 ; Setor que o MV devolve no registro de envio. Exige "setor", "diferente" e a
 ; palavra conta: sem os três, a mensagem não é a de divergência.
+MensagemIndicaDivergenciaSetor(mensagem) {
+    texto := NormalizarParaCasarOcr(mensagem)
+    return InStr(texto, "setor") && InStr(texto, "diferente") && InStr(texto, "conta")
+}
+
 ExtrairSetorRecebido(mensagem) {
     texto := NormalizarParaCasarOcr(mensagem)
     if !(InStr(texto, "setor") && InStr(texto, "diferente") && InStr(texto, "conta"))
@@ -136,31 +169,67 @@ ExtrairSetorRecebido(mensagem) {
     return ""
 }
 
-; Duas leituras convencem quando os dois extratores devolvem o mesmo valor, ou
-; quando nenhum dos dois extrai nada e o texto normalizado é o mesmo. Pura:
-; quem lanca é LerMensagemDeErro, dona do passo na tela.
-LeiturasPopupConvencem(primeira, segunda) {
-    protocoloPrimeira := ExtrairProtocoloPendente(primeira)
-    protocoloSegunda := ExtrairProtocoloPendente(segunda)
-    setorPrimeira := ExtrairSetorRecebido(primeira)
-    setorSegunda := ExtrairSetorRecebido(segunda)
+ExtrairSetorRecebidoDaLinha(mensagem, linha) {
+    if !MensagemIndicaDivergenciaSetor(mensagem)
+        return ""
+    linha := NormalizarParaCasarOcr(linha)
+    if RegExMatch(linha, "^\s*(\d{1,4})\s+para\s+conta\b", &achado)
+        return achado[1]
+    return ""
+}
+
+SetorRecebidoNaLeitura(mensagem, linhaComplementar) {
+    setor := ExtrairSetorRecebido(mensagem)
+    if (setor != "")
+        return setor
+    return ExtrairSetorRecebidoDaLinha(mensagem, linhaComplementar)
+}
+
+; Divergencia de setor exige o mesmo numero nas duas leituras; outros popups
+; podem ser confirmados pelo texto normalizado quando nenhum extrator atua.
+LeiturasPopupConvencem(primeira, segunda, linhaPrimeira := "", linhaSegunda := "") {
+    protocoloPrimeira := ProtocoloPendenteNaLeitura(primeira, linhaPrimeira)
+    protocoloSegunda := ProtocoloPendenteNaLeitura(segunda, linhaSegunda)
+    setorPrimeira := SetorRecebidoNaLeitura(primeira, linhaPrimeira)
+    setorSegunda := SetorRecebidoNaLeitura(segunda, linhaSegunda)
 
     if (protocoloPrimeira != protocoloSegunda || setorPrimeira != setorSegunda)
+        return false
+    if ((MensagemIndicaDocumentoPendente(primeira)
+        || MensagemIndicaDocumentoPendente(segunda))
+        && (protocoloPrimeira = "" || protocoloSegunda = ""))
+        return false
+    if ((MensagemIndicaDivergenciaSetor(primeira) || MensagemIndicaDivergenciaSetor(segunda))
+        && (setorPrimeira = "" || setorSegunda = ""))
         return false
     if (protocoloPrimeira = "" && setorPrimeira = "")
         return NormalizarParaCasarOcr(primeira) = NormalizarParaCasarOcr(segunda)
     return true
 }
 
-; Nucleo puro da arbitragem: a ultima leitura esta confirmada por alguma
-; anterior? Devolve o texto confirmado, ou "" quando nenhum par convence.
-; Com duas leituras e a regra de sempre. Com tres, uma leitura ruim - captura
-; vazia ou digito perdido pelo motor - nao decide sozinha, porque a divergencia
-; que ela provoca so vira fatal quando a terceira tambem discorda das outras.
-TextoConfirmadoPopup(leituras) {
+; A última leitura está confirmada por alguma anterior? Retorna o texto completo
+; e o setor extraído, ou "" quando nenhum par convence.
+LeituraConfirmadaPopup(leituras, linhasComplementares := "") {
     Loop leituras.Length - 1 {
-        if LeiturasPopupConvencem(leituras[A_Index], leituras[leituras.Length])
-            return leituras[leituras.Length]
+        linhaAnterior := ""
+        linhaAtual := ""
+        if IsObject(linhasComplementares) {
+            linhaAnterior := linhasComplementares[A_Index]
+            linhaAtual := linhasComplementares[leituras.Length]
+        }
+        if LeiturasPopupConvencem(leituras[A_Index], leituras[leituras.Length]
+            , linhaAnterior, linhaAtual)
+            return Map(
+                "texto", leituras[leituras.Length],
+                "setorRecebido", SetorRecebidoNaLeitura(leituras[leituras.Length], linhaAtual),
+                "protocoloPendente", ProtocoloPendenteNaLeitura(
+                    leituras[leituras.Length], linhaAtual)
+            )
     }
     return ""
+}
+
+TextoConfirmadoPopup(leituras) {
+    confirmado := LeituraConfirmadaPopup(leituras)
+    return IsObject(confirmado) ? confirmado["texto"] : ""
 }

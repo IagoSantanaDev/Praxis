@@ -111,7 +111,8 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
                 "A conta {1} foi recusada pelo MV {2} vezes seguidas após a correção.",
                 conta, tentativas), "EnviarContaAteConcluir")
 
-        CorrigirPopupDeErro(janela, conta, LerMensagemDeErro(), setorAtual, setorEnvio, tipo)
+        leituraPopup := LerMensagemDeErro()
+        CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo)
         ReenviarContaAposRecuperacao(janela, conta)
         continue
     }
@@ -121,10 +122,11 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
 ; exige baixar o protocolo antes de seguir; setor divergente, que se corrige
 ; reenviando a conta com os setores trocados; e qualquer outra coisa, que é
 ; modal inesperado e sempre fatal (1.3).
-CorrigirPopupDeErro(janela, conta, mensagem, setorAtual, setorEnvio, tipo) {
+CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
+    mensagem := leituraPopup["texto"]
     FecharModalEnvio()
 
-    protocoloPendente := ExtrairProtocoloPendente(mensagem)
+    protocoloPendente := leituraPopup["protocoloPendente"]
     if protocoloPendente != "" {
         ; Sem coletar contas: aqui a pendência é o que importa, e coletar
         ; custaria uma varredura da grade que o macro não pediu.
@@ -134,7 +136,7 @@ CorrigirPopupDeErro(janela, conta, mensagem, setorAtual, setorEnvio, tipo) {
         return true
     }
 
-    setorRecebido := ExtrairSetorRecebido(mensagem)
+    setorRecebido := leituraPopup["setorRecebido"]
     if setorRecebido != "" {
         ; A correção é este mesmo fluxo com uma conta e os setores invertidos:
         ; Setor Atual passa a ser o recebido e Setor de Envio, o configurado.

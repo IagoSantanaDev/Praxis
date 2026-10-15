@@ -22,7 +22,10 @@ try {
     if (ENVIO_OCR_X != 76 || ENVIO_OCR_Y != 20
         || ENVIO_OCR_LARGURA != 310 || ENVIO_OCR_ALTURA != 33
         || ENVIO_OCR_ESCALA != 2 || ENVIO_OCR_ESCALA_CONFERENCIA != 2
-        || ENVIO_OCR_INTERVALO_CONFIRMACAO_MS != 150)
+        || ENVIO_OCR_INTERVALO_CONFIRMACAO_MS != 150
+        || ENVIO_OCR_COMPLEMENTAR_X != 61 || ENVIO_OCR_COMPLEMENTAR_Y != 32
+        || ENVIO_OCR_COMPLEMENTAR_LARGURA != 325 || ENVIO_OCR_COMPLEMENTAR_ALTURA != 25
+        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         throw Error("Regiao OCR do popup diverge dos cantos Client informados")
     if (ENVIO_PROTOCOLO_X != 60 || ENVIO_PROTOCOLO_Y != 115)
         throw Error("Celula do protocolo diverge do valor medido no protocolar da V2")
