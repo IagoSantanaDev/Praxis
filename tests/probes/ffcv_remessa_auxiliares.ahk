@@ -97,6 +97,10 @@ try {
     if (seRemessa["conta"] != "Edit2" || seCompetencia["conta"] != "Edit3"
         || novaRemessa["conta"] != "Edit3" || novaCompetencia["conta"] != "Edit4")
         throw Error("Campo de conta divergente da tabela das quatro combinacoes")
+    ; A competencia e sempre Edit3: ela nao faz parte da tabela de combinacoes,
+    ; e e o que impede o texto de ir para Edit2 quando nao ha competencia.
+    if (FFCV_REMESSA_CAMPO_COMPETENCIA != "Edit3")
+        throw Error("Competencia deixou de ser sempre Edit3")
     if (seRemessa["data"] != "Edit2" || seCompetencia["data"] != "Edit3")
         throw Error("Campo de data divergente da combinacao de competencia")
     if (novaRemessa["tipo"] != "Edit3" || novaCompetencia["tipo"] != "Edit4")

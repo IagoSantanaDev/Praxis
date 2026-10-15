@@ -35,11 +35,12 @@ try {
         throw Error("Atalhos de tecla divergem dos valores aprovados")
 
     if (FFCV_REMESSA_CAMPO_CONVENIO != "Edit1"
+        || FFCV_REMESSA_CAMPO_COMPETENCIA != "Edit3"
         || FFCV_REMESSA_CAMPO_DATA_SEM_COMPETENCIA != "Edit2"
         || FFCV_REMESSA_CAMPO_DATA_COM_COMPETENCIA != "Edit3"
         || FFCV_REMESSA_CAMPO_TIPO_SEM_COMPETENCIA != "Edit3"
         || FFCV_REMESSA_CAMPO_TIPO_COM_COMPETENCIA != "Edit4")
-        throw Error("Campos de data e tipo divergem dos valores aprovados")
+        throw Error("Campos de competencia, data e tipo divergem dos valores aprovados")
 
     ; As quatro combinacoes do campo de conta nao podem repetir: duas delas ja
     ; coincidem com os campos de data, e a deduplicacao errada manda o texto da

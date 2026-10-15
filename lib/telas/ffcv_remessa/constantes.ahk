@@ -48,9 +48,11 @@ FFCV_REMESSA_BOTAO_FECHAR := "ui60Viewcore_W329"
 ; ffcv.txt:74-75).
 FFCV_REMESSA_CAMPO_CONVENIO := "Edit1"
 
-; Data e tipo mudam de ClassNN conforme exista competencia: sem competencia a
-; data vai em Edit2 e o tipo em Edit3; com competencia, Edit3 e Edit4
+; A competencia e sempre Edit3, com ou sem competencia informada: e o mesmo
+; campo nas duas situacoes (decisao de 2026-10-14). Ja a data de hoje da remessa
+; nova e o tipo mudam de ClassNN conforme exista competencia
 ; (Para fluxo de ffcv.txt:113-118).
+FFCV_REMESSA_CAMPO_COMPETENCIA := "Edit3"
 FFCV_REMESSA_CAMPO_DATA_SEM_COMPETENCIA := "Edit2"
 FFCV_REMESSA_CAMPO_DATA_COM_COMPETENCIA := "Edit3"
 FFCV_REMESSA_CAMPO_TIPO_SEM_COMPETENCIA := "Edit3"

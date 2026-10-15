@@ -36,16 +36,18 @@ HabilitarConsulta(janela) {
     return true
 }
 
-InformarConvenio(janela, convenio, competencia, campos) {
+InformarConvenio(janela, convenio, competencia) {
     if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_CONVENIO, convenio)
         throw ErroFatal("Não consegui escrever o convênio " convenio " na manutenção de remessa.", "InformarConvenio")
 
     ; A competencia e o segundo campo, e so existe quando o macro mandou uma.
+    ; O campo e sempre Edit3, com ou sem competencia: ele nao sai da tabela de
+    ; combinacoes porque nao muda.
     if (competencia = "")
         return true
     if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_COMPETENCIA "}")
         throw ErroFatal("Não consegui avançar até o campo de competência.", "InformarConvenio")
-    if !EscreverTexto(janela, campos["data"], competencia)
+    if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_COMPETENCIA, competencia)
         throw ErroFatal("Não consegui escrever a competência " competencia " na manutenção de remessa.", "InformarConvenio")
     return true
 }

@@ -134,9 +134,13 @@ CompetenciaValida(competencia) {
     return RegExMatch(competencia, "^\d{2}/\d{4}$")
 }
 
-; Os quatro ClassNN do campo de conta dependem de dois estados independentes: se
-; a remessa ja existia ou esta sendo criada nesta execucao, e se ha competencia.
-; A tabela fica aqui para que o fluxo nao monte o nome do controle.
+; Os tres ClassNN que dependem do estado da remessa. A competencia nao entra
+; aqui: ela e sempre Edit3 e mora em constante propria. A data de hoje da
+; remessa nova e o tipo mudam conforme exista competencia, e o campo de conta
+; depende de dois estados independentes: se a remessa ja existia ou esta sendo
+; criada nesta execucao, e se ha competencia (Para fluxo de ffcv.txt:141-144).
+; Sao ClassNN medidos em janelas diferentes, portanto nao sao o mesmo controle
+; por construcao.
 CamposDaRemessa(remessaInformada, competenciaInformada) {
     return Map(
         "data", competenciaInformada

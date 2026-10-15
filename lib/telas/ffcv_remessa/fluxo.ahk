@@ -37,7 +37,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
 ; ele volta sem ser lido da tela — quem chamou ja o conhece.
 PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos) {
     HabilitarConsulta(janela)
-    InformarConvenio(janela, convenio, competencia, campos)
+    InformarConvenio(janela, convenio, competencia)
     ExecutarConsulta(janela)
     AvancarBloco(janela)
 
