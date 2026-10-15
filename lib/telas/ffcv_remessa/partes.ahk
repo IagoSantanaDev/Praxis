@@ -90,6 +90,9 @@ SelecionarRemessaExistente(janela, remessa) {
         throw ErroFatal("Não consegui escrever a remessa " remessa " na manutenção de remessa.", "SelecionarRemessaExistente")
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
         throw ErroFatal("Não consegui confirmar a remessa " remessa ".", "SelecionarRemessaExistente")
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dados_controles")]
+        , AreaCliente(janela), Configuracao.TimeoutTela)
+        throw ErroFatal("A remessa " remessa " não carregou depois do F8.", "SelecionarRemessaExistente")
     return true
 }
 
@@ -116,6 +119,10 @@ CriarRemessaNova(janela, tipo, campos) {
 
     if !ClicarBotao(janela, FFCV_REMESSA_TECLA_SALVAR)
         throw ErroFatal("Não consegui salvar a remessa nova.", "CriarRemessaNova")
+    ; O cabecalho da remessa com o numero e a prova de que o F10 criou ela.
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("remessa_criada")]
+        , AreaCliente(janela), Configuracao.TimeoutTela)
+        throw ErroFatal("O F10 não criou a remessa nova.", "CriarRemessaNova")
     return true
 }
 
