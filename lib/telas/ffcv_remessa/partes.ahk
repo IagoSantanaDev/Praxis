@@ -157,7 +157,7 @@ PopupContaTemControles(janela) {
 AbrirPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
         throw ErroFatal("Não consegui acionar Inserir Conta no FFCV.", "AbrirPopupConta")
-    if !Aguardar(PopupContaAberto, Configuracao.TimeoutControle)
+    if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutControle)
         throw ErroFatal("O popup Informações da Conta não apareceu.", "AbrirPopupConta")
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutControle)
         throw ErroFatal("O popup Informações da Conta não estabilizou.", "AbrirPopupConta")
