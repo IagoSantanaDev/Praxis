@@ -35,7 +35,7 @@ ManifestoMacroRemessaProtocolo() {
                 "id", "remessa", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Remessa existente",
-                "dica", "Mínimo 6 dígitos. Vazio cria uma remessa nova.",
+                "dica", "Vazio cria uma remessa nova.",
                 "obrigatorio", false,
                 "desligado_quando", ["uma_por_protocolo"]
             ),

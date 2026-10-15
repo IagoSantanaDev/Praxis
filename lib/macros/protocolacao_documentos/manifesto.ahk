@@ -18,12 +18,14 @@ ManifestoMacroProtocolacaoDocumentos() {
                 "id", "setor_atual", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Setor atual",
+                "dica", "Ex: 34",
                 "obrigatorio", true
             ),
             Map(
                 "id", "setor_envio", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Setor de envio",
+                "dica", "Ex: 356",
                 "obrigatorio", true
             ),
             Map(
@@ -37,6 +39,7 @@ ManifestoMacroProtocolacaoDocumentos() {
                 "id", "quantidade_copias",
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Quantidade de cópias",
+                "dica", "Ex: 1",
                 "obrigatorio", false,
                 "so_quando_marcado", "imprimir"
             ),

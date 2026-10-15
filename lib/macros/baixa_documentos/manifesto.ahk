@@ -11,6 +11,7 @@ ManifestoMacroBaixaDocumentos() {
                 "id", "protocolos",
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Protocolos",
+                "dica", "Mínimo 7 dígitos por protocolo; separe por vírgula.",
                 "obrigatorio", true
             )
         ]
