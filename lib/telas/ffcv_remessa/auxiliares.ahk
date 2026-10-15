@@ -63,6 +63,11 @@ CaminhoImagemFfcvRemessa(nome) {
                 Configuracao.CaminhoImagemFfcvRemessaErroContaOutraRemessaSource,
                 Configuracao.CaminhoImagemFfcvRemessaErroContaOutraRemessaDistribuicao
             ])
+        case "consulta_sem_registros":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemFfcvRemessaConsultaSemRegistrosSource,
+                Configuracao.CaminhoImagemFfcvRemessaConsultaSemRegistrosDistribuicao
+            ])
         default:
             throw ValueError("Imagem da tela de remessa desconhecida (recebido: "
                 DescreverValorRecusado(nome) ")", "CaminhoImagemFfcvRemessa", nome)
@@ -103,6 +108,26 @@ ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     ; nao valida e decide por teste de verdade. Em v2.0.30 `x is Boolean` nao
     ; reconhece nem o proprio literal true, medido, entao exigir Boolean aqui
     ; recusaria entrada legitima.
+    return true
+}
+
+; A desvinculacao tem menos entradas que a insercao e uma delas nao tem
+; alternativa: o numero da remessa e obrigatorio. Desvincular sem saber qual
+; remessa e abrir a tela do FFCV para esvaziar a remessa errada, e o roteiro nao
+; tem ramo para isso (Para fluxo de ffcv para desvincular.txt:90).
+ValidarDesvinculacao(convenio, competencia, remessa) {
+    if !DigitosValidos(convenio)
+        throw ValueError("O código do convênio deve conter apenas dígitos (recebido: "
+            DescreverValorRecusado(convenio) ")", "ValidarDesvinculacao", convenio)
+
+    if (competencia != "" && !CompetenciaValida(competencia))
+        throw ValueError("A competência deve vir como mm/aaaa quando preenchida (recebido: "
+            DescreverValorRecusado(competencia) ")", "ValidarDesvinculacao", competencia)
+
+    if !RemessaValida(remessa)
+        throw ValueError("Informe a remessa cujas contas serão desvinculadas (recebido: "
+            DescreverValorRecusado(remessa) ")", "ValidarDesvinculacao", remessa)
+
     return true
 }
 

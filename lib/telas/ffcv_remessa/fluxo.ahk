@@ -12,6 +12,35 @@
 ; Nao ha nada opcional. Erro de tela, popup de recusa desconhecido, conta em
 ; estado incerto e remessa que nao fecha sao fatais (1.3).
 
+; Segunda ramificacao da mesma tela: desvincular as contas de uma remessa e
+; apagar a remessa que ficou vazia. E o que o macro de unir remessas chama antes
+; de montar a remessa de destino — as contas nao saem da remessa, elas vem do
+; relatorio (1.37).
+;
+; O roteiro nao mede popup de recusa neste caminho, entao nenhum caso conhecido
+; se aplica aqui: erro de tela e modal inesperado seguem fatais (1.3).
+
+DesvincularRemessa(convenio, competencia, remessa) {
+    ValidarDesvinculacao(convenio, competencia, remessa)
+
+    janela := GarantirJanelaRemessa()
+    HabilitarConsulta(janela)
+    InformarConvenio(janela, convenio, competencia)
+    ExecutarConsulta(janela)
+    AvancarBloco(janela)
+    SelecionarRemessaExistente(janela, remessa)
+
+    DesvincularContasDaRemessa(janela)
+    VoltarAoBlocoDaRemessa(janela)
+    ExcluirRemessaVazia(janela)
+    SalvarRemessa(janela)
+    FecharTelaRemessa(janela)
+
+    ; Quem chamou ja conhece o numero da remessa, e a tela nao produz nenhum
+    ; outro dado: o que ela devolve e ter chegado ao fim sem erro.
+    return true
+}
+
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
 

@@ -306,6 +306,82 @@ SalvarRemessa(janela) {
 }
 
 ; Todo fluxo de tela fecha a própria tela e deixa o módulo aberto (1.3).
+; ─── A desvinculacao ──────────────────────────────────────────────────────
+
+; Desvincular e laco, nao clique: cada "&2-Desvincular Cta" tira uma conta da
+; remessa, e o roteiro clica 100 vezes sem condicao
+; (Para fluxo de ffcv para desvincular.txt:97). Aqui o laco para quando a grade
+; fica sem registro, e o numero do roteiro vira o limite do erro: 100 cliques
+; sem esvaziar a grade nao e uma remessa grande, e o MV recusando.
+DesvincularContasDaRemessa(janela) {
+    cliques := 0
+    Loop {
+        if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_DESVINCULAR)
+            throw ErroFatal("Não consegui acionar Desvincular Conta no FFCV.", "DesvincularContasDaRemessa")
+
+        cliques++
+        if ConsultaSemRegistrosEstavel(janela)
+            return cliques
+
+        if (cliques >= FFCV_REMESSA_DESVINCULAR_TETO)
+            throw ErroFatal("A remessa ainda tinha contas depois de "
+                FFCV_REMESSA_DESVINCULAR_TETO " cliques em Desvincular Conta.",
+                "DesvincularContasDaRemessa")
+    }
+}
+
+; Aqui a prova e presenca, e nao ausencia como nos outros pontos da tela: quem
+; tem de ficar vazia e a grade, e o texto "A consulta fez com que nenhum
+; registro fosse recuperado" aparece no redraw e some. Ler na primeira vez seria
+; aceitar o fim antes da hora, e o passo seguinte apaga a remessa: conta que
+; sobrou nessa corrida e conta perdida.
+;
+; A leitura e limitada a uma janela de estabilidade e devolve verdadeiro ou
+; falso. Um laco interno sem fim seria mais bonito de escrever e impossivel de
+; limitar por fora: o teto do laco de cima nunca seria alcancado, e uma grade
+; que nunca esvazia passaria a ser espera eterna em vez de erro.
+ConsultaSemRegistrosEstavel(janela) {
+    caminho := CaminhoImagemFfcvRemessa("consulta_sem_registros")
+    inicio := A_TickCount
+    while (A_TickCount - inicio < Configuracao.EstabilidadeTela) {
+        if !AguardarImagem(janela, [caminho], AreaCliente(janela), 0)
+            return false
+        Sleep(Configuracao.PollImagem)
+    }
+    return true
+}
+
+; Apos o laco a tela esta no bloco das contas; o bloco anterior e o da remessa,
+; que e o que o Del apaga (Para fluxo de ffcv para desvincular.txt:99-100).
+VoltarAoBlocoDaRemessa(janela) {
+    if !ClicarBotao(janela, FFCV_REMESSA_TECLA_BLOCO_ANTERIOR)
+        throw ErroFatal("Não consegui voltar ao bloco da remessa.", "VoltarAoBlocoDaRemessa")
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dados_controles")]
+        , AreaCliente(janela), Configuracao.TimeoutTela)
+        throw ErroFatal("O bloco da remessa não carregou depois do bloco anterior.",
+            "VoltarAoBlocoDaRemessa")
+    return true
+}
+
+; O Del apaga a remessa, e e por isso que o laco acima precisa ter certeza de
+; que a grade ficou vazia: apagar aqui uma remessa que ainda tem conta e perda
+; de dado, nao erro de tela.
+;
+; O roteiro nao mediu imagem propria para o Del e sugere esperar a mesma linha
+; "Dados - Controles" que ja esta na tela (Para fluxo de ffcv para desvincular
+; .txt:102), que passaria no primeiro instante sem provar nada. O que sobra e
+; esperar a tela estabilizar depois do clique; a exclusao em si fica sem prova
+; automatica e depende da rodada no MV.
+ExcluirRemessaVazia(janela) {
+    if !ClicarBotao(janela, FFCV_REMESSA_TECLA_EXCLUIR)
+        throw ErroFatal("Não consegui excluir a remessa vazia.", "ExcluirRemessaVazia")
+    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutControle)
+        throw ErroFatal("A tela não estabilizou depois da exclusão da remessa vazia.",
+            "ExcluirRemessaVazia")
+    return true
+}
+
+; Todo fluxo de tela fecha a propria tela e deixa o módulo aberto (1.3).
 FecharTelaRemessa(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_FECHAR)
         throw ErroFatal("Não consegui fechar a tela de manutenção de remessa.", "FecharTelaRemessa")

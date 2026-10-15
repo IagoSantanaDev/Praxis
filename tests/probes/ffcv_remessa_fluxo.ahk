@@ -37,6 +37,14 @@ probe_marcador := A_Temp "\Praxis\ffcv_remessa_fluxo-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
+; O caminho de runtime da imagem e resolvido sob A_ScriptDir, que aqui e
+; tests\probes; o asset real e copiado para o lado do probe e apagado no fim.
+pastaImagemProbe := A_ScriptDir "\ImageSearch"
+imagemProbe := pastaImagemProbe "\ffcv_consulta_sem_registros.png"
+DirCreate(pastaImagemProbe)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
+    , imagemProbe, 1)
+
 janelaSintetica := ""
 falhou := false
 
@@ -53,6 +61,41 @@ try {
     }
     if !entradaRecusada
         throw Error("A entrada aceitou convenio invalido sem recusar antes do MV")
+
+    ; A desvinculacao recusa antes do MV o mesmo que a insercao recusa, e
+    ; recusa mais uma coisa: a remessa e obrigatoria, porque o roteiro nao tem
+    ; ramo para desvincular sem saber qual remessa e.
+    entradaDesvinculacaoRecusada := false
+    try {
+        DesvincularRemessa("123", "", "")
+    } catch ValueError as erro {
+        entradaDesvinculacaoRecusada := true
+        if !InStr(erro.Message, "remessa")
+            throw Error("A recusa da desvinculacao nao nomeou a remessa: " erro.Message)
+    }
+    if !entradaDesvinculacaoRecusada
+        throw Error("A desvinculacao aceitou seguir sem numero de remessa")
+
+    convenioDesvinculacaoRecusado := false
+    try {
+        DesvincularRemessa("12a", "", "518974")
+    } catch ValueError {
+        convenioDesvinculacaoRecusado := true
+    }
+    if !convenioDesvinculacaoRecusado
+        throw Error("A desvinculacao aceitou convenio invalido sem recusar antes do MV")
+
+    ; Entrada valida, maquina sem FFCV: a falha nomeia o modulo.
+    semModuloDesvinculacao := false
+    try {
+        DesvincularRemessa("123", "", "518974")
+    } catch ErroFatal as erro {
+        semModuloDesvinculacao := true
+        if !InStr(erro.Message, "FFCV")
+            throw Error("FFCV ausente nao nomeou o modulo na desvinculacao: " erro.Message)
+    }
+    if !semModuloDesvinculacao
+        throw Error("A desvinculacao seguiu em uma maquina sem FFCV")
 
     ; Entrada valida, maquina sem FFCV: a falha nomeia o modulo.
     semModulo := false
@@ -110,6 +153,67 @@ try {
     ; ja e provada no probe de auxiliares. InsereContas nao revisa: quem chama a
     ; entrada ja passou por ela.
 
+    ; O laco da desvinculacao. A tela que mostra a consulta sem registros
+    ; termina no primeiro clique; a que nao mostra nunca termina, e o que prova
+    ; que o teto segura.
+    telaSemRegistros := Gui("+ToolWindow", "Praxis Probe Desvincula Vazia")
+    telaSemRegistros.BackColor := "0xFFFFFF"
+    telaSemRegistros.AddPicture("", imagemProbe)
+    for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8]
+        telaSemRegistros.AddButton(, "Botao " numeroBotao)
+    telaSemRegistros.AddButton(, "Desvincular Cta")
+    telaSemRegistros.Show("w460 h300")
+    janelaSemRegistros := "ahk_id " telaSemRegistros.Hwnd
+    TrazerAFrente(janelaSemRegistros, Configuracao.TimeoutControle)
+
+    cliques := DesvincularContasDaRemessa(janelaSemRegistros)
+    if (cliques != 1)
+        throw Error("A grade ja vazia nao encerrou o laco no primeiro clique: " cliques)
+    telaSemRegistros.Destroy()
+
+    telaComContas := Gui("+ToolWindow", "Praxis Probe Desvincula Cheia")
+    telaComContas.BackColor := "0xFFFFFF"
+    for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8]
+        telaComContas.AddButton(, "Botao " numeroBotao)
+    telaComContas.AddButton(, "Desvincular Cta")
+    telaComContas.Show("w460 h300")
+    janelaComContas := "ahk_id " telaComContas.Hwnd
+    TrazerAFrente(janelaComContas, Configuracao.TimeoutControle)
+
+    tetoRecusado := false
+    try {
+        DesvincularContasDaRemessa(janelaComContas)
+    } catch ErroFatal as erro {
+        tetoRecusado := true
+        if (erro.What != "DesvincularContasDaRemessa")
+            throw Error("O laco sem fim parou por outro motivo: " erro.Message)
+        if !InStr(erro.Message, "100")
+            throw Error("O teto do laco nao contou os cliques: " erro.Message)
+    }
+    if !tetoRecusado
+        throw Error("O laco aceitou uma grade que nunca esvaziou")
+    telaComContas.Destroy()
+
+    ; Imagem que aparece e some e o redraw, nao o fim. A leitura tem de voltar
+    ; falsa em tempo limitado: quem chama disso e um laco com teto, e uma espera
+    ; sem fim aqui transformaria a grade que nunca esvazia em espera eterna.
+    telaPiscando := Gui("+ToolWindow", "Praxis Probe Desvincula Piscar")
+    telaPiscando.BackColor := "0xFFFFFF"
+    imagemPiscando := telaPiscando.AddPicture("", imagemProbe)
+    telaPiscando.Show("w460 h300")
+    janelaPiscando := "ahk_id " telaPiscando.Hwnd
+    TrazerAFrente(janelaPiscando, Configuracao.TimeoutControle)
+    global esconderImagemPiscar := () => EsconderImagemDesvincula(janelaPiscando, imagemPiscando)
+    SetTimer(esconderImagemPiscar, 80)
+
+    inicio := A_TickCount
+    if ConsultaSemRegistrosEstavel(janelaPiscando)
+        throw Error("Uma imagem passageira foi aceita como fim da desvinculacao")
+    decorrido := A_TickCount - inicio
+    if (decorrido >= Configuracao.EstabilidadeTela * 6)
+        throw Error("A leitura da imagem passou do limite e virou espera: " decorrido " ms")
+    telaPiscando.Destroy()
+
     FileAppend("OK: ffcv_remessa_fluxo`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     falhou := true
@@ -117,9 +221,23 @@ try {
 } finally {
     if (janelaSintetica != "" && WinExist(janelaSintetica))
         try WinClose(janelaSintetica)
+    if FileExist(imagemProbe)
+        FileDelete(imagemProbe)
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe)
 }
 
 ExitApp(falhou ? 1 : 0)
+
+; Some a imagem depois de a leitura comecar: e o redraw do MV, e nao o fim da
+; desvinculacao. A janela continua viva, so o controle some.
+EsconderImagemDesvincula(janela, imagem) {
+    global esconderImagemPiscar
+    SetTimer(esconderImagemPiscar, 0)
+    if !WinExist(janela)
+        return
+    try imagem.Visible := false
+}
 
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador
