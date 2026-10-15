@@ -106,3 +106,12 @@ FFCV_REMESSA_AUSENCIA_POPUP_MS := 1000
 ; clicado antes do texto chegar: nao e recusa do MV. O roteiro fecha o popup e
 ; reenvia a conta (Para fluxo de ffcv.txt:160), uma vez so.
 FFCV_REMESSA_REENVIO_CAMPO_VAZIO := 1
+
+; Espera do desfecho de cada conta. Os tres tempos sao da V2 validada
+; (remessa_protocolo.ahk:120-123) e cada um segura um sinal diferente: o piso
+; impede que o popup, que continua aberto logo apos o clique, seja lido como
+; "aceitou" no primeiro instante; a estabilidade exige que o popup fique ali;
+; o esvaziamento do campo e a prova de que o MV aceitou de fato.
+FFCV_REMESSA_CONTA_PRONTO_MIN_MS := 180
+FFCV_REMESSA_CONTA_ESTAVEL_MS := 100
+FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS := 100

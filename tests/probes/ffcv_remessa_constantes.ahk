@@ -80,6 +80,11 @@ try {
         || FFCV_REMESSA_REENVIO_CAMPO_VAZIO != 1)
         throw Error("Ausencia estavel e reenvio divergem dos valores aprovados")
 
+    if (FFCV_REMESSA_CONTA_PRONTO_MIN_MS != 180
+        || FFCV_REMESSA_CONTA_ESTAVEL_MS != 100
+        || FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS != 100)
+        throw Error("Tempos do desfecho da conta divergem dos valores da V2 (remessa_protocolo.ahk:120-123)")
+
     FileAppend("OK: ffcv_remessa_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
