@@ -10,9 +10,11 @@
 
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
+#Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
+#Include ..\..\lib\macros\regras_ffcv.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 
 probe_marcador := A_Temp "\Praxis\remessa_protocolo_regras-" A_ScriptHwnd ".txt"

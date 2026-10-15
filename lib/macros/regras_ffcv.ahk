@@ -1,0 +1,123 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+;
+; O que os macros do FFCV usam igual: a entrada do operador que os dois pedem
+; (remessa unica e o par de datas), o barramento do fechamento por aviso, a
+; leitura dos itens por rotulo e a derivacao da categoria. Dois macros leem as
+; mesmas regras do MV, e cada um com a sua copia seria duas verdades para a
+; mesma tela (decisao de 2026-10-15).
+
+; ─── Entrada do operador ───────────────────────────────────────────────────
+
+; Vazio cria remessa nova; preenchido, so digitos e no minimo o que o FFCV
+; aceita consultar.
+ValidarRemessaUnica(texto) {
+    if Type(texto) != "String" || Trim(texto) = ""
+        return ""
+    remessa := Trim(texto)
+    if !DigitosValidos(remessa, Configuracao.DigitosRemessaMin)
+        throw ValueError("A remessa deve conter somente digitos e no minimo "
+            Configuracao.DigitosRemessaMin " caracteres"
+            , "ValidarRemessaUnica", texto)
+    return remessa
+}
+
+; A tela entrega a competencia no valor do input month, que e `AAAA-MM` — o
+; navegador nao escreve `mm/aaaa`. A conversao e a ultima coisa que o macro faz
+; com o campo, porque e assim que o campo da tela do FFCV espera. Aceitar
+; `mm/aaaa` tambem deixa a chamada fora da tela funcionar.
+ValidarCompetenciaRemessa(texto) {
+    if Type(texto) != "String" || Trim(texto) = ""
+        return ""
+
+    competencia := Trim(texto)
+    if RegExMatch(competencia, "^\d{2}/\d{4}$")
+        return competencia
+
+    if RegExMatch(competencia, "^\d{4}-\d{2}$")
+        return SubStr(competencia, 6, 2) "/" SubStr(competencia, 1, 4)
+
+    throw ValueError("A competencia deve vir como mm/aaaa (recebido: "
+        DescreverValorRecusado(texto) ")", "ValidarCompetenciaRemessa", texto)
+}
+
+; As duas datas sao o par do fechamento: uma sem a outra nao fecha remessa
+; nenhuma. A tela ja recusa o par pela metade, mas so depois de o trabalho ter
+; comecado, e por isso o macro confere antes de mexer no FFCV.
+ValidarDatasDoMacro(entrega, vencimento) {
+    temEntrega := Type(entrega) = "String" && (Trim(entrega) != "")
+    temVencimento := Type(vencimento) = "String" && (Trim(vencimento) != "")
+
+    if !temEntrega && !temVencimento
+        return Map("fechar", false, "entrega", "", "vencimento", "")
+
+    if !(temEntrega && temVencimento)
+        throw ValueError("Data de entrega e data de vencimento andam juntas: "
+            . "informe as duas ou nenhuma", "ValidarDatasDoMacro", temEntrega ? entrega : vencimento)
+
+    entrega := Trim(entrega)
+    vencimento := Trim(vencimento)
+    if !DataFechamentoValida(entrega)
+        throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
+            DescreverValorRecusado(entrega) ")", "ValidarDatasDoMacro", entrega)
+    if !DataFechamentoValida(vencimento)
+        throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
+            DescreverValorRecusado(vencimento) ")", "ValidarDatasDoMacro", vencimento)
+
+    return Map("fechar", true, "entrega", entrega, "vencimento", vencimento)
+}
+
+; ─── Itens, rotulo e categoria ─────────────────────────────────────────────
+; O rotulo e a chave de tudo: e ele que separa os itens de uma remessa dos itens
+; das outras, sem a tela e sem o macro saberem nada uma da outra.
+
+RotuloDaRemessa(remessa, origens) {
+    return (remessa ? remessa : "—") " | " JoinTextos(origens, ", ")
+}
+
+ItensDoRotulo(rotulo) {
+    itens := []
+    for item in ItensAcumulados() {
+        if item["rotulo"] = rotulo
+            itens.Push(item)
+    }
+    return itens
+}
+
+; Aviso e conta que exige acao barram o fechamento e o XML: os dois motivos sao
+; os mesmos nos dois macros — XML de remessa incompleta desvia o rastreio do
+; hospital, e o fechamento entrega o conjunto incompleto.
+RemessaBarrada(itens) {
+    for item in itens {
+        if (item["nivel"] = Configuracao.NivelItemAviso)
+            || (item["nivel"] = Configuracao.NivelItemExigeAcao)
+            return true
+    }
+    return false
+}
+
+CategoriaDoLote() {
+    for item in ItensAcumulados() {
+        if (item["nivel"] = Configuracao.NivelItemAviso)
+            || (item["nivel"] = Configuracao.NivelItemExigeAcao)
+            return Configuracao.CategoriaOkComAvisos
+    }
+    return Configuracao.CategoriaOk
+}
+
+; ─── Textos ───────────────────────────────────────────────────────────────
+; O texto vem da configuracao como propriedade, e StrReplace reescreve a propria
+; variavel fonte: passar `Configuracao.Algo` na primeira chamada e recusado, e
+; aninhar duas chamadas passa o resultado da primeira, que tambem nao e variavel.
+; Aqui o texto entra num parametro — que e variavel — e as trocas sao pares
+; {variacao, valor} na ordem em que aparecem no texto.
+TextoDaRemessa(texto, pares) {
+    if Mod(pares.Length, 2)
+        throw ValueError("Os pares de {marcador} precisam vir em dupla: "
+            DescreverValorRecusado(pares), "TextoDaRemessa", pares)
+    indice := 1
+    while (indice <= pares.Length) {
+        texto := StrReplace(texto, pares[indice], pares[indice + 1])
+        indice += 2
+    }
+    return texto
+}

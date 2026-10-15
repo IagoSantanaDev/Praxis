@@ -89,67 +89,6 @@ ValidarSetorProtocolacaoDocumentos(rotulo, valor) {
     return Trim(valor)
 }
 
-; ─── Leitura do relatorio ──────────────────────────────────────────────────
-
-; O separador e ";", o cabecalho e a primeira linha e a coluna da conta e a do
-; tipo: nos dois relatorios medidos a conta aparece em posicoes diferentes
-; (CD_REG_AMB na sexta, CONTA na oitava), e ler por posicao fixa mandaria a
-; conta errada para o protocolo sem nenhum sinal na tela.
-LerContasPorRemessa(caminhoCsv, colunaConta) {
-    if !FileExist(caminhoCsv)
-        throw Error("Arquivo de contas não encontrado: " caminhoCsv, "LerContasPorRemessa")
-
-    ; O .csv do MV chega com BOM e FileRead em "UTF-8" o descarta: medido em
-    ; 2.0.30, o mesmo arquivo lido como "RAW" gruda o BOM no nome da primeira
-    ; coluna e a busca por CD_REMESSA não acha.
-    conteudo := FileRead(caminhoCsv, Configuracao.CodificacaoUtf8)
-    linhas := StrSplit(StrReplace(StrReplace(conteudo, "`r`n", "`n"), "`r", "`n"), "`n")
-    cabecalho := StrSplit(linhas[1], ";")
-    indiceConta := IndiceColunaCsv(cabecalho, colunaConta)
-    indiceRemessa := IndiceColunaCsv(cabecalho, "CD_REMESSA")
-
-    contasPorRemessa := Map()
-    contasVistas := Map()
-    Loop (linhas.Length - 1) {
-        linha := Trim(linhas[A_Index + 1])
-        if (linha = "")
-            continue
-        campos := StrSplit(linha, ";")
-        if (campos.Length <= indiceConta || campos.Length <= indiceRemessa)
-            continue
-
-        remessa := ExtrairDigitos(campos[indiceRemessa + 1])
-        conta := ExtrairDigitos(campos[indiceConta + 1])
-        if (remessa = "" || conta = "")
-            continue
-        ; A conta e deduplicada no relatorio inteiro, e nao dentro da remessa:
-        ; o MV pode repetir a conta em outra linha, e reenvi-la no mesmo envio
-        ; geraria um protocolo com a mesma conta duas vezes.
-        if contasVistas.Has(conta)
-            continue
-        contasVistas[conta] := true
-
-        if !contasPorRemessa.Has(remessa)
-            contasPorRemessa[remessa] := []
-        contasPorRemessa[remessa].Push(conta)
-    }
-    return contasPorRemessa
-}
-
-; Devolve o índice já sem o um: o for do AutoHotkey conta a partir de 1 e o
-; campo é lido por StrSplit, que também conta a partir de 1.
-IndiceColunaCsv(cabecalho, nome) {
-    for indice, coluna in cabecalho {
-        if (StrUpper(Trim(coluna)) = StrUpper(nome))
-            return indice - 1
-    }
-    throw Error("O relatório de contas não tem a coluna " nome, "IndiceColunaCsv", nome)
-}
-
-ExtrairDigitos(valor) {
-    return RegExReplace(Trim(valor), "\D")
-}
-
 ; ─── Agrupamento ───────────────────────────────────────────────────────────
 ; A ordem dos grupos e a ordem digitada, e nao a ordem do arquivo: o operador
 ; ve o que pediu na tela, na ordem em que pediu. Remessa do relatorio que ele

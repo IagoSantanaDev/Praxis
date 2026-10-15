@@ -66,3 +66,88 @@ ClaveRelatorioDoTipoDeConta(tipoConta) {
 RelatorioDoTipoDeConta(tipoConta) {
     return RegraDoTipoDeEnvio(ClaveRelatorioDoTipoDeConta(tipoConta))
 }
+; ─── Leitura do relatorio ──────────────────────────────────────────────────
+; O relatorio do FFCV chega como .csv com BOM, separado por ponto e virgula. Os
+; dois macros que leem relatorio — o de protocolacao de documentos e o de unir
+; remessas — leem os mesmos arquivos do MV, e a coluna que interessa muda de um
+; relatorio para o outro. Por isso o parse e um só e cada macro escolhe as
+; colunas: um parse por macro seria duplicata real de um formato que muda com o
+; MV.
+
+; O .csv e lido uma vez so e devolve o cabecalho e as linhas ja partidas:
+; `LerContasPorRemessa` escolhe a coluna da conta e o macro de unir remessas
+; escolhe a do convenio, e cada um deles ter seu proprio parse do mesmo arquivo
+; seria duplicata real de um formato que muda com o MV.
+LerLinhasCsv(caminhoCsv) {
+    if !FileExist(caminhoCsv)
+        throw Error("Arquivo de contas não encontrado: " caminhoCsv, "LerLinhasCsv")
+
+    ; O .csv do MV chega com BOM e FileRead em "UTF-8" o descarta: medido em
+    ; 2.0.30, o mesmo arquivo lido como "RAW" gruda o BOM no nome da primeira
+    ; coluna e a busca por CD_REMESSA não acha.
+    conteudo := FileRead(caminhoCsv, Configuracao.CodificacaoUtf8)
+    linhas := StrSplit(StrReplace(StrReplace(conteudo, "`r`n", "`n"), "`r", "`n"), "`n")
+    if (linhas.Length < 2)
+        throw Error("O relatório não tem linhas de dados", "LerLinhasCsv")
+
+    linhasPartidas := []
+    Loop (linhas.Length - 1) {
+        linha := Trim(linhas[A_Index + 1])
+        if (linha = "")
+            continue
+        linhasPartidas.Push(StrSplit(linha, ";"))
+    }
+
+    return Map(
+        "cabecalho", StrSplit(linhas[1], ";"),
+        "linhas", linhasPartidas
+    )
+}
+
+; As contas por remessa. A coluna da conta e a do relatorio, e ela muda entre os
+; dois: nos dois relatorios medidos a conta aparece em posicoes diferentes
+; (CD_REG_AMB na sexta, CONTA na oitava), e ler por posicao fixa mandaria a conta
+; errada para o protocolo sem nenhum sinal na tela.
+LerContasPorRemessa(caminhoCsv, colunaConta) {
+    relatorio := LerLinhasCsv(caminhoCsv)
+    cabecalho := relatorio["cabecalho"]
+    indiceConta := IndiceColunaCsv(cabecalho, colunaConta)
+    indiceRemessa := IndiceColunaCsv(cabecalho, "CD_REMESSA")
+
+    contasPorRemessa := Map()
+    contasVistas := Map()
+    for campos in relatorio["linhas"] {
+        if (campos.Length <= indiceConta || campos.Length <= indiceRemessa)
+            continue
+
+        remessa := ExtrairDigitos(campos[indiceRemessa + 1])
+        conta := ExtrairDigitos(campos[indiceConta + 1])
+        if (remessa = "" || conta = "")
+            continue
+        ; A conta e deduplicada no relatorio inteiro, e nao dentro da remessa:
+        ; o MV pode repetir a conta em outra linha, e reenvi-la no mesmo envio
+        ; geraria um protocolo com a mesma conta duas vezes.
+        if contasVistas.Has(conta)
+            continue
+        contasVistas[conta] := true
+
+        if !contasPorRemessa.Has(remessa)
+            contasPorRemessa[remessa] := []
+        contasPorRemessa[remessa].Push(conta)
+    }
+    return contasPorRemessa
+}
+
+; Devolve o índice já sem o um: o for do AutoHotkey conta a partir de 1 e o
+; campo é lido por StrSplit, que também conta a partir de 1.
+IndiceColunaCsv(cabecalho, nome) {
+    for indice, coluna in cabecalho {
+        if (StrUpper(Trim(coluna)) = StrUpper(nome))
+            return indice - 1
+    }
+    throw Error("O relatório de contas não tem a coluna " nome, "IndiceColunaCsv", nome)
+}
+
+ExtrairDigitos(valor) {
+    return RegExReplace(Trim(valor), "\D")
+}

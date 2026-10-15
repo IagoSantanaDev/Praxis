@@ -4,14 +4,15 @@
 ; tela do FFCV entende, e como as contas da baixa se separam por convenio.
 ; Nenhuma tela do FFCV conhece nada disto.
 
-; ─── O que o operador digita ──────────────────────────────────────────────
-; A lista de protocolos e a regra compartilhada, `ListaDeProtocolos`, que vive
-; com os demais formatos em base/execucao/identificadores.ahk: virgula separa,
-; so digitos, no minimo `DigitosProtocoloMin`, espacos e vazios nao contam, e
-; protocolo repetido e recusado. Este macro tinha uma copia que aceitava
-; repetido; a diferenca sumiu por decisao sua, e uma regra so e uma regra so.
-
-; ─── O tipo de conta ──────────────────────────────────────────────────────
+; ─── O que muda por tipo ───────────────────────────────────────────────────
+; A entrada que os dois macros do FFCV pedem — remessa unica, competencia e o
+; par de datas —, a leitura dos itens por rotulo, o barramento do fechamento e a
+; derivacao de categoria moram em lib\macros\regras_ffcv.ahk: sao as mesmas
+; regras da mesma tela, e cada macro com a sua copia seria duas verdades para o
+; FFCV. O que e deste macro — lista de protocolos, rotulo do tipo de conta,
+; separacao por convenio e grupos de envio — continua aqui.
+;
+; ; ─── O tipo de conta ──────────────────────────────────────────────────────
 
 ; O rotulo e o que o operador le no formulario; a chave e a que a tela do FFCV
 ; valida e converte em codigo e em rotulo do combo. A lista de chaves e da tela,
@@ -26,25 +27,6 @@ RotulosTipoContaRemessa() {
         "emergencia", "Emergência",
         "internamento", "Internamento"
     )
-}
-
-; ─── Os textos ────────────────────────────────────────────────────────────
-; O texto vem da configuracao como propriedade, e StrReplace reescreve a propria
-; variavel fonte: passar `Configuracao.Algo` na primeira chamada e recusado, e
-; aninhar duas chamadas passa o resultado da primeira, que tambem nao e variavel.
-; Aqui o texto entra num parametro — que e variavel — e as trocas sao pares
-;{variacao, valor} na ordem em que aparecem no texto.
-
-TextoDaRemessa(texto, pares) {
-    if Mod(pares.Length, 2)
-        throw ValueError("Os pares de {marcador} precisam vir em dupla: "
-            DescreverValorRecusado(pares), "TextoDaRemessa", pares)
-    indice := 1
-    while (indice <= pares.Length) {
-        texto := StrReplace(texto, pares[indice], pares[indice + 1])
-        indice += 2
-    }
-    return texto
 }
 
 ChaveTipoContaRemessa(rotulo) {
@@ -143,65 +125,3 @@ GruposDeEnvio(porProtocolo, umaPorProtocolo) {
     return grupos
 }
 
-; ─── O resto da entrada ────────────────────────────────────────────────────
-; A remassa e uma so, porque sem o checkbox tudo vai numa remessa so
-; (Para macro de remessa_protocolo.txt:6 e :17). A competencia e **mm/aaaa** —
-; so mes e ano, sem dia —; as duas datas do fechamento sao dd/mm/aaaa.
-
-ValidarRemessaUnica(texto) {
-    if Type(texto) != "String" || Trim(texto) = ""
-        return ""
-    remessa := Trim(texto)
-    if !DigitosValidos(remessa, Configuracao.DigitosRemessaMin)
-        throw ValueError("A remessa deve conter somente digitos e no minimo "
-            Configuracao.DigitosRemessaMin " caracteres"
-            , "ValidarRemessaUnica", texto)
-    return remessa
-}
-
-; A tela entrega a competencia no valor do input month, que e `AAAA-MM` — o
-; navegador nao escreve `mm/aaaa`. A conversao para `mm/aaaa` e a ultima coisa
-; que a macro faz com o campo, porque e assim que o campo da tela do FFCV
-; espera. Aceitar `mm/aaaa` tambem deixa a chamada fora da tela funcionar.
-
-ValidarCompetenciaRemessa(texto) {
-    if Type(texto) != "String" || Trim(texto) = ""
-        return ""
-
-    competencia := Trim(texto)
-    if RegExMatch(competencia, "^\d{2}/\d{4}$")
-        return competencia
-
-    if RegExMatch(competencia, "^\d{4}-\d{2}$")
-        return SubStr(competencia, 6, 2) "/" SubStr(competencia, 1, 4)
-
-    throw ValueError("A competencia deve vir como mm/aaaa (recebido: "
-        DescreverValorRecusado(texto) ")", "ValidarCompetenciaRemessa", texto)
-}
-
-; As duas datas sao o par do fechamento: uma sem a outra nao fecha remessa
-; nenhuma. A tela ja recusa o par pela metade, mas so depois de a baixa ter
-; mexido no MOV DOC, e por isso o macro confere antes de dar baixa.
-
-ValidarDatasDoMacro(entrega, vencimento) {
-    temEntrega := Type(entrega) = "String" && (Trim(entrega) != "")
-    temVencimento := Type(vencimento) = "String" && (Trim(vencimento) != "")
-
-    if !temEntrega && !temVencimento
-        return Map("fechar", false, "entrega", "", "vencimento", "")
-
-    if !(temEntrega && temVencimento)
-        throw ValueError("Data de entrega e data de vencimento andam juntas: "
-            . "informe as duas ou nenhuma", "ValidarDatasDoMacro", temEntrega ? entrega : vencimento)
-
-    entrega := Trim(entrega)
-    vencimento := Trim(vencimento)
-    if !DataFechamentoValida(entrega)
-        throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
-            DescreverValorRecusado(entrega) ")", "ValidarDatasDoMacro", entrega)
-    if !DataFechamentoValida(vencimento)
-        throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
-            DescreverValorRecusado(vencimento) ")", "ValidarDatasDoMacro", vencimento)
-
-    return Map("fechar", true, "entrega", entrega, "vencimento", vencimento)
-}

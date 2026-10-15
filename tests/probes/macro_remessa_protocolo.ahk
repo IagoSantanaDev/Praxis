@@ -19,6 +19,7 @@
 #Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
 #Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
+#Include ..\..\lib\macros\regras_ffcv.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 #Include ..\..\lib\macros\remessa_protocolo\macro.ahk
 

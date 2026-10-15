@@ -159,7 +159,7 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     ; A variavel nao pode se chamar como a funcao: em AutoHotkey v2 os nomes nao
     ; diferenciam caixa, e `itensDaRemessa := ItensDaRemessa(...)` esconderia a
     ; propria funcao — o mesmo tropeço que GerarXmlTiss ja registra.
-    itensDa := ItensDaRemessa(rotulo)
+    itensDa := ItensDoRotulo(rotulo)
     return ConcluirRemessa(numeroRemessa, grupo["protocolos"], datas, itensDa)
 }
 
@@ -193,42 +193,12 @@ ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
 }
 
 ; ─── Como o resultado e lido ───────────────────────────────────────────────
-; O rotulo e a chave de tudo: e ele que separa os itens de uma remessa dos itens
-; das outras, sem a tela e sem o macro saberem nada uma da outra.
-
-RotuloDaRemessa(remessa, protocolos) {
-    return (remessa ? remessa : "—") " | " JoinTextos(protocolos, ", ")
-}
-
-ItensDaRemessa(rotulo) {
-    itens := []
-    for item in ItensAcumulados() {
-        if item["rotulo"] = rotulo
-            itens.Push(item)
-    }
-    return itens
-}
-
-RemessaBarrada(itens) {
-    for item in itens {
-        if (item["nivel"] = Configuracao.NivelItemAviso)
-            || (item["nivel"] = Configuracao.NivelItemExigeAcao)
-            return true
-    }
-    return false
-}
+; O rotulo e a chave de tudo, e separa os itens de uma remessa dos itens das
+; outras. As pecas que o macro de unir remessas usa iguais — RotuloDaRemessa,
+; ItensDoRotulo, RemessaBarrada e CategoriaDoLote — moram em regras_ffcv.ahk.
 
 FormarResultadoRemessa(remessas, quantidadeProtocolos) {
-    categoria := Configuracao.CategoriaOk
-    for item in ItensAcumulados() {
-        if (item["nivel"] = Configuracao.NivelItemAviso)
-            || (item["nivel"] = Configuracao.NivelItemExigeAcao) {
-            categoria := Configuracao.CategoriaOkComAvisos
-            break
-        }
-    }
-
-    return Map("categoria", categoria
+    return Map("categoria", CategoriaDoLote()
         , "resumo", TextoDaRemessa(Configuracao.TextoRemessaProtocoloResumoMacro
             , ["{quantidade}", quantidadeProtocolos]))
 }
