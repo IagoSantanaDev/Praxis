@@ -26,6 +26,7 @@ try {
         throw Error("Botoes do menu divergem dos valores aprovados")
 
     if (FFCV_REMESSA_TECLA_CONSULTA != "ui60Viewcore_W3223"
+        || FFCV_REMESSA_TECLA_CONSULTA_REMESSA != "ui60Viewcore_W3219"
         || FFCV_REMESSA_TECLA_EXECUTA != "ui60Viewcore_W3224"
         || FFCV_REMESSA_TECLA_PROXIMO_BLOCO != "ui60Viewcore_W3213"
         || FFCV_REMESSA_TECLA_NOVA_REMESSA != "ui60Viewcore_W3220"

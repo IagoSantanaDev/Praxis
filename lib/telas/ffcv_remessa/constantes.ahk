@@ -33,6 +33,11 @@ FFCV_REMESSA_BOTAO_NOTA_FISCAL := "Button5"
 ; pressione F8 para executar" e a prova; F8 executa. O mesmo par de ClassNN e o
 ; que a 1.34 mediu na tela de XML.
 FFCV_REMESSA_TECLA_CONSULTA := "ui60Viewcore_W3223"
+; O mesmo botao de lista de valores, no campo do numero da remessa. Os dois
+; passos esperam a mesma imagem depois de clicar em cada um deles
+; (Para fluxo de ffcv.txt:91 e :105), e a V2 validada fazia F7 -> digita a
+; remessa -> F8 sem clicar em nada antes (remessa_protocolo.ahk:770-777).
+FFCV_REMESSA_TECLA_CONSULTA_REMESSA := "ui60Viewcore_W3219"
 FFCV_REMESSA_TECLA_EXECUTA := "ui60Viewcore_W3224"
 FFCV_REMESSA_TECLA_PROXIMO_BLOCO := "ui60Viewcore_W3213"
 FFCV_REMESSA_TECLA_NOVA_REMESSA := "ui60Viewcore_W3220"
