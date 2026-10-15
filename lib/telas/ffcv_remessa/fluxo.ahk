@@ -19,16 +19,20 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     campos := CamposDaRemessa(remessa, competencia)
 
     numeroRemessa := PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos)
+
+    ; A assinatura e guardada antes do primeiro Button10, e nao antes do
+    ; relatorio: e ela que prova a volta depois de abrir o popup de conta e
+    ; depois de imprimir. O Button10 esta sempre presente enquanto a manutencao
+    ; de remessa existe, entao a presenca dele nao distingue "voltou" de "nunca
+    ; saiu"; o que muda e a assinatura, porque popup de conta e relatorio
+    ; trocam o estado da tela.
+    assinaturaTela := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     resultado := InserirContas(janela, contas, campos["conta"], tipo)
 
     FecharPopupConta(janela)
+    VoltarParaTelaRemessa(janela, assinaturaTela)
     SalvarRemessa(janela)
 
-    ; A assinatura e guardada antes de abrir outra tela. O Button10 esta sempre
-    ; presente enquanto a manutencao de remessa existe, entao a presenca dele nao
-    ; distingue "voltou" de "nunca saiu"; abrir o relatorio troca a child da raiz
-    ; MDI e muda a assinatura, que e o que prova a volta.
-    assinaturaTela := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     ImprimirRelatorioDaRemessa(janela, imprimir)
     if imprimir
         VoltarParaTelaRemessa(janela, assinaturaTela)
@@ -136,11 +140,12 @@ ImprimirRelatorioDaRemessa(janela, imprimir) {
     return ImprimirRelatorioAtendimentos()
 }
 
-; Esperar tela pronta, e nao so a presenca de um botao: o relatorio de
-; atendimentos sai da manutencao de remessa e a volta so interessa quando a
-; tela esta pronta de novo, com a mesma assinatura de quando foi salva a
-; remessa. Sem isso o passo passaria no primeiro instante, porque o Button10
-; continua la o tempo todo.
+; A volta da tela e esperada depois de duas coisas que tiram a manutencao de
+; remessa do foco: o popup de conta e o relatorio de atendimentos. A prova e a
+; assinatura, e nao um botao: o Button10 continua la o tempo todo, entao esperar
+; por ele passaria no primeiro instante e o F10 ou o W329 iria para a janela
+; errada. O passo traz a tela para a frente e espera estabilizar, que e o que o
+; F10 e o fechamento precisam.
 VoltarParaTelaRemessa(janela, assinatura) {
     EsperarTelaPronta(() => TelaRemessaVoltou(janela, assinatura)
         , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
