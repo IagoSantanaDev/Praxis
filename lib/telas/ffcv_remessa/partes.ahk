@@ -194,11 +194,11 @@ ConfigurarPopupConta(janela, tipo) {
 ; Uma conta: escrever no campo que cabe no estado atual, confirmar, e esperar o
 ; desfecho. "Campo Obrigatório" não é recusa: o Button2 foi clicado antes do
 ; texto chegar, então o caller reenvia a conta uma vez.
-EnviarConta(janela, conta, campo) {
+EnviarContaRemessa(janela, conta, campo) {
     if !EscreverTexto(janela, campo, conta)
-        throw ErroFatal("Não consegui escrever a conta " conta " no popup de conta.", "EnviarConta")
+        throw ErroFatal("Não consegui escrever a conta " conta " no popup de conta.", "EnviarContaRemessa")
     if !ClicarBotao(janela, FFCV_REMESSA_POPUP_CONFIRMAR)
-        throw ErroFatal("Não consegui confirmar a conta " conta " no popup de conta.", "EnviarConta")
+        throw ErroFatal("Não consegui confirmar a conta " conta " no popup de conta.", "EnviarContaRemessa")
     return AguardarDesfechoConta(janela, conta, campo)
 }
 
