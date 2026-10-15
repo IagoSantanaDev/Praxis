@@ -94,8 +94,8 @@ class Configuracao {
     static PollControle => 50
     static PollImagem => 50
     static AssentamentoTecla => 50
-    static BaixaClipboardPrimeiraLeitura => 150
-    static BaixaClipboardSegundaLeitura => 300
+    static BaixaClipboardPrimeiraLeitura => 100
+    static BaixaClipboardSegundaLeitura => 200
     static BaixaBlocosGrid => 50
     static BaixaBlocosRepetidosSemContas => 5
     static BaixaBlocosSemNovoComContas => 2

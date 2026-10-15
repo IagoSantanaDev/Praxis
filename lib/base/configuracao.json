@@ -187,8 +187,8 @@
       "poll_controle": 50,
       "poll_imagem": 50,
       "assentamento_tecla": 50,
-      "clipboard_primeira_leitura": 150,
-      "clipboard_segunda_leitura": 300
+      "clipboard_primeira_leitura": 100,
+      "clipboard_segunda_leitura": 200
     },
     "limites": {
       "blocos_grid": 50,
