@@ -60,6 +60,19 @@
     { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, obrigatorio: true }
   ]);
 
+  // As quatro relações entre campos, na forma em que o manifesto vai declarar.
+  // `imprimir` é ao mesmo tempo desligado por data e forçado pelo checkbox: é o
+  // conflito que a ordem de aplicação precisa resolver.
+  const EXEMPLO_RELACOES = macro('exemplo_relacoes', 'Relações', [
+    { id: 'data_entrega', rotulo: 'Entrega', tipo: CONTRATO.tipos_parametro.data, exige_quando: ['data_vencimento'] },
+    { id: 'data_vencimento', rotulo: 'Vencimento', tipo: CONTRATO.tipos_parametro.data, exige_quando: ['data_entrega'] },
+    { id: 'remessa', rotulo: 'Remessa', tipo: CONTRATO.tipos_parametro.numeros, so_quando_marcado: 'uma_por_protocolo' },
+    { id: 'competencia', rotulo: 'Competência', tipo: CONTRATO.tipos_parametro.data, so_quando_marcado: 'uma_por_protocolo' },
+    { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox,
+      desligado_quando: ['data_entrega', 'data_vencimento'],
+      ligado_quando: 'uma_por_protocolo' },
+    { id: 'uma_por_protocolo', rotulo: 'Um protocolo = uma remessa', tipo: CONTRATO.tipos_parametro.checkbox }
+  ]);
   const CATALOGO = {
     tipo: CONTRATO.mensagens.catalogo,
     versao: '3.0.0',
@@ -70,7 +83,8 @@
       EXEMPLO_MANIFESTO_INVALIDO,
       EXEMPLO_PARAMETRO_NULO,
       EXEMPLO_TIPO_INVALIDO,
-      EXEMPLO_CHECKBOX_OBRIGATORIO
+      EXEMPLO_CHECKBOX_OBRIGATORIO,
+      EXEMPLO_RELACOES
     ]
   };
 
@@ -116,6 +130,97 @@
     ok('problemaNoManifesto: macro sem lista de parametros é recusado',
       problemaNoManifesto({ id: 'exemplo', nome: 'Sem lista' }) !== null,
       problemaNoManifesto({ id: 'exemplo', nome: 'Sem lista' }));
+
+    // As relações só são seguras se o id apontado existir e não for o próprio
+    // campo: sem isso o campo nunca desliga e ninguém vê.
+    const relacao = (chave, valor) => macro('exemplo_relacao', 'Relação', [
+      { id: 'data_entrega', rotulo: 'Entrega', tipo: CONTRATO.tipos_parametro.data },
+      { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, [chave]: valor }
+    ]);
+    ok('problemaNoManifesto: relação apontando para campo inexistente é recusada',
+      problemaNoManifesto(relacao('desligado_quando', ['inexistente'])) !== null);
+    ok('problemaNoManifesto: relação que não é lista é recusada',
+      problemaNoManifesto(relacao('desligado_quando', 'data_entrega')) !== null);
+    ok('problemaNoManifesto: lista vazia é recusada',
+      problemaNoManifesto(relacao('exige_quando', [])) !== null);
+    ok('problemaNoManifesto: lista com id que não é texto é recusada',
+      problemaNoManifesto(relacao('exige_quando', [7])) !== null);
+    ok('problemaNoManifesto: relação apontando para si mesmo é recusada',
+      problemaNoManifesto(macro('exemplo_si', 'Si mesmo', [
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, desligado_quando: ['imprimir'] }
+      ])) !== null);
+    ok('problemaNoManifesto: ligado_quando para campo que não é checkbox é recusado',
+      problemaNoManifesto(macro('exemplo_ligado', 'Ligado errado', [
+        { id: 'data', rotulo: 'Data', tipo: CONTRATO.tipos_parametro.data },
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: 'data' }
+      ])) !== null);
+    ok('problemaNoManifesto: relações bem declaradas passam',
+      problemaNoManifesto(EXEMPLO_RELACOES) === null,
+      problemaNoManifesto(EXEMPLO_RELACOES));
+  }
+
+  // As quatro relações juntas, como o macro de remessa vai declarar.
+  function verificarRelacoesEntreCampos() {
+    selectScript('exemplo_relacoes');
+    const campo = id => document.getElementById(`p-${id}`);
+    const digitar = (id, valor) => {
+      campo(id).value = valor;
+      campo(id).dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const marcar = (id, marcado) => {
+      campo(id).checked = marcado;
+      campo(id).dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    // Uma data preenchida desliga o Imprimir.
+    marcar('uma_por_protocolo', false);
+    digitar('data_entrega', '2026-02-01');
+    ok('desligado_quando: data preenchida desliga o imprimir',
+      campo('imprimir').disabled === true);
+    ok('desligado_quando: campo desliga e vai vazio para a execução',
+      campoPreenchido('imprimir') === false);
+
+    digitar('data_entrega', '');
+    ok('desligado_quando: data limpa volta a liberar o imprimir',
+      campo('imprimir').disabled === false);
+
+    // O checkbox que força vence o desligamento.
+    digitar('data_entrega', '2026-02-01');
+    marcar('uma_por_protocolo', true);
+    ok('ligado_quando: checkbox marcado liga o imprimir mesmo com data',
+      campo('imprimir').disabled === false && campo('imprimir').checked === true);
+    marcar('uma_por_protocolo', false);
+    digitar('data_entrega', '');
+    ok('ligado_quando: desmarcado não deixa o imprimir ligado sozinho',
+      campo('imprimir').checked === false);
+
+    // so_quando_marcado continua valendo: o campo some sem o checkbox.
+    marcar('uma_por_protocolo', true);
+    ok('so_quando_marcado: campo vale com o checkbox que o rege marcado',
+      campo('remessa').disabled === false && campo('competencia').disabled === false,
+      'remessa.disabled=' + campo('remessa')?.disabled +
+      ' competencia.disabled=' + campo('competencia')?.disabled +
+      ' marca.checked=' + campo('uma_por_protocolo')?.checked);
+    marcar('uma_por_protocolo', false);
+    ok('so_quando_marcado: campo some com o checkbox desmarcado',
+      campo('remessa').disabled === true,
+      'remessa.disabled=' + campo('remessa')?.disabled);
+
+    // O par que se exige para a execução, com aviso no campo que falta.
+    const antes = contaLog();
+    digitar('data_entrega', '2026-02-01');
+    ok('exige_quando: par incompleto não collecta',
+      collectParams() === null);
+    ok('exige_quando: o aviso cai no campo que falta',
+      document.getElementById('erro-data_vencimento').textContent === 'Campo obrigatório');
+    ok('exige_quando: o aviso também vai para o log',
+      novasLinhas(antes).some(t => t.includes('Vencimento')));
+
+    digitar('data_vencimento', '2026-03-01');
+    ok('exige_quando: par completo collecta',
+      collectParams() !== null);
+    digitar('data_entrega', '');
+    digitar('data_vencimento', '');
   }
 
   function verificarPodeExecutar() {
@@ -367,6 +472,7 @@
       try {
         verificarProblemasDoManifesto();
         alimenta(CATALOGO);
+        verificarRelacoesEntreCampos();
         verificarLayoutLogEMesmaLinha();
         verificarNavegacaoCamposComEnter();
         verificarPodeExecutar();

@@ -92,6 +92,13 @@ OBRIGATORIOS_GUARDA = [
     # Catálogo novo zera a seleção; `current` ficava apontando para um macro
     # que saiu da lista e o Executar mandava um `macro_id` invisível.
     "limparSelecao",
+    # Relações entre campos declaradas pelo manifesto. `problemaDeRelacao` é a
+    # guarda das duas listas (`exige_quando`, `desligado_quando`) e
+    # `campoPreenchido` é a leitura única do estado de um campo usada por todas —
+    # sem ela, cada relação trataria checkbox e texto do seu jeito e um campo
+    # desabilitado contaria como preenchido.
+    "problemaDeRelacao",
+    "campoPreenchido",
 ]
 
 # Tratadores de mensagem. Sem isto, renomear ou apagar um deles passa: o nome do

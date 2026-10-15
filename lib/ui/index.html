@@ -533,20 +533,73 @@ function problemaNoManifesto(macro) {
       if (!alvo || alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
         return `parâmetro "${p.id}" depende de "${p.so_quando_marcado}", que não é checkbox do macro`;
     }
+    for (const chave of ['exige_quando', 'desligado_quando']) {
+      const problema = problemaDeRelacao(p, chave, macro);
+      if (problema) return problema;
+    }
+    if (p.ligado_quando !== undefined) {
+      if (typeof p.ligado_quando !== 'string' || p.ligado_quando === '')
+        return `parâmetro "${p.id}" com ligado_quando vazio ou não textual`;
+      if (p.ligado_quando === p.id)
+        return `parâmetro "${p.id}" com ligado_quando apontando para si mesmo`;
+      const alvo = macro.parametros.find(q => q && q.id === p.ligado_quando);
+      if (!alvo || alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
+        return `parâmetro "${p.id}" com ligado_quando apontando para "${p.ligado_quando}", que não é checkbox do macro`;
+    }
   }
   return null;
 }
 
-// Campo que só vale quando outro checkbox está marcado. A chave vem do
-// manifesto, e a UI não conhece nenhum campo de macro pelo nome: ela lê a
-// relação que o manifesto declarou. Campo desabilitado não entra na
-// execução — mandar valor de campo inacessível seria mandar dado que ninguém
-// pode ver.
+// `exige_quando` e `desligado_quando` apontam para uma ou mais chaves, então
+// validam lista; `ligado_quando` aponta para um checkbox só e é conferido ao
+// lado. Sem esta guarda um id errado vira campo que nunca desliga e ninguém
+// percebe: é o modo de falha que o `so_quando_marcado` já teve.
+function problemaDeRelacao(p, chave, macro) {
+  if (p[chave] === undefined) return null;
+  if (!Array.isArray(p[chave]) || p[chave].length === 0
+      || p[chave].some(id => typeof id !== 'string' || id === ''))
+    return `parâmetro "${p.id}" com ${chave} fora de lista de ids`;
+  if (p[chave].includes(p.id))
+    return `parâmetro "${p.id}" com ${chave} apontando para si mesmo`;
+  const inexistente = p[chave].find(id => !macro.parametros.some(q => q && q.id === id));
+  if (inexistente)
+    return `parâmetro "${p.id}" com ${chave} apontando para "${inexistente}", que não existe no macro`;
+  return null;
+}
+
+// Relações entre campos, todas declaradas pelo manifesto e todas no mesmo
+// formato: a chave fica no parâmetro e aponta para o(s) que o regem. A UI não
+// conhece nenhum campo de macro pelo nome, ela lê a relação.
+//   so_quando_marcado — o campo só vale quando outro checkbox está marcado
+//   exige_quando      — preenchido este, os indicados também precisam vir
+//   desligado_quando  — desabilitado enquanto algum dos indicados tem valor
+//   ligado_quando     — marcado enquanto o checkbox indicado estiver marcado
+// Campo desabilitado não entra na execução: mandar valor de campo inacessível
+// seria mandar dado que ninguém pode ver.
 function aplicarCamposCondicionados() {
-  for (const p of current?.parametros ?? []) {
+  const parametros = current?.parametros ?? [];
+
+  // O desligamento vem antes da força: um campo que é forçado não desliga. Sem
+  // essa ordem, "um protocolo = uma remessa" e uma data preenchida brigariam
+  // pelo mesmo checkbox, e o desfecho dependeria da ordem em que o operador
+  // mexeu nos campos.
+  for (const p of parametros) {
+    if (!p || typeof p !== 'object' || !Array.isArray(p.desligado_quando)) continue;
+    const alvo = document.getElementById(`p-${p.id}`);
+    if (!alvo) continue;
+    const forcado = typeof p.ligado_quando === 'string' && campoPreenchido(p.ligado_quando);
+    alvo.disabled = !forcado && p.desligado_quando.some(id => campoPreenchido(id));
+    if (!alvo.disabled) continue;
+    if (alvo.type === 'checkbox') alvo.checked = false;
+    else alvo.value = '';
+    const aviso = document.getElementById(`erro-${p.id}`);
+    if (aviso) aviso.textContent = '';
+  }
+
+  for (const p of parametros) {
     if (!p || typeof p !== 'object' || !p.so_quando_marcado) continue;
     const alvo = document.getElementById(`p-${p.id}`);
-    constmarca = document.getElementById(`p-${p.so_quando_marcado}`);
+    const marca = document.getElementById(`p-${p.so_quando_marcado}`);
     if (!alvo || !marca) continue;
     alvo.disabled = !marca.checked;
     if (alvo.disabled) {
@@ -555,6 +608,24 @@ function aplicarCamposCondicionados() {
       if (aviso) aviso.textContent = '';
     }
   }
+
+  for (const p of parametros) {
+    if (!p || typeof p !== 'object') continue;
+    if (typeof p.ligado_quando !== 'string' || p.ligado_quando === '') continue;
+    if (!campoPreenchido(p.ligado_quando)) continue;
+    const alvo = document.getElementById(`p-${p.id}`);
+    if (alvo && alvo.type === 'checkbox') alvo.checked = true;
+  }
+}
+
+// Valor corrente de um campo pelo que a tela trata como "preenchido": checkbox
+// marcado conta, os outros só com texto. Campo desabilitado vale vazio, que é
+// o mesmo que `collectParams` manda para o AutoHotkey.
+function campoPreenchido(id) {
+  const el = document.getElementById(`p-${id}`);
+  if (!el || el.disabled) return false;
+  if (el.type === 'checkbox') return !!el.checked;
+  return (el.value ?? '').trim() !== '';
 }
 
 // Par de `renderForm`: os dois estados do painel são a mesma peça vista de dois
@@ -712,7 +783,11 @@ function limparAvisoDoCampo(ev) {
 document.getElementById('form-grid').addEventListener('input', limparAvisoDoCampo);
 document.getElementById('form-grid').addEventListener('change', limparAvisoDoCampo);
 // Marcar ou desmarcar o checkbox que rege outro campo muda o estado desse campo.
+// O `input` entra junto porque uma data é preenchida digitando: o `change` de um
+// campo de texto só dispara ao sair dele, e a relação precisa valer enquanto o
+// operador ainda está no campo.
 document.getElementById('form-grid').addEventListener('change', () => aplicarCamposCondicionados());
+document.getElementById('form-grid').addEventListener('input', () => aplicarCamposCondicionados());
 
 function avancarCampoComEnter(ev) {
   if (ev.key !== 'Enter') return;
@@ -763,6 +838,22 @@ function collectParams() {
       return null;
     }
     parametros[p.id] = val;
+  }
+
+  // Par que se exige: preenchido um, o indicado precisa vir preenchido. É a
+  // mesma sinalização do campo obrigatório — aviso no campo e foco nele — porque
+  // é o mesmo defeito: o operador precisa ver onde corrigir.
+  for (const p of current.parametros) {
+    if (!p || !Array.isArray(p.exige_quando) || !campoPreenchido(p.id)) continue;
+    for (const alvo of p.exige_quando) {
+      if (campoPreenchido(alvo)) continue;
+      const definicao = current.parametros.find(q => q && q.id === alvo);
+      appendLog(`Campo obrigatório não preenchido: ${definicao?.rotulo ?? alvo}`, 'w');
+      const aviso = document.getElementById(`erro-${alvo}`);
+      if (aviso) aviso.textContent = 'Campo obrigatório';
+      document.getElementById(`p-${alvo}`)?.focus();
+      return null;
+    }
   }
   return parametros;
 }
