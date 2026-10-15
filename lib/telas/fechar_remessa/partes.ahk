@@ -71,8 +71,30 @@ ConfirmarEntrega(janela) {
         throw ErroFatal("Não consegui confirmar a entrega da remessa.", "ConfirmarEntrega")
 }
 
+; O popup do fechamento e a mesma janela que confirma e que recusa: a V2 lia o
+; texto dela e estourava quando havia "Erro" ou "Log de Erro"
+; (fechar&xml.ahk:269-270). A divergencia do ClassificarModalEnvio
+; (envio_documentos/partes.ahk:64-89) e justificada: aquele classifica pelo
+; icone a janela "Mensagem ao Usuario do MV 2000", que e outra; nesta janela
+; nenhum icone foi medido, so o texto, e so pela V2. Texto vazio nao e
+; confirmacao: sem leitura nao ha como separar confirmacao de erro, e seguir
+; seria engolir o erro em silencio, que e o defeito que este passo corrige.
+; Devolve o texto do popup quando ele e confirmacao.
+TextoPopupFechamento(popup) {
+    texto := ""
+    try texto := Trim(WinGetText(popup))
+    catch
+        throw ErroFatal("Não consegui ler o texto do popup do fechamento.", "TextoPopupFechamento")
+    if texto = ""
+        throw ErroFatal("O popup do fechamento apareceu sem texto legível.", "TextoPopupFechamento")
+    if RegExMatch(texto, "i)erro")
+        throw ErroFatal("O MV recusou o fechamento da remessa. Texto do popup: " texto, "TextoPopupFechamento")
+    return texto
+}
+
 FecharPopupFechamento(hwnd) {
     popup := "ahk_id " hwnd
+    TextoPopupFechamento(popup)
     if !ClicarBotao(popup, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do fechamento.", "FecharPopupFechamento")
     if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
