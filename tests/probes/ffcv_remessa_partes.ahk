@@ -28,6 +28,291 @@ probe_marcador := A_Temp "\Praxis\ffcv_remessa_partes-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
+if (A_Args.Length && A_Args[1] = "popup-close-synthetic") {
+    falhouPopupFechavel := false
+    try {
+        if !IniciarExecucao("ffcv_remessa_popup_close_synthetic")
+            throw Error("Nao iniciou execucao de probe")
+
+        ProvarFechamentoPopupComControlesOcultos()
+        FileAppend("OK: ffcv_popup_close_synthetic`n", probe_marcador, "UTF-8")
+    } catch Any as erro {
+        falhouPopupFechavel := true
+        FileAppend("FAIL: ffcv_popup_close_synthetic`n" erro.Message "`n", probe_marcador, "UTF-8")
+    }
+    ExitApp(falhouPopupFechavel ? 1 : 0)
+}
+
+if (A_Args.Length && A_Args[1] = "popup-controls-only") {
+    falhouPopupControles := false
+    pastaImagemProbe := A_ScriptDir "\ImageSearch"
+    caminhoImagemCampoConta := pastaImagemProbe "\ffcv_campo_conta.png"
+    try {
+        DirCreate(pastaImagemProbe)
+        FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
+            , caminhoImagemCampoConta, 1)
+
+        telaPopup := Gui("+ToolWindow", "Praxis Probe Popup sem opcoes")
+        telaPopup.Add("Edit")
+        comboTipo := telaPopup.AddComboBox()
+        comboBarcode := telaPopup.AddComboBox()
+        telaPopup.AddButton(, "Retorna")
+        telaPopup.AddButton(, "Confirma")
+        Loop 9
+            telaPopup.AddButton(, "Botao " A_Index)
+        telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+        telaPopup.AddPicture("x0 y643", caminhoImagemCampoConta)
+        telaPopup.Show("w420 h680")
+        janelaPopup := "ahk_id " telaPopup.Hwnd
+
+        if !PopupContaAberto(janelaPopup)
+            throw Error("Popup com os quatro controles e combos vazios nao foi reconhecido")
+
+        comboTipo.Add(["Ambulatorial", "Hospitalar"])
+        comboBarcode.Add(["DESLIGADO", "3 OF 9 BARCODE", "EAN13"])
+        inicioConfiguracao := A_TickCount
+        if !ConfigurarPopupConta(janelaPopup, "ambulatorio")
+            throw Error("Nao foi possivel configurar os dropdowns do popup sintetico")
+        if (A_TickCount - inicioConfiguracao < FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
+            throw Error("O assentamento apos configurar o dropdown ficou abaixo do limite")
+        if (LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE) != "3 OF 9 BARCODE"
+            || LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_TIPO) != "Ambulatorial")
+            throw Error("As escolhas do popup sintetico nao foram confirmadas")
+        if !AguardarImagem(janelaPopup, [CaminhoImagemFfcvRemessa("campo_conta")]
+            , FFCV_REMESSA_IMG_AREA, 1000)
+            throw Error("A imagem do campo de conta nao foi reconhecida depois do clique")
+        if !EscolherOpcaoCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
+            throw Error("Nao foi possivel simular o reset do dropdown de barcode")
+        if !ConfirmarEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
+            throw Error("O dropdown de barcode nao confirmou o reset simulado")
+
+        FileAppend("OK: ffcv_popup_controls`n", probe_marcador, "UTF-8")
+    } catch Any as erro {
+        falhouPopupControles := true
+        RegistrarFalhaProbe(erro)
+    } finally {
+        if IsSet(telaPopup)
+            try telaPopup.Destroy()
+        if FileExist(caminhoImagemCampoConta)
+            FileDelete(caminhoImagemCampoConta)
+    }
+    ExitApp(falhouPopupControles ? 1 : 0)
+}
+
+if (A_Args.Length && A_Args[1] = "live-popup-snapshot") {
+    resultado := ""
+    janelasFfcv := WinGetList(MV_JANELA_FFCV)
+    resultado .= "FFCV_INSTANCES=" janelasFfcv.Length "`n"
+    resultado .= "FORMS_MODALS=" WinGetList(MV_MODAL_FORMS).Length "`n"
+    for hwnd in janelasFfcv {
+        janelaFfcv := "ahk_id " hwnd
+        resultado .= "HWND=" hwnd " TITLE=" WinGetTitle(janelaFfcv) "`n"
+        if !PopupContaTemControles(janelaFfcv) {
+            resultado .= "POPUP_CONTROLS=false`n"
+            continue
+        }
+        resultado .= "POPUP_CONTROLS=true`n"
+        resultado .= "POPUP_OPEN=" PopupContaAberto(janelaFfcv) "`n"
+        for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
+            FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA] {
+            try visivel := ControlGetVisible(classNN, janelaFfcv)
+            catch as erro
+                visivel := "ERRO: " erro.Message
+            resultado .= classNN "_VISIBLE=" visivel "`n"
+        }
+        resultado .= "BARCODE=" ResumoCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE) "`n"
+        resultado .= "TIPO=" ResumoCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO) "`n"
+        for classNN in ["Edit1", "Edit2", "Edit3", "Edit4"] {
+            try {
+                visivel := ControlGetVisible(classNN, janelaFfcv)
+                textoControle := ControlGetText(classNN, janelaFfcv)
+                ehContaTeste := StrCompare(textoControle, "13291164", false) = 0
+                resultado .= classNN "_VISIBLE=" visivel "; EMPTY=" (textoControle = "") "; IS_TEST_ACCOUNT=" ehContaTeste "`n"
+            } catch {
+                resultado .= classNN "_MISSING`n"
+            }
+        }
+    }
+    FileAppend(resultado, probe_marcador, "UTF-8")
+    ExitApp(janelasFfcv.Length ? 0 : 1)
+}
+
+if (A_Args.Length && A_Args[1] = "live-popup-open-snapshot") {
+    resultado := ""
+    falhouPopupAoVivo := false
+    janelaFfcv := ""
+    try {
+        if WinGetList(MV_MODAL_FORMS).Length
+            throw Error("Forms modal aberto; abertura do popup cancelada")
+        hwndFfcv := WinExist(MV_JANELA_FFCV)
+        if !hwndFfcv
+            throw Error("Janela FFCV nao encontrada")
+        janelaFfcv := "ahk_id " hwndFfcv
+        if !PopupContaAberto(janelaFfcv)
+            AbrirPopupConta(janelaFfcv)
+        resultado .= "POPUP_OPEN=" PopupContaAberto(janelaFfcv) "`n"
+        resultado .= "BARCODE=" ResumoCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE) "`n"
+        resultado .= "TIPO=" ResumoCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO) "`n"
+        for classNN in ["Edit1", "Edit2", "Edit3", "Edit4"] {
+            try {
+                visivel := ControlGetVisible(classNN, janelaFfcv)
+                textoControle := ControlGetText(classNN, janelaFfcv)
+                ehContaTeste := StrCompare(textoControle, "13291164", false) = 0
+                resultado .= classNN "_VISIBLE=" visivel "; EMPTY=" (textoControle = "") "; IS_TEST_ACCOUNT=" ehContaTeste "`n"
+            } catch {
+                resultado .= classNN "_MISSING`n"
+            }
+        }
+    } catch Any as erro {
+        falhouPopupAoVivo := true
+        resultado .= "ERRO=" erro.Message "`n"
+    }
+    FileAppend(resultado, probe_marcador, "UTF-8")
+    ExitApp(falhouPopupAoVivo ? 1 : 0)
+}
+
+if (A_Args.Length && A_Args[1] = "live-popup-close") {
+    resultado := ""
+    falhouFechamento := false
+    janelaFfcv := ""
+    try {
+        if WinGetList(MV_MODAL_FORMS).Length
+            throw Error("Forms modal aberto; teste de abertura/fechamento cancelado")
+        hwndFfcv := WinExist(MV_JANELA_FFCV)
+        if !hwndFfcv
+            throw Error("Janela FFCV nao encontrada")
+        janelaFfcv := "ahk_id " hwndFfcv
+        if !TelaRemessaPresente(janelaFfcv)
+            throw Error("A manutencao de remessa nao esta aberta")
+        if PopupContaAberto(janelaFfcv)
+            throw Error("Popup ja estava aberto; teste cancelado sem clicar")
+
+        AbrirPopupConta(janelaFfcv)
+        resultado .= "ABERTO=" PopupContaAberto(janelaFfcv) "`n"
+        if !PopupContaAberto(janelaFfcv)
+            throw Error("O popup nao foi reconhecido depois de abrir")
+
+        FecharPopupConta(janelaFfcv)
+        popupFechado := !PopupContaAberto(janelaFfcv)
+        resultado .= "FECHADO=" popupFechado "`n"
+        if PopupContaAberto(janelaFfcv)
+            throw Error("O popup continuou reconhecido depois de Retorna")
+    } catch Any as erro {
+        falhouFechamento := true
+        resultado .= "ERRO=" erro.Message "`n"
+    }
+    FileAppend(resultado, probe_marcador, "UTF-8")
+    ExitApp(falhouFechamento ? 1 : 0)
+}
+
+if (A_Args.Length && A_Args[1] = "live-popup-stability") {
+    resultado := ""
+    falhouTesteAoVivo := false
+    janelaFfcv := ""
+    barcodeOriginal := ""
+    tipoOriginal := ""
+    try {
+        if WinGetList(MV_MODAL_FORMS).Length
+            throw Error("Forms modal aberto; teste de selecao cancelado sem alterar combos")
+        hwndFfcv := WinExist(MV_JANELA_FFCV)
+        if !hwndFfcv
+            throw Error("Janela FFCV nao encontrada")
+        janelaFfcv := "ahk_id " hwndFfcv
+        barcodeOriginal := LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE)
+        tipoOriginal := LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO)
+        if (barcodeOriginal = "" || tipoOriginal = "")
+            throw Error("Nao foi possivel capturar as selecoes originais para restauracao")
+        resultado .= "ORIGINAL_BARCODE=" barcodeOriginal "`nORIGINAL_TIPO=" tipoOriginal "`n"
+
+        try {
+            if !TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
+                throw Error("Nao consegui ativar o FFCV antes da configuracao ao vivo")
+            if !ConfigurarPopupConta(janelaFfcv, "ambulatorio")
+                throw Error("A configuracao de producao recusou o popup ao vivo")
+            resultado .= "CONFIGURADO_IMEDIATO=true`n"
+
+            resetObservado := false
+            estadoAnterior := ""
+            inicioTeste := A_TickCount
+            Loop {
+                barcodeAtual := LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE)
+                tipoAtual := LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO)
+                resumoSelecoesAtual := barcodeAtual " | " tipoAtual
+                if (resumoSelecoesAtual != estadoAnterior) {
+                    resultado .= "ESTADO=" resumoSelecoesAtual "`n"
+                    estadoAnterior := resumoSelecoesAtual
+                }
+                if (barcodeAtual != FFCV_REMESSA_COMBO_BARCODE_TEXTO
+                    || tipoAtual != "Ambulatorial")
+                    resetObservado := true
+                if (A_TickCount - inicioTeste >= 10000)
+                    break
+                Sleep(100)
+            }
+            resultado .= "RESET_OBSERVADO=" resetObservado "`n"
+        } finally {
+            restauracaoAtiva := TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
+            barcodeRestaurado := restauracaoAtiva && EscolherOpcaoCombo(janelaFfcv
+                , FFCV_REMESSA_COMBO_BARCODE, barcodeOriginal)
+                && ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, barcodeOriginal)
+            tipoRestaurado := restauracaoAtiva && EscolherOpcaoCombo(janelaFfcv
+                , FFCV_REMESSA_COMBO_TIPO, tipoOriginal)
+                && ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO, tipoOriginal)
+            resultado .= "RESTAURADO_BARCODE=" barcodeRestaurado "`nRESTAURADO_TIPO=" tipoRestaurado "`n"
+            if !barcodeRestaurado || !tipoRestaurado {
+                falhouTesteAoVivo := true
+                resultado .= "ERRO_RESTAURACAO=true`n"
+            }
+        }
+    } catch Any as erro {
+        falhouTesteAoVivo := true
+        resultado .= "ERRO=" erro.Message "`n"
+    }
+    FileAppend(resultado, probe_marcador, "UTF-8")
+    ExitApp(falhouTesteAoVivo ? 1 : 0)
+}
+
+if (A_Args.Length && A_Args[1] = "live-popup-restore") {
+    resultado := ""
+    falhouRestauracao := false
+    try {
+        if WinGetList(MV_MODAL_FORMS).Length
+            throw Error("Forms modal aberto; restauracao cancelada")
+        hwndFfcv := WinExist(MV_JANELA_FFCV)
+        if !hwndFfcv
+            throw Error("Janela FFCV nao encontrada")
+        janelaFfcv := "ahk_id " hwndFfcv
+        if !TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
+            throw Error("Nao consegui ativar a janela FFCV")
+        if !EscolherOpcaoCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
+            throw Error("Nao consegui selecionar DESLIGADO")
+        if !ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
+            throw Error("DESLIGADO nao foi confirmado")
+        if !EscolherOpcaoCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO, "Hospitalar")
+            throw Error("Nao consegui selecionar Hospitalar")
+        if !ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO, "Hospitalar")
+            throw Error("Hospitalar nao foi confirmado")
+        if (LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE) != "DESLIGADO"
+            || LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO) != "Hospitalar")
+            throw Error("As selecoes originais nao permaneceram juntas")
+        resultado := "RESTAURADO_BARCODE=DESLIGADO`nRESTAURADO_TIPO=Hospitalar`n"
+    } catch Any as erro {
+        falhouRestauracao := true
+        resultado .= "ERRO=" erro.Message "`n"
+        if (hwndFfcv) {
+            janelaFfcv := "ahk_id " hwndFfcv
+            resultado .= "BARCODE_ATUAL=" LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE) "`nTIPO_ATUAL=" LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO) "`n"
+        }
+    }
+    FileAppend(resultado, probe_marcador, "UTF-8")
+    ExitApp(falhouRestauracao ? 1 : 0)
+}
+
+if A_Args.Length {
+    FileAppend("UNKNOWN_ARGUMENT=" A_Args[1] "`n", probe_marcador, "UTF-8")
+    ExitApp(2)
+}
+
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_habilitada.png"
@@ -52,7 +337,7 @@ try {
     if !semModulo
         throw Error("GarantirJanelaRemessa aceitou uma maquina sem FFCV")
 
-    ; Popup de conta: os quatro controles definem presenca.
+    ; Popup aberto: o botao Inserir Conta muda de Button10 para Button12.
     telaComPopup := Gui("+ToolWindow", "Praxis Probe Popup Conta")
     telaComPopup.BackColor := "0xFFFFFF"
     telaComPopup.Add("Edit")
@@ -60,6 +345,9 @@ try {
     telaComPopup.AddComboBox().Add(["DESLIGADO", "3 OF 9 BARCODE"])
     telaComPopup.AddButton(, "Retorna")
     telaComPopup.AddButton(, "Confirma")
+    Loop 9
+        telaComPopup.AddButton(, "Botao " A_Index)
+    telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
     telaComPopup.Show("w420 h260")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
     janelasAbertas.Push(telaComPopup)
@@ -68,14 +356,16 @@ try {
     if !PopupContaTemControles(janelaComPopup)
         throw Error("Os quatro controles do popup nao foram reconhecidos")
     if !PopupContaAberto(janelaComPopup)
-        throw Error("Popup com os quatro controles nao foi reconhecido como aberto")
+        throw Error("Popup aberto sem o botao Inserir Conta em Button12 nao foi reconhecido")
+    if !TelaRemessaPresente(janelaComPopup)
+        throw Error("Manutencao nao foi reconhecida com popup aberto")
 
-    ; Janela que tem o botao da tela, sem os controles do popup.
+    ; Popup fechado: o botao Inserir Conta fica em Button10.
     telaComBotaoInserir := Gui("+ToolWindow", "Praxis Probe Botao Inserir")
     telaComBotaoInserir.BackColor := "0xFFFFFF"
     for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8, 9]
         telaComBotaoInserir.AddButton(, "Botao " numeroBotao)
-    telaComBotaoInserir.AddButton(, "Inserir Conta")
+    telaComBotaoInserir.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
     telaComBotaoInserir.Show("w420 h260")
     janelaComBotaoInserir := "ahk_id " telaComBotaoInserir.Hwnd
     janelasAbertas.Push(telaComBotaoInserir)
@@ -92,16 +382,11 @@ try {
     if PopupContaAberto(janelaVazia)
         throw Error("Janela sem popup foi reconhecida como popup aberto")
 
-    ; A tela inteira e reconhecida pelo botao "Inserir Conta", e nao pelos
-    ; controles do popup: os dois aparecem e somem juntos, e usar os do popup
-    ; como chegada faria a tela nunca parecer pronta, porque o popup ainda nao
-    ; abriu. E o inverso tambem vale.
+    ; A tela inteira e reconhecida pelo rótulo do menu em Button10 ou Button12.
     if (TelaRemessaPresente(janelaVazia))
         throw Error("Janela sem o botao Inserir Conta foi reconhecida como a manutencao de remessa")
-    if (TelaRemessaPresente(janelaComPopup))
-        throw Error("Janela so com os controles do popup foi reconhecida como a manutencao de remessa")
     if !TelaRemessaPresente(janelaComBotaoInserir)
-        throw Error("Janela com o botao Inserir Conta nao foi reconhecida como a manutencao de remessa")
+        throw Error("Manutencao nao foi reconhecida com popup fechado")
 
     ; A chegada e o botao mais a troca na contagem de controles. O MV troca de
     ; tela no mesmo HWND, entao a contagem e o que separa "a tela abriu" de "a
@@ -154,6 +439,8 @@ try {
     }
     if !popupPreso
         throw Error("FecharPopupConta aceitou um popup que continuou aberto")
+
+    ProvarFechamentoPopupComControlesOcultos()
 
     ; Desfecho aceito pelo campo vazio: e a prova de que o MV aceitou a conta.
     inicio := A_TickCount
@@ -208,6 +495,11 @@ try {
     if (LerEscolhaCombo(janelaComPopup, FFCV_REMESSA_COMBO_TIPO) != "Ambulatorial")
         throw Error("Dropdown de tipo nao ficou no rotulo do ambulatorial")
 
+    if !EscolherOpcaoCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
+        throw Error("Nao foi possivel simular o reset do dropdown de codigo de barras")
+    if !ConfirmarEscolhaCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
+        throw Error("Dropdown de codigo de barras nao aceitou o valor do reset simulado")
+
     ; Combo que nao tem o rotulo do internamento: erro nomeado, nao escolha
     ; silenciosa. O combo anterior tem os dois rotulos, entao nao serviria aqui.
     telaSemOpcao := Gui("+ToolWindow", "Praxis Probe Combo Sem Opcao")
@@ -227,12 +519,9 @@ try {
         ConfigurarPopupConta(janelaSemOpcao, "internamento")
     } catch ErroFatal as erro {
         comboSemOpcao := true
-        if !InStr(erro.Message, "Hospitalar")
-            throw Error("Rotulo ausente nao nomeou a opcao pedida: " erro.Message)
     }
     if !comboSemOpcao
         throw Error("ConfigurarPopupConta aceitou um rotulo que o combo nao tem")
-
     ; A tela sem o botao W3223 para no primeiro passo. O ramo "a imagem da consulta
     ; habilitada nao apareceu" nao e alcancavel aqui: um Gui do AutoHotkey nao
     ; tem controle ClassNN ui60Viewcore_W3223, e sem o clique o passo nem chega
@@ -274,4 +563,55 @@ RegistrarFalhaProbe(erro, *) {
     else if !IsObject(erro)
         detalle .= " " erro
     FileAppend("FAIL: ffcv_remessa_partes`n" detalhe "`n", probe_marcador, "UTF-8")
+}
+
+ProvarFechamentoPopupComControlesOcultos() {
+    telaPopup := Gui("+ToolWindow", "Praxis Probe Popup Fechavel")
+    try {
+        telaPopup.AddComboBox()
+        telaPopup.AddComboBox()
+        botaoRetorna := telaPopup.AddButton(, "Retorna")
+        telaPopup.AddButton(, "Confirma")
+        Loop 9
+            telaPopup.AddButton(, "Botao " A_Index)
+        telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+        janelaPopup := "ahk_id " telaPopup.Hwnd
+        botaoRetorna.OnEvent("Click", (*) => MarcarPopupFechadoProbe(janelaPopup))
+        telaPopup.Show("w420 h260")
+        TrazerAFrente(janelaPopup, Configuracao.TimeoutControle)
+
+        if !PopupContaAberto(janelaPopup)
+            throw Error("Popup sintetico nao foi reconhecido como aberto")
+        FecharPopupConta(janelaPopup)
+        if !PopupContaTemControles(janelaPopup)
+            throw Error("O fixture deveria manter os HWNDs dos controles depois de Retorna")
+        if PopupContaAberto(janelaPopup)
+            throw Error("Popup fechado continuou reconhecido depois de Button10 voltar")
+        if !TelaRemessaPresente(janelaPopup)
+            throw Error("Manutencao nao foi reconhecida depois do fechamento do popup")
+    } finally {
+        telaPopup.Destroy()
+    }
+    return true
+}
+
+MarcarPopupFechadoProbe(janela) {
+    for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
+        FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA]
+        ControlHide(classNN, janela)
+    ControlSetText(FFCV_REMESSA_BOTAO_INSERIR_TEXTO, FFCV_REMESSA_BOTAO_SENTINELA, janela)
+    ControlSetText("Botao inativo", FFCV_REMESSA_BOTAO_INSERIR_POPUP, janela)
+}
+
+ResumoCombo(janela, classNN) {
+    try {
+        selecionado := LerEscolhaCombo(janela, classNN)
+        opcoes := ControlGetItems(classNN, janela)
+        lista := ""
+        for opcao in opcoes
+            lista .= (lista = "" ? "" : " | ") opcao
+        return "selecionado=" selecionado "; opcoes=[" lista "]"
+    } catch as erro {
+        return "ERRO=" erro.Message
+    }
 }

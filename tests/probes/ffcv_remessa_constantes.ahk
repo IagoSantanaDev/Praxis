@@ -16,6 +16,8 @@ try {
         throw Error("Atalho divergem do valor validado na V2 (remessa_protocolo.ahk:747)")
 
     if (FFCV_REMESSA_BOTAO_SENTINELA != "Button10"
+        || FFCV_REMESSA_BOTAO_INSERIR_POPUP != "Button12"
+        || FFCV_REMESSA_BOTAO_INSERIR_TEXTO != "&1 - Inserir Conta"
         || FFCV_REMESSA_BOTAO_INSERIR != "Button10"
         || FFCV_REMESSA_BOTAO_DESVINCULAR != "Button9"
         || FFCV_REMESSA_BOTAO_CRIAR != "Button8"
@@ -26,7 +28,7 @@ try {
         throw Error("Botoes do menu divergem dos valores aprovados")
 
     if (FFCV_REMESSA_TECLA_CONSULTA != "ui60Viewcore_W3223"
-        || FFCV_REMESSA_TECLA_CONSULTA_REMESSA != "ui60Viewcore_W3219"
+        || FFCV_REMESSA_TECLA_CONSULTA != "ui60Viewcore_W3219"
         || FFCV_REMESSA_TECLA_EXECUTA != "ui60Viewcore_W3224"
         || FFCV_REMESSA_TECLA_PROXIMO_BLOCO != "ui60Viewcore_W3213"
         || FFCV_REMESSA_TECLA_BLOCO_ANTERIOR != "ui60Viewcore_W3214"
@@ -78,6 +80,7 @@ try {
     if (FFCV_REMESSA_CELULA_REMESSA_X != 16
         || FFCV_REMESSA_CELULA_REMESSA_Y != 196)
         throw Error("Celula do numero da remessa diverge do valor aprovado")
+
 
     if (FFCV_REMESSA_AUSENCIA_POPUP_MS != 1000
         || FFCV_REMESSA_REENVIO_CAMPO_VAZIO != 1)
