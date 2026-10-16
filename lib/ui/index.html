@@ -542,6 +542,11 @@ function problemaNoManifesto(macro) {
         return `parâmetro "${p.id}" com ligado_quando vazio ou não textual`;
       if (p.ligado_quando === p.id)
         return `parâmetro "${p.id}" com ligado_quando apontando para si mesmo`;
+      // A tela só marca checkbox, então forçar um campo de texto vira campo
+      // desabilitado, vazio e impossível de preencher. `so_quando_marcado` não
+      // tem essa regra: ali o dependente pode ser qualquer campo.
+      if (p.tipo !== CONTRATO.tipos_parametro.checkbox)
+        return `parâmetro "${p.id}" com ligado_quando e do tipo "${p.tipo}": a tela só consegue forçar checkbox`;
       const alvo = macro.parametros.find(q => q && q.id === p.ligado_quando);
       if (!alvo || alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
         return `parâmetro "${p.id}" com ligado_quando apontando para "${p.ligado_quando}", que não é checkbox do macro`;

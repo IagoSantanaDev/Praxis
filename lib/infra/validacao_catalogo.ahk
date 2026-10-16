@@ -59,6 +59,15 @@ ValidarManifestoMacro(manifesto) {
             if idsParametros[dependente] != Configuracao.TipoParametroCheckbox
                 throw ValueError("Parametro " chave " so pode apontar para um checkbox; "
                     dependente " e do tipo " idsParametros[dependente], "ValidarManifestoMacro", dependente)
+            ; O `so_quando_marcado` vale para qualquer campo dependente; o
+            ; `ligado_quando` nao. A tela so marca checkbox, e marcar um campo de
+            ; texto e desabilita-lo ao mesmo tempo nao tem leitura: o campo
+            ; nasce vazio, desabilitado e impossivel de preencher, que e o mesmo
+            ; modo de falha silenciosa do lado inverso.
+            if (chave = "ligado_quando"
+                && parametro["tipo"] != Configuracao.TipoParametroCheckbox)
+                throw ValueError("Parametro ligado_quando so podecia em um checkbox; "
+                    parametro["id"] " e do tipo " parametro["tipo"], "ValidarManifestoMacro", parametro["id"])
         }
 
         ; As relacoes por valor carregam o id e o texto da opcao no mesmo

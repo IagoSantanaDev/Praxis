@@ -154,6 +154,11 @@
         { id: 'data', rotulo: 'Data', tipo: CONTRATO.tipos_parametro.data },
         { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: 'data' }
       ])) !== null);
+    ok('problemaNoManifesto: ligado_quando em campo que não é checkbox é recusado',
+      problemaNoManifesto(macro('exemplo_ligado_texto', 'Ligado em texto', [
+        { id: 'marcar', rotulo: 'Marcar', tipo: CONTRATO.tipos_parametro.checkbox },
+        { id: 'copias', rotulo: 'Cópias', tipo: CONTRATO.tipos_parametro.numeros, ligado_quando: 'marcar' }
+      ])) !== null);
     ok('problemaNoManifesto: relações bem declaradas passam',
       problemaNoManifesto(EXEMPLO_RELACOES) === null,
       problemaNoManifesto(EXEMPLO_RELACOES));

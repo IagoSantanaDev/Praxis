@@ -412,6 +412,15 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoNaoCheckbox)
         , "ligado_quando so pode apontar para um checkbox")
 
+    manifestoLigadoEmCampoDeTexto := CriarManifestoProbe()
+    manifestoLigadoEmCampoDeTexto["parametros"] := [
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
+            , "ligado_quando", "marcar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoEmCampoDeTexto)
+        , "ligado_quando so podecia em um checkbox")
+
     manifestoLigadoVazio := CriarManifestoProbe()
     manifestoLigadoVazio["parametros"] := [
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
