@@ -353,6 +353,23 @@ try {
         throw Error("Conta do hospitalar não veio da coluna CONTA")
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
+    ; A relacao do formulario e a garantia de que "uma remessa = um protocolo"
+    ; leva o Imprimir junto. Ela so vale se a chave sair do manifesto e chegar
+    ; a tela, entao a prova e sobre a projecao, e nao sobre o macro.
+    parametroTela := CatalogoParaUI(MontarCatalogo([ManifestoMacroProtocolacaoDocumentos()]))[1]["parametros"]
+    imprimirTela := ""
+    for parametro in parametroTela {
+        if (parametro["id"] = "imprimir")
+            imprimirTela := parametro
+    }
+    if (imprimirTela = "")
+        throw Error("O manifesto nao projetou o parametro imprimir para a interface")
+    if (!imprimirTela.Has("ligado_quando"))
+        throw Error("O imprimir chegou a tela sem ligado_quando: o checkbox de uma remessa por protocolo nao o trava")
+    if (imprimirTela["ligado_quando"] != "uma_remessa_um_protocolo")
+        throw Error("O imprimir nao foi ligado pelo checkbox de uma remessa por protocolo; veio "
+            DescreverValorRecusado(imprimirTela["ligado_quando"]))
+
     FileAppend("OK: macro_protocolacao_documentos`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

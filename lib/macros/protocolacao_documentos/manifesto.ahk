@@ -48,7 +48,11 @@ ManifestoMacroProtocolacaoDocumentos() {
                 "tipo", Configuracao.TipoParametroCheckbox,
                 "rotulo", "Imprimir registro de envio",
                 "obrigatorio", false,
-                "padrao", 1
+                "padrao", 1,
+                ; Uma remessa por protocolo e um registro de envio por remessa: o
+                ; campo fica marcado e travado, porque desmarcar aqui trocaria o
+                ; que o operador pediu no checkbox de cima.
+                "ligado_quando", "uma_remessa_um_protocolo"
             ),
             Map(
                 "id", "uma_remessa_um_protocolo",
