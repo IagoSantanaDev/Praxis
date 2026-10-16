@@ -122,7 +122,15 @@ MarcarCheckbox(janela, classNN, marcado) {
 }
 
 ClicarNaCelula(janela, x, y) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    ; Ativar só quando a janela não está na frente. O `ControlClick` é
+    ; endereçado à janela e não depende de foco; o que depende de foco é o
+    ; `Send` que `LerCampoPorClique` faz logo depois. Medido em 2026-10-16 na
+    ; grade sintética do probe `baixa_grade`: reativar a cada célula custava
+    ; 109 ms, oito vezes por bloco na grade da Baixa, sem ganho nenhum — com a
+    ; janela já na frente o clique saía igual. Quando o foco **não** está aqui,
+    ; `WinActive` é falso e a ativação acontece como sempre; minimizada também
+    ; cai no mesmo caminho, porque minimizada não está ativa.
+    if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.TimeoutControle)
         throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
     
     ; Calcula as coordenadas finais aplicando o offset

@@ -119,6 +119,24 @@ try {
     if (A_CoordModeMouse != "Screen")
         throw Error("ClicarNaCelula nao restaurou CoordMode Mouse")
 
+    ; `ClicarNaCelula` só reativa quando a janela não está na frente, e essa
+    ; economia não pode virar "clicou mas a janela ficou atrás": o `Send` que
+    ; vem logo depois em `LerCampoPorClique` depende do foco estar aqui. Com
+    ; outra janela na frente, o clique tem de trazê-la de volta. Medido em
+    ; 2026-10-16: quem traz é o próprio `ControlClick`, que move o cursor e
+    ; gera um clique de mouse de verdade — o Windows ativa a janela que está
+    ; sob o cursor, mesmo com a opção "NA".
+    janelaRival := Gui("+ToolWindow", "Praxis Probe Janela Rival")
+    janelaRival.Add("Edit")
+    janelaRival.Show("w200 h80")
+    WinActivate("ahk_id " janelaRival.Hwnd)
+    if WinActive(janela)
+        throw Error("A janela do probe nao saiu de frente; o caso nao esta montado")
+    ClicarNaCelula(janela, 20, 20)
+    if !WinActive(janela)
+        throw Error("ClicarNaCelula clicou sem trazer a janela para frente")
+    janelaRival.Destroy()
+
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
