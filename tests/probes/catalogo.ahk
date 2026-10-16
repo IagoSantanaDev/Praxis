@@ -324,10 +324,44 @@ try {
             , "desligado_quando", ["entrega", "vencimento"]),
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
             , "ligado_quando", "marcar"),
-        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox")
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", false, "tipo", "select"
+            , "opcoes", ["Ambulatorial", "Internamento"]),
+        Map("id", "convenio", "rotulo", "Convenio", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_valor", "tipo:Internamento"
+            , "obrigatorio_quando_valor", "tipo:Internamento"),
+        Map("id", "quantidade", "rotulo", "Quantidade", "obrigatorio", false, "tipo", "numeros"
+            , "so_quando_marcado", "marcar")
     ]
     ValidarManifestoMacro(manifestoRelacoes)
     MontarCatalogo([manifestoRelacoes])
+
+    ; Toda chave de relacao declarada no manifesto tem de chegar a tela: a tela
+    ; nao conhece campo de macro pelo nome, ela so le a regra. Uma regra que
+    ; fica no manifesto e nao viaja vira campo que nunca desliga, em silencio.
+    ; O harness da interface nao pega esse desvio, porque o manifesto dele e
+    ; sintetico e ja vem com a regra dentro.
+    parametrosCatalogo := CatalogoParaUI(MontarCatalogo([manifestoRelacoes]))[1]["parametros"]
+    Loop manifestoRelacoes["parametros"].Length {
+        original := manifestoRelacoes["parametros"][A_Index]
+        projetado := parametrosCatalogo[A_Index]
+        for chave in ["so_quando_marcado", "exige_quando", "desligado_quando"
+            , "ligado_quando", "so_quando_valor", "obrigatorio_quando_valor"] {
+            if !original.Has(chave)
+                continue
+            if !projetado.Has(chave)
+                throw Error("Catalogo publico nao enviou a chave " chave
+                    " do parametro " original["id"] " para a interface")
+            if (projetado[chave] is Array) {
+                if (projetado[chave].Length != original[chave].Length)
+                    throw Error("Catalogo publico mandou a chave " chave " do parametro "
+                        original["id"] " com outro tamanho")
+            } else if (projetado[chave] != original[chave]) {
+                throw Error("Catalogo publico mandou a chave " chave " do parametro "
+                    original["id"] " com outro valor")
+            }
+        }
+    }
 
     manifestoExigeDesconhecida := CriarManifestoProbe()
     manifestoExigeDesconhecida["parametros"] := [

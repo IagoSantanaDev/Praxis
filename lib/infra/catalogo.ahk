@@ -27,7 +27,12 @@ CatalogoParaUI(catalogo) {
         parametros := []
         for parametro in manifesto["parametros"] {
             parametroTela := Map()
-            for campo in ["id", "tipo", "rotulo", "obrigatorio", "opcoes", "dica", "padrao", "mesma_linha"] {
+            ; As chaves de relacao entre campos tambem entram: sem elas a tela
+            ; recebe um formulario sem regra nenhuma e o operador digita num
+            ; campo que o macro vai ignorar, sem sinal de que o campo morreu.
+            for campo in ["id", "tipo", "rotulo", "obrigatorio", "opcoes", "dica", "padrao", "mesma_linha"
+                , "so_quando_marcado", "exige_quando", "desligado_quando", "ligado_quando"
+                , "so_quando_valor", "obrigatorio_quando_valor"] {
                 if parametro.Has(campo) {
                     valor := parametro[campo]
                     if (campo = "opcoes")
