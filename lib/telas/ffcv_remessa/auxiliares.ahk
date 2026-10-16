@@ -78,6 +78,11 @@ CaminhoImagemFfcvRemessa(nome) {
                 Configuracao.CaminhoImagemFfcvRemessaCampoContaSource,
                 Configuracao.CaminhoImagemFfcvRemessaCampoContaDistribuicao
             ])
+        case "popup_aberto":
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemFfcvRemessaPopupAbertoSource,
+                Configuracao.CaminhoImagemFfcvRemessaPopupAbertoDistribuicao
+            ])
         default:
             throw ValueError("Imagem da tela de remessa desconhecida (recebido: "
                 DescreverValorRecusado(nome) ")", "CaminhoImagemFfcvRemessa", nome)

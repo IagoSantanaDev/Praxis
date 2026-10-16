@@ -41,9 +41,15 @@ DirCreate(A_Temp "\Praxis")
 ; tests\probes; o asset real e copiado para o lado do probe e apagado no fim.
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemProbe := pastaImagemProbe "\ffcv_consulta_sem_registros.png"
+imagemPopupProbe := pastaImagemProbe "\ffcv_popup_aberto.png"
+imagemCampoContaProbe := pastaImagemProbe "\ffcv_campo_conta.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
     , imagemProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
+    , imagemPopupProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
+    , imagemCampoContaProbe, 1)
 
 janelaSintetica := ""
 falhou := false
@@ -123,14 +129,26 @@ try {
     tela.Add("Edit")
     tela.AddComboBox().Add(["Ambulatorial", "Hospitalar"])
     tela.AddComboBox().Add(["DESLIGADO", "3 OF 9 BARCODE"])
-    for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    ; A ordem dos botoes importa: e por ela que o fluxo acha Retorna (Button1),
+    ; Confirma (Button2) e Inserir Conta (Button10). O primeiro sai do laco para
+    ; receber o OnEvent sem mudar o ClassNN de ninguem.
+    botaoRetorna := tela.AddButton(, "Botao 1")
+    for numeroBotao in [2, 3, 4, 5, 6, 7, 8, 9]
         tela.AddButton(, "Botao " numeroBotao)
     tela.AddButton(, "Inserir Conta")
-    tela.Show("w460 h300")
+    ; O popup e reconhecido pela imagem. Retorna precisa esconder a imagem, senao
+    ; FecharPopupConta espera uma ausencia que nunca chega.
+    imagemPopup := tela.AddPicture("x10 y260", imagemPopupProbe)
+    ; `ffcv_campo_conta` e procurada na faixa FFCV_REMESSA_IMG_AREA, que e a
+    ; barra de status do MV em y643. O fixture precisa ter essa altura para que
+    ; a imagem caia dentro da area.
+    tela.AddPicture("x200 y643", imagemCampoContaProbe)
+    tela.Show("w460 h700")
+    botaoRetorna.OnEvent("Click", (*) => imagemPopup.Visible := false)
     janelaSintetica := "ahk_id " tela.Hwnd
     TrazerAFrente(janelaSintetica, Configuracao.TimeoutControle)
 
-    if !PopupContaTemControles(janelaSintetica)
+    if !PopupTemOsQuatroControles(janelaSintetica)
         throw Error("A tela sintetica nao tem os controles que o fluxo procura")
 
     contas := ["123456", "654321"]
@@ -158,11 +176,11 @@ try {
     ; que o teto segura.
     telaSemRegistros := Gui("+ToolWindow", "Praxis Probe Desvincula Vazia")
     telaSemRegistros.BackColor := "0xFFFFFF"
-    telaSemRegistros.AddPicture("", imagemProbe)
+    telaSemRegistros.AddPicture("x0 y643", imagemProbe)
     for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8]
         telaSemRegistros.AddButton(, "Botao " numeroBotao)
     telaSemRegistros.AddButton(, "Desvincular Cta")
-    telaSemRegistros.Show("w460 h300")
+    telaSemRegistros.Show("w460 h700")
     janelaSemRegistros := "ahk_id " telaSemRegistros.Hwnd
     TrazerAFrente(janelaSemRegistros, Configuracao.TimeoutControle)
 
@@ -176,7 +194,9 @@ try {
     for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8]
         telaComContas.AddButton(, "Botao " numeroBotao)
     telaComContas.AddButton(, "Desvincular Cta")
-    telaComContas.Show("w460 h300")
+    ; Mesma altura do fixture anterior: a consulta sem registros e procurada na
+    ; faixa y643 da tela, e uma janela de 300 px nao tem essa regiao.
+    telaComContas.Show("w460 h700")
     janelaComContas := "ahk_id " telaComContas.Hwnd
     TrazerAFrente(janelaComContas, Configuracao.TimeoutControle)
 
@@ -223,8 +243,24 @@ try {
         try WinClose(janelaSintetica)
     if FileExist(imagemProbe)
         FileDelete(imagemProbe)
+    if FileExist(imagemPopupProbe)
+        FileDelete(imagemPopupProbe)
+    if FileExist(imagemCampoContaProbe)
+        FileDelete(imagemCampoContaProbe)
     if DirExist(pastaImagemProbe)
         DirDelete(pastaImagemProbe)
+}
+
+; A tela de produção não consulta os quatro controles do popup: quem reconhece o
+; estado é a imagem. A conferência dos controles é do fixture, e mora no probe.
+PopupTemOsQuatroControles(janela) {
+    for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
+        FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA] {
+        try ControlGetHwnd(classNN, janela)
+        catch
+            return false
+    }
+    return true
 }
 
 ExitApp(falhou ? 1 : 0)

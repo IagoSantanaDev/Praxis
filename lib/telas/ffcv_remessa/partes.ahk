@@ -138,22 +138,23 @@ CopiarNumeroRemessa(janela) {
 }
 
 ; O popup "Informações da Conta" é embarcado na tela do FFCV e não tem janela
-; própria. O estado é identificado pelo ClassNN deslocado do botão do menu.
+; própria. O estado é reconhecido por imagem, e não por controle: o ClassNN do
+; menu muda quando o popup abre (o "&1 - Inserir Conta" sai de Button10 e vai
+; para Button12), então qualquer seletor por controle é medido contra uma tela
+; que ainda não existe.
+;
+; A imagem está na tela desde que o popup abre e continua depois de escolhidos
+; os dois dropdowns. É isso que faz o mesmo auxiliar valer para os quatro
+; pontos que o consultam: abriu, continua aberto depois da conta aceita, e sumiu
+; depois de Retorna.
+;
+; A área é o Client inteiro da tela, que é o que "tela inteira" quer dizer
+; quando o `ImageSearch` roda em `CoordMode Pixel, Client` (1.33, 1.34): as
+; coordenadas de tela deslocariam a região pelo canto da janela. A posição
+; dessa imagem dentro do popup não foi medida.
 PopupContaAberto(janela) {
-    try return StrCompare(ControlGetText(FFCV_REMESSA_BOTAO_INSERIR_POPUP, janela)
-        , FFCV_REMESSA_BOTAO_INSERIR_TEXTO, false) = 0
-    catch
-        return false
-}
-
-PopupContaTemControles(janela) {
-    for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
-        FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA] {
-        try ControlGetHwnd(classNN, janela)
-        catch
-            return false
-    }
-    return true
+    return AguardarImagem(janela, [CaminhoImagemFfcvRemessa("popup_aberto")]
+        , AreaCliente(janela), 0) != 0
 }
 
 ; O ClassNN do menu também muda com o popup; o rótulo identifica a tela nos

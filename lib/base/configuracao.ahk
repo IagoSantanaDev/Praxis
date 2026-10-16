@@ -65,6 +65,8 @@ class Configuracao {
     static CaminhoImagemFfcvRemessaRemessaExcluidaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_remessa_excluida.png"
     static CaminhoImagemFfcvRemessaCampoContaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_campo_conta.png"
     static CaminhoImagemFfcvRemessaCampoContaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_campo_conta.png"
+    static CaminhoImagemFfcvRemessaPopupAbertoSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_popup_aberto.png"
+    static CaminhoImagemFfcvRemessaPopupAbertoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_popup_aberto.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000

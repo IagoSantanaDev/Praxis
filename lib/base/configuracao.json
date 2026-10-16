@@ -131,6 +131,10 @@
       "campo_conta": {
         "distribuicao": "ImageSearch\\ffcv_campo_conta.png",
         "source": "assets\\ffcv_remessa\\ffcv_campo_conta.png"
+      },
+      "popup_aberto": {
+        "distribuicao": "ImageSearch\\ffcv_popup_aberto.png",
+        "source": "assets\\ffcv_remessa\\ffcv_popup_aberto.png"
       }
     }
   },

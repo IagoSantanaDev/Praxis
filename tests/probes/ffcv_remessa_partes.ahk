@@ -47,10 +47,13 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
     falhouPopupControles := false
     pastaImagemProbe := A_ScriptDir "\ImageSearch"
     caminhoImagemCampoConta := pastaImagemProbe "\ffcv_campo_conta.png"
+    caminhoImagemPopup := pastaImagemProbe "\ffcv_popup_aberto.png"
     try {
         DirCreate(pastaImagemProbe)
         FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
             , caminhoImagemCampoConta, 1)
+        FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
+            , caminhoImagemPopup, 1)
 
         telaPopup := Gui("+ToolWindow", "Praxis Probe Popup sem opcoes")
         telaPopup.Add("Edit")
@@ -61,12 +64,13 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
         Loop 9
             telaPopup.AddButton(, "Botao " A_Index)
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+        telaPopup.AddPicture("x10 y600", caminhoImagemPopup)
         telaPopup.AddPicture("x0 y643", caminhoImagemCampoConta)
         telaPopup.Show("w420 h680")
         janelaPopup := "ahk_id " telaPopup.Hwnd
 
         if !PopupContaAberto(janelaPopup)
-            throw Error("Popup com os quatro controles e combos vazios nao foi reconhecido")
+            throw Error("Popup com a imagem e os quatro controles nao foi reconhecido")
 
         comboTipo.Add(["Ambulatorial", "Hospitalar"])
         comboBarcode.Add(["DESLIGADO", "3 OF 9 BARCODE", "EAN13"])
@@ -95,6 +99,8 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             try telaPopup.Destroy()
         if FileExist(caminhoImagemCampoConta)
             FileDelete(caminhoImagemCampoConta)
+        if FileExist(caminhoImagemPopup)
+            FileDelete(caminhoImagemPopup)
     }
     ExitApp(falhouPopupControles ? 1 : 0)
 }
@@ -107,7 +113,7 @@ if (A_Args.Length && A_Args[1] = "live-popup-snapshot") {
     for hwnd in janelasFfcv {
         janelaFfcv := "ahk_id " hwnd
         resultado .= "HWND=" hwnd " TITLE=" WinGetTitle(janelaFfcv) "`n"
-        if !PopupContaTemControles(janelaFfcv) {
+        if !PopupTemOsQuatroControles(janelaFfcv) {
             resultado .= "POPUP_CONTROLS=false`n"
             continue
         }
@@ -317,6 +323,8 @@ pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_habilitada.png"
     , pastaImagemProbe "\ffcv_consulta_habilitada.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
+    , pastaImagemProbe "\ffcv_popup_aberto.png", 1)
 
 janelasAbertas := []
 falhou := false
@@ -337,7 +345,9 @@ try {
     if !semModulo
         throw Error("GarantirJanelaRemessa aceitou uma maquina sem FFCV")
 
-    ; Popup aberto: o botao Inserir Conta muda de Button10 para Button12.
+    ; Popup aberto: a imagem do popup e o que a tela reconhece, e o botao
+    ; Inserir Conta muda de Button10 para Button12 (que e o que TelaRemessaPresente
+    ; usa para reconhecer a manutencao de remessa nos dois estados).
     telaComPopup := Gui("+ToolWindow", "Praxis Probe Popup Conta")
     telaComPopup.BackColor := "0xFFFFFF"
     telaComPopup.Add("Edit")
@@ -348,15 +358,16 @@ try {
     Loop 9
         telaComPopup.AddButton(, "Botao " A_Index)
     telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+    telaComPopup.AddPicture("x10 y220", pastaImagemProbe "\ffcv_popup_aberto.png")
     telaComPopup.Show("w420 h260")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
     janelasAbertas.Push(telaComPopup)
     TrazerAFrente(janelaComPopup, Configuracao.TimeoutControle)
 
-    if !PopupContaTemControles(janelaComPopup)
+    if !PopupTemOsQuatroControles(janelaComPopup)
         throw Error("Os quatro controles do popup nao foram reconhecidos")
     if !PopupContaAberto(janelaComPopup)
-        throw Error("Popup aberto sem o botao Inserir Conta em Button12 nao foi reconhecido")
+        throw Error("Popup aberto sem a imagem nao foi reconhecido")
     if !TelaRemessaPresente(janelaComPopup)
         throw Error("Manutencao nao foi reconhecida com popup aberto")
 
@@ -544,7 +555,7 @@ try {
         if WinExist("ahk_id " tela.Hwnd)
             try WinClose("ahk_id " tela.Hwnd)
     }
-    for nomeImagem in ["ffcv_consulta_habilitada.png"] {
+    for nomeImagem in ["ffcv_consulta_habilitada.png", "ffcv_popup_aberto.png"] {
         if FileExist(pastaImagemProbe "\" nomeImagem)
             FileDelete(pastaImagemProbe "\" nomeImagem)
     }
@@ -567,7 +578,12 @@ RegistrarFalhaProbe(erro, *) {
 
 ProvarFechamentoPopupComControlesOcultos() {
     telaPopup := Gui("+ToolWindow", "Praxis Probe Popup Fechavel")
+    pastaImagemProbe := A_ScriptDir "\ImageSearch"
+    caminhoImagemPopup := pastaImagemProbe "\ffcv_popup_aberto.png"
     try {
+        DirCreate(pastaImagemProbe)
+        FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
+            , caminhoImagemPopup, 1)
         telaPopup.AddComboBox()
         telaPopup.AddComboBox()
         botaoRetorna := telaPopup.AddButton(, "Retorna")
@@ -575,32 +591,54 @@ ProvarFechamentoPopupComControlesOcultos() {
         Loop 9
             telaPopup.AddButton(, "Botao " A_Index)
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+        imagemPopup := telaPopup.AddPicture("x10 y220", caminhoImagemPopup)
         janelaPopup := "ahk_id " telaPopup.Hwnd
-        botaoRetorna.OnEvent("Click", (*) => MarcarPopupFechadoProbe(janelaPopup))
+        botaoRetorna.OnEvent("Click", (*) => MarcarPopupFechadoProbe(janelaPopup, imagemPopup))
         telaPopup.Show("w420 h260")
         TrazerAFrente(janelaPopup, Configuracao.TimeoutControle)
 
         if !PopupContaAberto(janelaPopup)
             throw Error("Popup sintetico nao foi reconhecido como aberto")
         FecharPopupConta(janelaPopup)
-        if !PopupContaTemControles(janelaPopup)
+        if !PopupTemOsQuatroControles(janelaPopup)
             throw Error("O fixture deveria manter os HWNDs dos controles depois de Retorna")
         if PopupContaAberto(janelaPopup)
-            throw Error("Popup fechado continuou reconhecido depois de Button10 voltar")
+            throw Error("Popup fechado continuou reconhecido depois da imagem sumir")
         if !TelaRemessaPresente(janelaPopup)
             throw Error("Manutencao nao foi reconhecida depois do fechamento do popup")
     } finally {
         telaPopup.Destroy()
+        if FileExist(caminhoImagemPopup)
+            FileDelete(caminhoImagemPopup)
     }
     return true
 }
 
-MarcarPopupFechadoProbe(janela) {
+; "Fechar o popup" no fixture e esconder o que a tela ve. Antes era esconder
+; os quatro controles; agora e esconder a imagem, porque e ela que a tela
+; procura. Os HWNDs continuam la de proposito: o teste prova que o popup some
+; por sumir do Client, e nao por controle deixar de existir.
+MarcarPopupFechadoProbe(janela, imagemPopup) {
     for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
         FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA]
         ControlHide(classNN, janela)
+    imagemPopup.Visible := false
     ControlSetText(FFCV_REMESSA_BOTAO_INSERIR_TEXTO, FFCV_REMESSA_BOTAO_SENTINELA, janela)
     ControlSetText("Botao inativo", FFCV_REMESSA_BOTAO_INSERIR_POPUP, janela)
+}
+
+; A tela de produção não consulta os quatro controles do popup em nenhum ponto:
+; quem reconhece o estado do popup é a imagem. A conferência dos controles fica
+; aqui porque prova o fixture, não o comportamento — e é por isso que saiu de
+; `lib/telas/ffcv_remessa/partes.ahk`, onde não tinha consumidor.
+PopupTemOsQuatroControles(janela) {
+    for classNN in [FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_TIPO,
+        FFCV_REMESSA_POPUP_CONFIRMAR, FFCV_REMESSA_POPUP_RETORNA] {
+        try ControlGetHwnd(classNN, janela)
+        catch
+            return false
+    }
+    return true
 }
 
 ResumoCombo(janela, classNN) {

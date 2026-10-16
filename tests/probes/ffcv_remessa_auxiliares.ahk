@@ -35,7 +35,8 @@ nomesImagem := [
     "ffcv_campo_tipo", "ffcv_remessa_criada", "ffcv_conta_inserida",
     "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
     "erro_fora_do_filtro", "erro_conta_outra_remessa",
-    "ffcv_consulta_sem_registros", "ffcv_remessa_excluida", "ffcv_campo_conta"
+    "ffcv_consulta_sem_registros", "ffcv_remessa_excluida", "ffcv_campo_conta",
+    "ffcv_popup_aberto"
 ]
 for nomeImagem in nomesImagem {
     FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\" nomeImagem ".png"
@@ -53,7 +54,7 @@ try {
         "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
-        "consulta_sem_registros", "remessa_excluida", "campo_conta"
+        "consulta_sem_registros", "remessa_excluida", "campo_conta", "popup_aberto"
     ]
     for chaveImagem in chavesImagem {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))
