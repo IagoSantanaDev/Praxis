@@ -918,6 +918,32 @@ Nona tela e quarto macro, montados a partir de `Tela FFCV\Para fluxo de ffcv par
 - **[você, decisão em 2026-10-15]** `ConfigurarPopupConta` troca `ClicarNaCelula(janela, 350, 154)` por `EnviarAtalho(janela, "+{Tab}")`, um Shift+Tab só. A coordenada dependia do offset de grid e quebrava se o MV mudasse de posição; o teclado não depende de geometria. Precedente: 1.27, a tela de impressão usa `Shift+Tab` para alcançar o campo que não vem com ClassNN.
 - **[não verificado]** Um Shift+Tab chega ao campo certo. A ordem de tabulação do Forms dentro do popup não foi medida, e o `EnviarTexto` que escreve a conta usa `ControlSetText` por ClassNN (`partes.ahk:243`), que não depende de foco — então a imagem `ffcv_campo_conta.png`, que é um rótulo estático, **não prova que o foco caiu no campo certo**. Prova offline possível: o probe `ffcv_remessa_partes` exercita `ConfigurarPopupConta` e continua verde, o que mostra só que o passo não quebrou. A prova do foco é a rodada no MV, e ela depende do popup real aberto.
 
+## 1.42 Onde o retry de clique cabe e onde não cabe (2026-10-15)
+
+Migração dos pares clique→imagem para `ClicarEConferir`, uma tela por commit. A contagem é de **pares**, não de cliques: só migra quem já esperava imagem logo depois do clique.
+
+| Tela | Pares | Migrados |
+|---|---|---|
+| `ffcv_remessa` | 10 | 10 |
+| `baixa_documentos` | 2 | 1 |
+| `envio_documentos` | 2 | 2 |
+| `fechar_remessa` | 0 | 0 |
+| `relatorio_personalizado` | 0 | 0 |
+| `tiss_xml` | 1 | 0 |
+| `janela_impressao`, `popups` | 0 | 0 |
+
+- **[código, medido em 2026-10-15] `fechar_remessa`, `relatorio_personalizado`, `janela_impressao` e `popups` não têm par nenhum.** Todos os cliques dessas telas esperam janela, título, assinatura ou ausência de modal — `Aguardar`, `EsperarTelaPronta` ou `AguardarAssinatura` — e não imagem. Não havia o que migrar.
+- **[você, decisão em 2026-10-15] `tiss_xml` fica sem retry.** `ConsultarRemessa` e `AbrirPainelXml` usam `TISS_TIMEOUT_TELA_XML_MS`, que é de 3 minutos, porque a tela embarcada pode levar "de alguns segundos a minutos" (1.34). Com o retry sem teto, o F8 seria clicado cerca de 360 vezes enquanto a tela não responde. Um teto de tentativas resolveria, mas muda a assinatura de `ClicarEConferir` que acabou de ser aprovada, e o teto é mais um número para acertar sem medição.
+- **[código, medido em 2026-10-15] `SalvarBaixa` da Baixa não pode usar o helper.** Os dois desfechos não são equivalentes ali: clique que não pegou é `ErroFatal`, e imagem que não veio no prazo é **gravação incerta**, que vira item de aviso e o lote continua (1.23). `ClicarEConferir` devolve um booleano só, e trocar um aviso por uma parada é uma regressão. **Como evitar:** o helper só entra onde a tela trata clique falho e imagem ausente como o mesmo desfecho. Tela que separa os dois fica com o par escrito à mão.
+- **[código, medido em 2026-10-15] O helper resolve o caminho da imagem antes do clique, e isso expôs um falso verde nos probes da Baixa.** `baixa_partes` e `baixa_fluxo` nunca tiveram os assets da tela: eles passavam porque o `ClicarBotao` falhava primeiro e lançava antes de `CaminhoImagemBaixa` ser chamado. Com o retry, o caminho é resolvido antes, e os dois probes reprovaram com "Imagem não encontrada". Os dois agora copiam `baixa_consulta.png` e `baixa_salvou.png` para `tests/probes/ImageSearch/` e apagam no `finally`, no mesmo padrão de `ffcv_remessa_partes` e `fechamento_partes`. **Como evitar:** um probe que passa porque um passo anterior lançou antes de um `FileExist` está medindo a ordem das linhas, não o comportamento.
+
+### Reprovações preexistentes medidas em 2026-10-15
+
+Cinco probes reprovam em `e730dd1`, antes de qualquer commit desta sequência, e foram provados num worktree limpo desse commit. Três já estavam no registro; **dois não**:
+
+- **`ffcv_remessa_constantes`**: "Atalho divergem do valor validado na V2 (`remessa_protocolo.ahk:747`)". O `FFCV_REMESSA_ATALHO` do código é `"{Alt down}lm{Enter}{Alt up}"` e o probe espera outro texto. **Não registrado antes.**
+- **`macro_baixa_documentos`**: TIMEOUT, sem marcador. **Não registrado antes.** Nenhum marcador é gravado, então a causa não foi isolada; fica como pendência de diagnóstico, não como falha de código observada.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
