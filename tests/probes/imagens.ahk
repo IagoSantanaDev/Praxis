@@ -17,7 +17,12 @@ raiz := ObterCaminhoCompleto(A_ScriptDir "\..\..")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Imagens")
 imagemConsulta := ResolverCaminhoImagem([raiz "\assets\baixa_documentos\baixa_consulta.png"])
 imagemSalvou := ResolverCaminhoImagem([raiz "\assets\baixa_documentos\baixa_salvou.png"])
-janelaTeste.AddPicture("x20 y20", imagemConsulta)
+controleImagem := janelaTeste.AddPicture("x20 y20", imagemConsulta)
+; Janela separada para o clique engolido: a imagem precisa ficar escondida e
+; aparecer depois, e a janela do AguardarImagem acima ja esta em uso.
+janelaImagem := Gui("+ToolWindow", "Praxis Probe Clique Engolido")
+controleImagemEngolido := janelaImagem.AddPicture("x20 y20", imagemConsulta)
+controleImagemEngolido.Visible := false
 
 try {
     janelaTeste.Show("w400 h100")
@@ -43,6 +48,38 @@ try {
     if !erroCapturado
         throw Error("ResolverCaminhoImagem aceitou caminho ausente")
 
+    ; ─── ClicarEConferir ────────────────────────────────────────────────────
+    ; O ImageSearch exige a janela ativa, e o probe nao pode depender de foco
+    ; herdado: o lambda traz a janela para frente, como o ClicarBotao faz.
+    area := [0, 0, 399, 99]
+    if !ClicarEConferir(janela, () => TrazerAFrente(janela, Configuracao.TimeoutControle)
+        , [imagemConsulta], area, 3000)
+        throw Error("ClicarEConferir nao aceitou a imagem que ja estava na tela")
+
+    ; O clique engolido: a primeira tentativa nao muda a tela e a segunda muda.
+    ; E o defeito que o retry existe para cobrir, e ele nao aparece em nenhuma
+    ; das funcoes de clique que a tela ja tem.
+    janelaImagem.Show("w400 h100")
+    janelaImagemId := "ahk_id " janelaImagem.Hwnd
+    probe_tentativas := 0
+    if !ClicarEConferir(janelaImagemId
+        , () => CliqueQueSoNaSegundaPega(controleImagemEngolido, janelaImagemId)
+        , [imagemConsulta], area, 3000)
+        throw Error("ClicarEConferir nao repetiu o clique ate a imagem aparecer")
+    if (probe_tentativas < 2)
+        throw Error("ClicarEConferir aceitou a imagem sem repetir o clique; tentativas=" probe_tentativas)
+
+    ; A imagem nunca aparece: o passo para no prazo do chamador, e nao no prazo
+    ; de uma tentativa. Uma espera que respeitasse so a janela de 500 ms
+    ; reprovaria aqui em um quarto de segundo.
+    inicio := A_TickCount
+    if ClicarEConferir(janelaImagemId, () => TrazerAFrente(janelaImagemId, Configuracao.TimeoutControle)
+        , [imagemSalvou], area, 1500)
+        throw Error("ClicarEConferir aceitou imagem que nunca aparece")
+    decorrido := A_TickCount - inicio
+    if (decorrido < 1500)
+        throw Error("ClicarEConferir parou antes do prazo do chamador: " decorrido " ms")
+
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
@@ -50,7 +87,19 @@ try {
     CoordMode("Pixel", modoPixelAnterior)
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
         EncerrarExecucao("ociosa")
+    janelaImagem.Destroy()
     janelaTeste.Destroy()
+}
+
+; Primeira tentativa e o clique engolido: a imagem continua escondida. Da
+; segunda em diante a tela muda, como quando o Forms processa o clique com
+; atraso em vez de perder.
+CliqueQueSoNaSegundaPega(controle, janela) {
+    global probe_tentativas
+    probe_tentativas += 1
+    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if (probe_tentativas >= 2)
+        controle.Visible := true
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")

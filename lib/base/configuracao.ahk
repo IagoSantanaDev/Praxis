@@ -71,6 +71,7 @@ class Configuracao {
     static IntervaloHandshakeMs => 20
     static ConfirmacaoEncerramentoFilhoMs => 5000
     static TimeoutModalEnvioMs => 200
+    static VerificacaoCliqueImagemMs => 500
     static LimiteHtmlWebViewBytes => 2097152
     static LimiteProfundidadeValorRecusado => 8
     static LimiteUnidadesUtf16ValorRecusado => 256
