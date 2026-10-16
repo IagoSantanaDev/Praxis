@@ -292,6 +292,20 @@
     ok('ligado_quando: desmarcado não deixa o imprimir ligado sozinho',
       campo('imprimir').checked === false);
 
+    // Regra do collectParams isolada do que a tela produz. O estado é montado à
+    // mão de propósito: quem desabilita um checkbox já marcado é o `ligado_quando`,
+    // que é o passo seguinte, e esse caminho tem asserção própria.
+    campo('imprimir').disabled = true;
+    campo('imprimir').checked = true;
+    ok('collectParams: checkbox travado marcado ainda manda true',
+      collectParams()?.imprimir === 'true',
+      'imprimir=' + collectParams()?.imprimir);
+    campo('imprimir').checked = false;
+    ok('collectParams: checkbox travado desmarcado manda vazio',
+      collectParams()?.imprimir === '',
+      'imprimir=' + collectParams()?.imprimir);
+    campo('imprimir').disabled = false;
+
     // so_quando_marcado continua valendo: o campo some sem o checkbox.
     marcar('uma_por_protocolo', true);
     ok('so_quando_marcado: campo vale com o checkbox que o rege marcado',

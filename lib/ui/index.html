@@ -892,7 +892,16 @@ function collectParams() {
   const parametros = {};
   for (const p of current.parametros) {
     const el  = document.getElementById(`p-${p.id}`);
-    if (el?.disabled) { parametros[p.id] = ''; continue; }
+    // Campo desabilitado não entra na execução: mandar valor de campo
+    // inacessível seria mandar dado que ninguém pode ver. A exceção é o checkbox
+    // travado marcado — ele está visível na tela e desabilitado só para nobody
+    // conseguir desmarcar, então o que o operador vê é o que o macro recebe.
+    // Sem isto o valor chega vazio e `ValidarValorParametro` recusa, porque
+    // checkbox não aceita texto vazio.
+    if (el?.disabled) {
+      parametros[p.id] = (p.tipo === CONTRATO.tipos_parametro.checkbox && el.checked) ? 'true' : '';
+      continue;
+    }
     const val = p.tipo === CONTRATO.tipos_parametro.checkbox ? (el?.checked ? 'true' : 'false') : (el?.value?.trim() ?? '');
     // "Não preenchido" é string vazia, não valor falso: `'false'` do checkbox é
     // uma resposta, e truthy, então `!val` deixava qualquer checkbox passar.
