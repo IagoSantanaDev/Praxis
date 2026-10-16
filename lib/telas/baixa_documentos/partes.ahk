@@ -31,13 +31,16 @@ AbrirTelaBaixa(janela) {
 ConsultarProtocolo(janela, protocolo) {
     if !EscreverTexto(janela, BAIXA_CAMPO_PROTOCOLO, protocolo)
         throw ErroFatal("Não consegui preencher o protocolo " protocolo ".", "ConsultarProtocolo")
-    if !ClicarBotao(janela, BAIXA_BOTAO_F8)
-        throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo ".", "ConsultarProtocolo")
-    if (AguardarImagem(janela, [CaminhoImagemBaixa("consulta")], BAIXA_IMG_AREA
-        , Configuracao.TimeoutTela) = 0)
-        throw ErroFatal("A consulta do protocolo " protocolo " não terminou em 12 s.", "ConsultarProtocolo")
+    if !ClicarEConferir(janela, () => ClicarBotao(janela, BAIXA_BOTAO_F8)
+        , [CaminhoImagemBaixa("consulta")], BAIXA_IMG_AREA, Configuracao.TimeoutTela)
+        throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
+            " nem ver a consulta terminar em 12 s.", "ConsultarProtocolo")
 }
 
+; Este passo nao usa ClicarEConferir de proposito: os dois desfechos nao sao
+; equivalentes aqui. Clique que nao pegou e fatal; imagem que nao veio no prazo
+; e gravacao incerta, que vira aviso e o lote continua (1.23). O helper junta os
+; dois em um so booleano, e perder essa distincao troca um aviso por uma parada.
 SalvarBaixa(janela, protocolo) {
     if !ClicarBotao(janela, BAIXA_BOTAO_F10)
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")

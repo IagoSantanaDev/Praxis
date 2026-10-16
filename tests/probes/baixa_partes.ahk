@@ -18,6 +18,15 @@
 probe_marcador := A_Temp "\Praxis\baixa_partes-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
+; Os dois assets da tela no layout de distribuição. Sem eles o ClicarEConferir
+; nem chega a clicar: o caminho da imagem e resolvido antes do clique, e uma
+; imagem ausente e instalacao quebrada, nao passo que falhou.
+pastaImagemProbe := A_ScriptDir "\ImageSearch"
+DirCreate(pastaImagemProbe)
+FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_consulta.png"
+    , pastaImagemProbe "\baixa_consulta.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_salvou.png"
+    , pastaImagemProbe "\baixa_salvou.png", 1)
 janelaTeste := Gui("+ToolWindow", "Baixa Sintetica")
 janelaTeste.AddEdit("x20 y20 w200 h24", "")
 
@@ -69,6 +78,13 @@ try {
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
         EncerrarExecucao("ociosa")
     janelaTeste.Destroy()
+    for imagem in ["baixa_consulta.png", "baixa_salvou.png"] {
+        caminhoImagem := pastaImagemProbe "\" imagem
+        if FileExist(caminhoImagem)
+            FileDelete(caminhoImagem)
+    }
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe)
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")
