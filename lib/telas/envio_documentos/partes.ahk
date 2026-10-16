@@ -150,20 +150,17 @@ ExcluirLinhaVazia(janela) {
         Configuracao.CaminhoImagemBaixaConsultaSource,
         Configuracao.CaminhoImagemBaixaConsultaDistribuicao
     ])
-    if !ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
-        throw ErroFatal("Não consegui excluir a linha vazia da tela de envio.", "ExcluirLinhaVazia")
-    if (AguardarImagem(janela, [imagemConsulta], ENVIO_IMG_AREA, Configuracao.TimeoutTela) = 0)
-        throw ErroFatal("A tela de envio não confirmou a exclusão da linha vazia.", "ExcluirLinhaVazia")
+    if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
+        , [imagemConsulta], ENVIO_IMG_AREA, Configuracao.TimeoutTela)
+        throw ErroFatal("Não consegui excluir a linha vazia da tela de envio nem ver a consulta voltar.", "ExcluirLinhaVazia")
 }
 
 ; O retorno à tela de contas é a confirmação visual de que o MV gravou o
 ; registro; sem essa imagem, o protocolo poderia ser de uma execução anterior.
 SalvarEnvio(janela) {
-    if !ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
-        throw ErroFatal("Não consegui acionar Salvar na tela de envio.", "SalvarEnvio")
-    if (AguardarImagem(janela, [CaminhoImagemEnvio("campo_conta")], ENVIO_IMG_AREA
-        , Configuracao.TimeoutTela) = 0)
-        throw ErroFatal("A tela de envio não confirmou o salvamento do registro.", "SalvarEnvio")
+    if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
+        , [CaminhoImagemEnvio("campo_conta")], ENVIO_IMG_AREA, Configuracao.TimeoutTela)
+        throw ErroFatal("Não consegui acionar Salvar na tela de envio nem ver o campo de conta voltar.", "SalvarEnvio")
 }
 
 ; O protocolo nasce na grade. Ler por Home, Shift+End e Ctrl+C e a leitura que
