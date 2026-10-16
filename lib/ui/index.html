@@ -611,7 +611,10 @@ function problemaDeRelacao(p, chave, macro) {
 //   so_quando_marcado — o campo só vale quando outro checkbox está marcado
 //   exige_quando      — preenchido este, os indicados também precisam vir
 //   desligado_quando  — desabilitado enquanto algum dos indicados tem valor
-//   ligado_quando     — marcado enquanto o checkbox indicado estiver marcado
+//   ligado_quando     — marcado e travado enquanto o checkbox indicado estiver
+//                        marcado; travado porque desabilitado, e não desligado
+//                        como no `desligado_quando`: quem está marcado continua
+//                        valendo, e é isso que impede o operador de desmarcar
 // Campo desabilitado não entra na execução: mandar valor de campo inacessível
 // seria mandar dado que ninguém pode ver.
 function aplicarCamposCondicionados() {
@@ -670,7 +673,12 @@ function aplicarCamposCondicionados() {
     if (typeof p.ligado_quando !== 'string' || p.ligado_quando === '') continue;
     if (!campoPreenchido(p.ligado_quando)) continue;
     const alvo = document.getElementById(`p-${p.id}`);
-    if (alvo && alvo.type === 'checkbox') alvo.checked = true;
+    if (!alvo || alvo.type !== 'checkbox') continue;
+    alvo.checked = true;
+    // Marcado e desabilitado ao mesmo tempo é o estado que o operador não
+    // consegue desfazer. O `desligado_quando` esvazia o campo que desliga; aqui
+    // não pode esvazar, porque o valor é a resposta, e não um resíduo.
+    alvo.disabled = true;
   }
 }
 

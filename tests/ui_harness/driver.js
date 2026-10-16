@@ -286,7 +286,7 @@
     digitar('data_entrega', '2026-02-01');
     marcar('uma_por_protocolo', true);
     ok('ligado_quando: checkbox marcado liga o imprimir mesmo com data',
-      campo('imprimir').disabled === false && campo('imprimir').checked === true);
+      campo('imprimir').checked === true);
     marcar('uma_por_protocolo', false);
     digitar('data_entrega', '');
     ok('ligado_quando: desmarcado não deixa o imprimir ligado sozinho',
@@ -313,6 +313,16 @@
       'remessa.disabled=' + campo('remessa')?.disabled +
       ' competencia.disabled=' + campo('competencia')?.disabled +
       ' marca.checked=' + campo('uma_por_protocolo')?.checked);
+    // O imprimir fica marcado e desabilitado: marcado porque o checkbox manda,
+    // desabilitado porque ninguém pode desmarcar. É o que o operador vê, então
+    // é o que o envelope tem de levar.
+    ok('ligado_quando: o imprimir forcado fica travado em marcado',
+      campo('imprimir').disabled === true && campo('imprimir').checked === true,
+      'imprimir.disabled=' + campo('imprimir')?.disabled +
+      ' imprimir.checked=' + campo('imprimir')?.checked);
+    ok('ligado_quando: o imprimir travado chega marcado no envelope',
+      collectParams()?.imprimir === 'true',
+      'imprimir=' + collectParams()?.imprimir);
     marcar('uma_por_protocolo', false);
     ok('so_quando_marcado: campo some com o checkbox desmarcado',
       campo('remessa').disabled === true,
