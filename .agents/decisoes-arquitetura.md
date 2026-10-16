@@ -913,6 +913,11 @@ Nona tela e quarto macro, montados a partir de `Tela FFCV\Para fluxo de ffcv par
 - **[você, decisão em 2026-10-15] As seis chaves de relação passam a ser projetadas** para a tela, no mesmo `Map` de parâmetro, sem chave nova e sem wrapper. A tela não conhece campo de macro pelo nome: ela lê a regra, e sem a regra não há regra.
 - **[código, medido em 2026-10-15] O harness da interface não pegaria esse desvio.** `tests/ui_harness/driver.js` monta manifestos sintéticos **com as chaves já dentro**; ele prova a lógica de `aplicarCamposCondicionados`, nunca a projeção AutoHotkey → interface. A afirmação que faltava foi escrita no probe `catalogo`, que percorre os parâmetros de um manifesto com as seis relações e exige que cada chave declarada chegue em `CatalogoParaUI`. Vermelho medido: trocar `so_quando_marcado` por um nome inexistente na allowlist reprova com "Catalogo publico nao enviou a chave so_quando_marcado do parametro quantidade para a interface". **Como evitar:** ao acrescentar chave de contrato no manifesto, acrescentar o teste que prova a viagem, e não só o que prova o consumption.
 
+## 1.41 Campo de conta por teclado (2026-10-15)
+
+- **[você, decisão em 2026-10-15]** `ConfigurarPopupConta` troca `ClicarNaCelula(janela, 350, 154)` por `EnviarAtalho(janela, "+{Tab}")`, um Shift+Tab só. A coordenada dependia do offset de grid e quebrava se o MV mudasse de posição; o teclado não depende de geometria. Precedente: 1.27, a tela de impressão usa `Shift+Tab` para alcançar o campo que não vem com ClassNN.
+- **[não verificado]** Um Shift+Tab chega ao campo certo. A ordem de tabulação do Forms dentro do popup não foi medida, e o `EnviarTexto` que escreve a conta usa `ControlSetText` por ClassNN (`partes.ahk:243`), que não depende de foco — então a imagem `ffcv_campo_conta.png`, que é um rótulo estático, **não prova que o foco caiu no campo certo**. Prova offline possível: o probe `ffcv_remessa_partes` exercita `ConfigurarPopupConta` e continua verde, o que mostra só que o passo não quebrou. A prova do foco é a rodada no MV, e ela depende do popup real aberto.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

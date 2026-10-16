@@ -80,7 +80,7 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             throw Error("As escolhas do popup sintetico nao foram confirmadas")
         if !AguardarImagem(janelaPopup, [CaminhoImagemFfcvRemessa("campo_conta")]
             , FFCV_REMESSA_IMG_AREA, 1000)
-            throw Error("A imagem do campo de conta nao foi reconhecida depois do clique")
+            throw Error("A imagem do campo de conta nao foi reconhecida depois do Shift+Tab")
         if !EscolherOpcaoCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
             throw Error("Nao foi possivel simular o reset do dropdown de barcode")
         if !ConfirmarEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")

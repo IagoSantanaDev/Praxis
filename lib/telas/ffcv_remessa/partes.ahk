@@ -223,10 +223,14 @@ ConfigurarPopupConta(janela, tipo) {
         throw ErroFatal("O dropdown de tipo de conta ficou em "
             LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
     Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
-    ClicarNaCelula(janela, 350, 154)
+    ; Um Shift+Tab leva o foco do dropdown do tipo para o campo de conta. A
+    ; coordenada (350,154) que fazia esse papel dependia do offset da grade e
+    ; quebrava se o MV mudasse a posicao; o teclado nao depende de geometria.
+    if !EnviarAtalho(janela, "+{Tab}")
+        throw ErroFatal("Não consegui trazer o popup de conta para frente antes do Shift+Tab.", "ConfigurarPopupConta")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
         , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
-        throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
+        throw ErroFatal("O campo de conta não apareceu depois do Shift+Tab.", "ConfigurarPopupConta")
     return true
 }
 
