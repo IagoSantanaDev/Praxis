@@ -55,6 +55,8 @@ PROBES = REPO / "tests" / "probes"
 # Só o código próprio: os nomes de vendor são de terceiro e a lista de include
 # deles é problema do wrapper, não do probe.
 FUNCOES = re.compile(r"\b([A-Z][A-Za-z0-9_]*)\s*\(")
+# `JSON` é a única biblioteca de vendor usada por membro no código próprio.
+ACESSO_A_MEMBRO_JSON = re.compile(r"\bJSON\s*\.")
 IGNORADOS = {
     # Nomes que não são símbolo do projeto: construtor, palavra-chave de
     # AutoHotkey ou tipo embutido usado em expressao.
@@ -95,6 +97,22 @@ def simbolos_do_corpo(path):
         for nome in FUNCOES.findall(sem_comentario):
             nomes.add(nome)
     return nomes
+
+
+def usa_json_por_membro(path):
+    """True se o corpo usa `JSON.` fora de comentário e de linha de include."""
+    dentro_de_include = False
+    for linha in inv.read_lines(path):
+        if inv.INCLUDE.match(linha):
+            dentro_de_include = True
+            continue
+        if dentro_de_include:
+            dentro_de_include = False
+        if linha.lstrip().startswith(";"):
+            continue
+        if ACESSO_A_MEMBRO_JSON.search(linha.split(";", 1)[0]):
+            return True
+    return False
 
 
 def simbolos_definidos(path, base):
@@ -192,6 +210,24 @@ def main():
         # (`registro.ahk` substitui AdicionarItem e MacroAtual).
         contexto = alcancados | {own.as_posix()}
         definidos_probe = simbolos_definidos(probe, PROBES)
+
+        # 1b. biblioteca de terceiro usada por MEMBRO. `simbolos_do_corpo` só
+        #     enxerga chamada (`nome(`), e `JSON.true` é acesso a membro: o
+        #     símbolo nunca entra no conjunto e o gate não via. O preço é um
+        #     `#Warn` em diálogo modal durante a carga, sem stderr e sem código
+        #     de saída — o probe simplesmente não termina e não grava marcador.
+        #     Medido em 2026-10-16: foi assim que `macro_baixa_documentos` ficou
+        #     como TIMEOUT sem causa isolada durante meses.
+        if not any(a.endswith("vendor/JSON.ahk") for a in alcancados):
+            for arquivo in sorted(alcancados):
+                if usa_json_por_membro(Path(arquivo)):
+                    print(
+                        f"ERRO: {probe.name}: usa JSON por membro em "
+                        f"{Path(arquivo).name} sem o include de vendor\\JSON.ahk"
+                    )
+                    problemas += 1
+                    break
+
         for arquivo in sorted(alcancados):
             definidos = simbolos_definidos(Path(arquivo), Path(arquivo).parent)
             for nome in sorted(simbolos_usados(Path(arquivo), definidos)):

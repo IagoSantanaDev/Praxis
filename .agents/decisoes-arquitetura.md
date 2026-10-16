@@ -944,6 +944,13 @@ Cinco probes reprovam em `e730dd1`, antes de qualquer commit desta sequência, e
 - **`ffcv_remessa_constantes`**: "Atalho divergem do valor validado na V2 (`remessa_protocolo.ahk:747`)". O `FFCV_REMESSA_ATALHO` do código é `"{Alt down}lm{Enter}{Alt up}"` e o probe espera outro texto. **Não registrado antes.**
 - **`macro_baixa_documentos`**: TIMEOUT, sem marcador. **Não registrado antes.** Nenhum marcador é gravado, então a causa não foi isolada; fica como pendência de diagnóstico, não como falha de código observada.
 
+## 1.43 TIMEOUT do probe da Baixa era diálogo de `#Warn` (2026-10-16)
+
+- **[código, causa isolada em 2026-10-16]** `macro_baixa_documentos` reprovava com TIMEOUT e sem marcador, e o registro dizia que a causa não tinha sido isolada. **Não era um mistério de janela nem um probe quebrado por outra coisa: era o diálogo de `#Warn`.** O probe inclui `lib\infra\catalogo.ahk` sem `vendor\JSON.ahk`, e `CatalogoParaUI` usa `JSON.true`/`JSON.false`. Na carga, o símbolo não resolvido vira "This local variable appears to never be assigned a value" em **diálogo modal**, sem stderr e sem código de saída — exatamente o modo descrito em 10.1. Os cinco probes que usam `lib\incluir.ahk` estavam certos: `incluir.ahk` já inclui `vendor\JSON.ahk` (`:19`).
+- **[código, medido em 2026-10-16]** O gate `probe_includes.py` era **estruturalmente cego** para o caso: `simbolos_do_corpo` só reconhece chamada (`nome(`), e `JSON.true` é acesso a membro, então o símbolo nunca entra no conjunto usado. Acrescentar `vendor` às raízes varridas não resolveu nada — não há *chamada* a símbolo de vendor no código próprio, e regra que não pega nada é regra morta (regra 8).
+- **[você, decisão em 2026-10-16]** Regra nova e **estreita** no gate: se algum arquivo do alcance usa `JSON.` por membro e o probe não alcança `vendor/JSON.ahk`, é erro. Estreita de propósito — o detector de chamada continua não enxergando acesso a membro, e alargar isso despejaria nome de embutido, variável local e atributo no conjunto. Vermelho medido: tirar o include do probe reprova com "usa JSON por membro em catalogo.ahk sem o include de vendor\JSON.ahk".
+- **[código, medido em 2026-10-16]** O aviso apontava `catalogo.ahk:36` e passou a apontar `:41` quando a lista de projeção ganhou as chaves de relação (1.39). A linha do aviso **não** é um identificador de arquivo: o `#Include` é textual e o número é do script mesclado. **Como evitar:** quando o `#Warn` citar uma linha de `lib/`, conferir a linha no arquivo antes de culpar aquele arquivo.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
