@@ -7,25 +7,33 @@
 ; No MV a troca de tela acontece no mesmo HWND: o que muda é o título e a
 ; contagem de controles, não a existência da janela.
 AbrirTelaFechamento(janela) {
+    inicio := A_TickCount
     controlesAntes := WinGetControlsHwnd(janela).Length
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: abrindo tela de fechamento (Alt+l e). controles antes=" controlesAntes ".")
     if !EnviarAtalho(janela, FECHAMENTO_ATALHO)
         throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+l e.", "AbrirTelaFechamento")
     chegada := () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento aberta em " (A_TickCount - inicio) " ms.")
+    return resultado
 }
 
 InformarRemessa(janela, remessa) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando remessa " remessa ".")
     if !EscreverTexto(janela, FECHAMENTO_CAMPO_REMESSA_ABERTA, remessa)
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de fechamento.", "InformarRemessa")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a remessa " remessa " com Enter.", "InformarRemessa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " informada.")
 }
 
 ; As duas datas vão no mesmo ClassNN: depois do Enter o MV avança e o campo de
 ; vencimento volta a ser Edit1. Cada escrita se prova pela releitura que
 ; EscreverTexto faz do mesmo campo que acabou de ser escrito.
 InformarDatas(janela, dataEntrega, dataVencimento) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando datas de entrega e vencimento.")
     if !EscreverTexto(janela, FECHAMENTO_CAMPO_DATA, dataEntrega)
         throw ErroFatal("Não consegui escrever a data de entrega " dataEntrega
             " na tela de fechamento.", "InformarDatas")
@@ -36,18 +44,23 @@ InformarDatas(janela, dataEntrega, dataVencimento) {
             " na tela de fechamento.", "InformarDatas")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a data de vencimento com Enter.", "InformarDatas")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: datas informadas em " (A_TickCount - inicio) " ms.")
 }
 
 ; "Fechar contas sem imprimir faturas" é checkbox: ControlSetChecked e
 ; releitura, não clique.
 MarcarSemFaturas(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: marcando fechar contas sem imprimir faturas.")
     if !MarcarCheckbox(janela, FECHAMENTO_CHECK_SEM_FATURAS, true)
         throw ErroFatal("Não consegui marcar Fechar contas sem imprimir faturas na tela de fechamento.", "MarcarSemFaturas")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: checkbox de sem faturas marcado.")
 }
 
 ConfirmarEntrega(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: confirmando entrega.")
     if !ClicarBotao(janela, FECHAMENTO_BOTAO_CONFIRMAR)
         throw ErroFatal("Não consegui confirmar a entrega da remessa.", "ConfirmarEntrega")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: entrega confirmada.")
 }
 
 ; O popup do fechamento e a mesma janela que confirma e que recusa: a V2 lia o
@@ -73,11 +86,13 @@ TextoPopupFechamento(popup) {
 
 FecharPopupFechamento(hwnd) {
     popup := "ahk_id " hwnd
-    TextoPopupFechamento(popup)
+    texto := TextoPopupFechamento(popup)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento lido. texto=" texto ".")
     if !ClicarBotao(popup, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do fechamento.", "FecharPopupFechamento")
     if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
         throw ErroFatal("O popup do fechamento não fechou.", "FecharPopupFechamento")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento fechado.")
     return true
 }
 
@@ -88,12 +103,15 @@ FecharPopupFechamento(hwnd) {
 ; novo, e quando ela sumir por tempo suficiente para não ser um redraw, o
 ; fechamento terminou.
 AguardarConclusaoFechamento(janela) {
+    inicio := A_TickCount
     imagem := CaminhoImagemLogErro()
     voltas := 0
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: aguardando conclusao do fechamento.")
     Loop {
         VerificarParada()
         hwndModal := WinExist(MV_MODAL_FECHAMENTO)
         if hwndModal {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup de fechamento detectado. hwnd=" hwndModal ".")
             FecharPopupFechamento(hwndModal)
             voltas := ContarVolta(voltas)
             continue
@@ -103,6 +121,7 @@ AguardarConclusaoFechamento(janela) {
             return true
 
         if LogDeErroVisivel(janela, imagem) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: log de erro visivel; acionando Retorna.")
             if !ClicarBotao(janela, FECHAMENTO_BOTAO_RETORNA)
                 throw ErroFatal("Não consegui acionar Retorna na tela de fechamento.", "AguardarConclusaoFechamento")
             voltas := ContarVolta(voltas)
@@ -113,8 +132,10 @@ AguardarConclusaoFechamento(janela) {
         ; durante o redraw. Só conta depois de FECHAMENTO_AUSENCIA_LOG_ERRO_MS
         ; sem ela e sem nenhum dos dois desfechos aparecer.
         if !Aguardar(() => WinExist(MV_MODAL_FECHAMENTO) || WinExist(IMPRESSAO_JANELA_RELATORIO)
-            || LogDeErroVisivel(janela, imagem), FECHAMENTO_AUSENCIA_LOG_ERRO_MS)
+            || LogDeErroVisivel(janela, imagem), FECHAMENTO_AUSENCIA_LOG_ERRO_MS) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: conclusao confirmada por ausencia de log de erro em " (A_TickCount - inicio) " ms.")
             return true
+        }
 
         voltas := ContarVolta(voltas)
     }
@@ -138,13 +159,17 @@ LogDeErroVisivel(janela, imagem) {
 }
 
 AbrirAtendimentos(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: abrindo atendimentos da remessa.")
     if !ClicarBotao(janela, FECHAMENTO_BOTAO_ATENDIMENTOS)
         throw ErroFatal("Não consegui abrir Atendimentos da Remessa.", "AbrirAtendimentos")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: atendimentos abertos.")
 }
 
 FecharTelaFechamento(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: fechando a tela de fechamento.")
     if !ClicarBotao(janela, FECHAMENTO_BOTAO_FECHAR)
         throw ErroFatal("Não consegui acionar o fechamento da tela de fechamento de remessa.", "FecharTelaFechamento")
     if !Aguardar(() => !InStr(WinGetTitle(janela), FECHAMENTO_TITULO), Configuracao.TimeoutTela)
         throw ErroFatal("A tela de fechamento de remessa não fechou.", "FecharTelaFechamento")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
 }
