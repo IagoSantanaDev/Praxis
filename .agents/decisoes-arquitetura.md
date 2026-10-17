@@ -1151,6 +1151,10 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-17] Novo gate `tests/checks/prazos_decorrido.py`**: reprova `A_TickCount +` fora de comentário em `lib/`. Vermelho medido antes da correção: 4 ocorrências (`esperas.ahk:5`, `imagens.ahk:49`, `janelas.ahk:52`, `ponte_ui.ahk:30`); verde depois, em 71 arquivos. **O que o gate não prova:** soma e decorrido são equivalentes enquanto o contador não vira, e nenhuma máquina aqui chega a 49,7 dias. O gate confere a forma, não a espera; quem prova a espera são `esperas`, `imagens` e `janelas`.
 - **[não verificado em 2026-10-17]** Nenhuma rodada no MV, e nenhuma espera longa foi exercitada. A mudança é aritmética e não muda o comportamento dentro de `A_TickCount` normal.
 
+## 1.60 Andamento do fechamento permanece no arquivo (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Preservar a decisão 1.5: etapas do fechamento ficam no arquivo de log; não adicionar progresso à UI. `RegistrarInicioFluxo`, `NivelRegistroEtapa` e os registros em `fechar_remessa` já documentam o andamento no arquivo; a UI ignora a mensagem `etapa`. Nenhuma mudança de código.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
