@@ -58,7 +58,7 @@ Registrar(nivel, texto, notificarUI := true) {
         && nivel != Configuracao.NivelRegistroErro)
         throw ValueError("Nivel de registro invalido", "Registrar", nivel)
     if !registro_execucao["iniciado"]
-        throw ValueError("Registro nao foi iniciado", "Registrar", nivel)
+        return false
 
     if !registro_execucao["indisponivel"]
         EscreverLinhaRegistro(PrefixarHorarioLog(texto))
@@ -154,6 +154,24 @@ RotuloCategoriaFinalizacao(categoria) {
 
 PrefixarHorarioLog(texto) {
     return "[" FormatTime(, "HH:mm:ss") "] " texto
+}
+
+; Separador estruturado entre fluxos de tela. Vai ao log como etapa, para
+; destacar inicio e fim no arquivo sem poluir a UI.
+RegistrarInicioFluxo(nome, detalhes := "") {
+    texto := ">>> Fluxo de tela: " nome
+    if (detalhes != "")
+        texto .= " | " detalhes
+    texto .= " | inicio"
+    Registrar(Configuracao.NivelRegistroEtapa, texto)
+}
+
+RegistrarFimFluxo(nome, duracaoMs, detalhes := "") {
+    texto := "<<< Fluxo de tela: " nome " | " duracaoMs " ms"
+    if (detalhes != "")
+        texto .= " | " detalhes
+    texto .= " | fim"
+    Registrar(Configuracao.NivelRegistroEtapa, texto)
 }
 
 ; Escrita do log do macro: a linha ja vem formatada por Registrar e o
