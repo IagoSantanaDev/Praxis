@@ -64,13 +64,20 @@ FecharPopupFim() {
 AvancarGrid(janela) {
     ultimaY := BAIXA_GRID_LINHAS_Y[BAIXA_GRID_LINHAS_Y.Length]
     ClicarNaCelula(janela, BAIXA_GRID_CONTA_X, ultimaY)
-    Loop BAIXA_GRID_LINHAS_Y.Length {
-        VerificarParada()
-        if ModalAberto()
-            return FecharPopupFim()
-        Send("{Down}")
-        Sleep(Configuracao.AssentamentoTecla)
-    }
+    VerificarParada()
+    if ModalAberto()
+        return FecharPopupFim()
+    ; Os quatro downs num `Send` só. Medido em 2026-10-16 na grade sintética:
+    ; quatro chamadas separadas pagavam `AssentamentoTecla` quatro vezes (200 ms)
+    ; para o mesmo bloco, e uma chamada só custa 47 ms. O laço por linha só
+    ; existia para checar o modal entre um `{Down}` e outro; como a página só
+    ; avança se o MV aceitar as teclas, um popup no meio engole as que sobram e
+    ; aparece na conferência logo depois, com o mesmo desfecho.
+    ; **Não verificado no MV:** a repetição de tecla num `Send` foi medida para
+    ; `{Enter 2}` em controle Delphi, não para a grid do Forms.
+    Send("{Down " BAIXA_GRID_LINHAS_Y.Length "}")
+    Sleep(Configuracao.AssentamentoTecla)
+    VerificarParada()
     if ModalAberto()
         return FecharPopupFim()
     return false

@@ -137,6 +137,37 @@ try {
         throw Error("ClicarNaCelula clicou sem trazer a janela para frente")
     janelaRival.Destroy()
 
+    ; `AvancarGrid` da Baixa manda `Send("{Down 4}")` num Send só, e a
+    ; afirmação que sustenta isso é que quatro repetidas equivalem a quatro
+    ; chamadas. Um Edit multilinha é onde isso é verificável: o `{Down}` move o
+    ; cursor de linha, então as duas rotas têm de terminar na mesma linha. Num
+    ; `Gui` do AutoHotkey isso **não** prova nada sobre a grade do Forms — lá
+    ; cada linha é um Edit separado, e o Forms continua sem prova.
+    ; Janela própria: um Edit multilinha na janela do fixture faz o `SendText`
+    ; literal do teste anterior falhar, porque `SendText` não manda quebra de
+    ; linha como tecla.
+    janelaLinhas := Gui("+ToolWindow", "Praxis Probe Repeticao de Tecla")
+    campoLinhas := janelaLinhas.AddEdit("x10 y10 w120 h160 +0x4")
+    campoLinhas.Value := "l1`nl2`nl3`nl4`nl5`nl6`nl7`nl8`nl9`nl10"
+    janelaLinhas.Show("w150 h190")
+    janelaLinhasId := "ahk_id " janelaLinhas.Hwnd
+    TrazerAFrente(janelaLinhasId, Configuracao.TimeoutControle)
+    campoLinhas.Focus()
+    EnviarAtalho(janelaLinhasId, "{Ctrl down}{End}{Ctrl up}")
+    EnviarAtalho(janelaLinhasId, "{Up 8}")
+    EnviarAtalho(janelaLinhasId, "{Down 4}")
+    porColada := LinhaDoCursor(janelaLinhasId, campoLinhas)
+    EnviarAtalho(janelaLinhasId, "{Up 4}")
+    EnviarAtalho(janelaLinhasId, "{Down}")
+    EnviarAtalho(janelaLinhasId, "{Down}")
+    EnviarAtalho(janelaLinhasId, "{Down}")
+    EnviarAtalho(janelaLinhasId, "{Down}")
+    porQuatroChamadas := LinhaDoCursor(janelaLinhasId, campoLinhas)
+    janelaLinhas.Destroy()
+    if (porColada != porQuatroChamadas)
+        throw Error("`{Down 4}` num Send só não equivale a quatro chamadas: "
+            porColada " contra " porQuatroChamadas)
+
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
@@ -157,6 +188,14 @@ ExitApp()
 RegistrarClique(controle, *) {
     global probe_cliques
     probe_cliques += 1
+}
+
+; `EditGetCurrentLine` é a função da v2 que devolve a linha do cursor.
+; `EditGetCurrentLineCol` e `A_Caret` **não existem** no 2.0.30: usá-las abre o
+; diálogo de `#Warn` na carga, e o diálogo rouba o foco do probe inteiro — o que
+; appeared as falha em `ClicarBotaoPorTexto`, longe do ponto do erro.
+LinhaDoCursor(janela, controle) {
+    return EditGetCurrentLine(controle, janela)
 }
 
 RegistrarFalhaProbe(erro, *) {
