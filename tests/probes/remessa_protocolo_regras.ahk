@@ -1,6 +1,8 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
+#Include ajudantes.ahk
+
 ; Regras do macro de remessa por protocolo: o que o operador pode digitar, como
 ; o rotulo do tipo vira a chave que a tela entende, e como a coleta da baixa se
 ; separa por convenio. O probe nao abre MV: ele mede as regras puras.
@@ -48,7 +50,7 @@ obterTexto(valor) {
     return "" valor
 }
 
-EsperarValueError(acao, trecho) {
+EsperarValueErrorComTrecho(acao, trecho) {
     capturado := false
     try {
         acao.Call()
@@ -77,12 +79,22 @@ try {
     ConferirIgual(ListaDeProtocolos(" 0012345 , 1234567 ").Length, 2, "zeros a esquerda sobrevivem")
     ConferirIgual(ListaDeProtocolos("1234567").Length, 1, "um protocolo so")
 
-    EsperarValueError(() => ListaDeProtocolos(""), "Informe ao menos um protocolo")
-    EsperarValueError(() => ListaDeProtocolos(" , , "), "Informe ao menos um protocolo")
-    EsperarValueError(() => ListaDeProtocolos("123456"), "no minimo 7 caracteres")
-    EsperarValueError(() => ListaDeProtocolos("9988776a"), "no minimo 7 caracteres")
+    listaNaoTextual := Map("entrada", "não textual")
+    EsperarValueErrorComTrecho(() => ListaDeProtocolos(listaNaoTextual)
+        , "Informe ao menos um protocolo")
+    EsperarValueErrorContexto(() => ListaDeProtocolos("")
+        , "Informe ao menos um protocolo", "ListaDeProtocolos", "", true)
+    EsperarValueErrorContexto(() => ListaDeProtocolos(" , , ")
+        , "Informe ao menos um protocolo", "ListaDeProtocolos", " , , ", true)
+    minimoProtocolo := Configuracao.DigitosProtocoloMin
+    mensagemProtocoloInvalido := "Protocolo deve conter somente digitos e no minimo " minimoProtocolo " caracteres"
+    EsperarValueErrorContexto(() => ListaDeProtocolos("123456")
+        , mensagemProtocoloInvalido, "ListaDeProtocolos", "123456", true)
+    EsperarValueErrorContexto(() => ListaDeProtocolos("9988776a")
+        , mensagemProtocoloInvalido, "ListaDeProtocolos", "9988776a", true)
     ; Decisao sua: protocolo repetido e recusado nos dois macros.
-    EsperarValueError(() => ListaDeProtocolos("99887766, 99887766"), "protocolo duplicado")
+    EsperarValueErrorContexto(() => ListaDeProtocolos("99887766, 99887766")
+        , "A lista contem protocolo duplicado", "ListaDeProtocolos", "99887766", true)
 
     ; ─── Tipo de conta ──────────────────────────────────────────────────────
     ; O formulario fala "Internamento" e a tela fala "Hospitalar": quem traduz
@@ -91,7 +103,7 @@ try {
     ConferirIgual(ChaveTipoContaRemessa("Ambulatório"), "ambulatorio", "rotulo ambulatorio")
     ConferirIgual(ChaveTipoContaRemessa("Emergência"), "emergencia", "rotulo emergencia")
     ConferirIgual(ChaveTipoContaRemessa("Internamento"), "internamento", "rotulo internamento")
-    EsperarValueError(() => ChaveTipoContaRemessa("Hospitalar"), "Tipo de conta fora do contrato")
+    EsperarValueErrorComTrecho(() => ChaveTipoContaRemessa("Hospitalar"), "Tipo de conta fora do contrato")
 
     ; ─── Contas da remessa ───────────────────────────────────────────────────
     ; Devolvida nao entra, e o convenio com mais contas alimenta a tela.
@@ -145,25 +157,25 @@ try {
     ; ─── Remessa, competencia e o par de datas ───────────────────────────────
     ConferirIgual(ValidarRemessaUnica(""), "", "remessa vazia e ausencia, nao erro")
     ConferirIgual(ValidarRemessaUnica(" 518974 "), "518974", "remessa aceita com espaco")
-    EsperarValueError(() => ValidarRemessaUnica("51897"), "A remessa deve conter somente digitos")
-    EsperarValueError(() => ValidarRemessaUnica("51897a"), "A remessa deve conter somente digitos")
+    EsperarValueErrorComTrecho(() => ValidarRemessaUnica("51897"), "A remessa deve conter somente digitos")
+    EsperarValueErrorComTrecho(() => ValidarRemessaUnica("51897a"), "A remessa deve conter somente digitos")
 
     ConferirIgual(ValidarCompetenciaRemessa(""), "", "competencia vazia")
     ConferirIgual(ValidarCompetenciaRemessa(" 10/2026 "), "10/2026", "competencia mm/aaaa")
     ; A tela de competencia e input month, e o navegador entrega `AAAA-MM`.
     ConferirIgual(ValidarCompetenciaRemessa("2026-10"), "10/2026", "AAAA-MM vira mm/aaaa")
-    EsperarValueError(() => ValidarCompetenciaRemessa("10-2026"), "A competencia deve vir como mm/aaaa")
+    EsperarValueErrorComTrecho(() => ValidarCompetenciaRemessa("10-2026"), "A competencia deve vir como mm/aaaa")
     ; A competencia e so mes e ano: dd/mm/aaaa tem o dia a mais e e recusado.
-    EsperarValueError(() => ValidarCompetenciaRemessa("01/10/2026"), "A competencia deve vir como mm/aaaa")
+    EsperarValueErrorComTrecho(() => ValidarCompetenciaRemessa("01/10/2026"), "A competencia deve vir como mm/aaaa")
 
     semData := ValidarDatasDoMacro("", "")
     ConferirIgual(semData["fechar"], false, "sem data nao ha fechamento")
     comData := ValidarDatasDoMacro("01/02/2026", "10/02/2026")
     ConferirIgual(comData["fechar"], true, "com as duas datas ha fechamento")
     ConferirIgual(comData["entrega"], "01/02/2026", "a entrega volta como digitada")
-    EsperarValueError(() => ValidarDatasDoMacro("01/02/2026", ""), "andam juntas")
-    EsperarValueError(() => ValidarDatasDoMacro("", "10/02/2026"), "andam juntas")
-    EsperarValueError(() => ValidarDatasDoMacro("01/02/26", "10/02/2026")
+    EsperarValueErrorComTrecho(() => ValidarDatasDoMacro("01/02/2026", ""), "andam juntas")
+    EsperarValueErrorComTrecho(() => ValidarDatasDoMacro("", "10/02/2026"), "andam juntas")
+    EsperarValueErrorComTrecho(() => ValidarDatasDoMacro("01/02/26", "10/02/2026")
         , "A data de entrega deve vir como dd/mm/aaaa")
 
     FileAppend("OK: remessa_protocolo_regras`n", probe_marcador, "UTF-8")
@@ -179,7 +191,7 @@ RegistrarFalhaProbe(erro, *) {
     DirCreate(A_Temp "\Praxis")
     detalhe := Type(erro)
     if (erro is Error)
-        detalle := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
+        detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
     else if !IsObject(erro)
         detalhe .= " " erro
     FileAppend("FAIL: remessa_protocolo_regras`n" detalhe "`n", probe_marcador, "UTF-8")
