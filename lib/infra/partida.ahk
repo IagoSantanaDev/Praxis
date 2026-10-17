@@ -31,7 +31,8 @@ IniciarPraxis() {
         catalogo := MontarCatalogo([ManifestoMacroBaixaDocumentos()
             , ManifestoMacroProtocolacaoDocumentos()
             , ManifestoMacroRemessaProtocolo()
-            , ManifestoMacroUnirRemessas()])
+            , ManifestoMacroUnirRemessas()
+            , ManifestoMacroFecharEGerarXml()])
 
         ; A base na conhece envelope nem WebView2 (1.5 e 1.9): quem entrega o
         ; destino da UI e a partida.

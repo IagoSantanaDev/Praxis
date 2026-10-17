@@ -1,323 +1,330 @@
 {
-  "pastas": {
-    "trabalho": "Praxis",
-    "logs": "logs",
-    "temporarios": "Praxis",
-    "xml": "XML"
-  },
-  "arquivos": {
-    "ui": "lib\\ui\\index.html",
-    "icone": "assets\\icon.ico",
-    "log_integridade": "integridade.txt",
-    "webview_loader": {
-      "distribuicao": "WebView2Loader\\WebView2Loader-x64.dll",
-      "source": "vendor\\WebView2Loader\\WebView2Loader-x64.dll"
+    "pastas": {
+        "trabalho": "Praxis",
+        "logs": "logs",
+        "temporarios": "Praxis",
+        "xml": "XML"
     },
-    "imagens_baixa": {
-      "salvou": {
-        "distribuicao": "ImageSearch\\mv_salvo.png",
-        "source": "assets\\mv\\mv_salvo.png"
-      }
-    },
-    "imagens_envio": {
-      "setor_atual": {
-        "distribuicao": "ImageSearch\\envio_setor_atual.png",
-        "source": "assets\\envio_documentos\\envio_setor_atual.png"
-      },
-      "setor_envio": {
-        "distribuicao": "ImageSearch\\envio_setor_envio.png",
-        "source": "assets\\envio_documentos\\envio_setor_envio.png"
-      },
-      "campo_conta": {
-        "distribuicao": "ImageSearch\\envio_campo_conta.png",
-        "source": "assets\\envio_documentos\\envio_campo_conta.png"
-      }
-    },
-    "imagens_mv": {
-      "consulta": {
-        "distribuicao": "ImageSearch\\mv_consulta.png",
-        "source": "assets\\mv\\mv_consulta.png"
-      },
-      "registro_salvou": {
-        "distribuicao": "ImageSearch\\mv_consulta.png",
-        "source": "assets\\mv\\mv_consulta.png"
-      },
-      "modal_aviso": {
-        "distribuicao": "ImageSearch\\mv_modal_aviso.png",
-        "source": "assets\\mv\\mv_modal_aviso.png"
-      },
-      "modal_erro": {
-        "distribuicao": "ImageSearch\\mv_modal_erro.png",
-        "source": "assets\\mv\\mv_modal_erro.png"
-      }
-    },
-    "imagens_fechamento": {
-      "log_erro": {
-        "distribuicao": "ImageSearch\\log_erro.png",
-        "source": "assets\\fechar_remessa\\log_erro.png"
-      }
-    },
-    "imagens_tiss_xml": {
-      "lista_valores": {
-        "distribuicao": "ImageSearch\\mv_consulta.png",
-        "source": "assets\\mv\\mv_consulta.png"
-      },
-      "painel_gerado": {
-        "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
-        "source": "assets\\tiss_xml\\tiss_xml_gerado.png"
-      },
-      "substituir": {
-        "distribuicao": "ImageSearch\\xml_substituir.png",
-        "source": "assets\\tiss_xml\\xml_substituir.png"
-      },
-      "gerado_sucesso": {
-        "distribuicao": "ImageSearch\\xml_gerado_sucesso.png",
-        "source": "assets\\tiss_xml\\xml_gerado_sucesso.png"
-      }
-    },
-    "imagens_ffcv_remessa": {
-      "consulta_habilitada": {
-        "distribuicao": "ImageSearch\\ffcv_consulta_habilitada.png",
-        "source": "assets\\ffcv_remessa\\ffcv_consulta_habilitada.png"
-      },
-      "lista_valores": {
-        "distribuicao": "ImageSearch\\mv_consulta.png",
-        "source": "assets\\mv\\mv_consulta.png"
-      },
-      "dados_controles": {
-        "distribuicao": "ImageSearch\\ffcv_foco_grid.png",
-        "source": "assets\\ffcv_remessa\\ffcv_foco_grid.png"
-      },
-      "campo_tipo": {
-        "distribuicao": "ImageSearch\\ffcv_campo_tipo.png",
-        "source": "assets\\ffcv_remessa\\ffcv_campo_tipo.png"
-      },
-      "remessa_criada": {
-        "distribuicao": "ImageSearch\\mv_salvo.png",
-        "source": "assets\\mv\\mv_salvo.png"
-      },
-      "conta_inserida": {
-        "distribuicao": "ImageSearch\\ffcv_f10_sem_alteracao.png",
-        "source": "assets\\ffcv_remessa\\ffcv_f10_sem_alteracao.png"
-      },
-      "erro_conta_aberta": {
-        "distribuicao": "ImageSearch\\erro_conta_aberta.png",
-        "source": "assets\\ffcv_remessa\\erro_conta_aberta.png"
-      },
-      "erro_campo_obrigatorio": {
-        "distribuicao": "ImageSearch\\erro_campo_obrigatorio.png",
-        "source": "assets\\ffcv_remessa\\erro_campo_obrigatorio.png"
-      },
-      "erro_conta_ja_inclusa": {
-        "distribuicao": "ImageSearch\\erro_conta_ja_inclusa.png",
-        "source": "assets\\ffcv_remessa\\erro_conta_ja_inclusa.png"
-      },
-      "erro_fora_do_filtro": {
-        "distribuicao": "ImageSearch\\erro_fora_do_filtro.png",
-        "source": "assets\\ffcv_remessa\\erro_fora_do_filtro.png"
-      },
-      "erro_conta_outra_remessa": {
-        "distribuicao": "ImageSearch\\erro_conta_outra_remessa.png",
-        "source": "assets\\ffcv_remessa\\erro_conta_outra_remessa.png"
-      },
-      "consulta_sem_registros": {
-        "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
-        "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
-      },
-      "remessa_excluida": {
-        "distribuicao": "ImageSearch\\ffcv_remessa_excluida.png",
-        "source": "assets\\ffcv_remessa\\ffcv_remessa_excluida.png"
-      },
-      "campo_conta": {
-        "distribuicao": "ImageSearch\\ffcv_campo_conta.png",
-        "source": "assets\\ffcv_remessa\\ffcv_campo_conta.png"
-      },
-      "popup_aberto": {
-        "distribuicao": "ImageSearch\\ffcv_popup_aberto.png",
-        "source": "assets\\ffcv_remessa\\ffcv_popup_aberto.png"
-      }
-    }
-  },
-  "tempos_ms": {
-    "handshake_ui": 60000,
-    "controller_webview": 60000,
-    "poll_handshake": 20,
-    "confirmacao_filho": 5000,
-    "timeout_modal_envio": 200,
-    "verificacao_clique_imagem": 500,
-    "verificacao_controle": 500
-  },
-  "limites": {
-    "html_webview_bytes": 2097152,
-    "linhas_log_ui": 2000,
-    "profundidade_valor_recusado": 8,
-    "unidades_utf16_valor_recusado": 256
-  },
-  "janela": {
-    "titulo": "Praxis",
-    "largura": 920,
-    "altura": 640,
-    "largura_minima": 640,
-    "cor_fundo": "0xD4D0C8"
-  },
-  "teclas": {
-    "parada_macro": "$F3"
-  },
-  "codigos_saida": {
-    "sucesso": 0,
-    "falha_partida": 1,
-    "argumento_invalido": 2,
-    "falha_integridade": 70
-  },
-  "idioma": "pt-BR",
-  "ocr": {
-    "escala": 2
-  },
-  "baixa": {
-    "prefixo_baixa": {
-      "tempos_ms": [
-        "clipboard_primeira_leitura",
-        "clipboard_segunda_leitura"
-      ],
-      "limites": [
-        "blocos_grid",
-        "blocos_repetidos_sem_contas",
-        "blocos_sem_novo_com_contas"
-      ]
+    "arquivos": {
+        "ui": "lib\\ui\\index.html",
+        "icone": "assets\\icon.ico",
+        "log_integridade": "integridade.txt",
+        "webview_loader": {
+            "distribuicao": "WebView2Loader\\WebView2Loader-x64.dll",
+            "source": "vendor\\WebView2Loader\\WebView2Loader-x64.dll"
+        },
+        "imagens_baixa": {
+            "salvou": {
+                "distribuicao": "ImageSearch\\mv_salvo.png",
+                "source": "assets\\mv\\mv_salvo.png"
+            }
+        },
+        "imagens_envio": {
+            "setor_atual": {
+                "distribuicao": "ImageSearch\\envio_setor_atual.png",
+                "source": "assets\\envio_documentos\\envio_setor_atual.png"
+            },
+            "setor_envio": {
+                "distribuicao": "ImageSearch\\envio_setor_envio.png",
+                "source": "assets\\envio_documentos\\envio_setor_envio.png"
+            },
+            "campo_conta": {
+                "distribuicao": "ImageSearch\\envio_campo_conta.png",
+                "source": "assets\\envio_documentos\\envio_campo_conta.png"
+            }
+        },
+        "imagens_mv": {
+            "consulta": {
+                "distribuicao": "ImageSearch\\mv_consulta.png",
+                "source": "assets\\mv\\mv_consulta.png"
+            },
+            "registro_salvou": {
+                "distribuicao": "ImageSearch\\mv_consulta.png",
+                "source": "assets\\mv\\mv_consulta.png"
+            },
+            "modal_aviso": {
+                "distribuicao": "ImageSearch\\mv_modal_aviso.png",
+                "source": "assets\\mv\\mv_modal_aviso.png"
+            },
+            "modal_erro": {
+                "distribuicao": "ImageSearch\\mv_modal_erro.png",
+                "source": "assets\\mv\\mv_modal_erro.png"
+            }
+        },
+        "imagens_fechamento": {
+            "log_erro": {
+                "distribuicao": "ImageSearch\\log_erro.png",
+                "source": "assets\\fechar_remessa\\log_erro.png"
+            }
+        },
+        "imagens_tiss_xml": {
+            "lista_valores": {
+                "distribuicao": "ImageSearch\\mv_consulta.png",
+                "source": "assets\\mv\\mv_consulta.png"
+            },
+            "painel_gerado": {
+                "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
+                "source": "assets\\tiss_xml\\tiss_xml_gerado.png"
+            },
+            "substituir": {
+                "distribuicao": "ImageSearch\\xml_substituir.png",
+                "source": "assets\\tiss_xml\\xml_substituir.png"
+            },
+            "gerado_sucesso": {
+                "distribuicao": "ImageSearch\\xml_gerado_sucesso.png",
+                "source": "assets\\tiss_xml\\xml_gerado_sucesso.png"
+            }
+        },
+        "imagens_ffcv_remessa": {
+            "consulta_habilitada": {
+                "distribuicao": "ImageSearch\\ffcv_consulta_habilitada.png",
+                "source": "assets\\ffcv_remessa\\ffcv_consulta_habilitada.png"
+            },
+            "lista_valores": {
+                "distribuicao": "ImageSearch\\mv_consulta.png",
+                "source": "assets\\mv\\mv_consulta.png"
+            },
+            "dados_controles": {
+                "distribuicao": "ImageSearch\\ffcv_foco_grid.png",
+                "source": "assets\\ffcv_remessa\\ffcv_foco_grid.png"
+            },
+            "campo_tipo": {
+                "distribuicao": "ImageSearch\\ffcv_campo_tipo.png",
+                "source": "assets\\ffcv_remessa\\ffcv_campo_tipo.png"
+            },
+            "remessa_criada": {
+                "distribuicao": "ImageSearch\\mv_salvo.png",
+                "source": "assets\\mv\\mv_salvo.png"
+            },
+            "conta_inserida": {
+                "distribuicao": "ImageSearch\\ffcv_f10_sem_alteracao.png",
+                "source": "assets\\ffcv_remessa\\ffcv_f10_sem_alteracao.png"
+            },
+            "erro_conta_aberta": {
+                "distribuicao": "ImageSearch\\erro_conta_aberta.png",
+                "source": "assets\\ffcv_remessa\\erro_conta_aberta.png"
+            },
+            "erro_campo_obrigatorio": {
+                "distribuicao": "ImageSearch\\erro_campo_obrigatorio.png",
+                "source": "assets\\ffcv_remessa\\erro_campo_obrigatorio.png"
+            },
+            "erro_conta_ja_inclusa": {
+                "distribuicao": "ImageSearch\\erro_conta_ja_inclusa.png",
+                "source": "assets\\ffcv_remessa\\erro_conta_ja_inclusa.png"
+            },
+            "erro_fora_do_filtro": {
+                "distribuicao": "ImageSearch\\erro_fora_do_filtro.png",
+                "source": "assets\\ffcv_remessa\\erro_fora_do_filtro.png"
+            },
+            "erro_conta_outra_remessa": {
+                "distribuicao": "ImageSearch\\erro_conta_outra_remessa.png",
+                "source": "assets\\ffcv_remessa\\erro_conta_outra_remessa.png"
+            },
+            "consulta_sem_registros": {
+                "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
+                "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
+            },
+            "remessa_excluida": {
+                "distribuicao": "ImageSearch\\ffcv_remessa_excluida.png",
+                "source": "assets\\ffcv_remessa\\ffcv_remessa_excluida.png"
+            },
+            "campo_conta": {
+                "distribuicao": "ImageSearch\\ffcv_campo_conta.png",
+                "source": "assets\\ffcv_remessa\\ffcv_campo_conta.png"
+            },
+            "popup_aberto": {
+                "distribuicao": "ImageSearch\\ffcv_popup_aberto.png",
+                "source": "assets\\ffcv_remessa\\ffcv_popup_aberto.png"
+            }
+        }
     },
     "tempos_ms": {
-      "timeout_tela": 12000,
-      "estabilidade_tela": 200,
-      "poll_espera": 50,
-      "timeout_controle": 3000,
-      "poll_controle": 50,
-      "poll_imagem": 50,
-      "assentamento_tecla": 50,
-      "clipboard_primeira_leitura": 100,
-      "clipboard_segunda_leitura": 200
+        "handshake_ui": 60000,
+        "controller_webview": 60000,
+        "poll_handshake": 20,
+        "confirmacao_filho": 5000,
+        "timeout_modal_envio": 200,
+        "verificacao_clique_imagem": 500,
+        "verificacao_controle": 500
     },
     "limites": {
-      "blocos_grid": 50,
-      "blocos_repetidos_sem_contas": 5,
-      "blocos_sem_novo_com_contas": 2,
-      "digitos_protocolo_min": 7,
-      "digitos_conta_min": 6,
-      "digitos_remessa_min": 6,
-      "digitos_convenio_min": 2,
-      "digitos_convenio_max": 4
+        "html_webview_bytes": 2097152,
+        "linhas_log_ui": 2000,
+        "profundidade_valor_recusado": 8,
+        "unidades_utf16_valor_recusado": 256
     },
-    "textos": {
-      "sem_registros": "Nenhuma conta encontrada para o protocolo.",
-      "f10_nao_acionado": "Nenhuma conta nova para marcar; F10 não acionado.",
-      "devolvidas_com_contas": "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa.",
-      "devolvidas_sem_conta": "N conta(s) devolvida(s); a conta não é lida neste modo.",
-      "parada_antecipada": "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas.",
-      "contagens_protocolo": "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.).",
-      "confirmacao_salvamento_ausente": "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido.",
-      "resumo_macro": "Baixa concluída para {quantidade} protocolo(s)."
-    }
-  },
-  "impressao": {
-    "textos": {
-      "andamento_nao_apareceu": "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."
-    }
-  },
-  "envio": {
-    "textos": {
-      "conta_aviso_repetido": "A tela de envio continuou avisando depois do reenvio; a conta não entrou.",
-      "documento_pendente_baixado": "Documento pendente baixado antes do envio da conta.",
-      "setor_divergente_corrigido": "Setor divergente corrigido e a conta reenviada com os setores trocados.",
-      "protocolo_gerado": "Protocolo gerado com {quantidade} conta(s).",
-      "remessa_fora_da_lista": "{quantidade} conta(s) não entraram no envio porque a remessa não foi informada.",
-      "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi enviado para ela.",
-      "resumo_um_protocolo": "Envio concluído: 1 protocolo gerado com {quantidade} conta(s).",
-      "resumo_varios_protocolos": "Envio concluído: {quantidade} protocolos gerados com {contas} conta(s).",
-      "resumo_sem_envio": "Nenhuma conta das remessas informadas foi enviada."
-    }
-  },
-  "ffcv_remessa": {
-    "textos": {
-      "motivo_ja_inclusa": "a conta já consta nesta remessa",
-      "motivo_conta_aberta": "a conta está com atendimento aberto",
-      "motivo_fora_do_filtro": "a conta está fora do filtro da remessa",
-      "motivo_outra_remessa": "a conta está em outra remessa"
-    }
-  },
-  "remessa_protocolo": {
-    "textos": {
-      "conta_inserida": "Conta {conta} inserida na remessa.",
-      "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
-      "conta_convenio_diferente": "Conta {conta} do convênio {convenio} não segue para a remessa.",
-      "resumo_remessa": "{quantidade} conta(s) do convênio {convenio}.",
-      "protocolo_sem_contas": "Nenhuma conta a receber deste protocolo.",
-      "remessa_poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
-      "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
-      "xml_gerado": "XML gravado em {caminho}.",
-      "resumo_macro": "Remessa concluída para {quantidade} protocolo(s)."
-    }
-  },
-  "unir_remessas": {
-    "textos": {
-      "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi desvinculado dela.",
-      "conta_inserida": "Conta {conta} inserida na remessa.",
-      "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
-      "resumo_remessa": "{quantidade} conta(s) na remessa unida.",
-      "remessa_poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
-      "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
-      "xml_gerado": "XML gravado em {caminho}.",
-      "resumo_macro": "Remessa única montada a partir de {quantidade} remessa(s).",
-      "resumo_sem_conta": "Nenhuma conta encontrada nas remessas informadas."
-    }
-  },
-  "codificacao": {
-    "utf8": "UTF-8"
-  },
-  "contrato": {
-    "estados": {
-      "ociosa": "ociosa",
-      "rodando": "rodando",
-      "parando": "parando",
-      "parado": "parado",
-      "erro": "erro"
+    "janela": {
+        "titulo": "Praxis",
+        "largura": 920,
+        "altura": 640,
+        "largura_minima": 640,
+        "cor_fundo": "0xD4D0C8"
     },
-    "categorias_fim": {
-      "ok": "ok",
-      "ok_com_avisos": "ok_com_avisos",
-      "erro": "erro",
-      "parado": "parado"
+    "teclas": {
+        "parada_macro": "$F3"
     },
-    "niveis_registro": {
-      "detalhe": "detalhe",
-      "etapa": "etapa",
-      "aviso": "aviso",
-      "erro": "erro"
+    "codigos_saida": {
+        "sucesso": 0,
+        "falha_partida": 1,
+        "argumento_invalido": 2,
+        "falha_integridade": 70
     },
-    "niveis_item": {
-      "informativo": "informativo",
-      "aviso": "aviso",
-      "exige_acao": "exige_acao"
+    "idioma": "pt-BR",
+    "ocr": {
+        "escala": 2
     },
-    "ordem_severidade": [
-      "exige_acao",
-      "aviso",
-      "informativo"
-    ],
-    "tipos_parametro": {
-      "numeros": "numeros",
-      "data": "date",
-      "mes": "month",
-      "select": "select",
-      "checkbox": "checkbox"
+    "baixa": {
+        "prefixo_baixa": {
+            "tempos_ms": [
+                "clipboard_primeira_leitura",
+                "clipboard_segunda_leitura"
+            ],
+            "limites": [
+                "blocos_grid",
+                "blocos_repetidos_sem_contas",
+                "blocos_sem_novo_com_contas"
+            ]
+        },
+        "tempos_ms": {
+            "timeout_tela": 12000,
+            "estabilidade_tela": 200,
+            "poll_espera": 50,
+            "timeout_controle": 3000,
+            "poll_controle": 50,
+            "poll_imagem": 50,
+            "assentamento_tecla": 50,
+            "clipboard_primeira_leitura": 100,
+            "clipboard_segunda_leitura": 200
+        },
+        "limites": {
+            "blocos_grid": 50,
+            "blocos_repetidos_sem_contas": 5,
+            "blocos_sem_novo_com_contas": 2,
+            "digitos_protocolo_min": 7,
+            "digitos_conta_min": 6,
+            "digitos_remessa_min": 6,
+            "digitos_convenio_min": 2,
+            "digitos_convenio_max": 4
+        },
+        "textos": {
+            "sem_registros": "Nenhuma conta encontrada para o protocolo.",
+            "f10_nao_acionado": "Nenhuma conta nova para marcar; F10 não acionado.",
+            "devolvidas_com_contas": "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa.",
+            "devolvidas_sem_conta": "N conta(s) devolvida(s); a conta não é lida neste modo.",
+            "parada_antecipada": "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas.",
+            "contagens_protocolo": "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.).",
+            "confirmacao_salvamento_ausente": "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido.",
+            "resumo_macro": "Baixa concluída para {quantidade} protocolo(s)."
+        }
     },
-    "mensagens": {
-      "interface_pronta": "interface_pronta",
-      "executar_macro": "executar_macro",
-      "parar_macro": "parar_macro",
-      "catalogo": "catalogo",
-      "estado": "estado",
-      "registro": "registro",
-      "etapa": "etapa",
-      "fim": "fim"
+    "impressao": {
+        "textos": {
+            "andamento_nao_apareceu": "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."
+        }
+    },
+    "envio": {
+        "textos": {
+            "conta_aviso_repetido": "A tela de envio continuou avisando depois do reenvio; a conta não entrou.",
+            "documento_pendente_baixado": "Documento pendente baixado antes do envio da conta.",
+            "setor_divergente_corrigido": "Setor divergente corrigido e a conta reenviada com os setores trocados.",
+            "protocolo_gerado": "Protocolo gerado com {quantidade} conta(s).",
+            "remessa_fora_da_lista": "{quantidade} conta(s) não entraram no envio porque a remessa não foi informada.",
+            "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi enviado para ela.",
+            "resumo_um_protocolo": "Envio concluído: 1 protocolo gerado com {quantidade} conta(s).",
+            "resumo_varios_protocolos": "Envio concluído: {quantidade} protocolos gerados com {contas} conta(s).",
+            "resumo_sem_envio": "Nenhuma conta das remessas informadas foi enviada."
+        }
+    },
+    "ffcv_remessa": {
+        "textos": {
+            "motivo_ja_inclusa": "a conta já consta nesta remessa",
+            "motivo_conta_aberta": "a conta está com atendimento aberto",
+            "motivo_fora_do_filtro": "a conta está fora do filtro da remessa",
+            "motivo_outra_remessa": "a conta está em outra remessa"
+        }
+    },
+    "remessa_protocolo": {
+        "textos": {
+            "conta_inserida": "Conta {conta} inserida na remessa.",
+            "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
+            "conta_convenio_diferente": "Conta {conta} do convênio {convenio} não segue para a remessa.",
+            "resumo_remessa": "{quantidade} conta(s) do convênio {convenio}.",
+            "protocolo_sem_contas": "Nenhuma conta a receber deste protocolo.",
+            "remessa_poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
+            "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
+            "xml_gerado": "XML gravado em {caminho}.",
+            "resumo_macro": "Remessa concluída para {quantidade} protocolo(s)."
+        }
+    },
+    "unir_remessas": {
+        "textos": {
+            "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi desvinculado dela.",
+            "conta_inserida": "Conta {conta} inserida na remessa.",
+            "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
+            "resumo_remessa": "{quantidade} conta(s) na remessa unida.",
+            "remessa_poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
+            "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
+            "xml_gerado": "XML gravado em {caminho}.",
+            "resumo_macro": "Remessa única montada a partir de {quantidade} remessa(s).",
+            "resumo_sem_conta": "Nenhuma conta encontrada nas remessas informadas."
+        }
+    },
+    "codificacao": {
+        "utf8": "UTF-8"
+    },
+    "contrato": {
+        "estados": {
+            "ociosa": "ociosa",
+            "rodando": "rodando",
+            "parando": "parando",
+            "parado": "parado",
+            "erro": "erro"
+        },
+        "categorias_fim": {
+            "ok": "ok",
+            "ok_com_avisos": "ok_com_avisos",
+            "erro": "erro",
+            "parado": "parado"
+        },
+        "niveis_registro": {
+            "detalhe": "detalhe",
+            "etapa": "etapa",
+            "aviso": "aviso",
+            "erro": "erro"
+        },
+        "niveis_item": {
+            "informativo": "informativo",
+            "aviso": "aviso",
+            "exige_acao": "exige_acao"
+        },
+        "ordem_severidade": [
+            "exige_acao",
+            "aviso",
+            "informativo"
+        ],
+        "tipos_parametro": {
+            "numeros": "numeros",
+            "data": "date",
+            "mes": "month",
+            "select": "select",
+            "checkbox": "checkbox"
+        },
+        "mensagens": {
+            "interface_pronta": "interface_pronta",
+            "executar_macro": "executar_macro",
+            "parar_macro": "parar_macro",
+            "catalogo": "catalogo",
+            "estado": "estado",
+            "registro": "registro",
+            "etapa": "etapa",
+            "fim": "fim"
+        }
+    },
+    "fechar_e_xml": {
+        "textos": {
+            "remessa_fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
+            "xml_gerado": "XML gravado em {caminho}.",
+            "resumo_macro": "Fechamento e XML concluídos para {quantidade} remessa(s)."
+        }
     }
-  }
 }

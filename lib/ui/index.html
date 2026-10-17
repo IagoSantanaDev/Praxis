@@ -866,7 +866,15 @@ document.getElementById('form-grid').addEventListener('change', limparAvisoDoCam
 // O `input` entra junto porque uma data é preenchida digitando: o `change` de um
 // campo de texto só dispara ao sair dele, e a relação precisa valer enquanto o
 // operador ainda está no campo.
-document.getElementById('form-grid').addEventListener('change', () => aplicarCamposCondicionados());
+document.getElementById('form-grid').addEventListener('change', (ev) => {
+  const caixa = ev.target && ev.target.closest ? ev.target.closest('input[type="checkbox"]') : null;
+  if (caixa && (caixa.id === 'p-fechar_remessa' || caixa.id === 'p-gerar_xml') && !caixa.checked) {
+    const fechar = document.getElementById('p-fechar_remessa');
+    const gerar = document.getElementById('p-gerar_xml');
+    if (fechar && gerar && !fechar.checked && !gerar.checked) caixa.checked = true;
+  }
+  aplicarCamposCondicionados();
+});
 document.getElementById('form-grid').addEventListener('input', () => aplicarCamposCondicionados());
 
 function avancarCampoComEnter(ev) {
