@@ -1269,6 +1269,13 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, implementado e verificado em 2026-10-17]** As funções de saída de Baixa, Envio, Fechamento, TISS e FFCV usam `AguardarAssinatura` como pós-condição; os fluxos passam a assinatura pré-navegação. Passaram `probe_includes.py` (63 probes), `baixa_partes`, `envio_partes` (na repetição; a primeira execução perdeu o foco da janela sintética), `fechamento_partes`, `fechamento_fluxo`, `tiss_partes`, `tiss_fluxo` e `ffcv_remessa_fluxo`. `ffcv_remessa_partes` falha na asserção já existente que espera `ChegadaDaTelaRemessa` rejeitar o popup reconhecido por `TelaRemessaPresente`; o probe para antes do teste de fechamento, então esse caminho segue sem prova offline. **Nada verificado no MV.**
 - **[aprendizado confirmado em 2026-10-17]** Ao mover uma chamada de fechamento para `FecharRemessaNaTela`, a assinatura precisou ser adicionada também aos parâmetros e à chamada desse helper. A omissão abriu o aviso modal `assinaturaAntes` durante a carga do probe, sem stderr; a janela foi lida com o procedimento da seção 10.4 do `AGENTS.md`. **Como evitar:** ao atravessar um limite de função, conferir a cadeia inteira de argumentos, não só a chamada final; manter o probe sob watchdog.
 
+## 1.82 Núcleo comum para listas de identificadores (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Unificar a separação, normalização, validação de dígitos, recusa de duplicatas e preservação da ordem em `ListaDeIdentificadores`. Manter `ListaDeRemessas` e `ListaDeProtocolos` como wrappers, com seus mínimos, mensagens, `Error.What` e `Error.Extra` atuais.
+- **[código, implementado em 2026-10-17]** Os dois wrappers delegam ao núcleo em `base/execucao/identificadores.ahk`; `ErroListaProtocolos` preserva as mensagens e o contexto próprios dos protocolos, sem depender de `utilitarios.ahk`.
+- **[código, verificado em probes em 2026-10-17]** `remessa_protocolo_regras` verifica mensagens exatas, `What` e `Extra` para protocolo vazio, inválido e duplicado; `macro_baixa_documentos`, `macro_protocolacao_documentos`, `macro_unir_remessas` e `macro_fechar_e_xml_regras` passaram, assim como `probe_includes.py` (63 probes). Não houve interação com o MV.
+- **[aprendizado confirmado em 2026-10-17]** O probe de regras tinha uma grafia divergente no registrador de falhas, que escondia a mensagem real; corrigida para que futuras falhas sejam diagnosticáveis. A concatenação de mensagem em linha separada também reproduziu a armadilha da seção 10.2 do `AGENTS.md`; a expressão voltou para uma linha e o probe passou.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
