@@ -36,28 +36,6 @@ PrepararPastaXmlEm(pasta) {
 ; o Client inteiro em todas elas: a posição de nenhuma delas foi medida, e a
 ; faixa estreita das outras telas seria inferência.
 CaminhoImagemTiss(tipo) {
-    switch tipo {
-        case "lista_valores":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemTissXmlListaValoresSource,
-                Configuracao.CaminhoImagemTissXmlListaValoresDistribuicao
-            ])
-        case "painel_gerado":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemTissXmlPainelGeradoSource,
-                Configuracao.CaminhoImagemTissXmlPainelGeradoDistribuicao
-            ])
-        case "substituir":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemTissXmlSubstituirSource,
-                Configuracao.CaminhoImagemTissXmlSubstituirDistribuicao
-            ])
-        case "gerado_sucesso":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemTissXmlGeradoSucessoSource,
-                Configuracao.CaminhoImagemTissXmlGeradoSucessoDistribuicao
-            ])
-        default:
-            throw ValueError("Imagem da tela de XML desconhecida", "CaminhoImagemTiss", tipo)
-    }
+    return CaminhoImagemConfigurada("tiss_xml", tipo
+        , "Imagem da tela de XML desconhecida", "CaminhoImagemTiss")
 }

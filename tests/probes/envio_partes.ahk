@@ -72,7 +72,7 @@ try {
     try CaminhoImagemEnvio("inexistente")
     catch ValueError as erro {
         tipoInvalidoCapturado := true
-        if (erro.What != "CaminhoImagemEnvio")
+        if (erro.What != "CaminhoImagemEnvio" || erro.Extra != "inexistente")
             falhas.Push("Imagem desconhecida nao nomeou a propria funcao")
     }
     if !tipoInvalidoCapturado

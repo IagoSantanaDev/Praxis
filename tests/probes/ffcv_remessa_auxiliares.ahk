@@ -81,7 +81,29 @@ try {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))
             throw Error("Imagem nao resolvida: " chaveImagem)
     }
-    EsperarValueError(() => CaminhoImagemFfcvRemessa("inexistente"), "imagem desconhecida")
+    imagemDesconhecidaCapturada := false
+    try {
+        CaminhoImagemFfcvRemessa("inexistente")
+    } catch ValueError as erro {
+        imagemDesconhecidaCapturada := true
+        if (erro.What != "CaminhoImagemFfcvRemessa" || erro.Extra != "inexistente"
+            || !InStr(erro.Message, "remessa desconhecida"))
+            throw Error("Recusa da imagem desconhecida perdeu o contexto")
+    }
+    if !imagemDesconhecidaCapturada
+        throw Error("CaminhoImagemFfcvRemessa aceitou nome inexistente")
+
+    nomeNaoTextualCapturado := false
+    try {
+        CaminhoImagemFfcvRemessa(42)
+    } catch ValueError as erro {
+        nomeNaoTextualCapturado := true
+        if (erro.What != "CaminhoImagemFfcvRemessa" || erro.Extra != 42
+            || !InStr(erro.Message, "recebido: 42"))
+            throw Error("Nome nao textual perdeu o contexto da recusa")
+    }
+    if !nomeNaoTextualCapturado
+        throw Error("CaminhoImagemFfcvRemessa aceitou nome nao textual")
 
     ; Entrada aceita.
     if !ValidarInsercaoRemessa("123", "", "", "ambulatorio", ["123456"], false)

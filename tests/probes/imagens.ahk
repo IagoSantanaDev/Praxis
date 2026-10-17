@@ -40,6 +40,18 @@ try {
         throw Error("CaminhoImagemMv ainda resolve o slot removido: " erro.Message)
     }
 
+    tipoNaoTextualCapturado := false
+    try {
+        CaminhoImagemMv(123)
+    } catch ValueError as erro {
+        tipoNaoTextualCapturado := true
+        if (erro.Message != "Imagem do MV desconhecida"
+            || erro.What != "CaminhoImagemMv" || erro.Extra != 123)
+            throw Error("Tipo de imagem nao textual perdeu o contexto")
+    }
+    if !tipoNaoTextualCapturado
+        throw Error("CaminhoImagemMv aceitou um tipo nao textual")
+
     modoPixelAnterior := CoordMode("Pixel", "Screen")
     if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99], 1000) != 1)
         throw Error("ImageSearch nao encontrou a imagem exibida na GUI sintetica")

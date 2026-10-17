@@ -7,86 +7,9 @@
 ; ele e resolvido no uso e nunca em constante de topo. O nome e o mesmo
 ; da chave em configuracao.json.
 CaminhoImagemFfcvRemessa(nome) {
-    switch nome {
-        case "consulta_habilitada":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaConsultaHabilitadaSource,
-                Configuracao.CaminhoImagemFfcvRemessaConsultaHabilitadaDistribuicao
-            ])
-        case "lista_valores":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaListaValoresSource,
-                Configuracao.CaminhoImagemFfcvRemessaListaValoresDistribuicao
-            ])
-        case "dados_controles":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaDadosControlesSource,
-                Configuracao.CaminhoImagemFfcvRemessaDadosControlesDistribuicao
-            ])
-        case "campo_tipo":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaCampoTipoSource,
-                Configuracao.CaminhoImagemFfcvRemessaCampoTipoDistribuicao
-            ])
-        case "remessa_criada":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaRemessaCriadaSource,
-                Configuracao.CaminhoImagemFfcvRemessaRemessaCriadaDistribuicao
-            ])
-        case "conta_inserida":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaContaInseridaSource,
-                Configuracao.CaminhoImagemFfcvRemessaContaInseridaDistribuicao
-            ])
-        case "erro_conta_aberta":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaErroContaAbertaSource,
-                Configuracao.CaminhoImagemFfcvRemessaErroContaAbertaDistribuicao
-            ])
-        case "erro_campo_obrigatorio":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaErroCampoObrigatorioSource,
-                Configuracao.CaminhoImagemFfcvRemessaErroCampoObrigatorioDistribuicao
-            ])
-        case "erro_conta_ja_inclusa":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaErroContaJaInclusaSource,
-                Configuracao.CaminhoImagemFfcvRemessaErroContaJaInclusaDistribuicao
-            ])
-        case "erro_fora_do_filtro":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaErroForaDoFiltroSource,
-                Configuracao.CaminhoImagemFfcvRemessaErroForaDoFiltroDistribuicao
-            ])
-        case "erro_conta_outra_remessa":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaErroContaOutraRemessaSource,
-                Configuracao.CaminhoImagemFfcvRemessaErroContaOutraRemessaDistribuicao
-            ])
-        case "consulta_sem_registros":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaConsultaSemRegistrosSource,
-                Configuracao.CaminhoImagemFfcvRemessaConsultaSemRegistrosDistribuicao
-            ])
-        case "remessa_excluida":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaRemessaExcluidaSource,
-                Configuracao.CaminhoImagemFfcvRemessaRemessaExcluidaDistribuicao
-            ])
-        case "campo_conta":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaCampoContaSource,
-                Configuracao.CaminhoImagemFfcvRemessaCampoContaDistribuicao
-            ])
-        case "popup_aberto":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemFfcvRemessaPopupAbertoSource,
-                Configuracao.CaminhoImagemFfcvRemessaPopupAbertoDistribuicao
-            ])
-        default:
-            throw ValueError("Imagem da tela de remessa desconhecida (recebido: "
-                DescreverValorRecusado(nome) ")", "CaminhoImagemFfcvRemessa", nome)
-    }
+    mensagem := "Imagem da tela de remessa desconhecida (recebido: " DescreverValorRecusado(nome) ")"
+    return CaminhoImagemConfigurada("ffcv_remessa", nome
+        , mensagem, "CaminhoImagemFfcvRemessa")
 }
 
 ; Entrada recusada antes de o MV ser tocado. O MV aceita o texto que receber e

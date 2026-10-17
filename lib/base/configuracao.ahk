@@ -2,6 +2,35 @@
 ; Gerado por tools/gerar-configuracao.ps1 a partir de configuracao.json.
 class Configuracao {
     ; Caminhos resolvidos: segmentos relativos ficam no JSON para o build.
+    static CaminhosImagem := Map(
+        "baixa.salvou", ["assets\mv\mv_salvo.png", "ImageSearch\mv_salvo.png"],
+        "envio.setor_atual", ["assets\envio_documentos\envio_setor_atual.png", "ImageSearch\envio_setor_atual.png"],
+        "envio.setor_envio", ["assets\envio_documentos\envio_setor_envio.png", "ImageSearch\envio_setor_envio.png"],
+        "envio.campo_conta", ["assets\envio_documentos\envio_campo_conta.png", "ImageSearch\envio_campo_conta.png"],
+        "mv.consulta", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
+        "mv.modal_aviso", ["assets\mv\mv_modal_aviso.png", "ImageSearch\mv_modal_aviso.png"],
+        "mv.modal_erro", ["assets\mv\mv_modal_erro.png", "ImageSearch\mv_modal_erro.png"],
+        "fechamento.log_erro", ["assets\fechar_remessa\log_erro.png", "ImageSearch\log_erro.png"],
+        "tiss_xml.lista_valores", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
+        "tiss_xml.painel_gerado", ["assets\tiss_xml\tiss_xml_gerado.png", "ImageSearch\tiss_xml_gerado.png"],
+        "tiss_xml.substituir", ["assets\tiss_xml\xml_substituir.png", "ImageSearch\xml_substituir.png"],
+        "tiss_xml.gerado_sucesso", ["assets\tiss_xml\xml_gerado_sucesso.png", "ImageSearch\xml_gerado_sucesso.png"],
+        "ffcv_remessa.consulta_habilitada", ["assets\ffcv_remessa\ffcv_consulta_habilitada.png", "ImageSearch\ffcv_consulta_habilitada.png"],
+        "ffcv_remessa.lista_valores", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
+        "ffcv_remessa.dados_controles", ["assets\ffcv_remessa\ffcv_foco_grid.png", "ImageSearch\ffcv_foco_grid.png"],
+        "ffcv_remessa.campo_tipo", ["assets\ffcv_remessa\ffcv_campo_tipo.png", "ImageSearch\ffcv_campo_tipo.png"],
+        "ffcv_remessa.remessa_criada", ["assets\mv\mv_salvo.png", "ImageSearch\mv_salvo.png"],
+        "ffcv_remessa.conta_inserida", ["assets\ffcv_remessa\ffcv_f10_sem_alteracao.png", "ImageSearch\ffcv_f10_sem_alteracao.png"],
+        "ffcv_remessa.erro_conta_aberta", ["assets\ffcv_remessa\erro_conta_aberta.png", "ImageSearch\erro_conta_aberta.png"],
+        "ffcv_remessa.erro_campo_obrigatorio", ["assets\ffcv_remessa\erro_campo_obrigatorio.png", "ImageSearch\erro_campo_obrigatorio.png"],
+        "ffcv_remessa.erro_conta_ja_inclusa", ["assets\ffcv_remessa\erro_conta_ja_inclusa.png", "ImageSearch\erro_conta_ja_inclusa.png"],
+        "ffcv_remessa.erro_fora_do_filtro", ["assets\ffcv_remessa\erro_fora_do_filtro.png", "ImageSearch\erro_fora_do_filtro.png"],
+        "ffcv_remessa.erro_conta_outra_remessa", ["assets\ffcv_remessa\erro_conta_outra_remessa.png", "ImageSearch\erro_conta_outra_remessa.png"],
+        "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
+        "ffcv_remessa.remessa_excluida", ["assets\ffcv_remessa\ffcv_remessa_excluida.png", "ImageSearch\ffcv_remessa_excluida.png"],
+        "ffcv_remessa.campo_conta", ["assets\ffcv_remessa\ffcv_campo_conta.png", "ImageSearch\ffcv_campo_conta.png"],
+        "ffcv_remessa.popup_aberto", ["assets\ffcv_remessa\ffcv_popup_aberto.png", "ImageSearch\ffcv_popup_aberto.png"]
+    )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
     static PastaTemporarios => A_Temp "\" "Praxis"
@@ -11,60 +40,6 @@ class Configuracao {
     static CaminhoLoaderDistribuicao => Configuracao.PastaAplicacao "\" "WebView2Loader\WebView2Loader-x64.dll"
     static CaminhoLoaderSource => Configuracao.PastaAplicacao "\" "vendor\WebView2Loader\WebView2Loader-x64.dll"
     static CaminhoLogIntegridade => Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade
-    static CaminhoImagemBaixaSalvouSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_salvo.png"
-    static CaminhoImagemBaixaSalvouDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_salvo.png"
-    static CaminhoImagemEnvioSetorAtualSource => Configuracao.PastaAplicacao "\" "assets\envio_documentos\envio_setor_atual.png"
-    static CaminhoImagemEnvioSetorAtualDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\envio_setor_atual.png"
-    static CaminhoImagemEnvioSetorEnvioSource => Configuracao.PastaAplicacao "\" "assets\envio_documentos\envio_setor_envio.png"
-    static CaminhoImagemEnvioSetorEnvioDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\envio_setor_envio.png"
-    static CaminhoImagemEnvioCampoContaSource => Configuracao.PastaAplicacao "\" "assets\envio_documentos\envio_campo_conta.png"
-    static CaminhoImagemEnvioCampoContaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\envio_campo_conta.png"
-    static CaminhoImagemMvConsultaSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_consulta.png"
-    static CaminhoImagemMvConsultaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_consulta.png"
-    static CaminhoImagemMvModalAvisoSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_modal_aviso.png"
-    static CaminhoImagemMvModalAvisoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_modal_aviso.png"
-    static CaminhoImagemMvModalErroSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_modal_erro.png"
-    static CaminhoImagemMvModalErroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_modal_erro.png"
-    static CaminhoImagemFechamentoLogErroSource => Configuracao.PastaAplicacao "\" "assets\fechar_remessa\log_erro.png"
-    static CaminhoImagemFechamentoLogErroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\log_erro.png"
-    static CaminhoImagemTissXmlListaValoresSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_consulta.png"
-    static CaminhoImagemTissXmlListaValoresDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_consulta.png"
-    static CaminhoImagemTissXmlPainelGeradoSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\tiss_xml_gerado.png"
-    static CaminhoImagemTissXmlPainelGeradoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\tiss_xml_gerado.png"
-    static CaminhoImagemTissXmlSubstituirSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\xml_substituir.png"
-    static CaminhoImagemTissXmlSubstituirDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\xml_substituir.png"
-    static CaminhoImagemTissXmlGeradoSucessoSource => Configuracao.PastaAplicacao "\" "assets\tiss_xml\xml_gerado_sucesso.png"
-    static CaminhoImagemTissXmlGeradoSucessoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\xml_gerado_sucesso.png"
-    static CaminhoImagemFfcvRemessaConsultaHabilitadaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_consulta_habilitada.png"
-    static CaminhoImagemFfcvRemessaConsultaHabilitadaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_consulta_habilitada.png"
-    static CaminhoImagemFfcvRemessaListaValoresSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_consulta.png"
-    static CaminhoImagemFfcvRemessaListaValoresDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_consulta.png"
-    static CaminhoImagemFfcvRemessaDadosControlesSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_foco_grid.png"
-    static CaminhoImagemFfcvRemessaDadosControlesDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_foco_grid.png"
-    static CaminhoImagemFfcvRemessaCampoTipoSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_campo_tipo.png"
-    static CaminhoImagemFfcvRemessaCampoTipoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_campo_tipo.png"
-    static CaminhoImagemFfcvRemessaRemessaCriadaSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_salvo.png"
-    static CaminhoImagemFfcvRemessaRemessaCriadaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_salvo.png"
-    static CaminhoImagemFfcvRemessaContaInseridaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_f10_sem_alteracao.png"
-    static CaminhoImagemFfcvRemessaContaInseridaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_f10_sem_alteracao.png"
-    static CaminhoImagemFfcvRemessaErroContaAbertaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_aberta.png"
-    static CaminhoImagemFfcvRemessaErroContaAbertaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_aberta.png"
-    static CaminhoImagemFfcvRemessaErroCampoObrigatorioSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_campo_obrigatorio.png"
-    static CaminhoImagemFfcvRemessaErroCampoObrigatorioDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_campo_obrigatorio.png"
-    static CaminhoImagemFfcvRemessaErroContaJaInclusaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_ja_inclusa.png"
-    static CaminhoImagemFfcvRemessaErroContaJaInclusaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_ja_inclusa.png"
-    static CaminhoImagemFfcvRemessaErroForaDoFiltroSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_fora_do_filtro.png"
-    static CaminhoImagemFfcvRemessaErroForaDoFiltroDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_fora_do_filtro.png"
-    static CaminhoImagemFfcvRemessaErroContaOutraRemessaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\erro_conta_outra_remessa.png"
-    static CaminhoImagemFfcvRemessaErroContaOutraRemessaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\erro_conta_outra_remessa.png"
-    static CaminhoImagemFfcvRemessaConsultaSemRegistrosSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
-    static CaminhoImagemFfcvRemessaConsultaSemRegistrosDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_consulta_sem_registros.png"
-    static CaminhoImagemFfcvRemessaRemessaExcluidaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_remessa_excluida.png"
-    static CaminhoImagemFfcvRemessaRemessaExcluidaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_remessa_excluida.png"
-    static CaminhoImagemFfcvRemessaCampoContaSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_campo_conta.png"
-    static CaminhoImagemFfcvRemessaCampoContaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_campo_conta.png"
-    static CaminhoImagemFfcvRemessaPopupAbertoSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_popup_aberto.png"
-    static CaminhoImagemFfcvRemessaPopupAbertoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_popup_aberto.png"
     static ArquivoLogIntegridade => "integridade.txt"
     static AusenciaEstavelMs => 1000
     static TimeoutHandshakeMs => 60000

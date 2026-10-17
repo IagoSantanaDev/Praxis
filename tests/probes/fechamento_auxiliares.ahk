@@ -86,12 +86,10 @@ try {
     ; ela aponta para tests\probes, e um arquivo inexistente seria falha do
     ; probe e nao do codigo. Quem prova que a imagem existe e o build, que
     ; aborta quando o asset obrigatorio falta.
-    if !InStr(Configuracao.CaminhoImagemFechamentoLogErroSource, "assets\fechar_remessa\log_erro.png")
-        throw Error("Caminho de origem da imagem fora do esperado: "
-            Configuracao.CaminhoImagemFechamentoLogErroSource)
-    if !InStr(Configuracao.CaminhoImagemFechamentoLogErroDistribuicao, "ImageSearch\log_erro.png")
-        throw Error("Caminho de distribuicao da imagem fora do esperado: "
-            Configuracao.CaminhoImagemFechamentoLogErroDistribuicao)
+    caminhosLog := Configuracao.CaminhosImagem["fechamento.log_erro"]
+    if (caminhosLog[1] != "assets\fechar_remessa\log_erro.png"
+        || caminhosLog[2] != "ImageSearch\log_erro.png")
+        throw Error("Caminhos da imagem de log de erro fora do esperado")
 
     FileAppend("OK: fechamento_auxiliares`n", probe_marcador, "UTF-8")
 } catch Any as erro {

@@ -43,6 +43,18 @@ try {
         throw Error("Nao iniciou execucao de probe")
     IniciarRegistroNaPasta(A_Temp "\Praxis")
 
+    imagemDesconhecidaCapturada := false
+    try {
+        CaminhoImagemBaixa("inexistente")
+    } catch ValueError as erro {
+        imagemDesconhecidaCapturada := true
+        if (erro.Message != "Imagem da Baixa desconhecida"
+            || erro.What != "CaminhoImagemBaixa" || erro.Extra != "inexistente")
+            throw Error("Recusa da imagem desconhecida perdeu o contexto")
+    }
+    if !imagemDesconhecidaCapturada
+        throw Error("CaminhoImagemBaixa aceitou tipo inexistente")
+
     consultaCapturada := false
     try {
         ConsultarProtocolo(janela, "1234567")

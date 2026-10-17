@@ -127,22 +127,21 @@ $integrityLogName = Require-String $configuration.arquivos.log_integridade 'arqu
 $loaderDistribution = Require-String $configuration.arquivos.webview_loader.distribuicao 'arquivos.webview_loader.distribuicao'
 $loaderSource = Require-String $configuration.arquivos.webview_loader.source 'arquivos.webview_loader.source'
 # Imagens de runtime. Cada bloco diz de quem e a imagem (a tela ou o MV) e,
-# dentro dele, o que a imagem prova. O prefixo da propriedade gerada vem do
-# bloco, entao a Baixa continua recebendo os mesmos nomes.
+# dentro dele, o que a imagem prova.
 $imagePaths = [ordered]@{}
 foreach ($imageBlock in @('imagens_baixa', 'imagens_envio', 'imagens_mv', 'imagens_fechamento', 'imagens_tiss_xml', 'imagens_ffcv_remessa')) {
     $blockImages = $configuration.arquivos.$imageBlock
     if ($null -eq $blockImages) {
         throw "Configuracao invalida: 'arquivos.$imageBlock' ausente."
     }
-    $imagePrefix = 'CaminhoImagem' + (ConvertTo-AhkPropertySuffix $imageBlock.Replace('imagens_', ''))
     foreach ($name in $blockImages.PSObject.Properties.Name) {
         $image = $blockImages.$name
         $distribution = Require-String $image.distribuicao ("arquivos.$imageBlock.$name.distribuicao")
         $source = Require-String $image.source ("arquivos.$imageBlock.$name.source")
         Assert-RelativePath $distribution ("arquivos.$imageBlock.$name.distribuicao")
         Assert-RelativePath $source ("arquivos.$imageBlock.$name.source")
-        $imagePaths[$imagePrefix + (ConvertTo-AhkPropertySuffix $name)] = [ordered]@{
+        $imageKey = $imageBlock.Replace('imagens_', '') + '.' + $name
+        $imagePaths[$imageKey] = [ordered]@{
             Distribuicao = $distribution
             Source = $source
         }
@@ -314,16 +313,22 @@ $ahkPaths = [ordered]@{
     CaminhoLoaderSource = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $loaderSource)
     CaminhoLogIntegridade = 'Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade'
 }
-foreach ($name in $imagePaths.Keys) {
-    $ahkPaths["${name}Source"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imagePaths[$name].Source)
-    $ahkPaths["${name}Distribuicao"] = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $imagePaths[$name].Distribuicao)
-}
+$ahkImageMapEntries = @(
+    foreach ($entry in $imagePaths.GetEnumerator()) {
+        '{0}, [{1}, {2}]' -f (ConvertTo-AhkLiteral $entry.Key),
+            (ConvertTo-AhkLiteral $entry.Value.Source),
+            (ConvertTo-AhkLiteral $entry.Value.Distribuicao)
+    }
+) -join ",`r`n        "
 
 $ahkLines = @(
     '; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.'
     '; Gerado por tools/gerar-configuracao.ps1 a partir de configuracao.json.'
     'class Configuracao {'
     '    ; Caminhos resolvidos: segmentos relativos ficam no JSON para o build.'
+    '    static CaminhosImagem := Map('
+    ('        ' + $ahkImageMapEntries)
+    '    )'
     foreach ($path in $ahkPaths.GetEnumerator()) {
         '    static {0} => {1}' -f $path.Key, $path.Value
     }

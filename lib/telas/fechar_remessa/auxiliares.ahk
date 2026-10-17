@@ -1,10 +1,8 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 
 CaminhoImagemLogErro() {
-    return ResolverCaminhoImagem([
-        Configuracao.CaminhoImagemFechamentoLogErroSource,
-        Configuracao.CaminhoImagemFechamentoLogErroDistribuicao
-    ])
+    return CaminhoImagemConfigurada("fechamento", "log_erro"
+        , "Imagem de log de erro desconhecida", "CaminhoImagemLogErro")
 }
 
 ; Entrada recusada antes de o MV ser tocado. Data errada e fechamento errado,

@@ -16,32 +16,24 @@ JoinCaminhosImagem(caminhos) {
     return texto
 }
 
+CaminhoImagemConfigurada(grupo, nome, mensagemDesconhecida, whatErro) {
+    if !(nome is String)
+        throw ValueError(mensagemDesconhecida, whatErro, nome)
+
+    imagens := Configuracao.CaminhosImagem
+    chave := grupo "." nome
+    if !imagens.Has(chave)
+        throw ValueError(mensagemDesconhecida, whatErro, nome)
+
+    caminhos := []
+    for caminho in imagens[chave]
+        caminhos.Push(Configuracao.PastaAplicacao "\" caminho)
+    return ResolverCaminhoImagem(caminhos)
+}
+
 CaminhoImagemMv(tipo) {
-    switch tipo {
-        case "consulta":
-            ; A consulta é a única imagem que dois fluxos pedem — a Baixa a usa
-            ; depois do F8 e o Envio depois de excluir a linha vazia — e é
-            ; por isso que ela mora aqui, no bucket do MV, e não na pasta de
-            ; um fluxo. Era o único ponto do código que atravessava a fronteira:
-            ; `ExcluirLinhaVazia` chamava `ResolverCaminhoImagem` na mão com as
-            ; constantes da Baixa.
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemMvConsultaSource,
-                Configuracao.CaminhoImagemMvConsultaDistribuicao
-            ])
-        case "modal_aviso":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemMvModalAvisoSource,
-                Configuracao.CaminhoImagemMvModalAvisoDistribuicao
-            ])
-        case "modal_erro":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemMvModalErroSource,
-                Configuracao.CaminhoImagemMvModalErroDistribuicao
-            ])
-        default:
-            throw ValueError("Imagem do MV desconhecida", "CaminhoImagemMv", tipo)
-    }
+    return CaminhoImagemConfigurada("mv", tipo
+        , "Imagem do MV desconhecida", "CaminhoImagemMv")
 }
 
 AguardarImagem(janela, caminhos, area, timeoutMs) {

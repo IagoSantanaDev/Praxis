@@ -88,29 +88,23 @@ try {
     ; aponta para tests\probes. Quem prova que os assets existem e o build,
     ; que aborta quando um asset obrigatorio falta.
     esperadoImagens := Map(
-        "lista_valores", ["CaminhoImagemTissXmlListaValoresSource", "mv", "mv_consulta.png"],
-        "painel_gerado", ["CaminhoImagemTissXmlPainelGeradoSource", "tiss_xml", "tiss_xml_gerado.png"],
-        "substituir", ["CaminhoImagemTissXmlSubstituirSource", "tiss_xml", "xml_substituir.png"],
-        "gerado_sucesso", ["CaminhoImagemTissXmlGeradoSucessoSource", "tiss_xml", "xml_gerado_sucesso.png"])
+        "lista_valores", ["mv_consulta.png", "mv_consulta.png"],
+        "painel_gerado", ["tiss_xml_gerado.png", "tiss_xml_gerado.png"],
+        "substituir", ["xml_substituir.png", "xml_substituir.png"],
+        "gerado_sucesso", ["xml_gerado_sucesso.png", "xml_gerado_sucesso.png"])
+    caminhosImagem := Configuracao.CaminhosImagem
     for tipo, dados in esperadoImagens {
-        origem := Configuracao.%dados[1]%
-        if !InStr(origem, "assets\" dados[2] "\" dados[3])
-            throw Error("Origem da imagem " tipo " fora do esperado: " origem)
+        caminhos := caminhosImagem["tiss_xml." tipo]
+        if (caminhos[1] != (tipo = "lista_valores" ? "assets\mv\" dados[1] : "assets\tiss_xml\" dados[1])
+            || caminhos[2] != "ImageSearch\" dados[2])
+            throw Error("Caminhos da imagem " tipo " fora do esperado")
     }
-    if !InStr(Configuracao.CaminhoImagemTissXmlListaValoresDistribuicao, "ImageSearch\mv_consulta.png")
-        throw Error("Distribuicao da imagem da lista de valores fora do esperado")
-    if !InStr(Configuracao.CaminhoImagemTissXmlPainelGeradoDistribuicao, "ImageSearch\tiss_xml_gerado.png")
-        throw Error("Distribuicao da imagem do painel fora do esperado")
-    if !InStr(Configuracao.CaminhoImagemTissXmlSubstituirDistribuicao, "ImageSearch\xml_substituir.png")
-        throw Error("Distribuicao da imagem de substituicao fora do esperado")
-    if !InStr(Configuracao.CaminhoImagemTissXmlGeradoSucessoDistribuicao, "ImageSearch\xml_gerado_sucesso.png")
-        throw Error("Distribuicao da imagem de sucesso fora do esperado")
 
     try {
         CaminhoImagemTiss("inexistente")
         throw Error("Imagem desconhecida foi aceita")
     } catch ValueError as erro {
-        if (erro.What != "CaminhoImagemTiss")
+        if (erro.What != "CaminhoImagemTiss" || erro.Extra != "inexistente")
             throw Error("Recusa da imagem desconhecida nao identifica a origem: " erro.What)
     }
 

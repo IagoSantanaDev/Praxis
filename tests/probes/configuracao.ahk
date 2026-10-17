@@ -29,10 +29,11 @@ try {
         || Configuracao.TextoRemessaFechada != "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
         || Configuracao.TextoRemessaXmlGerado != "XML gravado em {caminho}.")
         throw Error("Textos compartilhados de remessa divergem dos valores aprovados")
-    if (Configuracao.CaminhoImagemMvConsultaSource != A_ScriptDir "\assets\mv\mv_consulta.png"
-        || Configuracao.CaminhoImagemMvConsultaDistribuicao != A_ScriptDir "\ImageSearch\mv_consulta.png"
-        || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\mv\mv_salvo.png"
-        || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\mv_salvo.png"
+    imagens := Configuracao.CaminhosImagem
+    if (imagens["mv.consulta"][1] != "assets\mv\mv_consulta.png"
+        || imagens["mv.consulta"][2] != "ImageSearch\mv_consulta.png"
+        || imagens["baixa.salvou"][1] != "assets\mv\mv_salvo.png"
+        || imagens["baixa.salvou"][2] != "ImageSearch\mv_salvo.png"
         || Configuracao.TimeoutModalEnvioMs != 200)
         throw Error("Caminhos de imagem divergem dos layouts aprovados")
     if (Configuracao.VerificacaoCliqueImagemMs != 500)

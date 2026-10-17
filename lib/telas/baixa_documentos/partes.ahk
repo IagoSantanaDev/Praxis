@@ -1,14 +1,7 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 CaminhoImagemBaixa(tipo) {
-    switch tipo {
-        case "salvou":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemBaixaSalvouSource,
-                Configuracao.CaminhoImagemBaixaSalvouDistribuicao
-            ])
-        default:
-            throw ValueError("Imagem da Baixa desconhecida", "CaminhoImagemBaixa", tipo)
-    }
+    return CaminhoImagemConfigurada("baixa", tipo
+        , "Imagem da Baixa desconhecida", "CaminhoImagemBaixa")
 }
 
 AbrirTelaBaixa(janela) {
