@@ -123,6 +123,17 @@ try {
     if (LerTexto(janela, classeEdit) != "A+B{C}")
         throw Error("EnviarTexto interpretou caractere do texto como tecla: " LerTexto(janela, classeEdit))
 
+    ; O texto colado não tem endereço: entra no controle que estiver com foco.
+    ; Com o foco no botão, nenhum Edit fica com o texto, e a função tem de dizer
+    ; que não colou. Antes devolvia `true` desde que a janela tivesse vindo para
+    ; frente, e a conta perdida passava batida — e ainda recebia um {Enter}.
+    ; Este é o vermelho da mudança.
+    botao.Focus()
+    if EnviarTexto(janela, "99")
+        throw Error("EnviarTexto disse que colou com o foco fora do campo")
+    if (LerTexto(janela, classeEdit) = "99")
+        throw Error("EnviarTexto colou no Edit enquanto o foco estava no botao")
+
     if !EscreverTexto(janela, classeEdit, "77")
         throw Error("EscreverTexto nao repôs o Edit sintetico")
     WinActivate(janela)

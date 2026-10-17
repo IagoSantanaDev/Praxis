@@ -56,14 +56,59 @@ EnviarAtalho(janela, atalho) {
     return true
 }
 
-; Mesma ordem de EnviarAtalho, com SendText: o texto entra literal e nenhum
-; caractere dele vira tecla. Texto com {Enter}, ^ ou + é conteúdo, não comando.
+; O texto colado não tem endereço: `SendText` escreve no controle que estiver
+; com foco, e a função não descobre qual foi. Antes ela nem tentava — devolvia
+; `true` desde que a janela tivesse vindo para frente, e uma conta perdida no
+; combo passava batida e ainda recebia um {Enter} em seguida.
+;
+; A conferência é o espelho do ClicarBotaoPorTexto (controles.ahk:73), com o
+; rótulo do Button trocado pelo conteúdo do Edit: percorre os controles e
+; pergunta se algum Edit ficou com o texto colado. Nenhum com o texto significa
+; que o foco não estava no campo, e a tentativa seguinte refaz a seleção antes
+; de colar de novo.
 EnviarTexto(janela, texto) {
+    return AplicarEConferir(
+        () => ColarTexto(janela, texto)
+        , () => CampoComTexto(janela, texto)
+        , Configuracao.TimeoutControle)
+}
+
+; `Home` + `Shift+End` seleciona a linha inteira e colar por cima substitui.
+; `Ctrl+A` não serve: no Forms o atalho chega, o controle fica como estava, e o
+; texto antigo continua concatenado com o novo. A seleção é a mesma de
+; LerCampoPorClique (controles.ahk:212), que já foi medida no roteiro.
+; `SendText` e não `Send`: nenhum caractere do texto vira tecla, e texto com
+; {Enter}, ^ ou + é conteúdo, não comando.
+ColarTexto(janela, texto) {
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
+    Send("{Home}{Shift down}{End}{Shift up}")
     SendText(texto)
     Sleep(Configuracao.AssentamentoTecla)
     return true
+}
+
+; Devolve `true` quando algum Edit da janela ficou com o texto, e não quando um
+; Edit específico ficou: aqui o campo não se anuncia por ClassNN, e o valor
+; colado é único nos dois usos — o número da remessa e a conta. A consequência
+; conhecida é que um outro Edit que já tivesse esse texto faria a conferência
+; passar com o foco no lugar errado; nenhum dos dois valores se repete na tela.
+CampoComTexto(janela, texto) {
+    try {
+        for hwnd in WinGetControlsHwnd(janela) {
+            try {
+                if (SubStr(ControlGetClassNN(hwnd), 1, 4) != "Edit")
+                    continue
+                if (StrCompare(ControlGetText(hwnd), texto) = 0)
+                    return true
+            } catch {
+                continue
+            }
+        }
+    } catch {
+        return false
+    }
+    return false
 }
 
 ClicarBotao(janela, classNN) {

@@ -146,7 +146,20 @@ try {
     ; aviso com reenvio mora no fluxo, onde a recusa vira item de aviso.
     if (ClassificarModalEnvio(200) != "")
         falhas.Push("ClassificarModalEnvio devolveu modal sem existir popup")
+    ; O campo de conta da tela real não existia no fixture: a conta entra por
+    ; teclado depois que o foco chega nele, e quem faz isso no MV é
+    ; IrParaCampoConta, que depende de imagem e não roda aqui. Sem um Edit para
+    ; receber, EnviarTexto agora acusa a falta — e antes ele passava, porque não
+    ; conferia nada. O campo entra aqui e o foco vai para ele na mão, que é o
+    ; contrato que a tela real garante.
+    campoConta := janelaTeste.AddEdit("x10 y140 w180 h22", "")
+    classeConta := ControlGetClassNN(campoConta.Hwnd)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        falhas.Push("Nao consegui trazer a janela sintetica para frente")
+    campoConta.Focus()
     EnviarConta(janela, "13023847")
+    if (LerTexto(janela, classeConta) != "13023847")
+        falhas.Push("EnviarConta nao escreveu a conta no campo: " LerTexto(janela, classeConta))
     if (LerTexto(janela, ENVIO_CAMPO_SETOR) != "356")
         falhas.Push("EnviarConta alterou o campo de setor")
 
