@@ -16,7 +16,7 @@ DirCreate(A_Temp "\Praxis")
 raiz := ObterCaminhoCompleto(A_ScriptDir "\..\..")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Imagens")
 imagemConsulta := ResolverCaminhoImagem([raiz "\assets\mv\mv_consulta.png"])
-imagemSalvou := ResolverCaminhoImagem([raiz "\assets\baixa_documentos\baixa_salvou.png"])
+imagemSalvou := ResolverCaminhoImagem([raiz "\assets\mv\mv_salvo.png"])
 controleImagem := janelaTeste.AddPicture("x20 y20", imagemConsulta)
 ; Janela separada para o clique engolido: a imagem precisa ficar escondida e
 ; aparecer depois, e a janela do AguardarImagem acima ja esta em uso.

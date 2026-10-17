@@ -15,8 +15,8 @@
     },
     "imagens_baixa": {
       "salvou": {
-        "distribuicao": "ImageSearch\\baixa_salvou.png",
-        "source": "assets\\baixa_documentos\\baixa_salvou.png"
+        "distribuicao": "ImageSearch\\mv_salvo.png",
+        "source": "assets\\mv\\mv_salvo.png"
       }
     },
     "imagens_envio": {
@@ -39,8 +39,8 @@
         "source": "assets\\mv\\mv_consulta.png"
       },
       "registro_salvou": {
-        "distribuicao": "ImageSearch\\mv_registro_salvou.png",
-        "source": "assets\\mv\\mv_registro_salvou.png"
+        "distribuicao": "ImageSearch\\mv_consulta.png",
+        "source": "assets\\mv\\mv_consulta.png"
       },
       "modal_aviso": {
         "distribuicao": "ImageSearch\\mv_modal_aviso.png",
@@ -59,8 +59,8 @@
     },
     "imagens_tiss_xml": {
       "lista_valores": {
-        "distribuicao": "ImageSearch\\tiss_lista_valores.png",
-        "source": "assets\\tiss_xml\\tiss_lista_valores.png"
+        "distribuicao": "ImageSearch\\mv_consulta.png",
+        "source": "assets\\mv\\mv_consulta.png"
       },
       "painel_gerado": {
         "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
@@ -81,24 +81,24 @@
         "source": "assets\\ffcv_remessa\\ffcv_consulta_habilitada.png"
       },
       "lista_valores": {
-        "distribuicao": "ImageSearch\\ffcv_lista_valores.png",
-        "source": "assets\\ffcv_remessa\\ffcv_lista_valores.png"
+        "distribuicao": "ImageSearch\\mv_consulta.png",
+        "source": "assets\\mv\\mv_consulta.png"
       },
       "dados_controles": {
-        "distribuicao": "ImageSearch\\ffcv_dados_controles.png",
-        "source": "assets\\ffcv_remessa\\ffcv_dados_controles.png"
+        "distribuicao": "ImageSearch\\ffcv_foco_grid.png",
+        "source": "assets\\ffcv_remessa\\ffcv_foco_grid.png"
       },
       "campo_tipo": {
         "distribuicao": "ImageSearch\\ffcv_campo_tipo.png",
         "source": "assets\\ffcv_remessa\\ffcv_campo_tipo.png"
       },
       "remessa_criada": {
-        "distribuicao": "ImageSearch\\ffcv_remessa_criada.png",
-        "source": "assets\\ffcv_remessa\\ffcv_remessa_criada.png"
+        "distribuicao": "ImageSearch\\mv_salvo.png",
+        "source": "assets\\mv\\mv_salvo.png"
       },
       "conta_inserida": {
-        "distribuicao": "ImageSearch\\ffcv_conta_inserida.png",
-        "source": "assets\\ffcv_remessa\\ffcv_conta_inserida.png"
+        "distribuicao": "ImageSearch\\ffcv_f10_sem_alteracao.png",
+        "source": "assets\\ffcv_remessa\\ffcv_f10_sem_alteracao.png"
       },
       "erro_conta_aberta": {
         "distribuicao": "ImageSearch\\erro_conta_aberta.png",

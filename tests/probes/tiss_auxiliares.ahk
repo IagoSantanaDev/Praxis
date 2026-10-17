@@ -79,19 +79,16 @@ try {
     ; aponta para tests\probes. Quem prova que os assets existem e o build,
     ; que aborta quando um asset obrigatorio falta.
     esperadoImagens := Map(
-        "lista_valores", ["CaminhoImagemTissXmlListaValoresSource", "tiss_lista_valores.png", "tiss_lista_valores.png"],
-        "painel_gerado", ["CaminhoImagemTissXmlPainelGeradoSource", "tiss_xml_gerado.png", "tiss_xml_gerado.png"],
-        "substituir", ["CaminhoImagemTissXmlSubstituirSource", "xml_substituir.png", "xml_substituir.png"],
-        "gerado_sucesso", ["CaminhoImagemTissXmlGeradoSucessoSource", "xml_gerado_sucesso.png", "xml_gerado_sucesso.png"])
+        "lista_valores", ["CaminhoImagemTissXmlListaValoresSource", "mv", "mv_consulta.png"],
+        "painel_gerado", ["CaminhoImagemTissXmlPainelGeradoSource", "tiss_xml", "tiss_xml_gerado.png"],
+        "substituir", ["CaminhoImagemTissXmlSubstituirSource", "tiss_xml", "xml_substituir.png"],
+        "gerado_sucesso", ["CaminhoImagemTissXmlGeradoSucessoSource", "tiss_xml", "xml_gerado_sucesso.png"])
     for tipo, dados in esperadoImagens {
         origem := Configuracao.%dados[1]%
-        if !InStr(origem, "assets\tiss_xml\" dados[2])
+        if !InStr(origem, "assets\" dados[2] "\" dados[3])
             throw Error("Origem da imagem " tipo " fora do esperado: " origem)
-        ; O mesmo arquivo de origem e de distribuicao: so muda a pasta.
-        if !InStr(origem, dados[3])
-            throw Error("Nome do arquivo da imagem " tipo " fora do esperado: " origem)
     }
-    if !InStr(Configuracao.CaminhoImagemTissXmlListaValoresDistribuicao, "ImageSearch\tiss_lista_valores.png")
+    if !InStr(Configuracao.CaminhoImagemTissXmlListaValoresDistribuicao, "ImageSearch\mv_consulta.png")
         throw Error("Distribuicao da imagem da lista de valores fora do esperado")
     if !InStr(Configuracao.CaminhoImagemTissXmlPainelGeradoDistribuicao, "ImageSearch\tiss_xml_gerado.png")
         throw Error("Distribuicao da imagem do painel fora do esperado")

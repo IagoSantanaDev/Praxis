@@ -30,10 +30,10 @@ DirCreate(A_Temp "\Praxis")
 
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemPainel := pastaImagemProbe "\tiss_xml_gerado.png"
-imagemLista := pastaImagemProbe "\tiss_lista_valores.png"
+imagemLista := pastaImagemProbe "\mv_consulta.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_xml_gerado.png", imagemPainel, 1)
-FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_lista_valores.png", imagemLista, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta.png", imagemLista, 1)
 telaAusente := "ahk_id 999999"
 falhou := false
 
@@ -102,7 +102,7 @@ try {
     ; trocado em CaminhoImagemTiss so apareceria na rodada no MV. O arquivo vem
     ; do mesmo asset que o fluxo usa, copiado para o lado do probe porque o
     ; caminho de runtime e resolvido sob A_ScriptDir.
-    if !InStr(CaminhoImagemTiss("lista_valores"), "tiss_lista_valores.png")
+    if !InStr(CaminhoImagemTiss("lista_valores"), "mv_consulta.png")
         throw Error("CaminhoImagemTiss nao devolveu a imagem da lista de valores")
     telaComLista := Gui("+ToolWindow", "Praxis Probe TISS Lista")
     telaComLista.BackColor := "0xFFFFFF"

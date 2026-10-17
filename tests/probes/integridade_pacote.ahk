@@ -67,11 +67,10 @@ try {
 
     imagens := [
         "ImageSearch\mv_consulta.png",
-        "ImageSearch\baixa_salvou.png",
+        "ImageSearch\mv_salvo.png",
         "ImageSearch\envio_setor_atual.png",
         "ImageSearch\envio_setor_envio.png",
         "ImageSearch\envio_campo_conta.png",
-        "ImageSearch\mv_registro_salvou.png",
         "ImageSearch\mv_modal_aviso.png",
         "ImageSearch\mv_modal_erro.png"
     ]

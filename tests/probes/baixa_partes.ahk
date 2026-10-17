@@ -25,8 +25,8 @@ pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta.png"
     , pastaImagemProbe "\mv_consulta.png", 1)
-FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_salvou.png"
-    , pastaImagemProbe "\baixa_salvou.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_salvo.png"
+    , pastaImagemProbe "\mv_salvo.png", 1)
 janelaTeste := Gui("+ToolWindow", "Baixa Sintetica")
 janelaTeste.AddEdit("x20 y20 w200 h24", "")
 falhou := false
@@ -81,7 +81,7 @@ try {
     ; Os assets primeiro. Qualquer coisa depois pode lançar — `Destroy` numa
     ; janela já fechada lança — e o `finally` pula o resto, deixando PNG dentro
     ; do repositório para o próximo probe que usa a mesma pasta.
-    for imagem in ["mv_consulta.png", "baixa_salvou.png"] {
+    for imagem in ["mv_consulta.png", "mv_salvo.png"] {
         caminhoImagem := pastaImagemProbe "\" imagem
         if FileExist(caminhoImagem)
             FileDelete(caminhoImagem)

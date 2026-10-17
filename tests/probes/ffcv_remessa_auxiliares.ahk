@@ -30,17 +30,37 @@ DirCreate(A_Temp "\Praxis")
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
 
-nomesImagem := [
-    "ffcv_consulta_habilitada", "ffcv_lista_valores", "ffcv_dados_controles",
-    "ffcv_campo_tipo", "ffcv_remessa_criada", "ffcv_conta_inserida",
-    "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
-    "erro_fora_do_filtro", "erro_conta_outra_remessa",
-    "ffcv_consulta_sem_registros", "ffcv_remessa_excluida", "ffcv_campo_conta",
-    "ffcv_popup_aberto"
-]
-for nomeImagem in nomesImagem {
-    FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\" nomeImagem ".png"
-        , pastaImagemProbe "\" nomeImagem ".png", 1)
+; Chave -> origem relativa a `assets\`. A chave é o nome no json e a origem é o
+; arquivo de onde ela sai, porque não são mais o mesmo nome: `ffcv_lista_valores`
+; e `ffcv_remessa_criada` saem do bucket do MV, e `ffcv_dados_controles` e
+; `ffcv_conta_inserida` mudaram de arquivo ao serem renomeadas. Uma lista só de
+; nomes quebrava em silêncio quando qualquer uma delas saía da pasta do fluxo.
+; `SplitPath` no v2 exige referência de variável no segundo parâmetro: passar a
+; literal "v" estoura em runtime, e o erro aparece longe da linha que copiou.
+NomeDoAsset(origem) {
+    SplitPath(origem, &arquivo)
+    return arquivo
+}
+
+imagensFfcv := Map(
+    "ffcv_consulta_habilitada", "ffcv_remessa\ffcv_consulta_habilitada.png",
+    "ffcv_lista_valores", "mv\mv_consulta.png",
+    "ffcv_dados_controles", "ffcv_remessa\ffcv_foco_grid.png",
+    "ffcv_campo_tipo", "ffcv_remessa\ffcv_campo_tipo.png",
+    "ffcv_remessa_criada", "mv\mv_salvo.png",
+    "ffcv_conta_inserida", "ffcv_remessa\ffcv_f10_sem_alteracao.png",
+    "erro_conta_aberta", "ffcv_remessa\erro_conta_aberta.png",
+    "erro_campo_obrigatorio", "ffcv_remessa\erro_campo_obrigatorio.png",
+    "erro_conta_ja_inclusa", "ffcv_remessa\erro_conta_ja_inclusa.png",
+    "erro_fora_do_filtro", "ffcv_remessa\erro_fora_do_filtro.png",
+    "erro_conta_outra_remessa", "ffcv_remessa\erro_conta_outra_remessa.png",
+    "ffcv_consulta_sem_registros", "ffcv_remessa\ffcv_consulta_sem_registros.png",
+    "ffcv_remessa_excluida", "ffcv_remessa\ffcv_remessa_excluida.png",
+    "ffcv_campo_conta", "ffcv_remessa\ffcv_campo_conta.png",
+    "ffcv_popup_aberto", "ffcv_remessa\ffcv_popup_aberto.png")
+for _, origem in imagensFfcv {
+    FileCopy(A_ScriptDir "\..\..\assets\" origem
+        , pastaImagemProbe "\" NomeDoAsset(origem), 1)
 }
 
 telaPopup := ""
@@ -190,8 +210,8 @@ try {
 } finally {
     if (telaPopup != "" && WinExist(telaPopup))
         try WinClose(telaPopup)
-    for nomeImagem in nomesImagem {
-        caminhoImagem := pastaImagemProbe "\" nomeImagem ".png"
+    for _, origem in imagensFfcv {
+        caminhoImagem := pastaImagemProbe "\" NomeDoAsset(origem)
         if FileExist(caminhoImagem)
             FileDelete(caminhoImagem)
     }

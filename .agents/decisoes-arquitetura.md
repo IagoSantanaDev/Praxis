@@ -1046,6 +1046,45 @@ Medido dentro do probe `baixa_grade`, que monta a grade sintética e exercita `P
 - **[código, 2026-10-16] Bloqueio: os bytes das capturas novas não chegaram ao repositório.** As imagens foram passadas na conversa, que não é um caminho de arquivo, e uma busca em `%TEMP%`, `%LOCALAPPDATA%\Temp%`, `.local\share\opencode`, `%APPDATA%\opencode` e `.config\opencode` não achou nenhum PNG, JPG ou WEBP gravado. Os nomes, o `git mv`, o json, o gerador e os probes estão prontos para aplicar; falta só o `git mv` de cada arquivo depois que o usuário copiar as capturas para uma pasta alcançável.
 - **[código, 2026-10-16] Por que não adicionar as entradas no json antes dos bytes.** `ResolverCaminhoImagem` (`imagens.ahk:2`) lança `ErroFatal "Imagem não encontrada"` quando nenhum caminho existe. Apontar `baixa_foco_grid` e `baixa_f10_sem_alteracao` para arquivos ausentes quebraria o fluxo em runtime — pior que o placeholder, que pelo menos não estoura.
 
+## 1.53 Nomes de imagem corrigidos pelo roteiro visual (2026-10-16)
+
+O usuário corrigiu os nomes depois de olhar o MV. Cada item é uma decisão dele, e a razão é o que a imagem **é**, não o passo do roteiro que a usava.
+
+| chave no json | arquivo | o que passou a ser |
+|---|---|---|
+| `ffcv.campo_tipo` | `assets\ffcv_remessa\ffcv_campo_tipo.png` | mantém o nome |
+| `ffcv.dados_controles` | `assets\ffcv_remessa\ffcv_foco_grid.png` | o campo de foco está na grid |
+| `ffcv.conta_inserida` | `assets\ffcv_remessa\ffcv_f10_sem_alteracao.png` | o F10 foi acionado e nada alterou |
+| `ffcv.remessa_criada` | `assets\mv\mv_salvo.png` | promovido ao bucket do MV |
+| `ffcv.popup_aberto` | `assets\ffcv_remessa\ffcv_popup_aberto.png` | mantém o nome e a pasta |
+| `ffcv.lista_valores` | `assets\mv\mv_consulta.png` | reusada do bucket |
+| `tiss.lista_valores` | `assets\mv\mv_consulta.png` | reusada do bucket |
+| `baixa.salvou` | `assets\mv\mv_salvo.png` | idem `remessa_criada` |
+| `mv.registro_salvou` | `assets\mv\mv_consulta.png` | reusada do bucket |
+
+- **[código, medido em 2026-10-16] `assets\` passou de 29 para 26 imagens, e não há mais nenhum par byte a byte idêntico.** A duplicata que motivou 1.52 era de quatro arquivos; agora o pior caso são **duas chaves do json apontando para o mesmo arquivo**, que é honesto — o nome continua visível no código, em vez de quatro cópias fingindo ser quatro coisas.
+- **[código, medido em 2026-10-16] `assets\baixa_documentos\` ficou vazia e saiu do repositório.** A única imagem dela, `baixa_salvou.png`, foi substituída pelo conteúdo de `ffcv_remessa_criada.png`, promovido para `assets\mv\mv_salvo.png`.
+- **[código, 2026-10-16] `ffcv_remessa_auxiliares` parou de listar só nomes.** A lista virou mapa chave -> origem, porque chave e arquivo deixaram de ser o mesmo nome: `ffcv_lista_valores` e `ffcv_remessa_criada` saem de `assets\mv\`, e `ffcv_dados_controles` e `ffcv_conta_inserida` mudaram de arquivo. Uma lista de nomes quebrava em silêncio assim que qualquer uma saía da pasta do fluxo.
+- **[código, erro meu em 2026-10-16] `SplitPath(origem, "v")` estoura em runtime no v2.** O segundo parâmetro é referência de variável, não literal: o erro é "Parameter #2 of SplitPath requires a variable reference", e aparece longe da linha que copiou o arquivo. Virou `NomeDoAsset` no probe.
+- **[código, erro meu em 2026-10-16] Encadear `git mv` com o nome de origem confunde a detecção de renome.** `mv_salvo.png` tinha vindo de `ffcv_popup_aberto.png`; movê-lo de volta fez o git gravar `baixa_salvou.png` como restaurado e `ffcv_remessa_criada.png` como apagado, com os dois arquivos存在于 disco e fora do índice. Resolvido com `git reset HEAD -- assets` + `git checkout -- assets` + `git clean -fd assets`, e refazendo uma operação por vez. **Como evitar:** renomear de ida e voltar nunca; para desfazer, voltar a base inteira em vez de inverter o `mv`.
+- **[código, medido em 2026-10-16] `integridade_pacote` continua vermelho, e continua sendo o pacote defasado.** A allowlist do probe é uma lista escrita à mão de nomes de runtime; ela teve de acompanhar cada rename. Ela ficou com `mv_consulta.png` duplicado depois da última troca e eu removi. **Pendência estrutural:** essa lista é o único lugar do projeto que precisa lembrar o nome de cada imagem na mão.
+
+### Reprovações preexistentes medidas em 2026-10-16 (após a renomeação das imagens)
+
+Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeação, e cada uma tem prova:
+
+| probe | prova de que é anterior |
+|---|---|
+| `envio_constantes` | já reprovava antes desta sessão |
+| `ffcv_remessa_constantes` | idem |
+| `ffcv_remessa_partes` | idem |
+| `tiss_partes` | reprova **idêntico** em worktree do commit `3d59dc4`, antes de qualquer rename |
+| `imagens` | reprova **com e sem** o guard de `TrazerAFrente` (3 de 3 cada) |
+| `fechamento_partes` | reprova **idêntico** em worktree do commit `3d59dc4` |
+| `integridade_pacote` | pacote `dist\Praxis-0.1.0` de 2026-10-15 desatualizado; verde no próximo build |
+
+**Como verificar isso direito:** worktree descartável em `3d59dc4` com `vendor\` copiado, rodando o probe de lá. É mais barato e mais honesto que reverter arquivo por arquivo e torcer para o backup estar certo — o backup de arquivo falhou nesta sessão justamente porque `git status` devolve renome como `R  origem -> destino` e o caminho com `->` não existe.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

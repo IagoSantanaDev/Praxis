@@ -22,8 +22,8 @@ try {
         throw Error("Textos da Baixa divergem dos valores aprovados")
     if (Configuracao.CaminhoImagemMvConsultaSource != A_ScriptDir "\assets\mv\mv_consulta.png"
         || Configuracao.CaminhoImagemMvConsultaDistribuicao != A_ScriptDir "\ImageSearch\mv_consulta.png"
-        || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\baixa_documentos\baixa_salvou.png"
-        || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\baixa_salvou.png"
+        || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\mv\mv_salvo.png"
+        || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\mv_salvo.png"
         || Configuracao.TimeoutModalEnvioMs != 200)
         throw Error("Caminhos de imagem divergem dos layouts aprovados")
     if (Configuracao.VerificacaoCliqueImagemMs != 500)
