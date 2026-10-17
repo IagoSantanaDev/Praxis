@@ -1203,6 +1203,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, verificado em probes em 2026-10-17]** `probe_includes.py` passou com 62 probes. `manifesto_dicas_minimos` comparou mapas completos dos cinco manifestos com valores esperados; `macro_baixa_documentos`, `macro_protocolacao_documentos` e `manifesto_remessa_protocolo` passaram. Não houve interação com o MV.
 - **[você, decisão em 2026-10-17]** Adiar verificação visual dos cinco formulários por enquanto. Resultado permanece não verificado na UI/MV.
 
+## 1.70 Manter CoordMode Pixel local (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Manter o salvamento e a restauração de `CoordMode Pixel` nos consumidores, sem helper compartilhado. A duplicação é pequena; helper adicionaria callback e dependência compartilhada sem bug confirmado.
+- **[código, analisado em 2026-10-17]** `AguardarImagem` (`lib/base/mv/imagens.ahk:58-74`) e `LerRegiaoOcr` (`lib/base/mv/ocr/ocr.ahk:19-29`) guardam o modo anterior, usam `Client` e restauram em `finally`. Os probes verificam restauração após imagem encontrada, timeout e leitura OCR (`tests/probes/imagens.ahk:33-42`, `tests/probes/ocr.ahk:118-120`).
+- **[documentação consultada em 2026-10-17]** A página oficial [CoordMode](https://www.autohotkey.com/docs/v2/lib/CoordMode.htm) confirma que a chamada retorna a área anterior. Context7 não estava disponível nesta sessão.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
