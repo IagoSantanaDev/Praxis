@@ -1220,6 +1220,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, analisado em 2026-10-17]** `Aguardar` aplica o padrão em `lib/base/mv/esperas.ahk:2-4`; não há chamada produtiva com zero como terceiro argumento. Os probes passam intervalos positivos e usam zero apenas como timeout (`tests/probes/esperas.ahk:19-31`).
 - **[documentação consultada em 2026-10-17]** A página oficial [Sleep](https://www.autohotkey.com/docs/v2/lib/Sleep.htm) descreve `Sleep(0)` como ceder o restante do timeslice. A documentação de [Functions](https://www.autohotkey.com/docs/v2/Functions.htm) permite parâmetro opcional `unset`, mas Context7 não estava disponível nesta sessão.
 
+## 1.73 Manter captura OSError no início do registro (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Manter `catch OSError` em `IniciarRegistroNaPasta`: falhas esperadas de filesystem tornam o log indisponível com aviso; erros inesperados continuam propagando.
+- **[código, analisado em 2026-10-17]** A entrada inválida é recusada antes do bloco de filesystem (`lib/base/execucao/registro.ahk:18-23`). Os probes verificam falha de criação e de append (`tests/probes/registro.ahk:124-150`).
+- **[documentação consultada em 2026-10-17]** As páginas oficiais [DirCreate](https://www.autohotkey.com/docs/v2/lib/DirCreate.htm) e [FileOpen](https://www.autohotkey.com/docs/v2/lib/FileOpen.htm) documentam `OSError` quando a operação de filesystem falha. Context7 não estava disponível nesta sessão.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
