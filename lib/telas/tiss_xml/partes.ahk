@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-; Passos do roteiro de gerar XML: preparar a tela, buscar a remessa, abrir a
-; tela embarcada, gravar o arquivo e sair. Todo passo é fatal: o XML não
-; gravado e a remessa errada não dão nenhum sinal na tela do Praxis.
+; Passos do roteiro de gerar XML: abrir a tela, informar a remessa, consultar,
+; abrir a tela embarcada, gravar o arquivo e sair. Todo passo é fatal: o XML
+; não gravado e a remessa errada não dão nenhum sinal na tela do Praxis.
 
 ; A tela é um filho MDI do FFCV e o MV troca de tela no mesmo HWND: o que muda
 ; é o título e a contagem de controles, não a existência da janela.
