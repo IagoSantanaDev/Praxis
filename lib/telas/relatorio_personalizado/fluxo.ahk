@@ -7,6 +7,8 @@
 ; O fluxo abre uma instância nova do modal e fecha a dele, e deixa o FFCV no
 ; estado em que pegou. O gerador (EXECUTASQL.EXE) fecha sozinho depois do OK.
 GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nomeArquivo) {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Relatorio Personalizado", "quantidadeDowns=" quantidadeDowns ", rotulo=" rotuloRelatorio ", arquivo=" nomeArquivo)
     ; Validação inteira antes de tocar no MV: um nome recusado aqui não deixa
     ; o FFCV com o modal aberto.
     caminhoCsv := CaminhoRelatorioCsv(nomeArquivo)
@@ -22,5 +24,7 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
     ExecutarRelatorio(modal)
     SalvarRelatorioCsv(textoGerador, caminhoCsv)
     SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Relatorio: CSV gravado em " caminhoCsv " em " (A_TickCount - inicio) " ms.")
+    RegistrarFimFluxo("Relatorio Personalizado", A_TickCount - inicio, "arquivo=" caminhoCsv)
     return caminhoCsv
 }
