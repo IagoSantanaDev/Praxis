@@ -47,14 +47,10 @@ TentarEscreverTexto(janela, classNN, texto) {
 
 ; Traz a tela para frente e só depois digita. A ordem é o contrato: uma tecla
 ; enviada com a tela em segundo plano vai para a janela que estiver na frente,
-; e o Forms engole a tecla sem dar sinal nenhum.
-;
-; Só reativa quando ela não está na frente, pelo mesmo motivo de `ClicarNaCelula`
-; (`controles.ahk:178`): `TrazerAFrente` custa 109 ms medidos e não segura nada
-; que a janela ativa não segure. Minimizada não está ativa, então cai no mesmo
-; caminho e continua sendo restaurada.
+; e o Forms engole a tecla sem dar sinal nenhum. `TrazerAFrente` só reativa
+; quando a janela não está na frente (`janelas.ahk:6`).
 EnviarAtalho(janela, atalho) {
-    if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
     Send(atalho)
     Sleep(Configuracao.AssentamentoTecla)
@@ -85,7 +81,7 @@ EnviarTexto(janela, texto) {
 ; `SendText` e não `Send`: nenhum caractere do texto vira tecla, e texto com
 ; {Enter}, ^ ou + é conteúdo, não comando.
 ColarTexto(janela, texto) {
-    if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
     Send("{Home}{Shift down}{End}{Shift up}")
     SendText(texto)
@@ -231,21 +227,19 @@ TentarMarcarCheckbox(janela, classNN, marcado) {
 }
 
 ClicarNaCelula(janela, x, y) {
-    ; Ativar só quando a janela não está na frente. O `ControlClick` é
-    ; endereçado à janela e não depende de foco; o que depende de foco é o
-    ; `Send` que `LerCampoPorClique` faz logo depois. Medido em 2026-10-16 na
-    ; grade sintética do probe `baixa_grade`: reativar a cada célula custava
-    ; 109 ms, oito vezes por bloco na grade da Baixa, sem ganho nenhum — com a
-    ; janela já na frente o clique saía igual. Quando o foco **não** está aqui,
-    ; `WinActive` é falso e a ativação acontece como sempre; minimizada também
-    ; cai no mesmo caminho, porque minimizada não está ativa.
-    if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    ; `TrazerAFrente` só reativa quando a janela não está na frente
+    ; (`janelas.ahk:6`). O `ControlClick` é endereçado à janela e não depende
+    ; de foco; o que depende de foco é o `Send` que `LerCampoPorClique` faz
+    ; logo depois. Medido em 2026-10-16 na grade sintética do probe
+    ; `baixa_grade`: reativar a cada célula custava ~106 ms, oito vezes por
+    ; bloco na grade da Baixa, sem ganho nenhum.
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
-    
+
     ; Calcula as coordenadas finais aplicando o offset
     xFinal := x + MV_CELULA_OFFSET_X
     yFinal := y + MV_CELULA_OFFSET_Y
-    
+
     try {
         ControlClick("X" xFinal " Y" yFinal, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)

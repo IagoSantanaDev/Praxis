@@ -101,11 +101,12 @@ try {
     if EnviarTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "1")
         throw Error("EnviarTexto nao deveria aceitar janela inexistente")
 
-    ; `EnviarAtalho` e `ColarTexto` só reativam quando a janela não está na
-    ; frente. Isto mede custo, não resultado: `TrazerAFrente` custa 109 ms e
+    ; `TrazerAFrente` só reativa quando a janela não está na frente, e o guard
+    ; mora nela (`janelas.ahk:6`), não em cada chamador. Isto mede custo, não
+    ; resultado: `WinActivate` em janela já ativa custa ~106 ms e
     ; `AssentamentoTecla` custa 50, então dez atalhos na janela já ativa têm de
     ; sair perto de 500 ms. Com a reativação sempre, passam de 1500. Sem este
-    ; teste a volta de `TrazerAFrente` só apareceria como lentidão no roteiro.
+    ; teste a volta de `WinActivate` só apareceria como lentidão no roteiro.
     TrazerAFrente(janela, Configuracao.TimeoutControle)
     inicioAtalhos := A_TickCount
     Loop 10
@@ -113,7 +114,7 @@ try {
     custoAtalhos := A_TickCount - inicioAtalhos
     if (custoAtalhos > 900)
         throw Error("Dez EnviarAtalho na janela ativa custaram " custoAtalhos
-            " ms; ha reativacao indevida (10 x (109 de TrazerAFrente + 50 de assentamento) = ~1590)")
+            " ms; ha reativacao indevida (10 x (106 de WinActivate + 50 de assentamento) = ~1560)")
 
     inicioColar := A_TickCount
     Loop 10
