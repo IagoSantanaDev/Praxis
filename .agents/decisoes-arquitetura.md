@@ -1032,6 +1032,12 @@ Medido dentro do probe `baixa_grade`, que monta a grade sintética e exercita `P
 - **[você, decisão em 2026-10-16] `baixa_consulta.png` foi para `assets\mv\`.** A entrada saiu de `imagens_baixa.consulta` e entrou em `imagens_mv.consulta`, o que muda o nome gerado de `CaminhoImagemBaixaConsulta*` para `CaminhoImagemMvConsulta*`. `ExcluirLinhaVazia` (`envio_documentos/partes.ahk:146`) parou de chamar `ResolverCaminhoImagem` na mão — era o último ponto do código que olhava a pasta de outro fluxo. O caminho de **distribuição** (`ImageSearch\baixa_consulta.png`) não muda, então `integridade_pacote` segue válido sem edição.
 - **[não verificado, 2026-10-16] Se o recorte é o mesmo nos dois usos.** Em Baixa a imagem confirma o passo "consulta"; em Envio confirma "a consulta voltou depois de excluir a linha vazia". Se forem o mesmo pedaço da tela do MV, a mudança é neutra; se não forem, o certo era uma imagem nova do Envio e não uma mudança de pasta. Só a rodada no MV responde.
 
+## 1.51 `baixa_consulta` → `mv_consulta` (2026-10-16)
+
+- **[você, decisão em 2026-10-16] O arquivo passou a se chamar `mv_consulta.png`, no source e na distribuição.** A chave no json continua `consulta` dentro de `imagens_mv`, então o nome gerado segue `CaminhoImagemMvConsulta*`; o que muda é o nome do arquivo em `assets\mv\` e em `ImageSearch\`.
+- **[código, medido em 2026-10-16] O rename deixou `integridade_pacote` vermelho, e está certo.** O probe valida o **pacote construído** (`dist\Praxis-0.1.0\distribution`) contra a lista esperada, e o manifesto `build/generated/Praxis_IntegrityManifest.ahk` é derivado da varredura dessa pasta. Medido: o pacote, de 2026-10-15, tem `ImageSearch\baixa_consulta.png` e **não** tem `mv_consulta.png`; `build\generated` não é versionado, então o manifesto é artefato local defasado. **Fica vermelho até o build rodar de novo** — o probe fez o trabalho dele. Nenhum arquivo de `lib\` está errado.
+- **[código, erro meu em 2026-10-16] Comitei com probe vermelho.** O `integridade_pacote` já reprovava na varredura que rodei antes do commit e eu commitei assim mesmo. **Como evitar:** a varredura que antecede o commit tem que estar verde, ou a reprovação tem que ser classificada antes de decidir commitar — "é só artefato defasado" é conclusão, não presunção.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
