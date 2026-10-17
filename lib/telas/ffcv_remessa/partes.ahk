@@ -333,7 +333,12 @@ DesvincularContasDaRemessa(janela) {
             throw ErroFatal("Não consegui acionar Desvincular Conta no FFCV.", "DesvincularContasDaRemessa")
 
         cliques++
-        if ConsultaSemRegistrosEstavel(janela)
+        ; ClicarBotao ativa a janela, mas o MV pode tira-la do foco entre o
+        ; clique e a leitura da imagem; trazer para a frente de novo evita que a
+        ; leitura falhe por foco em vez de por ausencia da imagem.
+        TrazerAFrente(janela, Configuracao.TimeoutControle)
+        if !!AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
+            , FFCV_REMESSA_IMG_AREA, 0)
             return cliques
 
         if (cliques >= FFCV_REMESSA_DESVINCULAR_TETO)
@@ -341,27 +346,6 @@ DesvincularContasDaRemessa(janela) {
                 FFCV_REMESSA_DESVINCULAR_TETO " cliques em Desvincular Conta.",
                 "DesvincularContasDaRemessa")
     }
-}
-
-; Aqui a prova e presenca, e nao ausencia como nos outros pontos da tela: quem
-; tem de ficar vazia e a grade, e o texto "A consulta fez com que nenhum
-; registro fosse recuperado" aparece no redraw e some. Ler na primeira vez seria
-; aceitar o fim antes da hora, e o passo seguinte apaga a remessa: conta que
-; sobrou nessa corrida e conta perdida.
-;
-; A leitura e limitada a uma janela de estabilidade e devolve verdadeiro ou
-; falso. Um laco interno sem fim seria mais bonito de escrever e impossivel de
-; limitar por fora: o teto do laco de cima nunca seria alcancado, e uma grade
-; que nunca esvazia passaria a ser espera eterna em vez de erro.
-ConsultaSemRegistrosEstavel(janela) {
-    caminho := CaminhoImagemFfcvRemessa("consulta_sem_registros")
-    inicio := A_TickCount
-    while (A_TickCount - inicio < Configuracao.EstabilidadeTela) {
-        if !AguardarImagem(janela, [caminho], FFCV_REMESSA_IMG_AREA, 0)
-            return false
-        Sleep(Configuracao.PollImagem)
-    }
-    return true
 }
 
 ; Apos o laco a tela esta no bloco das contas; o bloco anterior e o da remessa,

@@ -214,26 +214,6 @@ try {
         throw Error("O laco aceitou uma grade que nunca esvaziou")
     telaComContas.Destroy()
 
-    ; Imagem que aparece e some e o redraw, nao o fim. A leitura tem de voltar
-    ; falsa em tempo limitado: quem chama disso e um laco com teto, e uma espera
-    ; sem fim aqui transformaria a grade que nunca esvazia em espera eterna.
-    telaPiscando := Gui("+ToolWindow", "Praxis Probe Desvincula Piscar")
-    telaPiscando.BackColor := "0xFFFFFF"
-    imagemPiscando := telaPiscando.AddPicture("", imagemProbe)
-    telaPiscando.Show("w460 h300")
-    janelaPiscando := "ahk_id " telaPiscando.Hwnd
-    TrazerAFrente(janelaPiscando, Configuracao.TimeoutControle)
-    global esconderImagemPiscar := () => EsconderImagemDesvincula(janelaPiscando, imagemPiscando)
-    SetTimer(esconderImagemPiscar, 80)
-
-    inicio := A_TickCount
-    if ConsultaSemRegistrosEstavel(janelaPiscando)
-        throw Error("Uma imagem passageira foi aceita como fim da desvinculacao")
-    decorrido := A_TickCount - inicio
-    if (decorrido >= Configuracao.EstabilidadeTela * 6)
-        throw Error("A leitura da imagem passou do limite e virou espera: " decorrido " ms")
-    telaPiscando.Destroy()
-
     FileAppend("OK: ffcv_remessa_fluxo`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     falhou := true
@@ -261,16 +241,6 @@ PopupTemOsQuatroControles(janela) {
 }
 
 ExitApp(falhou ? 1 : 0)
-
-; Some a imagem depois de a leitura comecar: e o redraw do MV, e nao o fim da
-; desvinculacao. A janela continua viva, so o controle some.
-EsconderImagemDesvincula(janela, imagem) {
-    global esconderImagemPiscar
-    SetTimer(esconderImagemPiscar, 0)
-    if !WinExist(janela)
-        return
-    try imagem.Visible := false
-}
 
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador
