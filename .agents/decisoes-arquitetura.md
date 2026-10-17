@@ -1261,6 +1261,14 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[você, decisão em 2026-10-17]** Compartilhar `conta_inserida`, `conta_recusada`, `poupada`, `fechada` e `xml_gerado` em `remessa.textos`, mantendo exatamente as mensagens atuais. Protocolação, Unir Remessas e Fechar/XML usam as mesmas chaves geradas; textos exclusivos de cada macro permanecem em seus grupos.
 - **[código, implementado e verificado em 2026-10-17]** O gerador agora trata grupos de texto, os três consumidores usam `Configuracao.TextoRemessa*`, e os blocos específicos perderam as cópias. `gerar-configuracao.ps1 -Check`, `probe_includes.py` (63 probes), `configuracao`, `macro_remessa_protocolo`, `macro_unir_remessas` e `macro_fechar_e_xml` passaram. **Não verificado no MV.**
 
+## 1.81 Confirmar retorno à assinatura anterior ao fechar telas (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Baixa, Envio, Fechamento, TISS e FFCV confirmam que a janela retornou à assinatura registrada antes da navegação, em vez de considerar apenas o desaparecimento do título ou de um controle. Relatório Personalizado já verifica que o FFCV voltou à assinatura anterior e permanece assim.
+- **[você, decisão em 2026-10-17]** `GarantirJanelaRemessa` mantém o retorno do HWND e entrega a assinatura anterior por parâmetro de saída por referência, capturada antes do atalho para a manutenção.
+- **[código]** A captura de assinatura do menu de manutenção no fluxo de inserção continua separada: ela prova o retorno à própria tela após popup/relatório; a assinatura de entrada prova o retorno final ao FFCV.
+- **[código, implementado e verificado em 2026-10-17]** As funções de saída de Baixa, Envio, Fechamento, TISS e FFCV usam `AguardarAssinatura` como pós-condição; os fluxos passam a assinatura pré-navegação. Passaram `probe_includes.py` (63 probes), `baixa_partes`, `envio_partes` (na repetição; a primeira execução perdeu o foco da janela sintética), `fechamento_partes`, `fechamento_fluxo`, `tiss_partes`, `tiss_fluxo` e `ffcv_remessa_fluxo`. `ffcv_remessa_partes` falha na asserção já existente que espera `ChegadaDaTelaRemessa` rejeitar o popup reconhecido por `TelaRemessaPresente`; o probe para antes do teste de fechamento, então esse caminho segue sem prova offline. **Nada verificado no MV.**
+- **[aprendizado confirmado em 2026-10-17]** Ao mover uma chamada de fechamento para `FecharRemessaNaTela`, a assinatura precisou ser adicionada também aos parâmetros e à chamada desse helper. A omissão abriu o aviso modal `assinaturaAntes` durante a carga do probe, sem stderr; a janela foi lida com o procedimento da seção 10.4 do `AGENTS.md`. **Como evitar:** ao atravessar um limite de função, conferir a cadeia inteira de argumentos, não só a chamada final; manter o probe sob watchdog.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
