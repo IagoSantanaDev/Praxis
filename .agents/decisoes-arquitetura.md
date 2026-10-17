@@ -1276,6 +1276,14 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, verificado em probes em 2026-10-17]** `remessa_protocolo_regras` verifica mensagens exatas, `What` e `Extra` para protocolo vazio, inválido e duplicado; `macro_baixa_documentos`, `macro_protocolacao_documentos`, `macro_unir_remessas` e `macro_fechar_e_xml_regras` passaram, assim como `probe_includes.py` (63 probes). Não houve interação com o MV.
 - **[aprendizado confirmado em 2026-10-17]** O probe de regras tinha uma grafia divergente no registrador de falhas, que escondia a mensagem real; corrigida para que futuras falhas sejam diagnosticáveis. A concatenação de mensagem em linha separada também reproduziu a armadilha da seção 10.2 do `AGENTS.md`; a expressão voltou para uma linha e o probe passou.
 
+## 1.83 Mapa gerado para caminhos de imagem (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Gerar um mapa único de chaves de imagem para pares relativos `[source, distribuicao]`. Os wrappers `CaminhoImagemBaixa`, `CaminhoImagemEnvio`, `CaminhoImagemMv`, `CaminhoImagemTiss` e `CaminhoImagemFfcvRemessa` permanecem para preservar call sites e mensagens, `Error.What` e `Error.Extra` específicos.
+- **[código, implementado em 2026-10-17]** `gerar-configuracao.ps1` deriva `Configuracao.CaminhosImagem` diretamente dos blocos de imagens do JSON. `CaminhoImagemConfigurada` junta cada caminho à pasta da aplicação e delega a resolução source/distribuição a `ResolverCaminhoImagem`; os cinco wrappers e `CaminhoImagemLogErro` não repetem o mapeamento.
+- **[código, verificado em probes em 2026-10-17]** `gerar-configuracao.ps1 -Check`, `probe_includes.py` (63 probes), `configuracao`, `baixa_partes`, `envio_partes`, `fechamento_auxiliares`, `tiss_auxiliares` e `ffcv_remessa_auxiliares` passaram. `imagens` passou pelas recusas dos slots removido e não textual, e falhou depois no caso já registrado de `ClicarEConferir` aceitar a imagem sem repetir o clique (`tests/probes/imagens.ahk:92`); não atribuir essa falha ao mapa. **Nada verificado no MV.**
+- **[aprendizado confirmado em 2026-10-17]** O probe FFCV esperava o trecho `"imagem desconhecida"`, mas o contrato existente diz `"Imagem da tela de remessa desconhecida"`; o teste passou a conferir o trecho real, além de `What` e `Extra`.
+- **[aprendizado confirmado em 2026-10-17]** Validar `nome` como texto antes de compor a chave evita que a conversão implícita de um valor não textual substitua o `ValueError` previsto; os probes verificam a preservação de `What` e `Extra`.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
