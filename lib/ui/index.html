@@ -189,7 +189,7 @@ button, input, select { font: inherit; color: inherit; }
 .form-field.checkbox { flex-direction: row; align-items: center; gap: var(--sp-2); }
 .checkbox-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .checkbox-row .form-field.checkbox { width: auto; }
-.form-checkbox { width: 16px; height: 16px; accent-color: var(--accent); }
+.form-checkbox { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
 .form-label { font-size: var(--fs-sm); font-weight: 600; color: var(--txt); }
 .form-label .req { color: var(--red); margin-left: 3px; font-weight: 700; }
 .form-erro { font-size: var(--fs-xs); color: var(--red); }
@@ -676,9 +676,16 @@ function aplicarCamposCondicionados() {
   for (const p of parametros) {
     if (!p || typeof p !== 'object') continue;
     if (typeof p.ligado_quando !== 'string' || p.ligado_quando === '') continue;
-    if (!campoPreenchido(p.ligado_quando)) continue;
     const alvo = document.getElementById(`p-${p.id}`);
     if (!alvo || alvo.type !== 'checkbox') continue;
+    if (!campoPreenchido(p.ligado_quando)) {
+      // Quando o checkbox que força deixa de estar marcado, o campo volta a
+      // ser editável, a menos que outro `desligado_quando` o mantenha desligado.
+      const desligadoPorOutro = Array.isArray(p.desligado_quando)
+        && p.desligado_quando.some(id => campoPreenchido(id));
+      if (!desligadoPorOutro) alvo.disabled = false;
+      continue;
+    }
     alvo.checked = true;
     // Marcado e desabilitado ao mesmo tempo é o estado que o operador não
     // consegue desfazer. O `desligado_quando` esvazia o campo que desliga; aqui
@@ -764,19 +771,22 @@ function renderForm(script) {
 // competência é mm/aaaa, então o contrato ganhou o tipo `month` e o manifesto
 // deste macro passou a usá-lo — com `date`, o campo aceitava um dia que a
 // competência não tem.
-function CampoTexto(tipoHtml) {
+function CampoTexto(tipoHtml, abrirCalendario = false) {
   return (p, req) => {
     const dica = p.padrao ? '' : (p.dica ?? '');
+    const calendario = abrirCalendario
+      ? ' onclick="try{this.showPicker()}catch(e){}" style="cursor:pointer"'
+      : '';
     return `<input class="form-input" type="${tipoHtml}" id="p-${esc(p.id)}"
             value="${esc(p.padrao ?? '')}"
-            ${req?'required':''} ${dica?`placeholder="${esc(dica)}"`:''}>`;
+            ${req?'required':''} ${dica?`placeholder="${esc(dica)}"`:''}${calendario}>`;
   };
 }
 
 const FieldInputTemplates = {
   [CONTRATO.tipos_parametro.numeros]: CampoTexto('text'),
-  [CONTRATO.tipos_parametro.data]: CampoTexto('date'),
-  [CONTRATO.tipos_parametro.mes]: CampoTexto('month'),
+  [CONTRATO.tipos_parametro.data]: CampoTexto('date', true),
+  [CONTRATO.tipos_parametro.mes]: CampoTexto('month', true),
   [CONTRATO.tipos_parametro.select](p, req) {
     const opts = p.opcoes
       .map(o => `<option value="${esc(o)}"${o === p.padrao?' selected':''}>${esc(o)}</option>`).join('');
