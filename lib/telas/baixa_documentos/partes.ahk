@@ -12,7 +12,9 @@ CaminhoImagemBaixa(tipo) {
 }
 
 AbrirTelaBaixa(janela) {
+    inicio := A_TickCount
     controlesAntes := WinGetControlsHwnd(janela).Length
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: abrindo a tela de Baixa (Alt+mpb). controles antes=" controlesAntes ".")
     if !EnviarAtalho(janela, BAIXA_ATALHO)
         throw ErroFatal("Não consegui trazer o MOV DOC para frente antes do Alt+mpb.", "AbrirTelaBaixa")
     ; No MV a troca de tela acontece no mesmo HWND: o que muda é o título e a
@@ -21,15 +23,20 @@ AbrirTelaBaixa(janela) {
     chegada := () => InStr(WinGetTitle(janela), BAIXA_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa estabilizada em " (A_TickCount - inicio) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
 }
 
 ConsultarProtocolo(janela, protocolo) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: consultando protocolo " protocolo ".")
     if !EscreverTexto(janela, BAIXA_CAMPO_PROTOCOLO, protocolo)
         throw ErroFatal("Não consegui preencher o protocolo " protocolo ".", "ConsultarProtocolo")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: protocolo " protocolo " preenchido no campo " BAIXA_CAMPO_PROTOCOLO ".")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, BAIXA_BOTAO_F8)
         , [CaminhoImagemMv("consulta")], BAIXA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
             " nem ver a consulta terminar em 12 s.", "ConsultarProtocolo")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: consulta (F8) do protocolo " protocolo " confirmada pela imagem em " (A_TickCount - inicio) " ms.")
 }
 
 ; Este passo nao usa ClicarEConferir de proposito: os dois desfechos nao sao
@@ -37,27 +44,39 @@ ConsultarProtocolo(janela, protocolo) {
 ; e gravacao incerta, que vira aviso e o lote continua (1.23). O helper junta os
 ; dois em um so booleano, e perder essa distincao troca um aviso por uma parada.
 SalvarBaixa(janela, protocolo) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: acionando salvar (F10) do protocolo " protocolo ".")
     if !ClicarBotao(janela, BAIXA_BOTAO_F10)
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
-    return AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA
+    resultado := AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA
         , Configuracao.TimeoutTela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: confirmacao visual de salvamento do protocolo " protocolo
+        ": " (resultado ? "presente" : "ausente") " em " (A_TickCount - inicio) " ms.")
+    return resultado
 }
 
 SairDaBaixa(janela, assinaturaAntes) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: saindo da tela de Baixa.")
     if !ClicarBotao(janela, BAIXA_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar a saída da tela Baixa.", "SairDaBaixa")
     if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
         throw ErroFatal("A tela Baixa de Documentos não fechou em 12 s.", "SairDaBaixa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa fechada em " (A_TickCount - inicio) " ms e assinatura anterior restaurada.")
 }
 
 FecharPopupFim() {
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: fechando popup de fim.")
     if !FecharModal(Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui fechar o popup de fim do protocolo.", "FecharPopupFim")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: popup de fim fechado.")
     return true
 }
 
 AvancarGrid(janela) {
+    inicio := A_TickCount
     ultimaY := BAIXA_GRID_LINHAS_Y[BAIXA_GRID_LINHAS_Y.Length]
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: avancando a grid. ultima linha y=" ultimaY ".")
     ClicarNaCelula(janela, BAIXA_GRID_CONTA_X, ultimaY)
     VerificarParada()
     if ModalAberto()
