@@ -3,7 +3,7 @@
 ; O formulario deste macro tem uma relacao por valor de select, a primeira do
 ; contrato: o convenio so vale — e so e obrigatorio — quando o tipo de conta e
 ; o Internamento, porque o relatorio do FFCV desse tipo nao tem coluna de
-; convenio (1.37). Quem aplica e a tela (lib/ui/index.html) e quem valida alem
+; convenio. Quem aplica e a tela (lib/ui/index.html) e quem valida alem
 ; do formulario e o proprio AutoHotkey, em ValidarManifestoMacro.
 
 ManifestoMacroUnirRemessas() {

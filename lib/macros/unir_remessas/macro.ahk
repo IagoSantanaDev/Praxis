@@ -6,7 +6,7 @@
 ; Nenhum passo opcional e nenhuma tela e chamada por este arquivo: quem casa
 ; janela, coordenada e tecla e a camada de telas.
 ;
-; Ordem (1.37): relatorio pessoal, desvinculacao de todas as remessas, uma
+; Ordem: relatorio pessoal, desvinculacao de todas as remessas, uma
 ; insercao so, fechamento e XML da remessa de destino quando ela esta limpa.
 
 ExecutarMacroUnirRemessas(parametros) {
@@ -88,7 +88,7 @@ AvisarRemessaSemConta(contasPorRemessa, remessas) {
 
 ; ─── O convenio ────────────────────────────────────────────────────────────
 ; Ambulatorial le a coluna do relatorio; hospitalar depende do formulario,
-; porque o relatorio dele nao tem coluna de convenio (1.37). Nos dois casos uma
+; porque o relatorio dele nao tem coluna de convenio. Nos dois casos uma
 ; remessa sozinha nao pode seguir sem convênio — o fluxo recusa antes.
 ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta) {
     lido := ConvenioPorRemessa(contasPorRemessa, relatorio, ConvenioDoRelatorio(regra))
@@ -109,7 +109,7 @@ ValidarCompetenciaUnir(texto) {
 ; ─── Fechar e gerar XML ────────────────────────────────────────────────────
 ; A remessa de destino e a unica que recebeu contas. Ela so fecha e gera XML
 ; quando nao tem item de aviso nem conta que exige acao — a mesma regra da
-; remessa por protocolo (1.36), porque os dois motivos sao os mesmos: XML de
+; remessa por protocolo, porque os dois motivos sao os mesmos: XML de
 ; remessa incompleta desvia o rastreio do hospital.
 ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
     rotulo := RotuloDaRemessa(numeroRemessa, remessas)

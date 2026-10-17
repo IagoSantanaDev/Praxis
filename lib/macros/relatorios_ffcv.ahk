@@ -4,7 +4,7 @@
 ; relatorio entrega a conta e o convenio. Dois macros consomem esta tabela — o
 ; de protocolacao de documentos e o de unir remessas — e ela mora aqui porque os
 ; dois leem o mesmo relatorio do MV: um deles mudando de numero ou de rotulo
-; sozinho seria duas verdades para a mesma tela (decisao de 2026-10-15).
+; sozinho seria duas verdades para a mesma tela.
 ;
 ; O nome do arquivo gerado NAO mora aqui: ele e de quem executa, para um macro
 ; nao sobrescrever o .csv do outro.
@@ -18,7 +18,7 @@
 ; downs: numero de Downs ate o relatorio. rotulo: texto do Edit1 do modal.
 ; coluna_conta: coluna do cabecalho onde esta o numero da conta. coluna_convenio:
 ; coluna do cabecalho com o codigo do convenio, vazia quando o relatorio nao a
-; tem — o hospitalar nao tem, e por isso o convenio vem do formulario (1.37).
+; tem — o hospitalar nao tem, e por isso o convenio vem do formulario.
 RelatoriosPorTipoDeEnvio() {
     return Map(
         "ambulatorial", Map(

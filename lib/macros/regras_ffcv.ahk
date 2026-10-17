@@ -3,7 +3,7 @@
 ; O que os macros do FFCV usam igual: a entrada do operador que os dois pedem
 ; (remessa unica e o par de datas), o barramento do fechamento por aviso, a
 ; leitura dos itens por rotulo. Dois macros leem as mesmas regras do MV, e cada
-; um com a sua copia seria duas verdades para a mesma tela (decisao de 2026-10-15).
+; um com a sua copia seria duas verdades para a mesma tela.
 
 ; ─── Entrada do operador ───────────────────────────────────────────────────
 

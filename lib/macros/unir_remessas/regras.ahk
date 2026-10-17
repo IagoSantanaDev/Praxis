@@ -5,7 +5,7 @@
 ;
 ; O relatorio do FFCV e lido por lib\macros\relatorios_ffcv.ahk, que e de quem
 ; le o relatorio e nao deste macro; o nome do arquivo gerado e deste macro,
-; porque um nao pode sobrescrever o .csv do outro (1.37).
+; porque um nao pode sobrescrever o .csv do outro.
 
 ; ─── O tipo de conta ──────────────────────────────────────────────────────
 ; O rotulo e o que o operador le no formulario; a chave e a que a tela do FFCV
@@ -79,10 +79,10 @@ ValidarListaRemessasUnir(texto) {
 
 ; ─── O convenio ────────────────────────────────────────────────────────────
 ; O convenio sai do proprio relatorio no ambulatorial e do formulario no
-; hospitalar: a coluna CD_CONVENIO existe no primeiro e nao no segundo (1.37).
+; hospitalar: a coluna CD_CONVENIO existe no primeiro e nao no segundo.
 ; Quem le do relatorio recusa dois convenios diferentes na mesma execucao —
 ; mandar contas de outro convenio para a remessa daria uma recusa do MV por
-; conta, que e o modo de falhar que o filtro por convenio ja resolveu (1.36).
+; conta, e o filtro por convenio evita esse modo de falha.
 ;
 ; A leitura usa o mesmo parse do relatorio que a lista de contas usa, em
 ; LerLinhasCsv, no modulo dos relatorios: cada macro escolhe as colunas.
@@ -124,7 +124,7 @@ ConvenioPorRemessa(contasPorRemessa, relatorio, colunaConvenio) {
 
 ; Map nao guarda ordem, e a mensagem de recusa precisa nomear os dois numeros
 ; na ordem em que apareceram: por isso a ordem fica num Array proprio e o Map
-; so evita repeticao. Mesmo motivo do desempate do convenio predominante (1.36).
+; so evita repeticao. O desempate do convenio predominante usa a mesma ordem.
 ValidarConvenioDoFormulario(texto, tipoConta) {
     if tipoConta = "internamento" {
         if Type(texto) != "String"

@@ -61,7 +61,7 @@ ConfirmarTiposConhecidosPelaTela() {
 
 ContasDaRemessa(linhas) {
     ; A ordem das chaves fica num Array proprio porque o Map do AutoHotkey v2
-    ; nao itera na ordem de insercao: medido em 2026-10-14, um Map com "9900"
+    ; nao itera na ordem de insercao: um Map com "9900"
     ; inserido antes de "7788" devolve "7788" primeiro. A contagem no Map e o
     ; criterio; quem desempata e a ordem em que o convenio apareceu na coleta.
     ordem := []
