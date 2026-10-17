@@ -4,8 +4,13 @@
 ; apareceu e fechou) e falso quando nada pôde ser confirmado,
 ; o que já virou item de aviso.
 ImprimirRelatorioAtendimentos() {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Impressao de Relatorio de Atendimentos", "")
     janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_RELATORIO, IMPRESSAO_TITULO_RELATORIO)
-    return ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_RELATORIO)
+    resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_RELATORIO)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de atendimentos concluido em " (A_TickCount - inicio) " ms. confirmado=" (resultado ? "sim" : "nao") ".")
+    RegistrarFimFluxo("Impressao de Relatorio de Atendimentos", A_TickCount - inicio, "confirmado=" (resultado ? "sim" : "nao"))
+    return resultado
 }
 
 ; Os passos de imprimir sao os mesmos em qualquer relatorio: descartar o
@@ -13,8 +18,11 @@ ImprimirRelatorioAtendimentos() {
 ; andamento sumir. O que muda entre os relatorios e o campo do valor a
 ; escrever, e isso fica na entrada de cada um.
 ImprimirRelatorioAberto(janela, titulo) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Impressao: iniciando impressao do relatorio " titulo ".")
     DescartarRelatoriosDeFundo()
     cliqueConfirmado := AcionarImpressao(janela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: acionamento de Imprimir em " titulo ": " (cliqueConfirmado ? "confirmado" : "nao confirmado") ".")
 
     hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTela)
     andamentoApareceu := hwndAndamento != 0
@@ -22,12 +30,14 @@ ImprimirRelatorioAberto(janela, titulo) {
         cliqueConfirmado, andamentoApareceu, titulo)
     if !impressaoConfirmada {
         AvisarAndamentoAusente(Configuracao.TimeoutTela)
+        Registrar(Configuracao.NivelRegistroAviso, "Impressao: andamento ausente em " titulo ".")
         return false
     }
 
     AguardarJanelaAndamentoFechar(
         IMPRESSAO_JANELA_ANDAMENTO,
         IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " (A_TickCount - inicio) " ms.")
     return true
 }
 
@@ -35,8 +45,13 @@ ImprimirRelatorioAberto(janela, titulo) {
 ; macro que chama, porque o mesmo relatório pode sair com uma ou com várias
 ; cópias; vazio e o valor que já vem na tela não mudam nada.
 ImprimirRelatorioEnvio(quantidadeCopias := "") {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Impressao de Relatorio de Registro de Envio", "copias=" (quantidadeCopias = "" ? "<vazio>" : quantidadeCopias))
     ValidarQuantidadeCopias(quantidadeCopias)
     janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_ENVIO, IMPRESSAO_TITULO_ENVIO)
     DefinirQuantidadeCopias(janela, quantidadeCopias)
-    return ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_ENVIO)
+    resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_ENVIO)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de registro de envio concluido em " (A_TickCount - inicio) " ms.")
+    RegistrarFimFluxo("Impressao de Relatorio de Registro de Envio", A_TickCount - inicio, "confirmado=" (resultado ? "sim" : "nao"))
+    return resultado
 }
