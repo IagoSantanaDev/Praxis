@@ -40,7 +40,7 @@ ConsultarRemessa(janela) {
         throw ErroFatal("Não consegui executar a consulta (F8) da remessa.", "ConsultarRemessa")
 
     if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")], AreaCliente(janela)
-        , TISS_TIMEOUT_TELA_XML_MS) = 0)
+        , Configuracao.TimeoutTissXmlMs) = 0)
         throw ErroFatal("A tela de XML não mostrou a lista de valores depois de consultar a remessa."
             , "ConsultarRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " (A_TickCount - inicio) " ms.")
@@ -61,9 +61,9 @@ AbrirPainelXml(janela) {
     ; O prazo é desta tela e não o do projeto: a tela embarcada pode levar de
     ; alguns segundos a minutos.
     if (AguardarImagem(janela, [CaminhoImagemTiss("painel_gerado")], AreaCliente(janela)
-        , TISS_TIMEOUT_TELA_XML_MS) = 0)
+        , Configuracao.TimeoutTissXmlMs) = 0)
         throw ErroFatal("A tela de XML não confirmou a abertura do painel em "
-            TISS_TIMEOUT_TELA_XML_MS " ms.", "AbrirPainelXml")
+            Configuracao.TimeoutTissXmlMs " ms.", "AbrirPainelXml")
     resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: painel XML aberto em " (A_TickCount - inicio) " ms.")

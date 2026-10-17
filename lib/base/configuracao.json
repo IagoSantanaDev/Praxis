@@ -145,6 +145,7 @@
         "poll_handshake": 20,
         "confirmacao_filho": 5000,
         "timeout_modal_envio": 200,
+        "timeout_tiss_xml": 180000,
         "verificacao_clique_imagem": 500,
         "verificacao_controle": 500
     },

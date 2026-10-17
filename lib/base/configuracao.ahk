@@ -74,6 +74,7 @@ class Configuracao {
     static IntervaloHandshakeMs => 20
     static ConfirmacaoEncerramentoFilhoMs => 5000
     static TimeoutModalEnvioMs => 200
+    static TimeoutTissXmlMs => 180000
     static VerificacaoCliqueImagemMs => 500
     static VerificacaoControleMs => 500
     static LimiteHtmlWebViewBytes => 2097152

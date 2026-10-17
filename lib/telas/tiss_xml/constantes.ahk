@@ -31,7 +31,3 @@ TISS_BOTAO_VISUALIZAR := "Button4"
 ; comparacao, e a caixa tambem.
 TISS_ROTULO_SUBSTITUIR := "&Sim"
 TISS_ROTULO_NAO_ABRIR := "&Não"
-
-; A tela embarcada pode levar de alguns segundos a minutos, bem mais que o
-; prazo de tela do projeto. Este timeout é exclusivo desta tela.
-TISS_TIMEOUT_TELA_XML_MS := 180000

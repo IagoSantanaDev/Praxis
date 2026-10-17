@@ -1242,6 +1242,11 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 - **[código, implementado e verificado em 2026-10-17]** As mensagens de consulta e saída usam `Configuracao.TimeoutTela / 1000`, em vez de `12 s` fixos. `baixa_partes` confere a mensagem de consulta contra a configuração. O probe também passou a ativar sua janela sintética antes da espera: sem isso, `AguardarImagem` reprovava por falta de foco antes de alcançar a mensagem; `TrazerAFrente` após `Show` corrigiu a fixture. **Não verificado no MV.**
 
+## 1.77 Prazo TISS configurável e compartilhado até medição (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** O timeout TISS próprio da tela fica em `tempos_ms.timeout_tiss_xml`, com padrão de 180.000 ms. Uma configuração atende F8 e abertura do painel XML até medir o prazo real do F8; não separar agora.
+- **[código, implementado e verificado em 2026-10-17]** O gerador expõe `Configuracao.TimeoutTissXmlMs`; consulta F8 e painel usam essa propriedade, e a constante local saiu. `gerar-configuracao.ps1 -Check`, `configuracao` e `tiss_constantes` passaram. `tests/probes/tiss_partes.ahk:144` falhou em `VoltarDoPainelXml` ao não detectar imagem sintética ainda exibida, fora das linhas alteradas e da configuração nova. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

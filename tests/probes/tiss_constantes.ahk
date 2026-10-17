@@ -36,7 +36,7 @@ try {
         throw Error("Rotulos do popup divergem dos valores aprovados")
 
     if (TISS_TABS_CAMPO_REMESSA != 5
-        || TISS_TIMEOUT_TELA_XML_MS != 180000
+        || Configuracao.TimeoutTissXmlMs != 180000
         || Configuracao.AusenciaEstavelMs != 1000)
         throw Error("Tabs, prazo da tela embarcada e ausencia do painel divergem dos valores aprovados")
 
