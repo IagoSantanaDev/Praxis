@@ -145,7 +145,7 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
 }
 
 ; A ausência do painel é o sinal de que o Voltar agiu. Ela só conta depois de
-; TISS_AUSENCIA_PAINEL_MS sem a imagem, porque o painel some e volta no
+; Configuracao.AusenciaEstavelMs sem a imagem, porque o painel some e volta no
 ; redraw; e o prazo total é o de tela do projeto, para um painel que nunca sai
 ; virar erro nomeado em vez de espera infinita. Prazo por decorrido, nunca por
 ; soma com A_TickCount, que zera depois de ~49,7 dias.
@@ -161,7 +161,7 @@ VoltarDoPainelXml(janela) {
         if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) = 0) {
             if ausenciaDesde = 0
                 ausenciaDesde := A_TickCount
-            if (A_TickCount - ausenciaDesde >= TISS_AUSENCIA_PAINEL_MS)
+            if (A_TickCount - ausenciaDesde >= Configuracao.AusenciaEstavelMs)
                 return true
         } else {
             ; O painel voltou: a contagem de ausência recomeça.

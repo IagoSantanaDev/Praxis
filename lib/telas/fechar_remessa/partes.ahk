@@ -129,10 +129,10 @@ AguardarConclusaoFechamento(janela) {
         }
 
         ; A ausência da imagem é o sinal de conclusão, e sumir também acontece
-        ; durante o redraw. Só conta depois de FECHAMENTO_AUSENCIA_LOG_ERRO_MS
+        ; durante o redraw. Só conta depois de Configuracao.AusenciaEstavelMs
         ; sem ela e sem nenhum dos dois desfechos aparecer.
         if !Aguardar(() => WinExist(MV_MODAL_FECHAMENTO) || WinExist(IMPRESSAO_JANELA_RELATORIO)
-            || LogDeErroVisivel(janela, imagem), FECHAMENTO_AUSENCIA_LOG_ERRO_MS) {
+            || LogDeErroVisivel(janela, imagem), Configuracao.AusenciaEstavelMs) {
             Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: conclusao confirmada por ausencia de log de erro em " (A_TickCount - inicio) " ms.")
             return true
         }

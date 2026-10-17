@@ -36,7 +36,7 @@ ImprimirRelatorioAberto(janela, titulo) {
 
     AguardarJanelaAndamentoFechar(
         IMPRESSAO_JANELA_ANDAMENTO,
-        IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
+        Configuracao.AusenciaEstavelMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " (A_TickCount - inicio) " ms.")
     return true
 }
