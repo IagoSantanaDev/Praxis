@@ -39,6 +39,7 @@ falhas := []
 try {
     if !IniciarExecucao("envio_fluxo_probe")
         throw Error("Nao iniciou execucao de probe")
+    IniciarRegistroNaPasta(A_Temp "\Praxis")
 
     ; ─── Entrada recusada antes de tocar no MV ───────────────────────────
     ; O que mede aqui e a ordem: entrada invalida falha com ValueError, e

@@ -11,6 +11,8 @@
 ; existem. A correção de setor não é uma terceira: ela chama este mesmo fluxo.
 
 EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "") {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Envio de Documentos", "contas=" contas.Length ", tipo=" tipo ", imprimir=" (imprimir ? "sim" : "nao") ", copias=" (quantidadeCopias = "" ? "<vazio>" : quantidadeCopias))
     ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo)
 
     clipboardSalvo := ClipboardAll()
@@ -41,6 +43,8 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         }
 
         FecharTelaEnvio(janela, assinaturaAntes)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: protocolo gerado " protocolo " em " (A_TickCount - inicio) " ms.")
+        RegistrarFimFluxo("Envio de Documentos", A_TickCount - inicio, "protocolo=" protocolo)
         return protocolo
     } finally {
         A_Clipboard := clipboardSalvo

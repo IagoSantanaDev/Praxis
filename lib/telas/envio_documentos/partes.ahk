@@ -102,10 +102,12 @@ FecharModalEnvio() {
 ; setor sem número ou uma pendência sem protocolo, sempre ancorada no texto
 ; completo do popup.
 LerMensagemDeErro() {
+    inicio := A_TickCount
     hwnd := WinExist(MV_MODAL_MENSAGEM)
     if !hwnd
         throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
 
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
     leituras := []
     linhasComplementares := []
     Loop ENVIO_OCR_LEITURAS {
@@ -115,24 +117,34 @@ LerMensagemDeErro() {
                 throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
         }
         escala := A_Index = 1 ? ENVIO_OCR_ESCALA : ENVIO_OCR_ESCALA_CONFERENCIA
+        leituraInicio := A_TickCount
         mensagem := Trim(LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
             , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala).Text)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " A_Index
+            " escala=" escala " tempo=" (A_TickCount - leituraInicio) "ms texto=" mensagem ".")
         linhaComplementar := ""
         precisaSetor := MensagemIndicaDivergenciaSetor(mensagem)
             && ExtrairSetorRecebido(mensagem) = ""
         precisaProtocolo := MensagemIndicaDocumentoPendente(mensagem)
             && ProtocoloPendenteNaLeitura(mensagem) = ""
-        if (precisaSetor || precisaProtocolo)
+        if (precisaSetor || precisaProtocolo) {
+            complementarInicio := A_TickCount
             linhaComplementar := Trim(LerRegiaoOcr(hwnd
                 , ENVIO_OCR_COMPLEMENTAR_X, ENVIO_OCR_COMPLEMENTAR_Y
                 , ENVIO_OCR_COMPLEMENTAR_LARGURA, ENVIO_OCR_COMPLEMENTAR_ALTURA
                 , ENVIO_OCR_ESCALA, ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar leitura " A_Index
+                " tempo=" (A_TickCount - complementarInicio) "ms texto=" linhaComplementar ".")
+        }
         leituras.Push(mensagem)
         linhasComplementares.Push(linhaComplementar)
 
         confirmado := LeituraConfirmadaPopup(leituras, linhasComplementares)
-        if IsObject(confirmado)
+        if IsObject(confirmado) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: leitura OCR do popup confirmada em "
+                (A_TickCount - inicio) "ms.")
             return confirmado
+        }
     }
 
     throw ErroFatal("Leituras OCR do popup divergiram. "

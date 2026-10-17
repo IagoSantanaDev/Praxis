@@ -4,6 +4,8 @@
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\estado.ahk
+#Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\base\mv\constantes.ahk
