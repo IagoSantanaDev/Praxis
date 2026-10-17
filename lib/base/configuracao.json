@@ -144,7 +144,8 @@
     "poll_handshake": 20,
     "confirmacao_filho": 5000,
     "timeout_modal_envio": 200,
-    "verificacao_clique_imagem": 500
+    "verificacao_clique_imagem": 500,
+    "verificacao_controle": 500
   },
   "limites": {
     "html_webview_bytes": 2097152,

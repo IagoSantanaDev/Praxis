@@ -5,12 +5,44 @@ LerTexto(janela, classNN) {
         return ""
 }
 
+; Aplica, confere relendo o estado do controle, e reaplica enquanto a leitura não
+; casar. É o ClicarEConferir (imagens.ahk:77) com a unidade trocada: lá quem
+; confirma é a imagem, aqui é a releitura. O motivo é o mesmo — o MV engole
+; ControlSetText e ControlSetChecked em silêncio, o comando chega, o Forms
+; ignora e a tela não muda; esperar o prazo inteiro só consome o tempo sem
+; tentar de novo.
+;
+; Aplicar e conferir são lambdas porque existem dois comandos e dois estados
+; distintos, e duas funções quase iguais seriam duplicata real. A janela curta
+; é VerificacaoControleMs; o prazo é do chamador.
+AplicarEConferir(acionar, conferir, prazoMs) {
+    inicio := A_TickCount
+    Loop {
+        VerificarParada()
+        acionar()
+        if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControle)
+            return true
+        if (A_TickCount - inicio >= prazoMs)
+            return false
+    }
+}
+
 EscreverTexto(janela, classNN, texto) {
+    return AplicarEConferir(
+        () => TentarEscreverTexto(janela, classNN, texto)
+        , () => StrCompare(LerTexto(janela, classNN), texto, "On") = 0
+        , Configuracao.TimeoutControle)
+}
+
+; Um comando que lança é "não aplicou desta vez", não "não vai aplicar nunca":
+; é a mesma leitura que ClicarEConferir faz do clique. O preço é que um
+; controle que já sumiu da tela custa TimeoutControle para ser dado como
+; ausente, em vez de falhar na hora.
+TentarEscreverTexto(janela, classNN, texto) {
     try ControlSetText(texto, classNN, janela)
     catch
         return false
-    return Aguardar(() => StrCompare(LerTexto(janela, classNN), texto, "On") = 0
-        , Configuracao.TimeoutControle, Configuracao.PollControle)
+    return true
 }
 
 ; Traz a tela para frente e só depois digita. A ordem é o contrato: uma tecla
@@ -111,14 +143,23 @@ LerCheckbox(janela, classNN) {
 }
 
 MarcarCheckbox(janela, classNN, marcado) {
+    ; Habilitado é pré-condição, não engolimento: repetir não muda um controle
+    ; desabilitado e só atrasa o relatório. Já um checkbox habilitado cujo
+    ; estado não mudou é exatamente o caso que o retry atende.
     if (CheckboxHabilitado(janela, classNN) != 1)
         return false
+    esperado := marcado ? 1 : 0
+    return AplicarEConferir(
+        () => TentarMarcarCheckbox(janela, classNN, marcado)
+        , () => LerCheckbox(janela, classNN) = esperado
+        , Configuracao.TimeoutControle)
+}
+
+TentarMarcarCheckbox(janela, classNN, marcado) {
     try ControlSetChecked(marcado, classNN, janela)
     catch
         return false
-    esperado := marcado ? 1 : 0
-    return Aguardar(() => LerCheckbox(janela, classNN) = esperado
-        , Configuracao.TimeoutControle, Configuracao.PollControle)
+    return true
 }
 
 ClicarNaCelula(janela, x, y) {

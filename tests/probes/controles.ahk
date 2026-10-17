@@ -14,6 +14,7 @@ probe_marcador := A_Temp "\Praxis\controles-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 probe_cliques := 0
+probe_tentativas := 0
 probe_execucao_iniciada := false
 clipboardSalvo := ClipboardAll()
 modoMouseAnterior := CoordMode("Mouse", "Screen")
@@ -48,6 +49,28 @@ try {
         throw Error("MarcarCheckbox nao desmarcou o checkbox sintetico")
     if !MarcarCheckbox(janela, classeCheckbox, false) || (LerCheckbox(janela, classeCheckbox) != 0)
         throw Error("MarcarCheckbox alterou um checkbox que ja estava desmarcado")
+
+    ; Retry: o MV engole ControlSetText e ControlSetChecked em silencio — o
+    ; comando chega, o Forms ignora, e a tela não muda. AplicarEConferir tem de
+    ; reaplicar enquanto a releitura não casar, e não apenas esperar o prazo
+    ; olhando. Aqui as duas primeiras aplicações são engolidas de propósito.
+    ; Contador em global e não em lambda: uma lambda não enxerga o global do
+    ; topo sem declarar `global`, e o mesmo padrão já vale para probe_cliques.
+    probe_tentativas := 0
+    if !AplicarEConferir(
+        () => RegistrarTentativa()
+        , () => TentativasChegaram(3)
+        , Configuracao.TimeoutControle)
+        throw Error("AplicarEConferir desistiu sem reaplicar enquanto a releitura nao casava")
+    if (probe_tentativas != 3)
+        throw Error("AplicarEConferir aplicou " probe_tentativas " vezes depois de duas engolidas; esperava 3")
+
+    ; E tem de desistir no prazo, não ficar tentando para sempre.
+    inicioPrazo := A_TickCount
+    if AplicarEConferir(() => true, () => false, 600)
+        throw Error("AplicarEConferir aceitou uma releitura que nunca casa")
+    if (A_TickCount - inicioPrazo < 600)
+        throw Error("AplicarEConferir desistiu antes do prazo do chamador")
 
     if !ClicarBotao(janela, classeBotao)
         throw Error("ClicarBotao nao encontrou o botao sintetico")
@@ -188,6 +211,16 @@ ExitApp()
 RegistrarClique(controle, *) {
     global probe_cliques
     probe_cliques += 1
+}
+
+RegistrarTentativa() {
+    global probe_tentativas
+    probe_tentativas += 1
+}
+
+TentativasChegaram(n) {
+    global probe_tentativas
+    return probe_tentativas >= n
 }
 
 ; `EditGetCurrentLine` é a função da v2 que devolve a linha do cursor.
