@@ -1209,6 +1209,11 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, analisado em 2026-10-17]** `AguardarImagem` (`lib/base/mv/imagens.ahk:58-74`) e `LerRegiaoOcr` (`lib/base/mv/ocr/ocr.ahk:19-29`) guardam o modo anterior, usam `Client` e restauram em `finally`. Os probes verificam restauração após imagem encontrada, timeout e leitura OCR (`tests/probes/imagens.ahk:33-42`, `tests/probes/ocr.ahk:118-120`).
 - **[documentação consultada em 2026-10-17]** A página oficial [CoordMode](https://www.autohotkey.com/docs/v2/lib/CoordMode.htm) confirma que a chamada retorna a área anterior. Context7 não estava disponível nesta sessão.
 
+## 1.71 Manter utilitarios.ahk sem divisão por enquanto (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Manter `lib/base/utilitarios.ahk` como está por enquanto; não extrair `CitarArgumentoWindows` isoladamente. A extração não removeria a dependência de utilitários em `processos.ahk`, que também usa `DescreverValorRecusado`, `ErroWin32` e `ObterCaminhoCompleto`.
+- **[código, analisado em 2026-10-17]** O módulo reúne funções de texto/erro, caminho, data de gravação, quoting, hash e Base64. Quarenta e dois probes o incluem diretamente; não foi confirmado bug funcional que exija a divisão.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
