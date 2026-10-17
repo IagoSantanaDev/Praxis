@@ -1166,6 +1166,13 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, implementado em 2026-10-17]** Os três parsers locais delegam à função comum, usando `Configuracao.DigitosRemessaMin`. Separação por vírgula, trim, vazios ignorados, ordem, zeros à esquerda e recusa de valores inválidos ou repetidos ficam centralizados.
 - **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e os probes AHK de Protocolação, Unir Remessas e regras de Fechar/XML passaram. Isso verifica parse e erros; **não** valida interação no MV.
 
+## 1.63 Dicas de dígitos acompanham a configuração (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Montar as cinco dicas diretamente nos manifestos a partir de `Configuracao.DigitosProtocoloMin` ou `Configuracao.DigitosRemessaMin`. Não adicionar interpolação genérica ao catálogo; `dica` continua sendo texto e `CatalogoParaUI` não muda.
+- **[código, implementado em 2026-10-17]** Baixa, Remessa por Protocolo, Protocolação, Fechar/XML e Unir Remessas usam os respectivos valores da configuração.
+- **[código, verificado por probe em 2026-10-17]** `manifesto_dicas_minimos` valida os cinco valores depois da projeção do catálogo para a UI. **Não** valida interação no MV.
+- **[código, erro meu em 2026-10-17]** A primeira asserção do probe dividia a expressão da dica entre linhas sem continuação; o valor esperado terminava na primeira linha. Mantive a expressão em uma linha e o probe passou. Não presuma que indentação continue uma expressão AHK.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

@@ -12,7 +12,7 @@ ManifestoMacroFecharEGerarXml() {
                 "id", "remessas",
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Remessas",
-                "dica", "Mínimo 6 dígitos por remessa; separe por vírgula.",
+                "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
                 "obrigatorio", true
             ),
             Map(

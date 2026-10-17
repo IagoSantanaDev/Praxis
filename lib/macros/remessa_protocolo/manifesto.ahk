@@ -21,7 +21,7 @@ ManifestoMacroRemessaProtocolo() {
                 "id", "protocolos",
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Protocolos",
-                "dica", "Mínimo 7 dígitos por protocolo; separe por vírgula.",
+                "dica", "Mínimo " Configuracao.DigitosProtocoloMin " dígitos por protocolo; separe por vírgula.",
                 "obrigatorio", true
             ),
             Map(
