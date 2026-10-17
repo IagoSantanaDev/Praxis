@@ -34,7 +34,7 @@ IniciarPraxis() {
             , ManifestoMacroUnirRemessas()
             , ManifestoMacroFecharEGerarXml()])
 
-        ; A base na conhece envelope nem WebView2 (1.5 e 1.9): quem entrega o
+        ; A base na conhece envelope nem WebView2: quem entrega o
         ; destino da UI e a partida.
         LigarBaseNaPonteUI()
 
@@ -51,8 +51,8 @@ IniciarPraxis() {
 
 ProcessarArgumentosPartida() {
     if (A_Args[1] = "--integrity-check") {
-        ; 1.7: em source a execucao normal pode ignorar a integridade, e o
-        ; CLI devolve 2 sem gravar log, porque recusar o modo nao e a mesma
+        ; Em source a execucao normal pode ignorar a integridade, e o CLI
+        ; devolve 2 sem gravar log, porque recusar o modo nao e a mesma
         ; coisa que reprovar a integridade.
         if !A_IsCompiled
             ExitApp(Configuracao.CodigoSaidaArgumentoInvalido)

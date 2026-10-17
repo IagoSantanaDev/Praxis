@@ -236,8 +236,8 @@ CitarArgumentoWindows(argumento) {
 
 ; ─── Hash ─────────────────────────────────────────────────────────────────
 
-; Le o arquivo inteiro em um buffer so e entrega ao BCryptHashData. Medido
-; em 2026-10-06: FileRead com "RAW" devolve Buffer, e ele vai inteiro; quando
+; Le o arquivo inteiro em um buffer so e entrega ao BCryptHashData. FileRead
+; com "RAW" devolve Buffer, e ele vai inteiro; quando
 ; as imagens de ImageSearch entrarem na allowlist, isto cresce sem limite e
 ; a decisao precisa ser reavaliada.
 SHA256Arquivo(caminho) {
@@ -257,7 +257,7 @@ SHA256Arquivo(caminho) {
 
     try {
         ; pbHashObject e cbHashObject a zero mandam o Windows alocar o objeto do
-        ; hash, e BCryptDestroyHash libera. Medido em 2026-10-06: ponteiro nulo
+        ; hash, e BCryptDestroyHash libera. Ponteiro nulo
         ; com tamanho 512 devolve STATUS_INVALID_PARAMETER (0xC000000D), e
         ; ponteiro nao-nulo com 512 funciona, entao o par tem de ser 0 e 0.
         status := DllCall("bcrypt\BCryptCreateHash", "Ptr", algoritmo,
@@ -311,7 +311,7 @@ ConverterBufferParaHex(origem) {
 ;
 ; O buffer se chama "destino" e nao "buffer": nomes em AutoHotkey v2 sao
 ; case-insensitive, e "buffer" e o mesmo nome da classe embutida Buffer. A
-; colisao so quebra no executavel compilado — medido em 2026-10-07 —, e o
+; colisao so quebra no executavel compilado, e o
 ; sintoma e enganoso: a falha aparece na atribuicao do buffer, com "This local
 ; variable has not been assigned a value", lancada por DllCall na linha de
 ; baixo, e nao onde a variavel foi declarada.

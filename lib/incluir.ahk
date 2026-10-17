@@ -1,6 +1,6 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 ; Lista explícita de includes do projeto, em ordem de camadas: dependência
-; só para baixo (1.9). Este é o único arquivo do projeto que faz #Include.
+; só para baixo. Este é o único arquivo do projeto que faz #Include.
 ;
 ; Os artefatos gerados vêm primeiro porque são fonte única de dados que muda
 ; entre source e executável (versão, UI embutida, allowlist de integridade).

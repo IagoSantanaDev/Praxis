@@ -176,7 +176,7 @@ RegistrarFimFluxo(nome, duracaoMs, detalhes := "") {
 
 ; Escrita do log do macro: a linha ja vem formatada por Registrar e o
 ; destino vem do proprio estado do log. A falha avisa uma vez e desativa a
-; gravacao, como 1.5 decide.
+; gravacao.
 EscreverLinhaRegistro(texto) {
     global registro_execucao
 

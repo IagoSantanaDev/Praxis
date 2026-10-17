@@ -79,7 +79,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; parte que o MV engole em silêncio — o botão recebe, o Forms processa e nada
 ; acontece na tela — e esperar o prazo inteiro só consome o tempo todo sem
 ; tentar de novo. Cada tentativa abre uma janela curta de ImageSearch; se a
-; imagem não vier, o clique é repetido até o prazo, que é do chamador (1.30).
+; imagem não vier, o clique é repetido até o prazo, que é do chamador.
 ;
 ; O clique vem como lambda porque existem três tipos dele — ClassNN, rótulo e
 ; coordenada — e três funções quase iguais seriam duplicata real. A imagem é a

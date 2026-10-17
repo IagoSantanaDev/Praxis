@@ -8,7 +8,7 @@ TrazerAFrente(janela, timeoutMs) {
         ; Ativa só quando ela não está na frente. Com a janela já ativa o
         ; custo desta função é inteiro o `WinActivate`: `Aguardar` confere a
         ; condição antes de dormir (esperas.ahk:8), então não há espera nenhuma.
-        ; Medido em 2026-10-16: dez `EnviarAtalho` na janela ativa custavam
+        ; Dez `EnviarAtalho` na janela ativa custavam
         ; 1563 ms reativando sempre e ~500 ms com este desvio — 106 ms por
         ; chamada. O guard fica aqui e não no chamador porque reativar é um
         ; detalhe desta função, e replicar `!WinActive && !TrazerAFrente` em

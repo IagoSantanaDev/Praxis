@@ -59,8 +59,8 @@ IniciarPonteUI(html, catalogo, caminhoWebViewLoader) {
     ponte_ui_caminho_loader := caminhoWebViewLoader
     ponte_ui_inicializando := true
 
-    ; A janela nao e mostrada aqui: 1.4 diz que nada aparece antes do
-    ; handshake, e uma janela vazia por um segundo e pior que esperar.
+    ; A janela nao e mostrada aqui: nada aparece antes do handshake, e uma
+    ; janela vazia por um segundo e pior que esperar.
     ; Fill() do wrapper le o tamanho de um host que ainda nao existe; o
     ; Bounds e sincronizado em RevelarPonteUI, depois do Show.
     opcoesJanela := "+MinSize" Configuracao.LarguraMinimaJanela " -MaximizeBox"

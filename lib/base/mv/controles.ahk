@@ -129,9 +129,9 @@ ClicarBotao(janela, classNN) {
 ; reatribuido a cada render e o Window Spy do mesmo popup mostra Button1 e
 ; Button2 com rotulos trocados; o rotulo e o que nao muda. O "&" do mnemonico
 ; e ignorado, e a comparacao ignora a caixa: o mesmo botao aparece como "&Sim"
-; e como "SIM" nos dumps, e a V2 comparava o texto exato (mv_session.ahk:732),
-; o que so casaria com uma das duas formas. StrCompare recebe false, e nao
-; "On": medido em 2.0.30, "On" vale como verdadeiro e compara com caixa.
+; e como "SIM" nos dumps; a comparacao sem diferenciar caixa aceita as duas
+; formas. StrCompare recebe false, e nao "On": medido em 2.0.30, "On" vale
+; como verdadeiro e compara com caixa.
 ; Devolve falso quando a janela nao esta ou nenhum botao tem o rotulo, para o
 ; chamador nomear a falha.
 ClicarBotaoPorTexto(janela, texto) {
@@ -176,7 +176,7 @@ LerEscolhaCombo(janela, classNN) {
 ; vai para o controle que estiver com foco, e no Forms isso pode ser um campo
 ; de texto que ja estava preenchido.
 ;
-; Medido em 2026-10-16 num ComboBox do AutoHotkey: `ControlChooseString` LANÇA
+; Num ComboBox do AutoHotkey, `ControlChooseString` LANÇA
 ; quando a opção não existe no combo, e casa sem diferenciar caixa. Ou seja, a
 ; opção ausente já era recusada pelo comando, e a releitura não é o que fecha
 ; esse caso.
@@ -230,7 +230,7 @@ ClicarNaCelula(janela, x, y) {
     ; `TrazerAFrente` só reativa quando a janela não está na frente
     ; (`janelas.ahk:6`). O `ControlClick` é endereçado à janela e não depende
     ; de foco; o que depende de foco é o `Send` que `LerCampoPorClique` faz
-    ; logo depois. Medido em 2026-10-16 na grade sintética do probe
+    ; logo depois. Na grade sintética do probe
     ; `baixa_grade`: reativar a cada célula custava ~106 ms, oito vezes por
     ; bloco na grade da Baixa, sem ganho nenhum.
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
