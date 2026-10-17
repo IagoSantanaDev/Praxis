@@ -157,6 +157,7 @@ Erro de sintaxe sai no stderr com número da linha e não trava automação; bas
 Erro do AutoHotkey abre diálogo modal e bloqueia qualquer automação. Portanto:
 
 - `AutoHotkey.exe` é app de janela: no PowerShell o `&` não espera e a saída se perde. Use `Start-Process -Wait -PassThru` ou polling com prazo.
+- Se o comando resolvido for um shim de gerenciador (por exemplo, `chocolatey\bin\AutoHotkey.exe`), ele pode terminar antes do processo AHK real. Use o executável indicado por `ExecutablePath` do processo real e espere esse PID; senão, probes GUI podem se sobrepor e roubar o foco da janela sintética anterior.
 - `$p.WaitForExit(ms)` no objeto de `Start-Process -PassThru` chegou a reportar "não saiu" com o processo já encerrado. Prefira polling explícito, com `Stop-Process` ao estourar o prazo.
 - O alcance do `/ErrorStdOut` está em 10.1: ele não evita diálogo, só troca a origem da mensagem.
 - Todo script que roda sozinho precisa das três proteções: `try/catch` em volta de cada caso, `OnError` → `FileAppend` + `ExitApp` no modo linha de comando, e watchdog com prazo no chamador.
