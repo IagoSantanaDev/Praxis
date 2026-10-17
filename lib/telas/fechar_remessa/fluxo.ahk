@@ -17,10 +17,8 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 
     AbrirTelaFechamento(janela)
     InformarRemessa(janela, remessa)
-    FecharRemessaNaTela(janela, dataEntrega, dataVencimento)
+    FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes)
 
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("O FFCV não voltou ao estado anterior ao fechamento da remessa.", "FecharRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " concluida em " (A_TickCount - inicio) " ms.")
     RegistrarFimFluxo("Fechamento de Remessa", A_TickCount - inicio, "remessa=" remessa)
     return remessa
@@ -29,7 +27,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 ; O caminho da entrada, passo a passo. O que muda por execução — as duas datas —
 ; vem do macro. A impressão entra sem condição: o roteiro manda abrir Atendimentos
 ; da Remessa assim que o fechamento conclui.
-FecharRemessaNaTela(janela, dataEntrega, dataVencimento) {
+FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando datas, marcando sem faturas e confirmando entrega.")
     InformarDatas(janela, dataEntrega, dataVencimento)
     MarcarSemFaturas(janela)
@@ -42,7 +40,7 @@ FecharRemessaNaTela(janela, dataEntrega, dataVencimento) {
     ; impressão, que já trata tela, instância de fundo e processo.
     ImprimirRelatorioAtendimentos()
 
-    FecharTelaFechamento(janela)
+    FecharTelaFechamento(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
     return true
 }

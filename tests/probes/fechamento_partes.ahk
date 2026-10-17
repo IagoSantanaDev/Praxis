@@ -62,7 +62,7 @@ try {
         ["ConfirmarEntrega", () => ConfirmarEntrega(telaAusente)],
         ["TextoPopupFechamento", () => TextoPopupFechamento("ahk_id " telaAusente)],
         ["AbrirAtendimentos", () => AbrirAtendimentos(telaAusente)],
-        ["FecharTelaFechamento", () => FecharTelaFechamento(telaAusente)]
+        ["FecharTelaFechamento", () => FecharTelaFechamento(telaAusente, Map())]
     ]
     for caso in casos {
         capturou := false

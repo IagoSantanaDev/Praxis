@@ -61,7 +61,7 @@ try {
         ["ConsultarRemessa", () => ConsultarRemessa(telaAusente)],
         ["AbrirPainelXml", () => AbrirPainelXml(telaAusente)],
         ["GravarXml", () => GravarXml(telaAusente, "C:\XML\516837.xml")],
-        ["SairDaTelaTiss", () => SairDaTelaTiss(telaAusente)]
+        ["SairDaTelaTiss", () => SairDaTelaTiss(telaAusente, Map())]
     ]
     for caso in casos {
         capturou := false

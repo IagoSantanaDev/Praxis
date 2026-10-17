@@ -329,7 +329,7 @@ try {
     ; Sem FFCV na maquina, a entrada para no modulo e nomeia a causa.
     semModulo := false
     try {
-        GarantirJanelaRemessa()
+        GarantirJanelaRemessa(&assinaturaAusente)
     } catch ErroFatal as erro {
         semModulo := true
         if !InStr(erro.Message, "não está aberto")

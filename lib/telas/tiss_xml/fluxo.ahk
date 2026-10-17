@@ -35,10 +35,7 @@ GerarXmlTiss(remessa) {
     TratarPopupDoXml(painel)
     ConfirmarGravacaoDoXml(caminho, dataAnterior)
     VoltarDoPainelXml(painel)
-    SairDaTelaTiss(janela)
-
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("O FFCV não voltou ao estado anterior à geração do XML.", "GerarXmlTiss")
+    SairDaTelaTiss(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " (A_TickCount - inicio) " ms. caminho=" caminho ".")
     RegistrarFimFluxo("Gerar XML TISS", A_TickCount - inicio, "remessa=" remessa ", caminho=" caminho)
     return caminho

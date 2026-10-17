@@ -162,11 +162,11 @@ AbrirAtendimentos(janela) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: atendimentos abertos.")
 }
 
-FecharTelaFechamento(janela) {
+FecharTelaFechamento(janela, assinaturaAntes) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: fechando a tela de fechamento.")
     if !ClicarBotao(janela, FECHAMENTO_BOTAO_FECHAR)
         throw ErroFatal("Não consegui acionar o fechamento da tela de fechamento de remessa.", "FecharTelaFechamento")
-    if !Aguardar(() => !InStr(WinGetTitle(janela), FECHAMENTO_TITULO), Configuracao.TimeoutTela)
-        throw ErroFatal("A tela de fechamento de remessa não fechou.", "FecharTelaFechamento")
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+        throw ErroFatal("O FFCV não voltou ao estado anterior ao fechamento da remessa.", "FecharTelaFechamento")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
 }

@@ -190,8 +190,6 @@ AcionarImpressaoRegistro(janela) {
 FecharTelaEnvio(janela, assinaturaAntes) {
     if !ClicarBotao(janela, ENVIO_BOTAO_FECHAR)
         throw ErroFatal("Não consegui acionar o fechamento da tela de envio.", "FecharTelaEnvio")
-    if !Aguardar(() => !InStr(WinGetTitle(janela), ENVIO_TITULO), Configuracao.TimeoutTela)
-        throw ErroFatal("A tela de envio não fechou.", "FecharTelaEnvio")
     if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
         throw ErroFatal("O MOV DOC não voltou ao estado anterior ao envio.", "FecharTelaEnvio")
 }

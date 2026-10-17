@@ -24,7 +24,7 @@ DesvincularRemessa(convenio, competencia, remessa) {
     RegistrarInicioFluxo("Desvincular Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" remessa)
     ValidarDesvinculacao(convenio, competencia, remessa)
 
-    janela := GarantirJanelaRemessa()
+    janela := GarantirJanelaRemessa(&assinaturaAntes)
     HabilitarConsulta(janela)
     InformarConvenio(janela, convenio, competencia)
     ExecutarConsulta(janela)
@@ -35,7 +35,7 @@ DesvincularRemessa(convenio, competencia, remessa) {
     VoltarAoBlocoDaRemessa(janela)
     ExcluirRemessaVazia(janela)
     SalvarRemessa(janela)
-    FecharTelaRemessa(janela)
+    FecharTelaRemessa(janela, assinaturaAntes)
 
     ; Quem chamou ja conhece o numero da remessa, e a tela nao produz nenhum
     ; outro dado: o que ela devolve e ter chegado ao fim sem erro.
@@ -48,23 +48,23 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     RegistrarInicioFluxo("Inserir Contas na Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" (remessa = "" ? "<nova>" : remessa) ", tipo=" tipo ", contas=" contas.Length ", imprimir=" (imprimir ? "sim" : "nao"))
     ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
 
-    janela := GarantirJanelaRemessa()
+    janela := GarantirJanelaRemessa(&assinaturaAnterior)
     campos := CamposDaRemessa(remessa, competencia)
 
     numeroRemessa := PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos)
 
-    assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+    assinaturaTelaRemessa := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     resultado := InserirContas(janela, contas, campos["conta"], tipo)
 
     FecharPopupConta(janela)
-    VoltarParaTelaRemessa(janela, assinaturaAntes)
+    VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
     SalvarRemessa(janela)
 
     ImprimirRelatorioDaRemessa(janela, imprimir)
     if imprimir
-        VoltarParaTelaRemessa(janela, assinaturaAntes)
+        VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
 
-    FecharTelaRemessa(janela)
+    FecharTelaRemessa(janela, assinaturaAnterior)
 
     resultado["remessa"] := numeroRemessa
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " (A_TickCount - inicio) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")

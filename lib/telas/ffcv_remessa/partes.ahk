@@ -7,9 +7,10 @@
 ; remessa. A raiz do modulo ja existe antes de navegar e nao confirma a chegada.
 
 ; Garantir o FFCV, abrir a manutencao de remessa e esperar ela ficar pronta.
-GarantirJanelaRemessa() {
+GarantirJanelaRemessa(&assinaturaAntes) {
     janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
     controlesAntes := WinGetControlsHwnd(janela).Length
     if !EnviarAtalho(janela, FFCV_REMESSA_ATALHO)
@@ -375,10 +376,10 @@ ExcluirRemessaVazia(janela) {
 }
 
 ; Todo fluxo de tela fecha a propria tela e deixa o módulo aberto.
-FecharTelaRemessa(janela) {
+FecharTelaRemessa(janela, assinaturaAntes) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_FECHAR)
         throw ErroFatal("Não consegui fechar a tela de manutenção de remessa.", "FecharTelaRemessa")
-    if !Aguardar(() => !TelaRemessaPresente(janela), Configuracao.TimeoutTela)
-        throw ErroFatal("A tela de manutenção de remessa não fechou.", "FecharTelaRemessa")
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+        throw ErroFatal("O FFCV não voltou ao estado anterior à manutenção de remessa.", "FecharTelaRemessa")
     return true
 }

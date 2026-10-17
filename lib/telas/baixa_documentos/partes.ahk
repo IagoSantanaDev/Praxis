@@ -62,7 +62,7 @@ SairDaBaixa(janela, assinaturaAntes) {
     if !ClicarBotao(janela, BAIXA_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar a saída da tela Baixa.", "SairDaBaixa")
     if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("A tela Baixa de Documentos não fechou em "
+        throw ErroFatal("A tela Baixa de Documentos não voltou ao estado anterior em "
             (Configuracao.TimeoutTela / 1000) " s.", "SairDaBaixa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa fechada em " (A_TickCount - inicio) " ms e assinatura anterior restaurada.")
 }
