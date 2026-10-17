@@ -6,19 +6,26 @@
 ; A tela é um filho MDI do FFCV e o MV troca de tela no mesmo HWND: o que muda
 ; é o título e a contagem de controles, não a existência da janela.
 AbrirTelaTiss(janela) {
+    inicio := A_TickCount
     controlesAntes := WinGetControlsHwnd(janela).Length
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: abrindo tela TISS (Alt+lmm). controles antes=" controlesAntes ".")
     if !EnviarAtalho(janela, TISS_ATALHO)
         throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+lmm.", "AbrirTelaTiss")
     chegada := () => InStr(WinGetTitle(janela), TISS_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela TISS aberta em " (A_TickCount - inicio) " ms.")
+    return resultado
 }
 
 InformarRemessaTiss(janela, remessa) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: informando remessa " remessa ".")
     if !EnviarAtalho(janela, "{Tab " TISS_TABS_CAMPO_REMESSA "}")
         throw ErroFatal("Não consegui levar o foco ao campo da remessa.", "InformarRemessaTiss")
     if !EscreverTexto(janela, TISS_CAMPO_REMESSA, remessa)
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de XML.", "InformarRemessaTiss")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: remessa " remessa " informada em " (A_TickCount - inicio) " ms.")
 }
 
 ; A lista de valores do MV é a prova de que a consulta terminou: sem ela o
@@ -27,6 +34,8 @@ InformarRemessaTiss(janela, remessa) {
 ; mesmo da tela embarcada porque ninguém mediu quanto a consulta demora, e um
 ; prazo curto aqui viraria erro falso no meio do fluxo.
 ConsultarRemessa(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: consultando remessa.")
     if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui executar a consulta (F8) da remessa.", "ConsultarRemessa")
 
@@ -34,12 +43,15 @@ ConsultarRemessa(janela) {
         , TISS_TIMEOUT_TELA_XML_MS) = 0)
         throw ErroFatal("A tela de XML não mostrou a lista de valores depois de consultar a remessa."
             , "ConsultarRemessa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " (A_TickCount - inicio) " ms.")
 }
 
 ; "&1 Faturamento" abre a tela embarcada do XML. Qualquer modal aqui é erro
 ; inesperado: o MV pode abrir vários neste ponto e a reação de cada um ainda
 ; não foi decidida. Até lá, nenhum modal é tratado e todos são fatais.
 AbrirPainelXml(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: abrindo painel XML.")
     if !ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
         throw ErroFatal("Não consegui acionar &1 Faturamento na tela de XML.", "AbrirPainelXml")
     if WinExist(MV_MODAL_MENSAGEM)
@@ -52,15 +64,20 @@ AbrirPainelXml(janela) {
         , TISS_TIMEOUT_TELA_XML_MS) = 0)
         throw ErroFatal("A tela de XML não confirmou a abertura do painel em "
             TISS_TIMEOUT_TELA_XML_MS " ms.", "AbrirPainelXml")
-    return EsperarTelaPronta(() => WinExist(janela) != 0, janela
+    resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: painel XML aberto em " (A_TickCount - inicio) " ms.")
+    return resultado
 }
 
 GravarXml(janela, caminhoXml) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: gravando XML em " caminhoXml ".")
     if !EscreverTexto(janela, TISS_CAMPO_CAMINHO, caminhoXml)
         throw ErroFatal("Não consegui escrever o caminho do XML em " caminhoXml ".", "GravarXml")
     if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR)
         throw ErroFatal("Não consegui acionar Visualizar XML no painel.", "GravarXml")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar acionado em " (A_TickCount - inicio) " ms.")
 }
 
 ; O popup é classificado pela imagem, não pelo texto nem pelo ClassNN: o
@@ -76,10 +93,12 @@ ResultadoPopupXml(indice) {
 }
 
 TratarPopupDoXml(janela) {
+    inicio := A_TickCount
     hwnd := 0
     if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTela)
         throw ErroFatal("O MV não abriu popup depois de Visualizar XML.", "TratarPopupDoXml")
     popup := "ahk_id " hwnd
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: popup do XML aberto. hwnd=" hwnd ".")
     if !TrazerAFrente(popup, Configuracao.TimeoutControle)
         throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd
             , "TratarPopupDoXml")
@@ -117,9 +136,11 @@ TratarPopupDoXml(janela) {
 ; O popup prova que o MV gerou o XML; o disco é quem prova que o arquivo
 ; existe e é desta rodada.
 ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
+    inicio := A_TickCount
     if !Aguardar(() => GravacaoAtualizada(caminhoXml, dataAnterior), Configuracao.TimeoutControle)
         throw ErroFatal("O MV confirmou o XML, mas o arquivo " caminhoXml " não foi gravado nesta rodada."
             , "ConfirmarGravacaoDoXml")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: gravacao confirmada em " (A_TickCount - inicio) " ms.")
     return true
 }
 
@@ -129,6 +150,7 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
 ; virar erro nomeado em vez de espera infinita. Prazo por decorrido, nunca por
 ; soma com A_TickCount, que zera depois de ~49,7 dias.
 VoltarDoPainelXml(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: voltando do painel XML.")
     if !ClicarBotao(janela, TISS_BOTAO_VOLTAR)
         throw ErroFatal("Não consegui acionar Voltar no painel de XML.", "VoltarDoPainelXml")
     imagem := CaminhoImagemTiss("painel_gerado")
@@ -152,8 +174,10 @@ VoltarDoPainelXml(janela) {
 }
 
 SairDaTelaTiss(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "TISS: saindo da tela XML.")
     if !ClicarBotao(janela, TISS_BOTAO_FECHAR)
         throw ErroFatal("Não consegui acionar o fechamento (Ctrl+Q) da tela de XML.", "SairDaTelaTiss")
     if !Aguardar(() => !InStr(WinGetTitle(janela), TISS_TITULO), Configuracao.TimeoutTela)
         throw ErroFatal("A tela de XML não fechou.", "SairDaTelaTiss")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela XML fechada.")
 }

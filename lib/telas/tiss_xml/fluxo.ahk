@@ -12,6 +12,8 @@
 ; decide o que fazer com um XML que não saiu é o macro consumidor.
 
 GerarXmlTiss(remessa) {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Gerar XML TISS", "remessa=" remessa)
     ; O nome da variavel nao pode ser o da funcao: em AutoHotkey v2 os nomes nao
     ; diferenciam caixa, e a variavel local esconderia CaminhoXml.
     caminho := CaminhoXml(remessa)
@@ -37,5 +39,7 @@ GerarXmlTiss(remessa) {
 
     if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
         throw ErroFatal("O FFCV não voltou ao estado anterior à geração do XML.", "GerarXmlTiss")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " (A_TickCount - inicio) " ms. caminho=" caminho ".")
+    RegistrarFimFluxo("Gerar XML TISS", A_TickCount - inicio, "remessa=" remessa ", caminho=" caminho)
     return caminho
 }
