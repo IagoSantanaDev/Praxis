@@ -21,6 +21,8 @@
 ; se aplica aqui: erro de tela e modal inesperado seguem fatais (1.3).
 
 DesvincularRemessa(convenio, competencia, remessa) {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Desvincular Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" remessa)
     ValidarDesvinculacao(convenio, competencia, remessa)
 
     janela := GarantirJanelaRemessa()
@@ -38,10 +40,13 @@ DesvincularRemessa(convenio, competencia, remessa) {
 
     ; Quem chamou ja conhece o numero da remessa, e a tela nao produz nenhum
     ; outro dado: o que ela devolve e ter chegado ao fim sem erro.
+    RegistrarFimFluxo("Desvincular Remessa FFCV", A_TickCount - inicio, "remessa=" remessa)
     return true
 }
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Inserir Contas na Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" (remessa = "" ? "<nova>" : remessa) ", tipo=" tipo ", contas=" contas.Length ", imprimir=" (imprimir ? "sim" : "nao"))
     ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
 
     janela := GarantirJanelaRemessa()
@@ -63,6 +68,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     FecharTelaRemessa(janela)
 
     resultado["remessa"] := numeroRemessa
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " (A_TickCount - inicio) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
+    RegistrarFimFluxo("Inserir Contas na Remessa FFCV", A_TickCount - inicio, "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado
 }
 
