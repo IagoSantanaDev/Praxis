@@ -111,7 +111,7 @@ class Configuracao {
     static TextoBaixaSemRegistros => "Nenhuma conta encontrada para o protocolo."
     static TextoBaixaF10NaoAcionado => "Nenhuma conta nova para marcar; F10 não acionado."
     static TextoBaixaDevolvidasComContas => "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa."
-    static TextoBaixaDevolvidasSemConta => "N conta(s) devolvida(s); a conta não é lida neste modo."
+    static TextoBaixaDevolvidasSemConta => "{quantidade} conta(s) devolvida(s); a conta não é lida neste modo."
     static TextoBaixaParadaAntecipada => "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas."
     static TextoBaixaContagensProtocolo => "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.)."
     static TextoBaixaConfirmacaoSalvamentoAusente => "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido."

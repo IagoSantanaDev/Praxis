@@ -51,6 +51,20 @@ try {
     if (padrao != "0/1;1/;")
         throw Error("PadraoBloco produziu texto incorreto")
 
+    if !IniciarExecucao("baixa_auxiliares_texto")
+        throw Error("Nao iniciou execucao para testar o texto das devolvidas")
+    coletaDevolvida := NovaColeta()
+    coletaDevolvida["devolvidas"] := 3
+    FinalizarBaixa("JanelaInexistente", "1234567", coletaDevolvida, false)
+    mensagemDevolvidaEncontrada := false
+    for item in ItensAcumulados() {
+        if (item["mensagem"] = "3 conta(s) devolvida(s); a conta não é lida neste modo.")
+            mensagemDevolvidaEncontrada := true
+    }
+    if !mensagemDevolvidaEncontrada
+        throw Error("O placeholder da quantidade de devolvidas nao foi substituido")
+    EncerrarExecucao("ociosa")
+
     FileAppend("OK: baixa_auxiliares`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

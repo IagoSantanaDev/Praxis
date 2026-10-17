@@ -249,7 +249,7 @@ FinalizarBaixa(janela, protocolo, coleta, coletarContas, notificarUI := true) {
     if (coleta["devolvidas"] > 0) {
         if !coletarContas {
             textoDevolvidas := StrReplace(Configuracao.TextoBaixaDevolvidasSemConta
-                , "N", coleta["devolvidas"], true)
+                , "{quantidade}", coleta["devolvidas"])
             Registrar(Configuracao.NivelRegistroAviso, textoDevolvidas, notificarUI)
             if notificarUI
                 AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", textoDevolvidas)

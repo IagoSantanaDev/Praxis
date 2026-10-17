@@ -1252,6 +1252,10 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[você, revogação em 2026-10-17]** Remover `imagens_mv.registro_salvou` e seu case em `CaminhoImagemMv`; a busca não achou consumidor, e a imagem antiga não prova salvamento. Isto revoga somente o mapeamento `mv.registro_salvou` da tabela 1.53.
 - **[código, implementado e verificado em 2026-10-17]** O JSON, o case e as propriedades AHK geradas foram removidos; `gerar-configuracao.ps1 -Check` passou e `tests/probes/imagens.ahk` confirmou a recusa do slot. O probe depois falhou duas vezes em `ClicarEConferir aceitou a imagem sem repetir o clique; tentativas=1` (`:80`), fora da asserção nova. **Não verificado no MV.**
 
+## 1.79 Placeholder explícito para quantidade de devolvidas (2026-10-17)
+
+- **[código, implementado e verificado em 2026-10-17]** `TextoBaixaDevolvidasSemConta` usa `{quantidade}` em vez de substituir qualquer `N` maiúsculo. `baixa_auxiliares` falhou com o placeholder novo antes da mudança e passou depois, verificando o texto final com quantidade 3. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
