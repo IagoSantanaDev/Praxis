@@ -118,6 +118,8 @@ ClicarBotao(janela, classNN) {
             return false
         ControlClick(classNN, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
+    } catch ParadaSolicitada {
+        throw
     } catch {
         return false
     }

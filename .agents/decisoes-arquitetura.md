@@ -1226,6 +1226,13 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, analisado em 2026-10-17]** A entrada inválida é recusada antes do bloco de filesystem (`lib/base/execucao/registro.ahk:18-23`). Os probes verificam falha de criação e de append (`tests/probes/registro.ahk:124-150`).
 - **[documentação consultada em 2026-10-17]** As páginas oficiais [DirCreate](https://www.autohotkey.com/docs/v2/lib/DirCreate.htm) e [FileOpen](https://www.autohotkey.com/docs/v2/lib/FileOpen.htm) documentam `OSError` quando a operação de filesystem falha. Context7 não estava disponível nesta sessão.
 
+## 1.74 Regras confirmadas nos achados de 2026-10-17
+
+- **[você, confirmação em 2026-10-17]** Manter conta com mínimo de 6 dígitos e convênio de 2 a 4, conforme `configuracao.json` e a decisão 1.16; não aplicar os valores divergentes da memória da conversa.
+- **[você, revogação em 2026-10-17]** `SalvarBaixa` continua verificando somente a imagem `salvou`. Revogada a segunda imagem `baixa_f10_sem_alteracao.png` prevista na decisão 1.16; ausência da confirmação segue como salvamento incerto e aviso, conforme 1.23.
+- **[você, decisão em 2026-10-17]** Reproduzir a parada durante clique no probe existente `tests/probes/controles.ahk` antes de corrigir `ClicarBotao`; conservar o caso como regressão red/green.
+- **[código, implementado e verificado em 2026-10-17]** `ClicarBotao` relança `ParadaSolicitada` antes do `catch` genérico. O probe falhou antes da mudança e passou depois. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

@@ -16,6 +16,7 @@ DirCreate(A_Temp "\Praxis")
 probe_cliques := 0
 probe_tentativas := 0
 probe_execucao_iniciada := false
+janelaParada := ""
 clipboardSalvo := ClipboardAll()
 modoMouseAnterior := CoordMode("Mouse", "Screen")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Controles")
@@ -257,6 +258,28 @@ try {
     if (custoRecusa > Configuracao.TimeoutControle * 2)
         throw Error("Recusar uma opcao inexistente custou " custoRecusa " ms; ha espera de confirmacao fora de EscolherOpcaoCombo")
 
+    janelaParada := Gui("+ToolWindow", "Praxis Probe Parada Durante Clique")
+    janelaParada.Show("w120 h60")
+    WinActivate("ahk_id " janelaParada.Hwnd)
+    if WinActive(janela)
+        throw Error("A janela do probe nao saiu de frente para testar a parada")
+    if !MarcarParando()
+        throw Error("Nao marcou a execucao como parando")
+    paradaPropagada := false
+    try {
+        ClicarBotao(janela, classeBotao)
+    } catch ParadaSolicitada as erro {
+        paradaPropagada := true
+        if (erro.What != "VerificarParada")
+            throw Error("ClicarBotao propagou parada com What incorreto: " erro.What)
+    }
+    if !paradaPropagada
+        throw Error("ClicarBotao engoliu ParadaSolicitada durante a ativacao da janela")
+    if (probe_cliques != 3)
+        throw Error("ClicarBotao acionou o botao depois do pedido de parada")
+    EncerrarExecucao("parado")
+    probe_execucao_iniciada := false
+
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
@@ -265,6 +288,8 @@ try {
     CoordMode("Mouse", modoMouseAnterior)
     if probe_execucao_iniciada
         EncerrarExecucao("ociosa")
+    if IsObject(janelaParada)
+        janelaParada.Destroy()
     janelaTeste.Destroy()
 }
 
