@@ -47,6 +47,7 @@ $GeneratedDir = Join-Path $ProjectRoot 'build\generated'
 $GeneratedUiPath = Join-Path $GeneratedDir 'Praxis_Ui.ahk'
 $GeneratedIntegrityPath = Join-Path $GeneratedDir 'Praxis_IntegrityManifest.ahk'
 $GeneratedVersionPath = Join-Path $GeneratedDir 'Praxis_Version.ahk'
+$GeneratedRuntimeImagesPath = Join-Path $GeneratedDir 'Praxis_RuntimeImages.ahk'
 $VendoredAhk2ExePath = Join-Path $ProjectRoot 'vendor\Ahk2Exe.exe'
 $VendoredBasePath = Join-Path $ProjectRoot 'vendor\AutoHotkey64.exe'
 $RuntimeDependencySource = Join-Path $ProjectRoot $Configuration.arquivos.webview_loader.source
@@ -411,6 +412,37 @@ if (Test-Path -LiteralPath $docsSource -PathType Container) {
     }
 }
 
+function New-RuntimeImagesModule {
+    param(
+        [string]$OutputPath,
+        [object[]]$Files
+    )
+
+    # A mesma varredura que alimenta o manifesto, nao uma segunda. Duas listas
+    # divergiriam sem aviso, e a divergencia so apareceria quando um nome de
+    # imagem mudasse no json e ninguem lembrasse de atualizar o probe.
+    # Derivado de 2026-10-16: a lista escrita a mao no probe quebrou tres vezes
+    # numa unica sessao de renomeacao de imagens.
+    $imagens = @($Files | Where-Object { $_.path -like 'ImageSearch/*.png' } | ForEach-Object { $_.path.Replace('/', '\') })
+    if ($imagens.Count -eq 0) {
+        throw "Lista de imagens de runtime ficou vazia: nenhum PNG em $DistributionDir\ImageSearch"
+    }
+
+    $lines = @(
+        '; Gerado automaticamente por tools/build-praxis.ps1.'
+        '; Imagens de runtime que o MV procura por ImageSearch.'
+        '; Derivada da mesma varredura do manifesto de integridade.'
+        'global imagens_runtime := ['
+    )
+    foreach ($imagem in $imagens) {
+        $escaped = $imagem.Replace("'", "''")
+        $lines += "    '$escaped',"
+    }
+    $lines += ']'
+
+    Write-AhkGeneratedFile -Path $OutputPath -Lines $lines
+}
+
 $files = @(Get-ChildItem -LiteralPath $DistributionDir -File -Recurse | ForEach-Object {
     $relativePath = $_.FullName.Substring($DistributionDir.Length).TrimStart('\').Replace('\', '/')
     [ordered]@{
@@ -421,8 +453,9 @@ $files = @(Get-ChildItem -LiteralPath $DistributionDir -File -Recurse | ForEach-
 # Agora sim: com a lista fechada, a allowlist e escrita e so depois o compile a
 # embute. Inverter estes dois passos reabre a defasagem que o bloco acima fecha.
 New-RuntimeIntegrityModule -OutputPath $GeneratedIntegrityPath -Files $files
+New-RuntimeImagesModule -OutputPath $GeneratedRuntimeImagesPath -Files $files
 
-foreach ($generatedPath in @($GeneratedUiPath, $GeneratedIntegrityPath, $GeneratedVersionPath)) {
+foreach ($generatedPath in @($GeneratedUiPath, $GeneratedIntegrityPath, $GeneratedVersionPath, $GeneratedRuntimeImagesPath)) {
     if (-not (Test-Path -LiteralPath $generatedPath -PathType Leaf)) {
         throw "Artefato AHK gerado obrigatorio nao encontrado: $generatedPath"
     }

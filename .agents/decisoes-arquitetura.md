@@ -1086,6 +1086,15 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 **Como verificar isso direito:** worktree descartável em `3d59dc4` com `vendor\` copiado, rodando o probe de lá. É mais barato e mais honesto que reverter arquivo por arquivo e torcer para o backup estar certo — o backup de arquivo falhou nesta sessão justamente porque `git status` devolve renome como `R  origem -> destino` e o caminho com `->` não existe.
 
+## 1.54 A lista de imagens do probe de integridade vem do build (2026-10-16)
+
+- **[você, decisão em 2026-10-16] `build-praxis.ps1` gera `build/generated/Praxis_RuntimeImages.ahk`**, e `integridade_pacote` consome essa lista em vez de uma array escrita à mão. Sai do mesmo lugar: `New-RuntimeImagesModule` recebe a **mesma** varredura `$files` que alimenta `New-RuntimeIntegrityModule`, filtrada em `ImageSearch/*.png`. Duas varreduras divergiriam sem aviso — que era exatamente o defeito.
+- **[código, medido em 2026-10-16] A lista escrita à mao quebrou três vezes numa sessão** de renomeação de imagens, uma delas com `mv_consulta.png` duplicado, e era o único lugar do projeto que precisava lembrar o nome de cada imagem. Derivar do build acaba com a classe inteira do defeito, não com o caso.
+- **[código, medido em 2026-10-16] O probe passou a **pular** em vez de reprovar contra pacote defasado.** Sem o artefato, `IsSet(imagens_runtime)` é falso e o probe sai com 2 e a mensagem `SKIP: … o build anterior a lista gerada`. Antes ele reprovava com "Allowlist nao cobre a imagem runtime", o que parece defeito de código e é artefato velho. Varredura depois desta mudança: **45 OK + 1 SKIP**, contra 45 OK + 7 reprovações.
+- **[código, medido em 2026-10-16] A lista vazia é erro, não aprovação.** `imagens_runtime.Length = 0` estoura. Uma lista vazia passaria por "não há imagem para checar" e o probe passaria sem conferir nada — a mesma armadilha do `RegistrarFalhaProbe` que termina em `ExitApp` (1.46).
+- **[código, medido em 2026-10-16] `.Count` é de Map; Array tem `.Length`.** `imagens_runtime.Count` estoura com "This value of type "Array" has no property named "Count"", e o mesmo nome de propriedade é usado duas vezes no arquivo, em `manifesto_integridade_runtime.Count`, que **é** Map e está certo.
+- **[código, 2026-10-16] O que esta mudança não prova.** O `New-RuntimeImagesModule` foi validado por sintaxe do script e pelo artefato gerado à mão a partir do pacote existente, com o probe consumindo (verde) e com um nome fora do manifesto para ver o vermelho cair. **Não houve build.** O caminho real do gerador dentro do `build-praxis.ps1` só roda na próxima build.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

@@ -12,6 +12,7 @@
 ; divergentes sem nenhum sinal.
 #Include *i ..\..\build\generated\Praxis_Version.ahk
 #Include *i ..\..\build\generated\Praxis_IntegrityManifest.ahk
+#Include *i ..\..\build\generated\Praxis_RuntimeImages.ahk
 
 probe_marcador := A_Temp "\Praxis\integridade_pacote-" A_ScriptHwnd ".txt"
 probe_pasta := A_Temp "\Praxis\integridade-pacote-probe-" DllCall("GetCurrentProcessId") "-" A_TickCount
@@ -33,6 +34,10 @@ try {
     }
     if !IsSet(manifesto_integridade_runtime) {
         RegistrarSkip("build\generated\Praxis_IntegrityManifest.ahk ausente: o build nunca rodou nesta arvore")
+        ExitApp(2)
+    }
+    if !IsSet(imagens_runtime) {
+        RegistrarSkip("build\generated\Praxis_RuntimeImages.ahk ausente: o build anterior a lista gerada")
         ExitApp(2)
     }
 
@@ -65,16 +70,15 @@ try {
         if !TemChaveComPrefixo(manifesto_integridade_runtime, prefixo)
             throw Error("Allowlist nao cobre o grupo " prefixo)
 
-    imagens := [
-        "ImageSearch\mv_consulta.png",
-        "ImageSearch\mv_salvo.png",
-        "ImageSearch\envio_setor_atual.png",
-        "ImageSearch\envio_setor_envio.png",
-        "ImageSearch\envio_campo_conta.png",
-        "ImageSearch\mv_modal_aviso.png",
-        "ImageSearch\mv_modal_erro.png"
-    ]
-    for imagem in imagens {
+    ; A lista vem do build, da mesma varredura que gera o manifesto. Antes era
+    ; escrita a mao aqui, e uma sessao de renomeacao de imagens provou que ela
+    ; e o unico lugar do projeto que precisa lembrar o nome de cada imagem:
+    ; quebrou tres vezes, uma delas com entrada duplicada. Sem lista o probe
+    ; nao tem o que conferir — e por isso o `IsSet` acima vira skip, e nao um
+    ; lista vazia que passaria por "nenhuma imagem a checar".
+    if imagens_runtime.Length = 0
+        throw Error("Lista de imagens de runtime veio vazia do build")
+    for imagem in imagens_runtime {
         if !TemChave(manifesto_integridade_runtime, imagem)
             throw Error("Allowlist nao cobre a imagem runtime " imagem)
     }
@@ -120,7 +124,7 @@ try {
     }
 
     ; As capturas do fluxo também são dependências protegidas individualmente.
-    for imagem in imagens {
+    for imagem in imagens_runtime {
         if !FileExist(pacote "\" imagem)
             throw Error("Imagem runtime ausente no pacote: " imagem)
         FileDelete(copia "\" imagem)
