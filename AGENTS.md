@@ -149,6 +149,7 @@ Erro de sintaxe sai no stderr com número da linha e não trava automação; bas
 - Não existe `for i := 1 to N`. Contagem é `Loop N` com `A_Index`. No v2 o `for` só itera enumeráveis (`for x in ...` e `for k, v in ...`).
 - `class X extends Y {}` numa linha só não compila ("Missing {"). Corpo sempre em linhas próprias.
 - `%` em expressão pode ser lido como referência dinâmica e quebrar com "Missing ending %" quando o que vem depois parece número. Use `Mod(a, b)`.
+- Em atribuição, uma linha seguinte iniciada por variável não continua automaticamente uma expressão já encerrada; pode ser interpretada como chamada e gerar erro enganoso (`Integer` sem método `Call`). Mantenha a concatenação na linha da atribuição ou dentro de uma expressão explicitamente continuada. Probe medido: mover `minimo "..."` para a mesma linha corrigiu o erro.
 - No OCR do popup de pendência, `n.º` foi lido como `n.e`. Não exija fidelidade de pontuação entre o rótulo semântico e o número: valide a mensagem completa, ancore em `Protocolo`, limite o tamanho mínimo do identificador e confirme o valor em leituras independentes.
 - Corpo sem chaves na linha seguinte **funciona** em `Try`/`Catch`/`Finally`, `for ... in` e `Loop` — não é erro.
 
