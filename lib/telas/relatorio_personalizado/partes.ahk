@@ -17,7 +17,21 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
 }
 
 SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
-    Send("{Down " quantidadeDowns "}")
+    ; O `Send` era cru. Sem `EnviarAtalho` não havia `TrazerAFrente`: as teclas
+    ; iam para a janela que estivesse na frente, e um modal atrás de outra
+    ; janela recebia a seleção **na janela errada** — o `Aguardar` abaixo só
+    ; então acusava, depois de esperar `TimeoutControle`, sem nomear a causa.
+    ;
+    ; Não há retry aqui, e a razão é o `{Down N}` ser **relativo**: ele anda N a
+    ; partir de onde o cursor está. Se o MV engolir parte das teclas, cada
+    ; reenvio empurra mais e mais. Tornar o reenvio inofensivo exigiria
+    ; `{Home}{Down N}`, recomeçando do topo, e **`{Home}` não foi verificado
+    ; neste controle**. Os outros quatro que ganharam retry aplicam um valor, e
+    ; aplicar o mesmo valor duas vezes é idempotente; navegar duas vezes não
+    ; é. Decisão do usuário em 2026-10-17: agora só o guard; o retry fica
+    ; pendente de `{Home}` medido no MV.
+    if !EnviarAtalho(modal, "{Down " quantidadeDowns "}")
+        throw ErroFatal("Não consegui trazer o modal Relatórios Personalizado para frente antes de escolher o relatório.", "SelecionarRelatorio")
     atualizado := Aguardar(() => StrCompare(
         LerTexto(modal, RELATORIO_CAMPO_ROTULO), rotuloRelatorio, "On") = 0
         , Configuracao.TimeoutControle, Configuracao.PollControle)

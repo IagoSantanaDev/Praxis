@@ -20,8 +20,18 @@
 
 probe_marcador := A_Temp "\Praxis\relatorio_fluxo-" A_ScriptHwnd ".txt"
 probe_csv := A_Temp "\Praxis\relatorio-fluxo-" A_ScriptHwnd ".csv"
+probe_ecoRotulo := ""
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
+
+; O `Edit1` do fixture carrega o rotulo do item selecionado, como no MV. O
+; numero importa: `SelecionarRelatorio` le `RELATORIO_CAMPO_ROTULO`, que e
+; "Edit1", e o ClassNN sai da ordem de criacao dos controles.
+EspelharRotulo(controle, *) {
+    global probe_ecoRotulo
+    probe_ecoRotulo.Value := controle.Text
+    return
+}
 
 try {
     if (CaminhoRelatorioCsv("12345") != Configuracao.PastaTrabalho "\12345.csv")
@@ -120,6 +130,61 @@ try {
     if (GravacaoAtualizada(A_Temp "\Praxis\nao-existe-" A_ScriptHwnd ".csv", ""))
         throw Error("Arquivo inexistente nunca conta como gravacao")
     FileDelete(probe_csv)
+
+    ; ─── SelecionarRelatorio ───────────────────────────────────────────────
+    ; O `Send` era cru e a seleção ia para a janela que estivesse na frente.
+    ; O fixture é uma janela com um ListBox que espelha o item selecionado no
+    ; `Edit1` — o mesmo arranjo do MV, onde a prova é o rótulo num Edit e a
+    ; posição real vive no controle com foco.
+    modalProbe := Gui("+ToolWindow", "Relatorios Personalizado Sintetico")
+    listaRotulos := modalProbe.AddListBox("x10 y10 w220 h100"
+        , ["REL  UM", "REL  DOIS", "REL  TRES", "REL  QUATRO", "REL  CINCO"])
+    ecoRotulo := modalProbe.AddEdit("x10 y120 w220 h24", "")
+    listaRotulos.OnEvent("Change", EspelharRotulo)
+    modalProbe.Show("w260 h170")
+    modal := "ahk_id " modalProbe.Hwnd
+    probe_ecoRotulo := ecoRotulo
+    WinActivate(modal)
+    listaRotulos.Focus()
+    Sleep(200)
+
+    ; ListBox nasce sem seleção, então o primeiro `{Down}` já cai no item 1: três
+    ; `{Down}` levam ao terceiro item, não dois.
+    SelecionarRelatorio(modal, 3, "REL  TRES")
+    if (LerTexto(modal, RELATORIO_CAMPO_ROTULO) != "REL  TRES")
+        throw Error("SelecionarRelatorio nao deixou o rotulo esperado no Edit1: "
+            LerTexto(modal, RELATORIO_CAMPO_ROTULO))
+
+    ; Com outra janela na frente, o caminho tem de trazer o modal de volta: sem
+    ; o `TrazerAFrente` as teclas iam para a rival e a troca de item acontecia
+    ; na janela errada — o defeito que o `Send` cru escondia.
+    janelaRival := Gui("+ToolWindow", "Janela Rival do Probe")
+    janelaRival.Add("Edit")
+    janelaRival.Show("w200 h80")
+    WinActivate("ahk_id " janelaRival.Hwnd)
+    if WinActive(modal)
+        throw Error("A janela do probe nao saiu de frente; o caso nao esta montado")
+    ; Sem `listaRotulos.Focus()` aqui de propósito: `Focus` num controle de uma
+    ; janela que não está na frente **traz a janela**, e o caso de fundo não
+    ; estaria montado. Ativar a janela dá o foco ao primeiro controle com tab,
+    ; que é a lista.
+    SelecionarRelatorio(modal, 1, "REL  QUATRO")
+    if (LerTexto(modal, RELATORIO_CAMPO_ROTULO) != "REL  QUATRO")
+        throw Error("SelecionarRelatorio nao recuperou a janela e selecionou na rival: "
+            LerTexto(modal, RELATORIO_CAMPO_ROTULO))
+    janelaRival.Destroy()
+
+    ; Rótulo que a lista não tem: falha nomeada, não seleção silenciosa.
+    try {
+        SelecionarRelatorio(modal, 1, "REL  INEXISTENTE")
+        throw Error("SelecionarRelatorio aceitou um rotulo que a lista nao tem")
+    } catch ErroFatal as erro {
+        if (erro.What != "SelecionarRelatorio")
+            throw Error("Rotulo inexistente nao identificou SelecionarRelatorio")
+        if InStr(erro.Message, "REL  INEXISTENTE") = 0
+            throw Error("Falha de rotulo inexistente nao informou o esperado: " erro.Message)
+    }
+    modalProbe.Destroy()
 
     ; Entrada com nome invalido aborta antes de qualquer tela do MV.
     try {
