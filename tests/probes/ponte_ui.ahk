@@ -49,6 +49,13 @@ ManifestoMacroUnirRemessas() {
         , "parametros", [])
 }
 
+ManifestoMacroFecharEGerarXml() {
+    return Map("id", "fechar_e_xml", "nome", "Fechar & Gerar XML"
+        , "categoria", "Faturamento", "descricao", "duble"
+        , "entrada", ExecutarMacroRemessaProtocoloProbe
+        , "parametros", [])
+}
+
 ExecutarMacroRemessaProtocoloProbe(parametros) {
     return Map("categoria", "", "resumo", "")
 }
