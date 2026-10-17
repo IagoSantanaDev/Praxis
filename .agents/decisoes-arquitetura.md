@@ -1233,6 +1233,11 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[você, decisão em 2026-10-17]** Reproduzir a parada durante clique no probe existente `tests/probes/controles.ahk` antes de corrigir `ClicarBotao`; conservar o caso como regressão red/green.
 - **[código, implementado e verificado em 2026-10-17]** `ClicarBotao` relança `ParadaSolicitada` antes do `catch` genérico. O probe falhou antes da mudança e passou depois. **Não verificado no MV.**
 
+## 1.75 Mínimo comum de dígitos para remessa nas telas (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Telas e macros exigem no mínimo `Configuracao.DigitosRemessaMin` dígitos (atualmente 6). Remessa preenchida com 1–5 dígitos deve ser recusada antes de tocar no MV; remessa vazia continua permitida somente onde já representa criação de remessa nova. Isto supera a regra anterior de `RemessaValida` sem mínimo.
+- **[código, implementado e verificado em 2026-10-17]** `RemessaValida` usa o mínimo configurado e as validações de FFCV, fechamento e TISS informam o limite na recusa. Os probes `ffcv_remessa_auxiliares`, `fechamento_auxiliares` e `tiss_auxiliares` falharam com o comportamento antigo e passaram após a mudança. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

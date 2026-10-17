@@ -12,7 +12,8 @@ CaminhoImagemLogErro() {
 ValidarFechamento(remessa, dataEntrega, dataVencimento) {
     ValidarDatasFechamento(dataEntrega, dataVencimento)
     if !RemessaValida(remessa)
-        throw ValueError("Remessa inválida para o fechamento (recebido: "
+        throw ValueError("Remessa inválida para o fechamento: use somente dígitos e no mínimo "
+            Configuracao.DigitosRemessaMin " dígitos (recebido: "
             DescreverValorRecusado(remessa) ")", "ValidarFechamento", remessa)
     return true
 }

@@ -28,7 +28,7 @@ try {
     if (CaminhoXml("000123") != Configuracao.PastaTrabalho "\XML\000123.xml")
         throw Error("Caminho do XML perdeu os zeros a esquerda")
 
-    for remessa in ["516837", "1", "000123"] {
+    for remessa in ["516837", "000123"] {
         if !RemessaValida(remessa)
             throw Error("Remessa valida foi recusada: " remessa)
         try {
@@ -36,6 +36,14 @@ try {
         } catch ValueError as erro {
             throw Error("Remessa valida foi recusada por CaminhoXml: " remessa)
         }
+    }
+    try {
+        CaminhoXml("12345")
+        throw Error("Remessa curta foi aceita para gerar XML")
+    } catch ValueError as erro {
+        if (erro.What != "CaminhoXml" || !InStr(erro.Message, "12345")
+            || !InStr(erro.Message, "no mínimo " Configuracao.DigitosRemessaMin " dígitos"))
+            throw Error("Recusa de remessa curta nao identifica o campo nem o valor: " erro.Message)
     }
 
     ; O valor recusado viaja na mensagem: e a unica pista de quem chamou.

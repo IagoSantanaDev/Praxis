@@ -13,11 +13,10 @@ IdMacroValido(id) {
     return Type(id) = "String" && RegExMatch(id, "^[A-Za-z0-9_-]+$")
 }
 
-; So o formato, sem minimo de digitos: o MV e quem recusa numero invalido na
-; tela. As telas do FFCV validam o mesmo formato, e cada uma decide o que fazer
-; com o valor recusado.
+; O mesmo formato e minimo valem nas telas e nos macros; o minimo e configurado
+; uma vez porque uma remessa curta nao deve chegar ao MV.
 RemessaValida(remessa) {
-    return (remessa is String) && RegExMatch(remessa, "^\d+$")
+    return DigitosValidos(remessa, Configuracao.DigitosRemessaMin)
 }
 
 ; A conta e o unico valor com minimo de digitos, porque o MV aceita o que

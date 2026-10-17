@@ -101,7 +101,8 @@ ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
             DescreverValorRecusado(competencia) ")", "ValidarInsercaoRemessa", competencia)
 
     if (remessa != "" && !RemessaValida(remessa))
-        throw ValueError("A remessa deve conter apenas dígitos quando preenchida (recebido: "
+        throw ValueError("A remessa deve conter somente dígitos e no mínimo "
+            Configuracao.DigitosRemessaMin " dígitos quando preenchida (recebido: "
             DescreverValorRecusado(remessa) ")", "ValidarInsercaoRemessa", remessa)
 
     if !(tipo is String) || !FFCV_REMESSA_TIPO_CODIGO.Has(tipo)
@@ -140,7 +141,8 @@ ValidarDesvinculacao(convenio, competencia, remessa) {
             DescreverValorRecusado(competencia) ")", "ValidarDesvinculacao", competencia)
 
     if !RemessaValida(remessa)
-        throw ValueError("Informe a remessa cujas contas serão desvinculadas (recebido: "
+        throw ValueError("Informe uma remessa com somente dígitos e no mínimo "
+            Configuracao.DigitosRemessaMin " dígitos (recebido: "
             DescreverValorRecusado(remessa) ")", "ValidarDesvinculacao", remessa)
 
     return true

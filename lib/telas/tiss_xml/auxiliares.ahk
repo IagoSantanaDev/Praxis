@@ -5,7 +5,8 @@
 
 CaminhoXml(remessa) {
     if !RemessaValida(remessa)
-        throw ValueError("Remessa inválida para gerar o XML (recebido: "
+        throw ValueError("Remessa inválida para gerar o XML: use somente dígitos e no mínimo "
+            Configuracao.DigitosRemessaMin " dígitos (recebido: "
             DescreverValorRecusado(remessa) ")", "CaminhoXml", remessa)
     return Configuracao.PastaXml "\" remessa ".xml"
 }

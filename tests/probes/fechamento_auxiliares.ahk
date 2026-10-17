@@ -34,11 +34,11 @@ try {
         if DataFechamentoValida(data)
             throw Error("Data nao textual foi aceita: " DescreverValorRecusado(data))
 
-    for remessa in ["516837", "1", "000123"]
+    for remessa in ["516837", "000123"]
         if !RemessaValida(remessa)
             throw Error("Remessa valida foi recusada: " remessa)
 
-    for remessa in ["", "516837,516838", "516837a", " 516837", "516837 ", "-516837"]
+    for remessa in ["", "1", "12345", "516837,516838", "516837a", " 516837", "516837 ", "-516837"]
         if RemessaValida(remessa)
             throw Error("Remessa invalida foi aceita: " remessa)
 
@@ -46,6 +46,14 @@ try {
         throw Error("Fechamento valido foi recusado")
     if !ValidarDatasFechamento("01/01/2026", "31/12/2026")
         throw Error("Datas validas foram recusadas")
+    try {
+        ValidarFechamento("12345", "01/01/2026", "31/12/2026")
+        throw Error("Remessa curta foi aceita no fechamento")
+    } catch ValueError as erro {
+        if (erro.What != "ValidarFechamento" || !InStr(erro.Message, "12345")
+            || !InStr(erro.Message, "no mínimo " Configuracao.DigitosRemessaMin " dígitos"))
+            throw Error("Recusa de remessa curta nao identifica o campo nem o valor: " erro.Message)
+    }
 
     ; O valor recusado vai na mensagem, com o rotulo que diz de qual data se
     ; trata: e a unica pista de quem chamou.

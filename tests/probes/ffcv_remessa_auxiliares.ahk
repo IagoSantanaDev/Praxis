@@ -86,8 +86,10 @@ try {
     ; Entrada aceita.
     if !ValidarInsercaoRemessa("123", "", "", "ambulatorio", ["123456"], false)
         throw Error("Entrada valida foi recusada")
-    if !ValidarInsercaoRemessa("123", "01/2026", "4567", "emergencia", ["123456"], true)
+    if !ValidarInsercaoRemessa("123", "01/2026", "456789", "emergencia", ["123456"], true)
         throw Error("Entrada valida com competencia, remessa e impressao foi recusada")
+    if !ValidarDesvinculacao("123", "", "456789")
+        throw Error("Desvinculacao valida foi recusada")
 
     ; Entrada recusada antes de o MV ser tocado.
     EsperarValueError(() => ValidarInsercaoRemessa("12a", "", "", "ambulatorio", ["123456"]
@@ -103,6 +105,11 @@ try {
         throw Error("mm/aaaa deveria passar na competencia")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "abc", "ambulatorio"
         , ["123456"], false), "remessa com letra")
+    EsperarValueErrorContexto(() => ValidarInsercaoRemessa("123", "", "12345", "ambulatorio"
+        , ["123456"], false), "no mínimo " Configuracao.DigitosRemessaMin " dígitos"
+        , "ValidarInsercaoRemessa", "12345")
+    EsperarValueErrorContexto(() => ValidarDesvinculacao("123", "", "12345")
+        , "no mínimo " Configuracao.DigitosRemessaMin " dígitos", "ValidarDesvinculacao", "12345")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorial"
         , ["123456"], false), "tipo com acento")
     EsperarValueError(() => ValidarInsercaoRemessa("123", "", "", "ambulatorio"
@@ -114,8 +121,8 @@ try {
 
     ; Os quatro ClassNN do campo de conta. Duas combinações repetem o mesmo
     ; nome, e é essa repetição que faz o campo ser escolhido por estado.
-    seRemessa := CamposDaRemessa("4567", false)
-    seCompetencia := CamposDaRemessa("4567", true)
+    seRemessa := CamposDaRemessa("456789", false)
+    seCompetencia := CamposDaRemessa("456789", true)
     novaRemessa := CamposDaRemessa("", false)
     novaCompetencia := CamposDaRemessa("", true)
     if (seRemessa["conta"] != "Edit2" || seCompetencia["conta"] != "Edit3"
