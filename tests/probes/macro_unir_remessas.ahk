@@ -172,34 +172,30 @@ try {
         throw Error("A lista de remessas perdeu Trim ou texto")
     EsperarValueErrorContexto(
         () => ValidarListaRemessasUnir(remessaNoMinimo " , " remessaNoMinimo),
-        "A lista contém remessa repetida (recebido: "
-            DescreverValorRecusado(remessaNoMinimo) ")",
-        "ValidarListaRemessasUnir",
+        "A lista contém remessa repetida (recebido: " DescreverValorRecusado(remessaNoMinimo) ")",
+        "ListaDeRemessas",
         remessaNoMinimo,
         true
     )
     EsperarValueErrorContexto(
         () => ValidarListaRemessasUnir(" , , "),
-        "Informe ao menos uma remessa (recebido: "
-            DescreverValorRecusado(" , , ") ")",
-        "ValidarListaRemessasUnir",
+        "Informe ao menos uma remessa (recebido: " DescreverValorRecusado(" , , ") ")",
+        "ListaDeRemessas",
         " , , ",
         true
     )
     EsperarValueErrorContexto(
         () => ValidarListaRemessasUnir("527735A"),
-        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa
-            " dígitos (recebido: " DescreverValorRecusado("527735A") ")",
-        "ValidarListaRemessasUnir",
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado("527735A") ")",
+        "ListaDeRemessas",
         "527735A",
         true
     )
     remessaCurta := SubStr("12345678901234567890", 1, minimoRemessa - 1)
     EsperarValueErrorContexto(
         () => ValidarListaRemessasUnir(remessaCurta),
-        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa
-            " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
-        "ValidarListaRemessasUnir",
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
+        "ListaDeRemessas",
         remessaCurta,
         true
     )

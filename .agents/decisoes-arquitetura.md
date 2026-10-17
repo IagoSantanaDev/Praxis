@@ -1187,9 +1187,14 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 ## 1.67 Formatador comum para recusas de listas de remessas (2026-10-17)
 
-- **[você, decisão em 2026-10-17]** Um só formatador monta os erros de Protocolação, Unir Remessas e Fechar/XML. Os wrappers de cada macro permanecem finos, e as mensagens, `Error.What` e `Error.Extra` atuais são preservados.
-- **[código, implementado em 2026-10-17]** `ErroListaRemessas` fica em `base/utilitarios.ahk`; os três wrappers fornecem seu perfil e mantêm a assinatura usada pelo parser comum.
-- **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e `macro_protocolacao_documentos`, `macro_unir_remessas` e `macro_fechar_e_xml_regras` passaram, incluindo comparação exata das mensagens e dos campos de contexto.
+- **[você, decisão inicial em 2026-10-17; superada pela 1.68]** Um só formatador monta os erros dos três macros, mas mantém as mensagens, `Error.What` e `Error.Extra` diferentes como estavam.
+- **[código, implementação inicial em 2026-10-17; superada pela 1.68]** `ErroListaRemessas` centralizava a formatação, recebendo o perfil do macro para preservar aquelas diferenças.
+
+## 1.68 Contrato idêntico para erros de lista de remessas (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Protocolação, Unir Remessas e Fechar/XML usam a mesma mensagem, `Error.What` (`ListaDeRemessas`) e `Error.Extra` (valor recusado) para cada classe de entrada inválida. Isto substitui a preservação de contratos por macro decidida inicialmente na 1.67.
+- **[código, implementado em 2026-10-17]** O formatador comum não recebe perfil. Mantêm-se somente os wrappers públicos de validação que cada macro já usa.
+- **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e `macro_protocolacao_documentos`, `macro_unir_remessas` e `macro_fechar_e_xml_regras` passaram, comparando mensagem exata, `What` e `Extra`. Não houve interação com o MV.
 
 ## 2. Fatos observados (não são decisões
 

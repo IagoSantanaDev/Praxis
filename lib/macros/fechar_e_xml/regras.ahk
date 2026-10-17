@@ -5,9 +5,5 @@
 ; Remessa repetida é recusada antes de tocar no MV.
 ListaDeRemessasFecharEGerarXml(texto) {
     return ListaDeRemessas(
-        texto, Configuracao.DigitosRemessaMin, ErroListaRemessasFecharEGerarXml)
-}
-
-ErroListaRemessasFecharEGerarXml(tipo, valor, minimo) {
-    return ErroListaRemessas(tipo, valor, minimo, "fechar_e_xml")
+        texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
 }

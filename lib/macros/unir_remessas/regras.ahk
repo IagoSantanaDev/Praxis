@@ -74,11 +74,7 @@ ConfirmarTiposConhecidosPelaTelaUnir() {
 ; o numero que o FFCV aceita consultar.
 ValidarListaRemessasUnir(texto) {
     return ListaDeRemessas(
-        texto, Configuracao.DigitosRemessaMin, ErroListaRemessasUnir)
-}
-
-ErroListaRemessasUnir(tipo, valor, minimo) {
-    return ErroListaRemessas(tipo, valor, minimo, "unir")
+        texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
 }
 
 ; ─── O convenio ────────────────────────────────────────────────────────────

@@ -57,11 +57,7 @@ ChaveTipoProtocolacaoDocumentos(texto) {
 ; que decide a ordem dos grupos de envio.
 ValidarListaRemessasProtocolacao(texto) {
     return ListaDeRemessas(
-        texto, Configuracao.DigitosRemessaMin, ErroListaRemessasProtocolacao)
-}
-
-ErroListaRemessasProtocolacao(tipo, valor, minimo) {
-    return ErroListaRemessas(tipo, valor, minimo, "protocolacao")
+        texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
 }
 
 ValidarSetorProtocolacaoDocumentos(rotulo, valor) {

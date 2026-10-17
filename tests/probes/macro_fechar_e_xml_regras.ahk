@@ -30,31 +30,29 @@ try {
 
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml(" , , "),
-        "Informe ao menos uma remessa",
-        "ListaDeRemessasFecharEGerarXml",
+        "Informe ao menos uma remessa (recebido: " DescreverValorRecusado(" , , ") ")",
+        "ListaDeRemessas",
         " , , ",
         true
     )
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml(remessaCurta),
-        "Remessa deve conter somente digitos e no minimo "
-            minimoRemessa " caracteres",
-        "ListaDeRemessasFecharEGerarXml",
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
+        "ListaDeRemessas",
         remessaCurta,
         true
     )
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml("12345A"),
-        "Remessa deve conter somente digitos e no minimo "
-            minimoRemessa " caracteres",
-        "ListaDeRemessasFecharEGerarXml",
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado("12345A") ")",
+        "ListaDeRemessas",
         "12345A",
         true
     )
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml(remessaNoMinimo ", " remessaNoMinimo),
-        "A lista contem remessa duplicada",
-        "ListaDeRemessasFecharEGerarXml",
+        "A lista contém remessa repetida (recebido: " DescreverValorRecusado(remessaNoMinimo) ")",
+        "ListaDeRemessas",
         remessaNoMinimo,
         true
     )
