@@ -101,6 +101,30 @@ try {
     if EnviarTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "1")
         throw Error("EnviarTexto nao deveria aceitar janela inexistente")
 
+    ; `EnviarAtalho` e `ColarTexto` só reativam quando a janela não está na
+    ; frente. Isto mede custo, não resultado: `TrazerAFrente` custa 109 ms e
+    ; `AssentamentoTecla` custa 50, então dez atalhos na janela já ativa têm de
+    ; sair perto de 500 ms. Com a reativação sempre, passam de 1500. Sem este
+    ; teste a volta de `TrazerAFrente` só apareceria como lentidão no roteiro.
+    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    inicioAtalhos := A_TickCount
+    Loop 10
+        EnviarAtalho(janela, "{Right}")
+    custoAtalhos := A_TickCount - inicioAtalhos
+    if (custoAtalhos > 900)
+        throw Error("Dez EnviarAtalho na janela ativa custaram " custoAtalhos
+            " ms; ha reativacao indevida (10 x (109 de TrazerAFrente + 50 de assentamento) = ~1590)")
+
+    inicioColar := A_TickCount
+    Loop 10
+        ColarTexto(janela, "x")
+    custoColar := A_TickCount - inicioColar
+    if (custoColar > 900)
+        throw Error("Dez ColarTexto na janela ativa custaram " custoColar
+            " ms; ha reativacao indevida")
+    if !EscreverTexto(janela, classeEdit, "87654321")
+        throw Error("EscreverTexto nao repôs o Edit apos o teste de custo")
+
     ; O texto tem de chegar ao Edit da janela trazida para frente, e o atalho
     ; tem de chegar ao Edit depois que o foco mudou: o codigo do Edit vira a
     ; prova de que o envio foi para onde o componente disse.

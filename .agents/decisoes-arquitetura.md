@@ -1016,6 +1016,13 @@ Medido dentro do probe `baixa_grade`, que monta a grade sintética e exercita `P
 - **[risco aceito em 2026-10-16] `EnviarTexto` ficou estrito onde era permissivo.** Se o campo de conta do MV **não** for um controle de classe `Edit`, `CampoComTexto` não acha, a função espera `TimeoutControle` e devolve `false` — a conta perdida deixa de ser silenciosa e vira erro. A direção é a certa (alto e não baixo), mas **a classe do campo no MV não foi medida** e isso só a rodada no MV resolve.
 - **[consequência conhecida, 2026-10-16] Falso positivo se outro Edit da janela já tiver o texto.** A conferência passaria com o foco no lugar errado. Nos dois usos o valor é único na tela (remessa, conta), então não acontece no roteiro — mas isso é leitura do roteiro, não medição.
 
+## 1.49 Reativação só quando a janela não está na frente (2026-10-16)
+
+- **[você, decisão em 2026-10-16] `EnviarAtalho` e `ColarTexto` também reativam só com `!WinActive`.** Fecha o mesmo par que `ClicarNaCelula` abriu (1.45). As três，此前 só `ClicarNaCelula` tinha o guard, e o `EnviarAtalho`/`EnviarTexto` eram os que mais pagavam: `EnviarAtalho` é chamado em cada avanço de bloco, em cada Tab e em cada `{Enter}` de conta.
+- **[código, medido em 2026-10-16] O custo de `TrazerAFrente` reconfirmado por outro caminho.** O teste de custo do probe fez dez `EnviarAtalho` na janela já ativa: **1563 ms** com a reativação sempre, ~500 ms com o guard. A diferença de ~1063 ms dá **106 ms por chamada**, o que bate com os 109 ms medidos em 1.45 por método completamente diferente (injeção de cronometragem na grade).
+- **[código, medido em 2026-10-16] `WinActive` não lança em janela inexistente; devolve falso.** O contrato de `EnviarAtalho` e `EnviarTexto` continua sendo devolver `false` em alvo que não existe, e não estourar. Medido porque o guard precisava disso para não trocar um retorno por exceção.
+- **[código, medido em 2026-10-16] O teste do guard mede custo, não resultado.** `WinActive` antes e depois dá o mesmo resultado com e sem o guard — a diferença é só de tempo, como em `ClicarNaCelula` (1.45). Por isso a asserção compara dez atalhos contra 900 ms, e não uma asserção de estado.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

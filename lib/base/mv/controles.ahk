@@ -48,8 +48,13 @@ TentarEscreverTexto(janela, classNN, texto) {
 ; Traz a tela para frente e só depois digita. A ordem é o contrato: uma tecla
 ; enviada com a tela em segundo plano vai para a janela que estiver na frente,
 ; e o Forms engole a tecla sem dar sinal nenhum.
+;
+; Só reativa quando ela não está na frente, pelo mesmo motivo de `ClicarNaCelula`
+; (`controles.ahk:178`): `TrazerAFrente` custa 109 ms medidos e não segura nada
+; que a janela ativa não segure. Minimizada não está ativa, então cai no mesmo
+; caminho e continua sendo restaurada.
 EnviarAtalho(janela, atalho) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
     Send(atalho)
     Sleep(Configuracao.AssentamentoTecla)
@@ -80,7 +85,7 @@ EnviarTexto(janela, texto) {
 ; `SendText` e não `Send`: nenhum caractere do texto vira tecla, e texto com
 ; {Enter}, ^ ou + é conteúdo, não comando.
 ColarTexto(janela, texto) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false
     Send("{Home}{Shift down}{End}{Shift up}")
     SendText(texto)
