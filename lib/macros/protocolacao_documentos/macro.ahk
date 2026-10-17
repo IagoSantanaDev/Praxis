@@ -42,11 +42,6 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
         ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
         : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
 
-    for envio in envios
-        AdicionarItem(Configuracao.NivelItemInformativo, "envio | " envio["protocolo"]
-            . " | " JoinTextos(envio["remessas"], ", ")
-            , StrReplace(Configuracao.TextoEnvioProtocoloGerado, "{quantidade}", envio["contas"]))
-
     return FormarResultadoProtocolacaoDocumentos(envios)
 }
 
@@ -62,13 +57,21 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
     for grupo in grupos {
         protocolo := EnviarContasDocumentos(
             grupo["contas"], setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
-        envios.Push(Map(
+        envio := Map(
             "remessas", [grupo["remessa"]],
             "protocolo", protocolo,
             "contas", grupo["contas"].Length
-        ))
+        )
+        envios.Push(envio)
+        RegistrarEnvioProtocolacao(envio)
     }
     return envios
+}
+
+RegistrarEnvioProtocolacao(envio) {
+    AdicionarItem(Configuracao.NivelItemInformativo, "envio | " envio["protocolo"]
+        . " | " JoinTextos(envio["remessas"], ", ")
+        , StrReplace(Configuracao.TextoEnvioProtocoloGerado, "{quantidade}", envio["contas"]))
 }
 
 ; Sem o checkbox marcado, todas as remessas informadas vao em uma chamada so e
@@ -85,11 +88,13 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
 
     if !contas.Length
         return []
-    return [Map(
+    envio := Map(
         "remessas", remessas,
         "protocolo", EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias),
         "contas", contas.Length
-    )]
+    )
+    RegistrarEnvioProtocolacao(envio)
+    return [envio]
 }
 
 FormarResultadoProtocolacaoDocumentos(envios) {

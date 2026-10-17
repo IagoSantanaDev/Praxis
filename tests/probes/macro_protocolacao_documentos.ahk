@@ -5,6 +5,7 @@
 #Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\vendor\JSON.ahk
@@ -24,6 +25,8 @@ probe_relatorio_caminho := ""
 probe_relatorio_chamadas := []
 probe_envios := []
 probe_protocolo := 0
+probe_envio_chamada := 0
+probe_envio_interrupcao := ""
 
 GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nomeArquivo) {
     global probe_relatorio_caminho, probe_relatorio_chamadas
@@ -37,7 +40,18 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
 }
 
 EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
-    global probe_envios, probe_protocolo
+    global probe_envios, probe_protocolo, probe_envio_chamada, probe_envio_interrupcao
+    probe_envio_chamada += 1
+    if (probe_envio_chamada = 2) {
+        if (probe_envio_interrupcao = "fatal")
+            throw ErroFatal("Falha de envio simulada", "EnviarContasDocumentos")
+        if (probe_envio_interrupcao = "parada") {
+            if !MarcarParando()
+                throw Error("O probe não conseguiu solicitar parada")
+            VerificarParada()
+        }
+    }
+
     probe_envios.Push(Map(
         "contas", contas,
         "setor_atual", setorAtual,
@@ -268,6 +282,49 @@ try {
         || itens[2]["mensagem"] != "Protocolo gerado com 3 conta(s).")
         throw Error("Registro por remessa não associou cada protocolo à remessa correta")
     EncerrarExecucao(Configuracao.EstadoOciosa)
+
+    ; A conclusão de uma remessa deve sobreviver a falha/parada na seguinte.
+    for tipoInterrupcao in ["fatal", "parada"] {
+        if !IniciarExecucao("macro_protocolacao_probe")
+            throw Error("Não iniciou execução para testar interrupção parcial")
+        probe_envios := []
+        probe_protocolo := 0
+        probe_envio_chamada := 0
+        probe_envio_interrupcao := tipoInterrupcao
+        interrompido := false
+        try ExecutarMacroProtocolacaoDocumentos(Map(
+            "remessas", "519141, 518974",
+            "setor_atual", "34",
+            "setor_envio", "356",
+            "tipo", "Ambulatorial",
+            "imprimir", "false",
+            "uma_remessa_um_protocolo", "true"
+        ))
+        catch ErroFatal as erro {
+            if (tipoInterrupcao != "fatal" || erro.Message != "Falha de envio simulada")
+                throw
+            interrompido := true
+        } catch ParadaSolicitada {
+            if (tipoInterrupcao != "parada")
+                throw
+            interrompido := true
+        }
+
+        if !interrompido
+            throw Error("A interrupção simulada não encerrou o macro: " tipoInterrupcao)
+        if (probe_envios.Length != 1)
+            throw Error("O probe não completou exatamente um envio antes da interrupção")
+        itens := ItensAcumulados()
+        if (itens.Length != 1
+            || itens[1]["rotulo"] != "envio | PROT1 | 519141"
+            || itens[1]["mensagem"] != "Protocolo gerado com 1 conta(s).")
+            throw Error("O fim perdeu o protocolo concluído antes da interrupção: " tipoInterrupcao)
+
+        EncerrarExecucao(
+            tipoInterrupcao = "fatal" ? Configuracao.EstadoErro : Configuracao.EstadoParado
+        )
+    }
+    probe_envio_interrupcao := ""
 
     ; ─── Remessa fora da lista vira aviso e eleva a categoria ───────────────
     if !IniciarExecucao("macro_protocolacao_probe")

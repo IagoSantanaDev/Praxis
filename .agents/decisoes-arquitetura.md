@@ -1155,6 +1155,11 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 - **[você, decisão em 2026-10-17]** Preservar a decisão 1.5: etapas do fechamento ficam no arquivo de log; não adicionar progresso à UI. `RegistrarInicioFluxo`, `NivelRegistroEtapa` e os registros em `fechar_remessa` já documentam o andamento no arquivo; a UI ignora a mensagem `etapa`. Nenhuma mudança de código.
 
+## 1.61 Preservar envios concluídos antes de falha ou parada (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** `protocolacao_documentos` adiciona cada protocolo concluído aos itens da execução assim que `EnviarContasDocumentos` retorna. Se envio posterior falhar ou receber parada, os protocolos anteriores seguem no `fim`. A UI continua recebendo os itens no `fim`; não há envio ao vivo nem mudança na decisão 1.60.
+- **[código]** `remessa_protocolo` já acumula cada aviso/resultado dentro de `MontarRemessa` e `ConcluirRemessa`; `fechar_e_xml` adiciona o item logo após cada fechamento ou geração de XML. Nenhum dos dois repete o buffer local que perdeu os envios anteriores em `protocolacao_documentos`.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
@@ -1301,6 +1306,9 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 ---
 
 ## 4. Aprendizado (confirmado e validado)
+
+- **[código, medido em 2026-10-17] Uma operação em lote não deve esperar pelo retorno do lote inteiro para publicar cada resultado concluído.** `protocolacao_documentos` guardava envios anteriores só na lista local de `EnviarPorRemessa`; erro/parada na próxima chamada impedia `AdicionarItem`, e o `fim` não tinha esses protocolos. Agora cada retorno bem-sucedido vira item global imediatamente; probes com erro fatal e parada na segunda chamada falham antes da correção e passam depois. **Como evitar:** em loops de ações com efeitos independentes, registrar cada resultado no estado global logo após a ação que o concluiu; cobrir interrupção na ação seguinte.
+- **[código, erro meu em 2026-10-17] Incluir `mensagens_ui.ahk` só para testar `FormarFim` também carrega `EnviarParaUI` e `FalharEnvioPonteUI`, exigindo a cadeia da ponte (`ponte_ui`, `MarcarFalhaEnvioPonteUI` e `FalharPonteUI`) para não disparar `#Warn`.** No probe da macro, isso era dependência fora do que o teste precisava medir. Removi o include e a asserção passou a observar `ItensAcumulados`, que é a fronteira afetada; o probe passou. **Como evitar:** não incluir adaptador de transporte para testar estado do domínio; testar a fronteira de dados mínima, ou incluir a cadeia completa quando transporte for o comportamento sob teste.
 
 - **[código, medido em 2026-10-17] `ImageSearch` de janela sintética logo depois do `Show()` reprova por pintura, não por fluxo.** `LogDeErroVisivel` varre uma vez só (prazo zero, por decisão da tela), e `fechamento_partes` a chamava assim que `TrazerAFrente` confirmava o foco: **medido 1 reprovação em 3 execuções** com "A imagem exibida na janela sintetica nao foi encontrada pelo ImageSearch". Com `Aguardar(() => LogDeErroVisivel(...), 2000)`: **6 de 6 verdes**. **Como evitar:** a repetição é do lado da janela de prova, nunca do fluxo — o fluxo continua varredura única porque a ausência de 1 s é o que separa o fim do fechamento de um redraw. E o mesmo ponto cego aparece em `tiss_partes:116` e em `ffcv_remessa_partes` (1.57): três asserções que já estavam vermelhas antes desta mudança.
 
