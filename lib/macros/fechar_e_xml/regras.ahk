@@ -9,18 +9,5 @@ ListaDeRemessasFecharEGerarXml(texto) {
 }
 
 ErroListaRemessasFecharEGerarXml(tipo, valor, minimo) {
-    switch tipo {
-        case "vazia":
-            return ValueError("Informe ao menos uma remessa"
-                , "ListaDeRemessasFecharEGerarXml", valor)
-        case "invalida":
-            return ValueError("Remessa deve conter somente digitos e no minimo "
-                minimo " caracteres", "ListaDeRemessasFecharEGerarXml", valor)
-        case "duplicada":
-            return ValueError("A lista contem remessa duplicada"
-                , "ListaDeRemessasFecharEGerarXml", valor)
-        default:
-            throw Error("Tipo de recusa desconhecido: " tipo
-                , "ErroListaRemessasFecharEGerarXml", tipo)
-    }
+    return ErroListaRemessas(tipo, valor, minimo, "fechar_e_xml")
 }

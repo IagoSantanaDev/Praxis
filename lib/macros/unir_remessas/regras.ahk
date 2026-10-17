@@ -73,24 +73,12 @@ ConfirmarTiposConhecidosPelaTelaUnir() {
 ; recusada antes de o FFCV ser tocado. O minimo e o mesmo da remessa, porque e
 ; o numero que o FFCV aceita consultar.
 ValidarListaRemessasUnir(texto) {
-    return ListaDeRemessas(texto, Configuracao.DigitosRemessaMin, ErroListaRemessasUnir)
+    return ListaDeRemessas(
+        texto, Configuracao.DigitosRemessaMin, ErroListaRemessasUnir)
 }
 
 ErroListaRemessasUnir(tipo, valor, minimo) {
-    switch tipo {
-        case "vazia":
-            return ValueError("Informe ao menos uma remessa (recebido: "
-                DescreverValorRecusado(valor) ")", "ValidarListaRemessasUnir", valor)
-        case "invalida":
-            return ValueError("Remessa deve conter somente dígitos e no mínimo "
-                minimo " dígitos (recebido: " DescreverValorRecusado(valor) ")"
-                , "ValidarListaRemessasUnir", valor)
-        case "duplicada":
-            return ValueError("A lista contém remessa repetida (recebido: "
-                DescreverValorRecusado(valor) ")", "ValidarListaRemessasUnir", valor)
-        default:
-            throw Error("Tipo de recusa desconhecido: " tipo, "ErroListaRemessasUnir", tipo)
-    }
+    return ErroListaRemessas(tipo, valor, minimo, "unir")
 }
 
 ; ─── O convenio ────────────────────────────────────────────────────────────

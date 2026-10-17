@@ -32,25 +32,31 @@ try {
         () => ListaDeRemessasFecharEGerarXml(" , , "),
         "Informe ao menos uma remessa",
         "ListaDeRemessasFecharEGerarXml",
-        " , , "
+        " , , ",
+        true
     )
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml(remessaCurta),
-        "no minimo " minimoRemessa " caracteres",
+        "Remessa deve conter somente digitos e no minimo "
+            minimoRemessa " caracteres",
         "ListaDeRemessasFecharEGerarXml",
-        remessaCurta
+        remessaCurta,
+        true
     )
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml("12345A"),
-        "no minimo " minimoRemessa " caracteres",
+        "Remessa deve conter somente digitos e no minimo "
+            minimoRemessa " caracteres",
         "ListaDeRemessasFecharEGerarXml",
-        "12345A"
+        "12345A",
+        true
     )
     EsperarValueErrorContexto(
         () => ListaDeRemessasFecharEGerarXml(remessaNoMinimo ", " remessaNoMinimo),
         "A lista contem remessa duplicada",
         "ListaDeRemessasFecharEGerarXml",
-        remessaNoMinimo
+        remessaNoMinimo,
+        true
     )
 
     FileAppend("OK: macro_fechar_e_xml_regras`n", probe_marcador, "UTF-8")

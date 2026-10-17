@@ -1185,6 +1185,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, implementado em 2026-10-17]** `Configuracao.AusenciaEstavelMs` é gerado de `tempos_ms.ausencia_estavel` e usado diretamente pelos três fluxos; as constantes locais redundantes foram removidas.
 - **[código, verificado em probes em 2026-10-17]** O gerador (`-Check`), `probe_includes.py` e os probes `configuracao`, `fechamento_constantes`, `tiss_constantes`, `impressao_constantes`, `fechamento_partes`, `tiss_partes` e `impressao_auxiliares` passaram. O valor continua em 1000 ms; **nenhuma validação visual no MV foi feita**.
 
+## 1.67 Formatador comum para recusas de listas de remessas (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Um só formatador monta os erros de Protocolação, Unir Remessas e Fechar/XML. Os wrappers de cada macro permanecem finos, e as mensagens, `Error.What` e `Error.Extra` atuais são preservados.
+- **[código, implementado em 2026-10-17]** `ErroListaRemessas` fica em `base/utilitarios.ahk`; os três wrappers fornecem seu perfil e mantêm a assinatura usada pelo parser comum.
+- **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e `macro_protocolacao_documentos`, `macro_unir_remessas` e `macro_fechar_e_xml_regras` passaram, incluindo comparação exata das mensagens e dos campos de contexto.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

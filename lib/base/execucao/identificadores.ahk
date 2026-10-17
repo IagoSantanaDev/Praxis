@@ -39,8 +39,8 @@ DataFechamentoValida(data) {
     return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
 }
 
-; O chamador monta o erro para preservar contexto e mensagem sem fazer este
-; módulo depender de utilitarios, incluído depois dele.
+; O chamador monta o erro para preservar contexto sem fazer este módulo
+; depender de utilitarios, incluído depois dele.
 ListaDeRemessas(texto, minimo, perfilErro) {
     if Type(texto) != "String" || Trim(texto) = ""
         throw perfilErro.Call("vazia", texto, minimo)

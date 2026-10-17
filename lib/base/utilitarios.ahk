@@ -42,6 +42,45 @@ DescreverValorRecusado(valor) {
     return contexto["texto"]
 }
 
+ErroListaRemessas(tipo, valor, minimo, perfil) {
+    switch perfil {
+        case "protocolacao":
+            what := "ValidarListaRemessasProtocolacao"
+        case "unir":
+            what := "ValidarListaRemessasUnir"
+        case "fechar_e_xml":
+            what := "ListaDeRemessasFecharEGerarXml"
+        default:
+            throw Error("Perfil de erro desconhecido: " perfil, "ErroListaRemessas", perfil)
+    }
+
+    if (perfil = "fechar_e_xml") {
+        switch tipo {
+            case "vazia":
+                mensagem := "Informe ao menos uma remessa"
+            case "invalida":
+                mensagem := "Remessa deve conter somente digitos e no minimo " minimo " caracteres"
+            case "duplicada":
+                mensagem := "A lista contem remessa duplicada"
+            default:
+                throw Error("Tipo de recusa desconhecido: " tipo, what, tipo)
+        }
+    } else {
+        recebido := DescreverValorRecusado(valor)
+        switch tipo {
+            case "vazia":
+                mensagem := "Informe ao menos uma remessa (recebido: " recebido ")"
+            case "invalida":
+                mensagem := "Remessa deve conter somente dígitos e no mínimo " minimo " dígitos (recebido: " recebido ")"
+            case "duplicada":
+                mensagem := "A lista contém remessa repetida (recebido: " recebido ")"
+            default:
+                throw Error("Tipo de recusa desconhecido: " tipo, what, tipo)
+        }
+    }
+    return ValueError(mensagem, what, valor)
+}
+
 DescreverValorRecusadoInterno(valor, contexto, profundidade, limiteProfundidade, limiteTexto) {
     if (valor is Array) || (valor is Map) {
         identidade := ObjPtr(valor)

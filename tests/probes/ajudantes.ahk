@@ -7,12 +7,14 @@ EsperarValueError(funcao, caso) {
         throw Error("Entrada invalida aceita: " caso)
 }
 
-EsperarValueErrorContexto(funcao, trecho, what, extra) {
+EsperarValueErrorContexto(funcao, trecho, what, extra, mensagemExata := false) {
     rejeitado := false
     try funcao()
     catch ValueError as erro {
         rejeitado := true
-        if !InStr(erro.Message, trecho)
+        if (mensagemExata && erro.Message != trecho)
+            throw Error("Mensagem de erro inesperada: " erro.Message)
+        if (!mensagemExata && !InStr(erro.Message, trecho))
             throw Error("Erro sem o trecho esperado (" trecho "): " erro.Message)
         if (erro.What != what)
             throw Error("Error.What inesperado: " erro.What)

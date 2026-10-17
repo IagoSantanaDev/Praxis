@@ -61,20 +61,7 @@ ValidarListaRemessasProtocolacao(texto) {
 }
 
 ErroListaRemessasProtocolacao(tipo, valor, minimo) {
-    switch tipo {
-        case "vazia":
-            return ValueError("Informe ao menos uma remessa (recebido: "
-                DescreverValorRecusado(valor) ")", "ValidarListaRemessasProtocolacao", valor)
-        case "invalida":
-            return ValueError("Remessa deve conter somente dígitos e no mínimo "
-                minimo " dígitos (recebido: " DescreverValorRecusado(valor) ")"
-                , "ValidarListaRemessasProtocolacao", valor)
-        case "duplicada":
-            return ValueError("A lista contém remessa repetida (recebido: "
-                DescreverValorRecusado(valor) ")", "ValidarListaRemessasProtocolacao", valor)
-        default:
-            throw Error("Tipo de recusa desconhecido: " tipo, "ErroListaRemessasProtocolacao", tipo)
-    }
+    return ErroListaRemessas(tipo, valor, minimo, "protocolacao")
 }
 
 ValidarSetorProtocolacaoDocumentos(rotulo, valor) {

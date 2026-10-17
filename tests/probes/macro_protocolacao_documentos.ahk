@@ -163,27 +163,35 @@ try {
         throw Error("A lista de remessas recusou o mínimo configurado")
     EsperarValueErrorContexto(
         () => ValidarListaRemessasProtocolacao(remessaCurta),
-        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos",
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa
+            " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
         "ValidarListaRemessasProtocolacao",
-        remessaCurta
+        remessaCurta,
+        true
     )
     EsperarValueErrorContexto(
         () => ValidarListaRemessasProtocolacao("5189A4"),
-        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos",
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa
+            " dígitos (recebido: " DescreverValorRecusado("5189A4") ")",
         "ValidarListaRemessasProtocolacao",
-        "5189A4"
+        "5189A4",
+        true
     )
     EsperarValueErrorContexto(
         () => ValidarListaRemessasProtocolacao(remessaNoMinimo ", " remessaNoMinimo),
-        "A lista contém remessa repetida",
+        "A lista contém remessa repetida (recebido: "
+            DescreverValorRecusado(remessaNoMinimo) ")",
         "ValidarListaRemessasProtocolacao",
-        remessaNoMinimo
+        remessaNoMinimo,
+        true
     )
     EsperarValueErrorContexto(
         () => ValidarListaRemessasProtocolacao(" , , "),
-        "Informe ao menos uma remessa",
+        "Informe ao menos uma remessa (recebido: "
+            DescreverValorRecusado(" , , ") ")",
         "ValidarListaRemessasProtocolacao",
-        " , , "
+        " , , ",
+        true
     )
     if (ValidarSetorProtocolacaoDocumentos("Setor atual", " 34 ") != "34")
         throw Error("Setor válido não foi aparado")
