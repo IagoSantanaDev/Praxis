@@ -116,13 +116,13 @@ ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
 
     for conta in resultado["aceitas"]
         AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoUnirRemessasContaInserida
+            , TextoDaRemessa(Configuracao.TextoRemessaContaInserida
                 , ["{conta}", conta]))
 
     for recusada in resultado["recusadas"] {
         recusa := RecusaDaConta(recusada["motivo"])
         AdicionarItem(recusa["nivel"], rotulo
-            , TextoDaRemessa(Configuracao.TextoUnirRemessasContaRecusada
+            , TextoDaRemessa(Configuracao.TextoRemessaContaRecusada
                 , ["{conta}", recusada["conta"]
                 , "{motivo}", recusa["texto"]]))
     }
@@ -135,20 +135,19 @@ ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
     if datas["fechar"] && !RemessaBarrada(itensDa) {
         FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
         AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoUnirRemessasRemessaFechada
+            , TextoDaRemessa(Configuracao.TextoRemessaFechada
                 , ["{entrega}", datas["entrega"]
                 , "{vencimento}", datas["vencimento"]]))
 
         caminho := GerarXmlTiss(numeroRemessa)
         AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoUnirRemessasXmlGerado, ["{caminho}", caminho]))
+            , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
     } else if datas["fechar"] {
         AdicionarItem(Configuracao.NivelItemAviso, rotulo
-            , Configuracao.TextoUnirRemessasRemessaPoupada)
+            , Configuracao.TextoRemessaPoupada)
     }
 
     return Map("categoria", CategoriaDoLote()
         , "resumo", TextoDaRemessa(Configuracao.TextoUnirRemessasResumoMacro
             , ["{quantidade}", remessas.Length]))
 }
-

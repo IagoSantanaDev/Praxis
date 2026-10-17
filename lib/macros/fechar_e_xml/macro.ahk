@@ -35,7 +35,7 @@ ExecutarMacroFecharEGerarXml(parametros) {
         for remessa in remessas {
             FecharRemessa(remessa, dataEntrega, dataVencimento)
             AdicionarItem(Configuracao.NivelItemInformativo, remessa " | —"
-                , TextoDaRemessa(Configuracao.TextoFecharEXmlRemessaFechada
+                , TextoDaRemessa(Configuracao.TextoRemessaFechada
                     , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
         }
     }
@@ -44,7 +44,7 @@ ExecutarMacroFecharEGerarXml(parametros) {
         for remessa in remessas {
             caminho := GerarXmlTiss(remessa)
             AdicionarItem(Configuracao.NivelItemInformativo, remessa " | —"
-                , TextoDaRemessa(Configuracao.TextoFecharEXmlXmlGerado, ["{caminho}", caminho]))
+                , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
         }
     }
 

@@ -139,14 +139,14 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
 
     for conta in resultado["aceitas"] {
         AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaInserida
+            , TextoDaRemessa(Configuracao.TextoRemessaContaInserida
                 , ["{conta}", conta]))
     }
 
     for recusada in resultado["recusadas"] {
         recusa := RecusaDaConta(recusada["motivo"])
         AdicionarItem(recusa["nivel"], rotulo
-            , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaRecusada
+            , TextoDaRemessa(Configuracao.TextoRemessaContaRecusada
                 , ["{conta}", recusada["conta"]
                 , "{motivo}", recusa["texto"]]))
     }
@@ -175,19 +175,19 @@ ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
     rotulo := RotuloDaRemessa(numeroRemessa, protocolos)
     if RemessaBarrada(itensDaRemessa) {
         AdicionarItem(Configuracao.NivelItemAviso, rotulo
-            , Configuracao.TextoRemessaProtocoloRemessaPoupada)
+            , Configuracao.TextoRemessaPoupada)
         return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
     }
 
     FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
     AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-        , TextoDaRemessa(Configuracao.TextoRemessaProtocoloRemessaFechada
+        , TextoDaRemessa(Configuracao.TextoRemessaFechada
             , ["{entrega}", datas["entrega"]
             , "{vencimento}", datas["vencimento"]]))
 
     caminho := GerarXmlTiss(numeroRemessa)
     AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-        , TextoDaRemessa(Configuracao.TextoRemessaProtocoloXmlGerado, ["{caminho}", caminho]))
+        , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
 
     return Map("protocolos", protocolos, "fechada", true, "itens", itensDaRemessa.Length)
 }

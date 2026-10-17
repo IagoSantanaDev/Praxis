@@ -23,6 +23,12 @@ try {
         || Configuracao.TextoBaixaDevolvidasComContas != "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa."
         || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
         throw Error("Textos da Baixa divergem dos valores aprovados")
+    if (Configuracao.TextoRemessaContaInserida != "Conta {conta} inserida na remessa."
+        || Configuracao.TextoRemessaContaRecusada != "Conta {conta} recusada pela tela: {motivo}."
+        || Configuracao.TextoRemessaPoupada != "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."
+        || Configuracao.TextoRemessaFechada != "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
+        || Configuracao.TextoRemessaXmlGerado != "XML gravado em {caminho}.")
+        throw Error("Textos compartilhados de remessa divergem dos valores aprovados")
     if (Configuracao.CaminhoImagemMvConsultaSource != A_ScriptDir "\assets\mv\mv_consulta.png"
         || Configuracao.CaminhoImagemMvConsultaDistribuicao != A_ScriptDir "\ImageSearch\mv_consulta.png"
         || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\mv\mv_salvo.png"

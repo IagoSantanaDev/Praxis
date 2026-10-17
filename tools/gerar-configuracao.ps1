@@ -183,20 +183,20 @@ $baixaLimits = [ordered]@{}
 foreach ($name in $configuration.baixa.limites.PSObject.Properties.Name) {
     $baixaLimits[$name] = Require-PositiveInteger $configuration.baixa.limites.$name ("baixa.limites.$name")
 }
-# Blocos de tela que trazem textos proprios. Cada bloco vira o prefixo
-# Texto<Tela>* na classe gerada. O bloco 'baixa' mantem o prefixo que ja tinha.
-$blocosDeTela = @('baixa', 'impressao', 'envio', 'ffcv_remessa', 'remessa_protocolo', 'unir_remessas', 'fechar_e_xml')
-$textosPorTela = [ordered]@{}
-foreach ($tela in $blocosDeTela) {
-    $bloco = $configuration.PSObject.Properties[$tela]
+# Grupos de texto proprios; cada um vira o prefixo Texto<Grupo>* na classe gerada.
+# O bloco 'baixa' mantem o prefixo que ja tinha.
+$blocosDeTexto = @('baixa', 'impressao', 'envio', 'ffcv_remessa', 'remessa', 'remessa_protocolo', 'unir_remessas', 'fechar_e_xml')
+$textosPorGrupo = [ordered]@{}
+foreach ($grupo in $blocosDeTexto) {
+    $bloco = $configuration.PSObject.Properties[$grupo]
     if ($null -eq $bloco -or $null -eq $bloco.Value.PSObject.Properties['textos']) {
-        throw "Configuracao invalida: bloco de tela '$tela' sem 'textos'."
+        throw "Configuracao invalida: bloco de texto '$grupo' sem 'textos'."
     }
     $textos = [ordered]@{}
     foreach ($name in $bloco.Value.textos.PSObject.Properties.Name) {
-        $textos[$name] = Require-String $bloco.Value.textos.$name ("$tela.textos.$name")
+        $textos[$name] = Require-String $bloco.Value.textos.$name ("$grupo.textos.$name")
     }
-    $textosPorTela[$tela] = $textos
+    $textosPorGrupo[$grupo] = $textos
 }
 foreach ($grupo in $configuration.baixa.prefixo_baixa.PSObject.Properties.Name) {
     $existentes = $configuration.baixa.$grupo.PSObject.Properties.Name
@@ -264,10 +264,10 @@ foreach ($name in $baixaLimits.Keys) {
     $propertyName = $prefixo + (ConvertTo-AhkPropertySuffix $name)
     $ahkProperties[$propertyName] = $baixaLimits[$name]
 }
-foreach ($tela in $textosPorTela.Keys) {
-    $prefixoTexto = 'Texto' + (ConvertTo-AhkPropertySuffix $tela)
-    foreach ($name in $textosPorTela[$tela].Keys) {
-        $ahkProperties[$prefixoTexto + (ConvertTo-AhkPropertySuffix $name)] = $textosPorTela[$tela][$name]
+foreach ($grupo in $textosPorGrupo.Keys) {
+    $prefixoTexto = 'Texto' + (ConvertTo-AhkPropertySuffix $grupo)
+    foreach ($name in $textosPorGrupo[$grupo].Keys) {
+        $ahkProperties[$prefixoTexto + (ConvertTo-AhkPropertySuffix $name)] = $textosPorGrupo[$grupo][$name]
     }
 }
 

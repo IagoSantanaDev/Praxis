@@ -1256,6 +1256,11 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 - **[código, implementado e verificado em 2026-10-17]** `TextoBaixaDevolvidasSemConta` usa `{quantidade}` em vez de substituir qualquer `N` maiúsculo. `baixa_auxiliares` falhou com o placeholder novo antes da mudança e passou depois, verificando o texto final com quantidade 3. **Não verificado no MV.**
 
+## 1.80 Textos idênticos em um grupo comum de remessa (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Compartilhar `conta_inserida`, `conta_recusada`, `poupada`, `fechada` e `xml_gerado` em `remessa.textos`, mantendo exatamente as mensagens atuais. Protocolação, Unir Remessas e Fechar/XML usam as mesmas chaves geradas; textos exclusivos de cada macro permanecem em seus grupos.
+- **[código, implementado e verificado em 2026-10-17]** O gerador agora trata grupos de texto, os três consumidores usam `Configuracao.TextoRemessa*`, e os blocos específicos perderam as cópias. `gerar-configuracao.ps1 -Check`, `probe_includes.py` (63 probes), `configuracao`, `macro_remessa_protocolo`, `macro_unir_remessas` e `macro_fechar_e_xml` passaram. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
