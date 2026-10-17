@@ -129,7 +129,25 @@ LerEscolhaCombo(janela, classNN) {
 ; Escolher por texto e a unica forma que nao depende de foco: a letra digitada
 ; vai para o controle que estiver com foco, e no Forms isso pode ser um campo
 ; de texto que ja estava preenchido.
+;
+; Medido em 2026-10-16 num ComboBox do AutoHotkey: `ControlChooseString` LANÇA
+; quando a opção não existe no combo, e casa sem diferenciar caixa. Ou seja, a
+; opção ausente já era recusada pelo comando, e a releitura não é o que fecha
+; esse caso.
+;
+; A releitura existe pelo outro motivo, que é do Forms do MV e **não foi medido
+; aqui**: o combo lá pode engolir a escolha em silêncio, como engole o clique. A
+; prova é releitura com espera, pelo mesmo motivo de MarcarCheckbox. E ela morava
+; fora, em dois lugares com duas formas (ConfirmarEscolhaCombo no FFCV, uma
+; espera inline no Envio); agora está aqui, e também é o que dá retry.
 EscolherOpcaoCombo(janela, classNN, opcao) {
+    return AplicarEConferir(
+        () => TentarEscolherOpcaoCombo(janela, classNN, opcao)
+        , () => StrCompare(LerEscolhaCombo(janela, classNN), opcao, "On") = 0
+        , Configuracao.TimeoutControle)
+}
+
+TentarEscolherOpcaoCombo(janela, classNN, opcao) {
     try ControlChooseString(opcao, classNN, janela)
     catch
         return false

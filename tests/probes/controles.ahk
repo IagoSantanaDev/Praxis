@@ -191,6 +191,33 @@ try {
         throw Error("`{Down 4}` num Send só não equivale a quatro chamadas: "
             porColada " contra " porQuatroChamadas)
 
+    ; `ControlChooseString` lança para uma opção que o combo não tem, e casa sem
+    ; diferenciar caixa — medido em 2026-10-16. A recusa já acontecia pelo
+    ; comando, antes da verificação por dentro; esta é a garantia de que ela
+    ; continua.
+    comboOpcoes := janelaTeste.AddComboBox("x20 y130 w120", ["Alfa", "Beta"])
+    janelaTeste.Show()
+    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    classeCombo := ControlGetClassNN(comboOpcoes.Hwnd)
+    if !EscolherOpcaoCombo(janela, classeCombo, "Alfa")
+        throw Error("EscolherOpcaoCombo nao escolheu uma opcao que o combo tem")
+    if (LerEscolhaCombo(janela, classeCombo) != "Alfa")
+        throw Error("EscolherOpcaoCombo escolheu mas a releitura discorda: "
+            LerEscolhaCombo(janela, classeCombo))
+
+    ; Esta aqui é a que tem dente. Uma escolha recusada tem de custar **um**
+    ; TimeoutControle: sobrou alguma espera de confirmação por fora — a que
+    ; morava inline em SelecionarTipo — o prazo dobra e nada acusa. É o que
+    ; pega o erro de consolidar em vez de apagar.
+    inicioRecusa := A_TickCount
+    if EscolherOpcaoCombo(janela, classeCombo, "OpcaoQueNaoExiste")
+        throw Error("EscolherOpcaoCombo aceitou uma opcao que o combo nao tem")
+    if (LerEscolhaCombo(janela, classeCombo) != "Alfa")
+        throw Error("EscolherOpcaoCombo mexeu no combo ao recusar uma opcao inexistente")
+    custoRecusa := A_TickCount - inicioRecusa
+    if (custoRecusa > Configuracao.TimeoutControle * 2)
+        throw Error("Recusar uma opcao inexistente custou " custoRecusa " ms; ha espera de confirmacao fora de EscolherOpcaoCombo")
+
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

@@ -87,8 +87,6 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             throw Error("A imagem do campo de conta nao foi reconhecida depois do Shift+Tab")
         if !EscolherOpcaoCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
             throw Error("Nao foi possivel simular o reset do dropdown de barcode")
-        if !ConfirmarEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
-            throw Error("O dropdown de barcode nao confirmou o reset simulado")
 
         FileAppend("OK: ffcv_popup_controls`n", probe_marcador, "UTF-8")
     } catch Any as erro {
@@ -260,10 +258,8 @@ if (A_Args.Length && A_Args[1] = "live-popup-stability") {
             restauracaoAtiva := TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
             barcodeRestaurado := restauracaoAtiva && EscolherOpcaoCombo(janelaFfcv
                 , FFCV_REMESSA_COMBO_BARCODE, barcodeOriginal)
-                && ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, barcodeOriginal)
             tipoRestaurado := restauracaoAtiva && EscolherOpcaoCombo(janelaFfcv
                 , FFCV_REMESSA_COMBO_TIPO, tipoOriginal)
-                && ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO, tipoOriginal)
             resultado .= "RESTAURADO_BARCODE=" barcodeRestaurado "`nRESTAURADO_TIPO=" tipoRestaurado "`n"
             if !barcodeRestaurado || !tipoRestaurado {
                 falhouTesteAoVivo := true
@@ -292,12 +288,8 @@ if (A_Args.Length && A_Args[1] = "live-popup-restore") {
             throw Error("Nao consegui ativar a janela FFCV")
         if !EscolherOpcaoCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
             throw Error("Nao consegui selecionar DESLIGADO")
-        if !ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
-            throw Error("DESLIGADO nao foi confirmado")
         if !EscolherOpcaoCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO, "Hospitalar")
             throw Error("Nao consegui selecionar Hospitalar")
-        if !ConfirmarEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO, "Hospitalar")
-            throw Error("Hospitalar nao foi confirmado")
         if (LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE) != "DESLIGADO"
             || LerEscolhaCombo(janelaFfcv, FFCV_REMESSA_COMBO_TIPO) != "Hospitalar")
             throw Error("As selecoes originais nao permaneceram juntas")
@@ -508,8 +500,6 @@ try {
 
     if !EscolherOpcaoCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
         throw Error("Nao foi possivel simular o reset do dropdown de codigo de barras")
-    if !ConfirmarEscolhaCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
-        throw Error("Dropdown de codigo de barras nao aceitou o valor do reset simulado")
 
     ; Combo que nao tem o rotulo do internamento: erro nomeado, nao escolha
     ; silenciosa. O combo anterior tem os dois rotulos, entao nao serviria aqui.

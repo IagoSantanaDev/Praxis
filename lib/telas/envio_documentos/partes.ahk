@@ -33,16 +33,14 @@ MarcarCodigoBarras(janela) {
         throw ErroFatal("Não consegui marcar Ativar Código de Barras na tela de envio.", "MarcarCodigoBarras")
 }
 
-; A escolha é por texto e a prova é a leitura de volta. A letra do roteiro não
-; entra: ela dependeria de o combo estar com o foco.
+; A escolha é por texto e a prova é a leitura de volta, dentro de
+; EscolherOpcaoCombo. A letra do roteiro não entra: ela dependeria de o combo
+; estar com o foco.
 SelecionarTipo(janela, tipo) {
     if !ENVIO_TIPO_ROTULOS.Has(tipo)
         throw ValueError("Tipo de envio desconhecido: " DescreverValorRecusado(tipo), "SelecionarTipo", tipo)
     rotulo := ENVIO_TIPO_ROTULOS[tipo]
     if !EscolherOpcaoCombo(janela, ENVIO_COMBO_TIPO, rotulo)
-        throw ErroFatal("A tela de envio recusou a opção " rotulo " no combo de tipo.", "SelecionarTipo")
-    if !Aguardar(() => StrCompare(LerEscolhaCombo(janela, ENVIO_COMBO_TIPO), rotulo) = 0
-        , Configuracao.TimeoutControle, Configuracao.PollControle)
         throw ErroFatal("A tela de envio não ficou no tipo " rotulo ". Lido: "
             LerEscolhaCombo(janela, ENVIO_COMBO_TIPO), "SelecionarTipo")
 }

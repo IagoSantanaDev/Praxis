@@ -191,31 +191,20 @@ AbrirPopupConta(janela) {
 }
 
 ; O dropdown do tipo de conta é o ComboBox1 e o do código de barras é o
-; ComboBox2. Cada escolha é confirmada por releitura, porque ControlChooseString
-; não devolve se casou.
-; ControlChooseString não é síncrono: a releitura no mesmo instante devolve o
-; valor anterior. A confirmação espera, pelo mesmo motivo de MarcarCheckbox
-; (controles.ahk:120-121).
-ConfirmarEscolhaCombo(janela, classNN, esperado) {
-    return Aguardar(() => StrCompare(LerEscolhaCombo(janela, classNN), esperado, "On") = 0
-        , Configuracao.TimeoutControle, Configuracao.PollControle)
-}
-
+; ComboBox2. Cada escolha é confirmada por releitura dentro de
+; EscolherOpcaoCombo, porque ControlChooseString não devolve se casou.
 ConfigurarPopupConta(janela, tipo) {
     EsperarTelaPronta(() => PopupContaAberto(janela), janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutControle)
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_BARCODE_TEXTO)
-        throw ErroFatal("O popup de conta recusou a opção " FFCV_REMESSA_COMBO_BARCODE_TEXTO ".", "ConfigurarPopupConta")
-    if !ConfirmarEscolhaCombo(janela, FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_BARCODE_TEXTO)
-        throw ErroFatal("O dropdown de código de barras ficou em "
+        throw ErroFatal("O dropdown de código de barras não ficou em "
+            FFCV_REMESSA_COMBO_BARCODE_TEXTO ". Lido: "
             LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_BARCODE) ".", "ConfigurarPopupConta")
 
     rotulo := FFCV_REMESSA_TIPO_COMBO[tipo]
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
-        throw ErroFatal("O popup de conta recusou a opção " rotulo " do tipo de conta.", "ConfigurarPopupConta")
-    if !ConfirmarEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
-        throw ErroFatal("O dropdown de tipo de conta ficou em "
-            LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
+        throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
+            ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
     Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
     ; Um Shift+Tab leva o foco do dropdown do tipo para o campo de conta. A
     ; coordenada (350,154) que fazia esse papel dependia do offset da grade e
