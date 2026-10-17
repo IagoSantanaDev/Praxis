@@ -11,7 +11,7 @@ ManifestoMacroUnirRemessas() {
         "id", "unir_remessas",
         "nome", "Unir remessas",
         "categoria", "Faturamento",
-        "descricao", "Desvincula as contas das remessas informadas e monta uma remessa única com todas elas; com data de entrega, fecha a remessa e gera o XML.",
+        "descricao", "Desvincular as contas das remessas, montar uma remessa única com todas, fechá com as datas e gerar o XML.",
         "entrada", ExecutarMacroUnirRemessas,
         "registro", Map(
             "cabeçalho", "Remessa | Origem | Descrição"
@@ -25,34 +25,34 @@ ManifestoMacroUnirRemessas() {
                 "obrigatorio", true
             ),
             Map(
-                "id", "tipo",
+                "id", "tipo", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroSelect,
                 "rotulo", "Tipo de conta",
                 "obrigatorio", true,
                 "opcoes", ["Ambulatório", "Emergência", "Internamento"]
             ),
             Map(
-                "id", "competencia",
+                "id", "competencia", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroMes,
                 "rotulo", "Competência",
                 "dica", "mm/aaaa.",
                 "obrigatorio", true
             ),
             Map(
-                "id", "convenio",
+                "id", "remessa", "mesma_linha", true,
+                "tipo", Configuracao.TipoParametroNumeros,
+                "rotulo", "Remessa de destino",
+                "dica", "Vazio cria uma remessa nova.",
+                "obrigatorio", false
+            ),
+            Map(
+                "id", "convenio", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Convênio",
                 "dica", "Ex: 930. Só vale para Internamento.",
                 "obrigatorio", false,
                 "so_quando_valor", "tipo:Internamento",
                 "obrigatorio_quando_valor", "tipo:Internamento"
-            ),
-            Map(
-                "id", "remessa",
-                "tipo", Configuracao.TipoParametroNumeros,
-                "rotulo", "Remessa de destino",
-                "dica", "Vazio cria uma remessa nova.",
-                "obrigatorio", false
             ),
             Map(
                 "id", "data_entrega", "mesma_linha", true,
