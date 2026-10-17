@@ -144,12 +144,8 @@ LerMensagemDeErro() {
 ; Depois da última conta o MV deixa uma linha em branco; sem excluir, o
 ; registro nasce com essa linha e o protocolo sai errado.
 ExcluirLinhaVazia(janela) {
-    imagemConsulta := ResolverCaminhoImagem([
-        Configuracao.CaminhoImagemBaixaConsultaSource,
-        Configuracao.CaminhoImagemBaixaConsultaDistribuicao
-    ])
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
-        , [imagemConsulta], ENVIO_IMG_AREA, Configuracao.TimeoutTela)
+        , [CaminhoImagemMv("consulta")], ENVIO_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui excluir a linha vazia da tela de envio nem ver a consulta voltar.", "ExcluirLinhaVazia")
 }
 

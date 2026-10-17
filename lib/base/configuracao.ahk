@@ -11,8 +11,6 @@ class Configuracao {
     static CaminhoLoaderDistribuicao => Configuracao.PastaAplicacao "\" "WebView2Loader\WebView2Loader-x64.dll"
     static CaminhoLoaderSource => Configuracao.PastaAplicacao "\" "vendor\WebView2Loader\WebView2Loader-x64.dll"
     static CaminhoLogIntegridade => Configuracao.PastaLogs "\" Configuracao.ArquivoLogIntegridade
-    static CaminhoImagemBaixaConsultaSource => Configuracao.PastaAplicacao "\" "assets\baixa_documentos\baixa_consulta.png"
-    static CaminhoImagemBaixaConsultaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\baixa_consulta.png"
     static CaminhoImagemBaixaSalvouSource => Configuracao.PastaAplicacao "\" "assets\baixa_documentos\baixa_salvou.png"
     static CaminhoImagemBaixaSalvouDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\baixa_salvou.png"
     static CaminhoImagemEnvioSetorAtualSource => Configuracao.PastaAplicacao "\" "assets\envio_documentos\envio_setor_atual.png"
@@ -21,6 +19,8 @@ class Configuracao {
     static CaminhoImagemEnvioSetorEnvioDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\envio_setor_envio.png"
     static CaminhoImagemEnvioCampoContaSource => Configuracao.PastaAplicacao "\" "assets\envio_documentos\envio_campo_conta.png"
     static CaminhoImagemEnvioCampoContaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\envio_campo_conta.png"
+    static CaminhoImagemMvConsultaSource => Configuracao.PastaAplicacao "\" "assets\mv\baixa_consulta.png"
+    static CaminhoImagemMvConsultaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\baixa_consulta.png"
     static CaminhoImagemMvRegistroSalvouSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_registro_salvou.png"
     static CaminhoImagemMvRegistroSalvouDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_registro_salvou.png"
     static CaminhoImagemMvModalAvisoSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_modal_aviso.png"

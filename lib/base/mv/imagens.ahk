@@ -18,6 +18,17 @@ JoinCaminhosImagem(caminhos) {
 
 CaminhoImagemMv(tipo) {
     switch tipo {
+        case "consulta":
+            ; A consulta é a única imagem que dois fluxos pedem — a Baixa a usa
+            ; depois do F8 e o Envio depois de excluir a linha vazia — e é
+            ; por isso que ela mora aqui, no bucket do MV, e não na pasta de
+            ; um fluxo. Era o único ponto do código que atravessava a fronteira:
+            ; `ExcluirLinhaVazia` chamava `ResolverCaminhoImagem` na mão com as
+            ; constantes da Baixa.
+            return ResolverCaminhoImagem([
+                Configuracao.CaminhoImagemMvConsultaSource,
+                Configuracao.CaminhoImagemMvConsultaDistribuicao
+            ])
         case "registro_salvou":
             return ResolverCaminhoImagem([
                 Configuracao.CaminhoImagemMvRegistroSalvouSource,

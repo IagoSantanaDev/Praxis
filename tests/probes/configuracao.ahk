@@ -20,12 +20,12 @@ try {
         || Configuracao.TextoBaixaDevolvidasComContas != "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa."
         || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
         throw Error("Textos da Baixa divergem dos valores aprovados")
-    if (Configuracao.CaminhoImagemBaixaConsultaSource != A_ScriptDir "\assets\baixa_documentos\baixa_consulta.png"
-        || Configuracao.CaminhoImagemBaixaConsultaDistribuicao != A_ScriptDir "\ImageSearch\baixa_consulta.png"
+    if (Configuracao.CaminhoImagemMvConsultaSource != A_ScriptDir "\assets\mv\baixa_consulta.png"
+        || Configuracao.CaminhoImagemMvConsultaDistribuicao != A_ScriptDir "\ImageSearch\baixa_consulta.png"
         || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\baixa_documentos\baixa_salvou.png"
         || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\baixa_salvou.png"
         || Configuracao.TimeoutModalEnvioMs != 200)
-        throw Error("Caminhos de imagem da Baixa divergem dos layouts aprovados")
+        throw Error("Caminhos de imagem divergem dos layouts aprovados")
     if (Configuracao.VerificacaoCliqueImagemMs != 500)
         throw Error("A janela de verificacao da imagem apos o clique divergem do valor aprovado")
     if (Configuracao.TextoImpressaoAndamentoNaoApareceu

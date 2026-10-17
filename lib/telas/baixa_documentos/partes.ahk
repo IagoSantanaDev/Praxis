@@ -1,11 +1,6 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 CaminhoImagemBaixa(tipo) {
     switch tipo {
-        case "consulta":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemBaixaConsultaSource,
-                Configuracao.CaminhoImagemBaixaConsultaDistribuicao
-            ])
         case "salvou":
             return ResolverCaminhoImagem([
                 Configuracao.CaminhoImagemBaixaSalvouSource,
@@ -32,7 +27,7 @@ ConsultarProtocolo(janela, protocolo) {
     if !EscreverTexto(janela, BAIXA_CAMPO_PROTOCOLO, protocolo)
         throw ErroFatal("Não consegui preencher o protocolo " protocolo ".", "ConsultarProtocolo")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, BAIXA_BOTAO_F8)
-        , [CaminhoImagemBaixa("consulta")], BAIXA_IMG_AREA, Configuracao.TimeoutTela)
+        , [CaminhoImagemMv("consulta")], BAIXA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
             " nem ver a consulta terminar em 12 s.", "ConsultarProtocolo")
 }

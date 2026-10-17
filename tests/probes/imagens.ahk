@@ -15,7 +15,7 @@ OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 raiz := ObterCaminhoCompleto(A_ScriptDir "\..\..")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Imagens")
-imagemConsulta := ResolverCaminhoImagem([raiz "\assets\baixa_documentos\baixa_consulta.png"])
+imagemConsulta := ResolverCaminhoImagem([raiz "\assets\mv\baixa_consulta.png"])
 imagemSalvou := ResolverCaminhoImagem([raiz "\assets\baixa_documentos\baixa_salvou.png"])
 controleImagem := janelaTeste.AddPicture("x20 y20", imagemConsulta)
 ; Janela separada para o clique engolido: a imagem precisa ficar escondida e

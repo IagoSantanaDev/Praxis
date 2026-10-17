@@ -23,7 +23,7 @@ DirCreate(A_Temp "\Praxis")
 ; imagem ausente e instalacao quebrada, nao passo que falhou.
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_consulta.png"
+FileCopy(A_ScriptDir "\..\..\assets\mv\baixa_consulta.png"
     , pastaImagemProbe "\baixa_consulta.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_salvou.png"
     , pastaImagemProbe "\baixa_salvou.png", 1)
