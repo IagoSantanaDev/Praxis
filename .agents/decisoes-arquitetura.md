@@ -961,6 +961,36 @@ Cinco probes reprovam em `e730dd1`, antes de qualquer commit desta sequência, e
 - **[código, medido em 2026-10-16] Três fixtures do probe estavam errados e isso só apareceu agora.** (1) `ffcv_remessa_fluxo` tinha janela de 300 px e `ConfigurarPopupConta` procura `ffcv_campo_conta` na faixa y643–659: a região não existia, e o probe morria antes disso, na linha 90. (2) O mesmo fixture não exibia `ffcv_campo_conta` nem `ffcv_popup_aberto`. (3) `telaSemRegistros` e `telaComContas` do laço de desvinculação tinham 300 px e a imagem da consulta sem registros é procurada na mesma faixa. Todos agora têm 700 px e a imagem na posição certa. **Como evitar:** fixture com altura diferente da área que o código procura passa a ser prova de nada, e a falha só aparece quando o probe chega mais longe.
 - **[código, medido em 2026-10-16] `ffcv_remessa_fluxo` continua instável: 4 verdes de 6.** As duas vermelhas são o flake de foco já registrado (10.3, e o `ocr` em 2 de 3), e só no laço de 100 cliques, que é o trecho longo por desenho. Antes da mudança ele reprovava **sempre** na linha 90; agora ele chega ao fim e passa em 2 de 3. **Como evitar:** não citar verde de probe com janela real sem repetição — a medição que vale é a repetida.
 
+## 1.45 Custo por bloco na grade da Baixa (2026-10-16)
+
+Medido dentro do probe `baixa_grade`, que monta a grade sintética e exercita `ProcessarBlocoComContas` de verdade. Cronometragem por injeção temporária, revertida depois.
+
+| Peça | ms |
+|---|---|
+| `ProcessarBlocoComContas` (4 linhas, 8 leituras) | **1500** |
+| `LerCampoGrid` 1 campo | 188–203 |
+| `ClicarNaCelula` | 187–203 |
+| └ `TrazerAFrente` **dentro** do clique | **109** |
+| └ `Sleep(AssentamentoTecla)` | 47 |
+| `Send("{Home}{Shift down}{End}{Shift up}")` | **0** |
+| `CopiarTextoSelecionado` (ClipWait) | **0** |
+| `MarcarCheckbox` | 16–32 |
+| `AvancarGrid` | 375 |
+| **`ControlClick` sem reativar + Sleep(50)** | **78** |
+
+- **[código, medido em 2026-10-16] Dois erros meus no cálculo anterior.** `ClipWait` custa **0 ms**: os 100/200 ms de `BaixaClipboardPrimeira*`/`SegundaLeitura` são **teto**, não custo, porque ele volta assim que a área de transferência responde. E o custo não era o sleep do clique, era **`TrazerAFrente` chamado 8 vezes por bloco**, 109 ms de cada vez. Somando os dois, o bloco era ~1,9 s, não 1,6 s.
+- **[código, medido em 2026-10-16] `ControlClick` já traz a janela para frente.** Com outra janela na frente, `WinActive(janela)` era 0 antes do clique e o hwnd da janela depois, com o rival em 0 — mesmo com a opção `"NA"`. O motivo é que `ControlClick` move o cursor e gera um clique de mouse de verdade, e o Windows ativa o que está sob o cursor. **Consequência:** o `TrazerAFrente` antes do clique não segurava nada; ele só custava. Por isso **não há vermelho isolado** para o guard: a aserção nova ("após `ClicarNaCelula` a janela está na frente") é verdadeira nos dois caminhos, e o que se prova é o contrato de que o clique **deixa** a janela na frente, que é o que o `Send` de `LerCampoPorClique` exige.
+- **[você, decisão em 2026-10-16]** `ClicarNaCelula` ativa só quando `!WinActive(janela)`. Projeção: ~1,9 s → ~0,8 s típico e ~1,5 s no pior caso (o `Loop 2` de `LerCampoGrid` dobrando as leituras).
+- **[você, decisão em 2026-10-16]** `AvancarGrid` passa a mandar `Send("{Down 4}")` num `Send` só. Ganho extra ~140 ms por bloco. **Não verificado no MV:** a repetição de tecla num `Send` está medida no registro para `{Enter 2}` em controle Delphi, mas não para a grid do Forms. Se o Forms ignorar teclas coladas, a página não avança e o fluxo relê o mesmo bloco.
+
+## 1.46 Pastilha de assets nos probes (2026-10-16)
+
+- **[código, causa medida em 2026-10-16] O diálogo "Error: Failed / DirDelete" vinha de `baixa_partes` vazando arquivos, não das telas que reclamavam.** Seis probes copiam assets para `tests\probes\ImageSearch\` — a pasta de runtime de `Configuracao.PastaAplicacao`, que para o probe é o próprio `tests\probes`. Cada um apagava os seus arquivos **e a pasta**. Um probe que falhasse antes da limpeza deixava os PNGs, e o `DirDelete` do probe seguinte falhava com diálogo modal.
+- **[código, causa raiz em 2026-10-16] `RegistrarFalhaProbe` de `baixa_partes` terminava em `ExitApp(1)`, e sair de dentro do `catch` pula o `finally`.** Foi o `ExitApp` que vazava, não a ordem das linhas. Medido: 8 execuções falhando, 8 com sobras; depois da correção, 6 execuções falhando com 0 sobras. `fechamento_partes` já não tinha esse `ExitApp` e o registro apontava isso desde 2026-10-14 — eu não conferi e escrevi o defeito de novo.
+- **[você, decisão em 2026-10-16] Nenhum probe apaga `tests\probes\ImageSearch\`.** A pasta é compartilhada por seis probes e está no `.gitignore`; ela só fica vazia quando **todos** os donos limparam, e uma falha de um não pode virar diálogo de erro dos outros. Cada probe apaga só os arquivos que copiou, **primeiro** no `finally`, antes de qualquer coisa que possa lançar (`Destroy` numa janela já fechada lança).
+- **[você, decisão em 2026-10-16] A asserção de `baixa_partes` passou a mostrar `What` e `Message` do erro original.** Ela lançava "Falha de consulta nao foi convertida corretamente" sem dizer qual era o erro recebido, e foi isso que escondeu a causa real — `AguardarImagem` com `What="AguardarImagem"`, foco perdido. **Como evitar:** uma asserção que falha porconversion tem que dizer o que ela recebeu, senão ela troca um diagnóstico por outro.
+- **[código, erro meu em 2026-10-16] Chave sobrando.** Ao trocar `ExitApp(1)` por `}` dentro de `RegistrarFalhaProbe`, não vi que o `}` que fecha a função já estava na linha seguinte: sobrou uma chave e o probe passou a reprovar 5 de 5. **Como evitar:** edição que mexe no fecho de uma função é diff de fechamento, e o sintoma (probe que era 5/5 verde vira 5/5 vermelho sem erro de sintaxe) não aponta para a chave.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

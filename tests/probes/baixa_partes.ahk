@@ -29,6 +29,7 @@ FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_salvou.png"
     , pastaImagemProbe "\baixa_salvou.png", 1)
 janelaTeste := Gui("+ToolWindow", "Baixa Sintetica")
 janelaTeste.AddEdit("x20 y20 w200 h24", "")
+falhou := false
 
 try {
     janelaTeste.Show("w260 h100")
@@ -42,7 +43,8 @@ try {
     } catch ErroFatal as erro {
         consultaCapturada := true
         if (erro.What != "ConsultarProtocolo" || !InStr(erro.Message, "consulta (F8)"))
-            throw Error("Falha de consulta nao foi convertida corretamente")
+            throw Error("Falha de consulta nao foi convertida corretamente: What=" erro.What
+                " Message=" erro.Message)
     }
     if !consultaCapturada
         throw Error("ConsultarProtocolo aceitou ausencia do botao F8")
@@ -73,26 +75,32 @@ try {
 
     FileAppend("OK: baixa_partes`n", probe_marcador, "UTF-8")
 } catch Any as erro {
+    falhou := true
     RegistrarFalhaProbe(erro)
 } finally {
-    if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
-        EncerrarExecucao("ociosa")
-    janelaTeste.Destroy()
+    ; Os assets primeiro. Qualquer coisa depois pode lançar — `Destroy` numa
+    ; janela já fechada lança — e o `finally` pula o resto, deixando PNG dentro
+    ; do repositório para o próximo probe que usa a mesma pasta.
     for imagem in ["baixa_consulta.png", "baixa_salvou.png"] {
         caminhoImagem := pastaImagemProbe "\" imagem
         if FileExist(caminhoImagem)
             FileDelete(caminhoImagem)
     }
-    if DirExist(pastaImagemProbe)
-        DirDelete(pastaImagemProbe)
+    if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
+        EncerrarExecucao("ociosa")
+    janelaTeste.Destroy()
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")
-    ExitApp()
+    ExitApp(falhou ? 1 : 0)
 
-MsgBox("OK: baixa_partes")
+MsgBox(falhou ? "FAIL: baixa_partes" : "OK: baixa_partes")
 ExitApp()
 
+; Só grava o marcador: sair daqui com ExitApp pularia o bloco finally e
+; deixaria os PNG copiados dentro do repositório. Foi medido em 2026-10-16: com
+; o ExitApp aqui, toda falha da tela de Baixa vazava os dois assets para
+; `tests\probes\ImageSearch\`.
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador
     DirCreate(A_Temp "\Praxis")
@@ -102,5 +110,4 @@ RegistrarFalhaProbe(erro, *) {
     else if !IsObject(erro)
         detalhe .= " " erro
     FileAppend("FAIL: baixa_partes`n" detalhe "`n", probe_marcador, "UTF-8")
-    ExitApp(1)
 }

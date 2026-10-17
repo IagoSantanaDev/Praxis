@@ -220,8 +220,6 @@ try {
 } finally {
     if FileExist(imagemProbe)
         FileDelete(imagemProbe)
-    if DirExist(pastaImagemProbe)
-        DirDelete(pastaImagemProbe)
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")

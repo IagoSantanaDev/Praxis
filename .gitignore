@@ -50,9 +50,14 @@ coverage/
 .env
 .env.*
 
-# The ImageSearch copy that tests/probes/fechamento_partes.ahk makes to
-# exercise the ImageSearch. The probe deletes it; the rule covers the case
-# where the process is killed before the cleanup runs.
+# The ImageSearch copy that the probes make to exercise Configuracao.PastaAplicacao,
+# which is A_ScriptDir and therefore points at tests\probes for them. The folder
+# is SHARED by baixa_partes, ffcv_remessa_auxiliares, ffcv_remessa_fluxo,
+# ffcv_remessa_partes, fechamento_partes and tiss_partes: each one deletes only
+# the files it copied, and none of them deletes the folder, because a folder is
+# not empty until every owner cleaned up and one owner's leak must not become
+# another's error dialog. This rule covers what is left when a process is killed
+# before its cleanup runs.
 tests/probes/ImageSearch/
 
 # Keep the project decision records and repo rules tracked

@@ -195,8 +195,6 @@ try {
         if FileExist(caminhoImagem)
             FileDelete(caminhoImagem)
     }
-    if DirExist(pastaImagemProbe)
-        DirDelete(pastaImagemProbe)
 }
 
 ExitApp(falhou ? 1 : 0)

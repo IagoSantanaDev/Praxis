@@ -559,8 +559,6 @@ try {
         if FileExist(pastaImagemProbe "\" nomeImagem)
             FileDelete(pastaImagemProbe "\" nomeImagem)
     }
-    if DirExist(pastaImagemProbe)
-        DirDelete(pastaImagemProbe)
 }
 
 ExitApp(falhou ? 1 : 0)

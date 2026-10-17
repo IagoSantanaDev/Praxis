@@ -247,8 +247,6 @@ try {
         FileDelete(imagemPopupProbe)
     if FileExist(imagemCampoContaProbe)
         FileDelete(imagemCampoContaProbe)
-    if DirExist(pastaImagemProbe)
-        DirDelete(pastaImagemProbe)
 }
 
 ; A tela de produção não consulta os quatro controles do popup: quem reconhece o
