@@ -7,13 +7,8 @@ ManifestoMacroBaixaDocumentos() {
         "descricao", "Marca como Recebidas as contas pendentes dos protocolos informados no MOV DOC.",
         "entrada", ExecutarMacroBaixaDocumentos,
         "parametros", [
-            Map(
-                "id", "protocolos",
-                "tipo", Configuracao.TipoParametroNumeros,
-                "rotulo", "Protocolos",
-                "dica", "Mínimo " Configuracao.DigitosProtocoloMin " dígitos por protocolo; separe por vírgula.",
-                "obrigatorio", true
-            )
+            ParametroListaNumericaManifesto(
+                "protocolos", "Protocolos", Configuracao.DigitosProtocoloMin, "protocolo")
         ]
     )
 }

@@ -1196,6 +1196,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, implementado em 2026-10-17]** O formatador comum não recebe perfil. Mantêm-se somente os wrappers públicos de validação que cada macro já usa.
 - **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e `macro_protocolacao_documentos`, `macro_unir_remessas` e `macro_fechar_e_xml_regras` passaram, comparando mensagem exata, `What` e `Extra`. Não houve interação com o MV.
 
+## 1.69 Fábricas para parâmetros repetidos nos manifestos (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Extrair para `lib/macros/parametros_manifesto.ahk` fábricas para listas numéricas de protocolos/remessas e campos de data. O rótulo da remessa e a relação condicional das datas vêm do chamador. Os mapas produzidos devem preservar exatamente os campos e valores atuais; não adicionar interpolação genérica ao catálogo.
+- **[código, implementado em 2026-10-17]** `ParametroListaNumericaManifesto` centraliza listas com mínimo configurado; `ParametroDataCondicionalManifesto` centraliza os campos de data e preserva `exige_quando` ou `so_quando_marcado` conforme o chamador. O include central carrega o módulo antes dos manifestos, e probes que os incluem diretamente declaram a dependência.
+- **[código, verificado em probes em 2026-10-17]** `probe_includes.py` passou com 62 probes. `manifesto_dicas_minimos` comparou mapas completos dos cinco manifestos com valores esperados; `macro_baixa_documentos`, `macro_protocolacao_documentos` e `manifesto_remessa_protocolo` passaram. Não houve interação com o MV.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

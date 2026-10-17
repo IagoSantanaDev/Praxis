@@ -17,13 +17,8 @@ ManifestoMacroUnirRemessas() {
             "cabeçalho", "Remessa | Origem | Descrição"
         ),
         "parametros", [
-            Map(
-                "id", "remessas",
-                "tipo", Configuracao.TipoParametroNumeros,
-                "rotulo", "Remessas de origem",
-                "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
-                "obrigatorio", true
-            ),
+            ParametroListaNumericaManifesto(
+                "remessas", "Remessas de origem", Configuracao.DigitosRemessaMin, "remessa"),
             Map(
                 "id", "tipo", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroSelect,
@@ -54,22 +49,10 @@ ManifestoMacroUnirRemessas() {
                 "so_quando_valor", "tipo:Internamento",
                 "obrigatorio_quando_valor", "tipo:Internamento"
             ),
-            Map(
-                "id", "data_entrega", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
-                "rotulo", "Data de entrega",
-                "dica", "dd/mm/aaaa.",
-                "obrigatorio", false,
-                "exige_quando", ["data_vencimento"]
-            ),
-            Map(
-                "id", "data_vencimento", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
-                "rotulo", "Data de vencimento",
-                "dica", "dd/mm/aaaa.",
-                "obrigatorio", false,
-                "exige_quando", ["data_entrega"]
-            )
+            ParametroDataCondicionalManifesto(
+                "data_entrega", "Data de entrega", "exige_quando", ["data_vencimento"]),
+            ParametroDataCondicionalManifesto(
+                "data_vencimento", "Data de vencimento", "exige_quando", ["data_entrega"])
         ]
     )
 }

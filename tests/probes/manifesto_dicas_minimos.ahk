@@ -11,6 +11,7 @@
 #Include ..\..\vendor\JSON.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
+#Include ..\..\lib\macros\parametros_manifesto.ahk
 #Include ..\..\lib\macros\baixa_documentos\manifesto.ahk
 #Include ..\..\lib\macros\remessa_protocolo\manifesto.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\manifesto.ahk
@@ -37,6 +38,7 @@ try {
     ConferirDicaConfigurada(
         ManifestoMacroUnirRemessas(), "remessas",
         Configuracao.DigitosRemessaMin, "remessa")
+    ConferirParametrosCompartilhados()
 
     FileAppend("OK: manifesto_dicas_minimos`n", probe_marcador, "UTF-8")
 } catch Any as erro {
@@ -62,6 +64,117 @@ ConferirDicaConfigurada(manifesto, id, minimo, sujeito) {
         }
     }
     throw Error("Parametro ausente no catalogo: " id, "ConferirDicaConfigurada", id)
+}
+
+ConferirParametrosCompartilhados() {
+    protocolos := Map(
+        "id", "protocolos",
+        "tipo", Configuracao.TipoParametroNumeros,
+        "rotulo", "Protocolos",
+        "dica", "Mínimo " Configuracao.DigitosProtocoloMin " dígitos por protocolo; separe por vírgula.",
+        "obrigatorio", true
+    )
+    remessas := Map(
+        "id", "remessas",
+        "tipo", Configuracao.TipoParametroNumeros,
+        "rotulo", "Remessas",
+        "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
+        "obrigatorio", true
+    )
+    remessasOrigem := Map(
+        "id", "remessas",
+        "tipo", Configuracao.TipoParametroNumeros,
+        "rotulo", "Remessas de origem",
+        "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
+        "obrigatorio", true
+    )
+    dataEntregaExigeVencimento := Map(
+        "id", "data_entrega",
+        "mesma_linha", true,
+        "tipo", Configuracao.TipoParametroData,
+        "rotulo", "Data de entrega",
+        "dica", "dd/mm/aaaa.",
+        "obrigatorio", false,
+        "exige_quando", ["data_vencimento"]
+    )
+    dataVencimentoExigeEntrega := Map(
+        "id", "data_vencimento",
+        "mesma_linha", true,
+        "tipo", Configuracao.TipoParametroData,
+        "rotulo", "Data de vencimento",
+        "dica", "dd/mm/aaaa.",
+        "obrigatorio", false,
+        "exige_quando", ["data_entrega"]
+    )
+    dataEntregaAoFechar := Map(
+        "id", "data_entrega",
+        "mesma_linha", true,
+        "tipo", Configuracao.TipoParametroData,
+        "rotulo", "Data de entrega",
+        "dica", "dd/mm/aaaa.",
+        "obrigatorio", false,
+        "so_quando_marcado", "fechar_remessa"
+    )
+    dataVencimentoAoFechar := Map(
+        "id", "data_vencimento",
+        "mesma_linha", true,
+        "tipo", Configuracao.TipoParametroData,
+        "rotulo", "Data de vencimento",
+        "dica", "dd/mm/aaaa.",
+        "obrigatorio", false,
+        "so_quando_marcado", "fechar_remessa"
+    )
+
+    ConferirParametroExato(ManifestoMacroBaixaDocumentos(), "protocolos", protocolos)
+    ConferirParametroExato(ManifestoMacroRemessaProtocolo(), "protocolos", protocolos)
+    ConferirParametroExato(ManifestoMacroProtocolacaoDocumentos(), "remessas", remessas)
+    ConferirParametroExato(ManifestoMacroFecharEGerarXml(), "remessas", remessas)
+    ConferirParametroExato(ManifestoMacroUnirRemessas(), "remessas", remessasOrigem)
+    for manifesto in [ManifestoMacroRemessaProtocolo(), ManifestoMacroUnirRemessas()] {
+        ConferirParametroExato(manifesto, "data_entrega", dataEntregaExigeVencimento)
+        ConferirParametroExato(manifesto, "data_vencimento", dataVencimentoExigeEntrega)
+    }
+    ConferirParametroExato(ManifestoMacroFecharEGerarXml(), "data_entrega", dataEntregaAoFechar)
+    ConferirParametroExato(ManifestoMacroFecharEGerarXml(), "data_vencimento", dataVencimentoAoFechar)
+}
+
+ConferirParametroExato(manifesto, id, esperado) {
+    for parametro in manifesto["parametros"] {
+        if (parametro["id"] = id) {
+            if !ValoresIguais(parametro, esperado)
+                throw Error("Definição de parâmetro divergente: " manifesto["id"] " / " id)
+            return
+        }
+    }
+    throw Error("Parâmetro ausente: " manifesto["id"] " / " id)
+}
+
+ValoresIguais(obtido, esperado) {
+    if (obtido is Map) {
+        if !(esperado is Map)
+            return false
+        for chave, valor in obtido {
+            if !esperado.Has(chave) || !ValoresIguais(valor, esperado[chave])
+                return false
+        }
+        for chave in esperado {
+            if !obtido.Has(chave)
+                return false
+        }
+        return true
+    }
+
+    if (obtido is Array) {
+        if !(esperado is Array) || (obtido.Length != esperado.Length)
+            return false
+        Loop obtido.Length {
+            if !ValoresIguais(obtido[A_Index], esperado[A_Index])
+                return false
+        }
+        return true
+    }
+
+    return (Type(obtido) = Type(esperado)) && (obtido = esperado)
 }
 
 ExecutarMacroBaixaDocumentos(parametros) {

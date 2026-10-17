@@ -8,29 +8,12 @@ ManifestoMacroFecharEGerarXml() {
         "descricao", "Fecha as remessas informadas no FFCV e gera o XML de cada uma, conforme os checkboxes.",
         "entrada", ExecutarMacroFecharEGerarXml,
         "parametros", [
-            Map(
-                "id", "remessas",
-                "tipo", Configuracao.TipoParametroNumeros,
-                "rotulo", "Remessas",
-                "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
-                "obrigatorio", true
-            ),
-            Map(
-                "id", "data_entrega", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
-                "rotulo", "Data de entrega",
-                "dica", "dd/mm/aaaa.",
-                "obrigatorio", false,
-                "so_quando_marcado", "fechar_remessa"
-            ),
-            Map(
-                "id", "data_vencimento", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
-                "rotulo", "Data de vencimento",
-                "dica", "dd/mm/aaaa.",
-                "obrigatorio", false,
-                "so_quando_marcado", "fechar_remessa"
-            ),
+            ParametroListaNumericaManifesto(
+                "remessas", "Remessas", Configuracao.DigitosRemessaMin, "remessa"),
+            ParametroDataCondicionalManifesto(
+                "data_entrega", "Data de entrega", "so_quando_marcado", "fechar_remessa"),
+            ParametroDataCondicionalManifesto(
+                "data_vencimento", "Data de vencimento", "so_quando_marcado", "fechar_remessa"),
             Map(
                 "id", "fechar_remessa",
                 "tipo", Configuracao.TipoParametroCheckbox,

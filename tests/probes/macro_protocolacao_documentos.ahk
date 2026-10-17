@@ -14,6 +14,7 @@
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\macros\relatorios_ffcv.ahk
+#Include ..\..\lib\macros\parametros_manifesto.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\regras.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\macro.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\manifesto.ahk

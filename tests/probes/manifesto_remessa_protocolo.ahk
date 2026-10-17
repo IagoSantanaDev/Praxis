@@ -22,6 +22,7 @@
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #include ..\..\lib\infra\catalogo.ahk
 #include ..\..\lib\macros\regras_ffcv.ahk
+#Include ..\..\lib\macros\parametros_manifesto.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 #Include ..\..\lib\macros\remessa_protocolo\macro.ahk
 #Include ..\..\lib\macros\remessa_protocolo\manifesto.ahk

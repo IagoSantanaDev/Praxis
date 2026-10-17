@@ -17,13 +17,8 @@ ManifestoMacroRemessaProtocolo() {
             "cabeçalho", "Remessa | Protocolo | Descrição"
         ),
         "parametros", [
-            Map(
-                "id", "protocolos",
-                "tipo", Configuracao.TipoParametroNumeros,
-                "rotulo", "Protocolos",
-                "dica", "Mínimo " Configuracao.DigitosProtocoloMin " dígitos por protocolo; separe por vírgula.",
-                "obrigatorio", true
-            ),
+            ParametroListaNumericaManifesto(
+                "protocolos", "Protocolos", Configuracao.DigitosProtocoloMin, "protocolo"),
             Map(
                 "id", "tipo",
                 "tipo", Configuracao.TipoParametroSelect,
@@ -47,22 +42,10 @@ ManifestoMacroRemessaProtocolo() {
                 "obrigatorio", false,
                 "desligado_quando", ["uma_por_protocolo"]
             ),
-            Map(
-                "id", "data_entrega", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
-                "rotulo", "Data de entrega",
-                "dica", "dd/mm/aaaa.",
-                "obrigatorio", false,
-                "exige_quando", ["data_vencimento"]
-            ),
-            Map(
-                "id", "data_vencimento", "mesma_linha", true,
-                "tipo", Configuracao.TipoParametroData,
-                "rotulo", "Data de vencimento",
-                "dica", "dd/mm/aaaa.",
-                "obrigatorio", false,
-                "exige_quando", ["data_entrega"]
-            ),
+            ParametroDataCondicionalManifesto(
+                "data_entrega", "Data de entrega", "exige_quando", ["data_vencimento"]),
+            ParametroDataCondicionalManifesto(
+                "data_vencimento", "Data de vencimento", "exige_quando", ["data_entrega"]),
             Map(
                 "id", "imprimir",
                 "tipo", Configuracao.TipoParametroCheckbox,

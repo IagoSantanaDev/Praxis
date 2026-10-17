@@ -23,6 +23,7 @@
 #Include ..\..\lib\telas\baixa_documentos\fluxo.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
+#Include ..\..\lib\macros\parametros_manifesto.ahk
 #Include ..\..\lib\macros\baixa_documentos\macro.ahk
 #Include ..\..\lib\macros\baixa_documentos\manifesto.ahk
 
