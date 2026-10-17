@@ -1101,7 +1101,6 @@ function onFim(data) {
     const cabecalho = cabecalhoDosItens(cat);
     if (cabecalho) appendLog(cabecalho, 'i');
     itens
-      .sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel))
       .forEach(i => {
         appendLog(
           i.rotulo ? `${i.rotulo} | ${i.mensagem ?? ''}` : (i.mensagem ?? ''),
@@ -1136,9 +1135,16 @@ function appendLog(msg, type) {
   // Medido antes de acrescentar a linha: depois dela o log sempre parece longe do fim.
   const noFim = area.scrollHeight - area.clientHeight - area.scrollTop <= MARGEM_FIM_DO_LOG;
   const now  = new Date().toLocaleTimeString(CONTRATO.idioma);
+  // A origem e o arquivo do erro ficam no log em arquivo; na UI o erro aparece
+  // como qualquer outro texto, sem a referencia tecnica.
+  const texto = (type === 'e')
+    ? String(msg ?? '').split(/\r\n|\r|\n/).filter(linha =>
+        !/^Origem: /.test(linha) && !/^Arquivo: .* linha \d+$/.test(linha)
+      ).join('\n')
+    : msg;
   const el   = document.createElement('div');
   el.className = 'll';
-  const safe = esc(msg).replace(/\r\n|\r|\n/g, '<br>');
+  const safe = esc(texto).replace(/\r\n|\r|\n/g, '<br>');
   el.innerHTML = `<span class="lt">[${now}]</span><span class="l${type}">${safe}</span>`;
   area.appendChild(el);
   descartarLinhasAntigas(area);

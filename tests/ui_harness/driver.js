@@ -589,10 +589,10 @@
         const posExige = novas.findIndex(t => t.includes('Exige acao'));
         const posAviso = novas.findIndex(t => t.includes('Aviso'));
         const posInfo = novas.findIndex(t => t.includes('Informativo'));
-    ok('pesoSeveridade: itens saem em ordem de severidade',
-      posExige !== -1 && posAviso !== -1 && posInfo !== -1 &&
-      posExige < posAviso && posAviso < posInfo,
-      `exige=${posExige} aviso=${posAviso} info=${posInfo}`);
+    ok('ordemDeChegada: itens aparecem como enviados, sem forcar erros no topo',
+      posInfo !== -1 && posExige !== -1 && posAviso !== -1 &&
+      posInfo < posExige && posExige < posAviso,
+      `info=${posInfo} exige=${posExige} aviso=${posAviso}`);
   }
 
   // O cabeçalho da lista de itens vem do catálogo; sem ele, a tela usa o mesmo
