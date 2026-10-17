@@ -9,6 +9,7 @@
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\vendor\JSON.ahk
+#Include ajudantes.ahk
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\macros\relatorios_ffcv.ahk
@@ -147,15 +148,42 @@ try {
     EsperarErro(() => ChaveTipoProtocolacaoDocumentos("A"), "Tipo de envio inválido")
 
     ; ─── Entrada do operador ───────────────────────────────────────────────
-    remessas := ValidarListaRemessasProtocolacao(" 519823 , 513234,  ")
-    if (remessas.Length != 2 || remessas[1] != "519823" || remessas[2] != "513234")
-        throw Error("Lista de remessas perdeu ordem, Trim ou texto")
-    if (ValidarListaRemessasProtocolacao(" , 518974, ,  ").Length != 1)
+    minimoRemessa := Configuracao.DigitosRemessaMin
+    remessaNoMinimo := SubStr("12345678901234567890", 1, minimoRemessa)
+    remessaComZero := "0" remessaNoMinimo
+    remessas := ValidarListaRemessasProtocolacao(
+        " " remessaComZero " , " remessaNoMinimo ",  ")
+    if (remessas.Length != 2 || remessas[1] != remessaComZero || remessas[2] != remessaNoMinimo)
+        throw Error("Lista de remessas perdeu ordem, Trim ou zeros a esquerda")
+    if (ValidarListaRemessasProtocolacao(" , " remessaNoMinimo ", ,  ").Length != 1)
         throw Error("Lista de remessas não ignorou item vazio")
-    EsperarErro(() => ValidarListaRemessasProtocolacao("51982"), "Remessa deve conter somente dígitos e no mínimo 6 dígitos")
-    EsperarErro(() => ValidarListaRemessasProtocolacao("5189A4"), "Remessa deve conter somente dígitos e no mínimo 6 dígitos")
-    EsperarErro(() => ValidarListaRemessasProtocolacao("518974, 518974"), "A lista contém remessa repetida")
-    EsperarErro(() => ValidarListaRemessasProtocolacao(" , , "), "Informe ao menos uma remessa")
+    remessaCurta := SubStr("12345678901234567890", 1, minimoRemessa - 1)
+    if (ValidarListaRemessasProtocolacao(remessaNoMinimo).Length != 1)
+        throw Error("A lista de remessas recusou o mínimo configurado")
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasProtocolacao(remessaCurta),
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos",
+        "ValidarListaRemessasProtocolacao",
+        remessaCurta
+    )
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasProtocolacao("5189A4"),
+        "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos",
+        "ValidarListaRemessasProtocolacao",
+        "5189A4"
+    )
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasProtocolacao(remessaNoMinimo ", " remessaNoMinimo),
+        "A lista contém remessa repetida",
+        "ValidarListaRemessasProtocolacao",
+        remessaNoMinimo
+    )
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasProtocolacao(" , , "),
+        "Informe ao menos uma remessa",
+        "ValidarListaRemessasProtocolacao",
+        " , , "
+    )
     if (ValidarSetorProtocolacaoDocumentos("Setor atual", " 34 ") != "34")
         throw Error("Setor válido não foi aparado")
     EsperarErro(() => ValidarSetorProtocolacaoDocumentos("Setor atual", "3a"), "Setor atual inválido")

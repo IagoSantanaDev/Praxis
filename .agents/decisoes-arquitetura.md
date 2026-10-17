@@ -880,7 +880,7 @@ Oitavo fluxo de tela, montado a partir de `Tela FFCV\Para fluxo de ffcv.txt` e d
 - **[não verificado em 2026-10-15]** Nada rodou no MV. Ficam sem prova: a coleta de `BaixarProtocolo` com as contas e o convênio por linha; a tradução de `devolvido` e `recebido` lidos da grade; o convênio predominante contra a tela real; o F7/F10 com a competência; o fechamento e o XML em sequência depois das contas; e as 12 imagens da tela contra o MV.
 - **[pendente em 2026-10-15] O HEAD não compila sozinho.** O commit de configuração (`16e92c3`) levou junto a troca do TISS que estava na árvore, por decisão sua, e ele aponta `assets/tiss_xml/tiss_lista_valores.png`, que segue sem versionar. O build falha com "Imagem runtime obrigatória não encontrada" até o arquivo entrar. O estado commitado foi provado em worktree limpo **com o asset colocado à mão**: gate 58 probes, UI 60/60, build e `--integrity-check` sem linha nova no log, e 11 probes `OK`.
 - **[pendente em 2026-10-15] `so_quando_marcado` ficou sem consumidor** depois que Remessa e Competência passaram a `desligado_quando`. A chave e o guard dela seguem no contrato e no gate da UI; remover é decisão sua, não minha.
-- **[pendente em 2026-10-15] `protocolacao_documentos` ainda escreve o mínimo de 6 dígitos da remessa no literal** (`regras.ahk:68`), ao lado de `Configuracao.DigitosRemessaMin`. Consolidar é o mesmo caminho de `ContaValida`, fora do escopo deste lote.
+- **[código, resolvido em 2026-10-17; ver 1.62]** O mínimo da remessa deixou de ser literal em `protocolacao_documentos`, e o parse das três listas de remessas passou a ser compartilhado.
 
 ### 1.37 Desvinculação de contas e macro Unir Remessas (2026-10-15)
 
@@ -1159,6 +1159,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 - **[você, decisão em 2026-10-17]** `protocolacao_documentos` adiciona cada protocolo concluído aos itens da execução assim que `EnviarContasDocumentos` retorna. Se envio posterior falhar ou receber parada, os protocolos anteriores seguem no `fim`. A UI continua recebendo os itens no `fim`; não há envio ao vivo nem mudança na decisão 1.60.
 - **[código]** `remessa_protocolo` já acumula cada aviso/resultado dentro de `MontarRemessa` e `ConcluirRemessa`; `fechar_e_xml` adiciona o item logo após cada fechamento ou geração de XML. Nenhum dos dois repete o buffer local que perdeu os envios anteriores em `protocolacao_documentos`.
+
+## 1.62 Lista de remessas compartilhada (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** `ListaDeRemessas` vive em `base/execucao/identificadores.ahk` e recebe o mínimo do chamador. Wrappers finos permanecem em Protocolação, Unir Remessas e Fechar/XML; cada um preserva sua mensagem, `Error.What` e `Error.Extra`, sem mudar os call sites.
+- **[código, implementado em 2026-10-17]** Os três parsers locais delegam à função comum, usando `Configuracao.DigitosRemessaMin`. Separação por vírgula, trim, vazios ignorados, ordem, zeros à esquerda e recusa de valores inválidos ou repetidos ficam centralizados.
+- **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e os probes AHK de Protocolação, Unir Remessas e regras de Fechar/XML passaram. Isso verifica parse e erros; **não** valida interação no MV.
 
 ## 2. Fatos observados (não são decisões
 

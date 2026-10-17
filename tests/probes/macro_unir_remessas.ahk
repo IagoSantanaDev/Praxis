@@ -163,14 +163,38 @@ try {
         throw Error("Nao iniciou execucao de probe")
 
     ; ─── A lista de remessas ───────────────────────────────────────────────
-    if (ValidarListaRemessasUnir(" 518974 , 518975, ").Length != 2)
+    minimoRemessa := Configuracao.DigitosRemessaMin
+    remessaNoMinimo := SubStr("12345678901234567890", 1, minimoRemessa)
+    remessaComZero := "0" remessaNoMinimo
+    if (ValidarListaRemessasUnir(
+        " " remessaComZero " , " remessaNoMinimo ", ").Length != 2)
         throw Error("A lista de remessas perdeu Trim ou texto")
-    EsperarValueError(() => ValidarListaRemessasUnir(" 518974 , 518974 ")
-        , "A lista contém remessa repetida")
-    EsperarValueError(() => ValidarListaRemessasUnir(" , , "), "Informe ao menos uma remessa")
-    EsperarValueError(() => ValidarListaRemessasUnir("527735A"), "Remessa deve conter somente dígitos")
-    EsperarValueError(() => ValidarListaRemessasUnir("12345"), "no mínimo")
-    if (ValidarListaRemessasUnir("000518974")[1] != "000518974")
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasUnir(remessaNoMinimo " , " remessaNoMinimo),
+        "A lista contém remessa repetida",
+        "ValidarListaRemessasUnir",
+        remessaNoMinimo
+    )
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasUnir(" , , "),
+        "Informe ao menos uma remessa",
+        "ValidarListaRemessasUnir",
+        " , , "
+    )
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasUnir("527735A"),
+        "Remessa deve conter somente dígitos",
+        "ValidarListaRemessasUnir",
+        "527735A"
+    )
+    remessaCurta := SubStr("12345678901234567890", 1, minimoRemessa - 1)
+    EsperarValueErrorContexto(
+        () => ValidarListaRemessasUnir(remessaCurta),
+        "no mínimo " minimoRemessa " dígitos",
+        "ValidarListaRemessasUnir",
+        remessaCurta
+    )
+    if (ValidarListaRemessasUnir("000" remessaNoMinimo)[1] != "000" remessaNoMinimo)
         throw Error("A lista de remessas perdeu zeros a esquerda")
 
     ; ─── Competencia ───────────────────────────────────────────────────────

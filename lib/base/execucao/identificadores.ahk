@@ -39,6 +39,31 @@ DataFechamentoValida(data) {
     return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
 }
 
+; O chamador monta o erro para preservar contexto e mensagem sem fazer este
+; módulo depender de utilitarios, incluído depois dele.
+ListaDeRemessas(texto, minimo, perfilErro) {
+    if Type(texto) != "String" || Trim(texto) = ""
+        throw perfilErro.Call("vazia", texto, minimo)
+
+    remessas := []
+    vistas := Map()
+    for bruto in StrSplit(texto, ",") {
+        remessa := Trim(bruto)
+        if (remessa = "")
+            continue
+        if !DigitosValidos(remessa, minimo)
+            throw perfilErro.Call("invalida", remessa, minimo)
+        if vistas.Has(remessa)
+            throw perfilErro.Call("duplicada", remessa, minimo)
+        vistas[remessa] := true
+        remessas.Push(remessa)
+    }
+
+    if !remessas.Length
+        throw perfilErro.Call("vazia", texto, minimo)
+    return remessas
+}
+
 ; A lista de protocolos que o operador digita: separados por virgula, só
 ; dígitos, no mínimo `DigitosProtocoloMin`, e espaços e vazios não contam —
 ; quem digita protocolo por protocolo cola a lista e não quer descobrir onde

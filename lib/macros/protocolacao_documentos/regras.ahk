@@ -56,30 +56,25 @@ ChaveTipoProtocolacaoDocumentos(texto) {
 ; remessa ser contada duas vezes. A ordem digitada e preservada porque e ela
 ; que decide a ordem dos grupos de envio.
 ValidarListaRemessasProtocolacao(texto) {
-    if Type(texto) != "String" || Trim(texto) = ""
-        throw ValueError("Informe ao menos uma remessa (recebido: "
-            DescreverValorRecusado(texto) ")", "ValidarListaRemessasProtocolacao", texto)
+    return ListaDeRemessas(
+        texto, Configuracao.DigitosRemessaMin, ErroListaRemessasProtocolacao)
+}
 
-    remessas := []
-    vistas := Map()
-    for bruto in StrSplit(texto, ",") {
-        remessa := Trim(bruto)
-        if (remessa = "")
-            continue
-        if !RegExMatch(remessa, "^\d{6,}$")
-            throw ValueError("Remessa deve conter somente dígitos e no mínimo 6 dígitos (recebido: "
-                DescreverValorRecusado(remessa) ")", "ValidarListaRemessasProtocolacao", remessa)
-        if vistas.Has(remessa)
-            throw ValueError("A lista contém remessa repetida (recebido: "
-                DescreverValorRecusado(remessa) ")", "ValidarListaRemessasProtocolacao", remessa)
-        vistas[remessa] := true
-        remessas.Push(remessa)
+ErroListaRemessasProtocolacao(tipo, valor, minimo) {
+    switch tipo {
+        case "vazia":
+            return ValueError("Informe ao menos uma remessa (recebido: "
+                DescreverValorRecusado(valor) ")", "ValidarListaRemessasProtocolacao", valor)
+        case "invalida":
+            return ValueError("Remessa deve conter somente dígitos e no mínimo "
+                minimo " dígitos (recebido: " DescreverValorRecusado(valor) ")"
+                , "ValidarListaRemessasProtocolacao", valor)
+        case "duplicada":
+            return ValueError("A lista contém remessa repetida (recebido: "
+                DescreverValorRecusado(valor) ")", "ValidarListaRemessasProtocolacao", valor)
+        default:
+            throw Error("Tipo de recusa desconhecido: " tipo, "ErroListaRemessasProtocolacao", tipo)
     }
-
-    if !remessas.Length
-        throw ValueError("Informe ao menos uma remessa (recebido: "
-            DescreverValorRecusado(texto) ")", "ValidarListaRemessasProtocolacao", texto)
-    return remessas
 }
 
 ValidarSetorProtocolacaoDocumentos(rotulo, valor) {

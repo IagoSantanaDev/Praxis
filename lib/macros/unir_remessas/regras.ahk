@@ -73,31 +73,24 @@ ConfirmarTiposConhecidosPelaTelaUnir() {
 ; recusada antes de o FFCV ser tocado. O minimo e o mesmo da remessa, porque e
 ; o numero que o FFCV aceita consultar.
 ValidarListaRemessasUnir(texto) {
-    if Type(texto) != "String" || Trim(texto) = ""
-        throw ValueError("Informe ao menos uma remessa (recebido: "
-            DescreverValorRecusado(texto) ")", "ValidarListaRemessasUnir", texto)
+    return ListaDeRemessas(texto, Configuracao.DigitosRemessaMin, ErroListaRemessasUnir)
+}
 
-    remessas := []
-    vistas := Map()
-    for bruto in StrSplit(texto, ",") {
-        remessa := Trim(bruto)
-        if (remessa = "")
-            continue
-        if !DigitosValidos(remessa, Configuracao.DigitosRemessaMin)
-            throw ValueError("Remessa deve conter somente dígitos e no mínimo "
-                Configuracao.DigitosRemessaMin " dígitos (recebido: "
-                DescreverValorRecusado(remessa) ")", "ValidarListaRemessasUnir", remessa)
-        if vistas.Has(remessa)
-            throw ValueError("A lista contém remessa repetida (recebido: "
-                DescreverValorRecusado(remessa) ")", "ValidarListaRemessasUnir", remessa)
-        vistas[remessa] := true
-        remessas.Push(remessa)
+ErroListaRemessasUnir(tipo, valor, minimo) {
+    switch tipo {
+        case "vazia":
+            return ValueError("Informe ao menos uma remessa (recebido: "
+                DescreverValorRecusado(valor) ")", "ValidarListaRemessasUnir", valor)
+        case "invalida":
+            return ValueError("Remessa deve conter somente dígitos e no mínimo "
+                minimo " dígitos (recebido: " DescreverValorRecusado(valor) ")"
+                , "ValidarListaRemessasUnir", valor)
+        case "duplicada":
+            return ValueError("A lista contém remessa repetida (recebido: "
+                DescreverValorRecusado(valor) ")", "ValidarListaRemessasUnir", valor)
+        default:
+            throw Error("Tipo de recusa desconhecido: " tipo, "ErroListaRemessasUnir", tipo)
     }
-
-    if !remessas.Length
-        throw ValueError("Informe ao menos uma remessa (recebido: "
-            DescreverValorRecusado(texto) ")", "ValidarListaRemessasUnir", texto)
-    return remessas
 }
 
 ; ─── O convenio ────────────────────────────────────────────────────────────
@@ -158,4 +151,3 @@ ValidarConvenioDoFormulario(texto, tipoConta) {
     }
     return ""
 }
-

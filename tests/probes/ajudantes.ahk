@@ -7,6 +7,22 @@ EsperarValueError(funcao, caso) {
         throw Error("Entrada invalida aceita: " caso)
 }
 
+EsperarValueErrorContexto(funcao, trecho, what, extra) {
+    rejeitado := false
+    try funcao()
+    catch ValueError as erro {
+        rejeitado := true
+        if !InStr(erro.Message, trecho)
+            throw Error("Erro sem o trecho esperado (" trecho "): " erro.Message)
+        if (erro.What != what)
+            throw Error("Error.What inesperado: " erro.What)
+        if (erro.Extra != extra)
+            throw Error("Error.Extra inesperado: " erro.Extra)
+    }
+    if !rejeitado
+        throw Error("Entrada invalida aceita: " trecho)
+}
+
 RegistrarEstadoProbe(estado, notificacoes) {
     notificacoes.Push(estado)
 }
