@@ -1,9 +1,9 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova o contrato das duas entradas sem MV: quem valida antes de tocar no MV,
-; quem abre a tela e quem não, e o que cada uma devolve. O caminho comum
-; depende da tela real e fica para a rodada no MV.
+; Prova o contrato da entrada sem MV: quem valida antes de tocar no MV e onde
+; ela para quando o FFCV nao esta. O caminho que precisa da tela real fica
+; para a rodada no MV.
 
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
@@ -57,25 +57,7 @@ try {
             throw Error("Entrada aceita o caso invalido: " caso[1])
     }
 
-    ; A entrada da tela ja aberta valida as datas e so depende do FFCV.
-    casosAberta := [
-        ["data de entrega", () => FecharRemessaAberta("01-01-2026", "31/12/2026")],
-        ["data de vencimento", () => FecharRemessaAberta("01/01/2026", "31-12-2026")]
-    ]
-    for caso in casosAberta {
-        recitou := false
-        try caso[2]()
-        catch ValueError as erro {
-            recitou := true
-            if (erro.What != "ValidarDatasFechamento")
-                throw Error(caso[1] " foi recusada fora da validacao: " erro.What)
-        }
-        if !recitou
-            throw Error("Entrada da tela aberta aceitou o caso invalido: " caso[1])
-    }
-
-    ; Sem FFCV, as duas entradas param no modulo — e nenhuma delas chega a
-    ; tocar a tela. O nome do passo e o mesmo nos dois casos.
+    ; Sem FFCV, a entrada para no modulo e não chega a tocar a tela.
     semFfcv := false
     try {
         FecharRemessa("516837", "01/01/2026", "31/12/2026")
@@ -86,28 +68,6 @@ try {
     }
     if !semFfcv
         throw Error("Entrada que abre a tela rodou sem FFCV")
-
-    semFfcvAberta := false
-    try {
-        FecharRemessaAberta("01/01/2026", "31/12/2026")
-    } catch ErroFatal as erro {
-        semFfcvAberta := true
-        if (erro.What != "GarantirModulo" && erro.What != "GarantirJanelaFechamento")
-            throw Error("Entrada da tela aberta nao parou no modulo: " erro.What)
-    }
-    if !semFfcvAberta
-        throw Error("Entrada da tela aberta rodou sem FFCV")
-
-    ; A opção de copiar não muda a validação: com ela desligada, a entrada
-    ; continua recusando data inválida antes de qualquer leitura do campo.
-    semCopiarRecusou := false
-    try {
-        FecharRemessaAberta("01-01-2026", "31/12/2026", false)
-    } catch ValueError {
-        semCopiarRecusou := true
-    }
-    if !semCopiarRecusou
-        throw Error("Sem copiar, a entrada deixou de validar as datas")
 
     FileAppend("OK: fechamento_fluxo`n", probe_marcador, "UTF-8")
 } catch Any as erro {

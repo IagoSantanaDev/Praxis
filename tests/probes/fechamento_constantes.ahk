@@ -17,7 +17,6 @@ try {
         throw Error("Seletores da janela divergem dos valores aprovados")
 
     if (FECHAMENTO_CAMPO_REMESSA_ABERTA != "Edit4"
-        || FECHAMENTO_CAMPO_REMESSA_EXISTENTE != "Edit5"
         || FECHAMENTO_CAMPO_DATA != "Edit1")
         throw Error("Campos divergem dos valores aprovados")
 

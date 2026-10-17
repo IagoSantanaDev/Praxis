@@ -38,20 +38,6 @@ try {
     if !IniciarExecucao("fechamento_partes")
         throw Error("Nao iniciou execucao de probe")
 
-    ; Sem FFCV na maquina, a entrada da tela ja aberta para no modulo.
-    moduloAusente := false
-    try {
-        GarantirJanelaFechamento()
-    } catch ErroFatal as erro {
-        moduloAusente := true
-        if (erro.What != "GarantirModulo" && erro.What != "GarantirJanelaFechamento")
-            throw Error("FFCV ausente nao veio da garantia do modulo: " erro.What)
-        if !InStr(erro.Message, "FFCV")
-            throw Error("Falha do modulo nao nomeia o FFCV: " erro.Message)
-    }
-    if !moduloAusente
-        throw Error("GarantirJanelaFechamento aceitou uma maquina sem FFCV")
-
     ; O teto conta voltas e recusa a que passa do limite.
     if (ContarVolta(0) != 1 || ContarVolta(3) != 4)
         throw Error("ContarVolta nao contou as voltas")
@@ -70,7 +56,6 @@ try {
     ; nome, o relato da rodada nao diz onde parou.
     casos := [
         ["InformarRemessa", () => InformarRemessa(telaAusente, "516837")],
-        ["CopiarRemessaExistente", () => CopiarRemessaExistente(telaAusente)],
         ["InformarDatas", () => InformarDatas(telaAusente, "01/01/2026", "31/12/2026")],
         ["MarcarSemFaturas", () => MarcarSemFaturas(telaAusente)],
         ["ConfirmarEntrega", () => ConfirmarEntrega(telaAusente)],
@@ -183,7 +168,11 @@ try {
     janelaComImagem := "ahk_id " telaComImagem.Hwnd
     if !TrazerAFrente(janelaComImagem, Configuracao.TimeoutControle)
         throw Error("Nao consegui ativar a janela com a imagem")
-    if !LogDeErroVisivel(janelaComImagem, imagemProbe)
+    ; A repetição é do lado da janela de prova, não do fluxo: LogDeErroVisivel
+    ; varre uma vez só (prazo zero), e uma varredura logo apos o Show() erra na
+    ; pintura da imagem — medido: 1 reprovação em 3 execuções com a chamada
+    ; única. O que se prova aqui é que a imagem está na tela e é encontrada.
+    if !Aguardar(() => LogDeErroVisivel(janelaComImagem, imagemProbe), 2000)
         throw Error("A imagem exibida na janela sintetica nao foi encontrada pelo ImageSearch")
     loopComImagemRecusado := false
     try {
