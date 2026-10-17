@@ -46,7 +46,7 @@ SelecionarTipo(janela, tipo) {
 }
 
 ; O foco já está no campo de conta desde a configuração. Colar é mais estável
-; que digitar número por número no Forms (V2, SendContaFast), e a conta entra
+; que digitar número por número no Forms, e a conta entra
 ; por Shift+Tab só uma vez.
 EnviarConta(janela, conta) {
     if !EnviarTexto(janela, conta)
@@ -186,7 +186,7 @@ AcionarImpressaoRegistro(janela) {
         throw ErroFatal("Não consegui acionar a impressão do registro de envio.", "AcionarImpressaoRegistro")
 }
 
-; O fluxo fecha a própria tela e devolve o MOV DOC ao estado anterior (1.3).
+; O fluxo fecha a própria tela e devolve o MOV DOC ao estado anterior.
 FecharTelaEnvio(janela, assinaturaAntes) {
     if !ClicarBotao(janela, ENVIO_BOTAO_FECHAR)
         throw ErroFatal("Não consegui acionar o fechamento da tela de envio.", "FecharTelaEnvio")

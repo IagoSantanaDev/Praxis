@@ -125,7 +125,7 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
 ; O texto do popup de erro decide entre três destinos: documento pendente, que
 ; exige baixar o protocolo antes de seguir; setor divergente, que se corrige
 ; reenviando a conta com os setores trocados; e qualquer outra coisa, que é
-; modal inesperado e sempre fatal (1.3).
+; modal inesperado e sempre fatal.
 CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
     mensagem := leituraPopup["texto"]
     FecharModalEnvio()

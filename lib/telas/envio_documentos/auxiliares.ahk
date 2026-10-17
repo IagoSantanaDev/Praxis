@@ -38,9 +38,8 @@ AvisoRepetidoRecusaConta(avisos) {
     return avisos > 1
 }
 
-; O MV desenha a mensagem e o OCR troca letras: "documenta", "recebimenta",
-; "Protocola n.0". As trocas abaixo são as medidas na V2 (protocolar.ahk:1709),
-; e o extrator aceita "canta"/"cont4" por causa delas.
+; O OCR pode trocar letras em mensagens do MV como "documenta",
+; "recebimenta" e "Protocola n.0"; o extrator tambem aceita "canta"/"cont4".
 NormalizarParaCasarOcr(texto) {
     texto := RemoverAcentos(StrLower(ColapsarEspacos(texto)))
     for de, para in Map(

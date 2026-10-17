@@ -1,8 +1,7 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 
-; Validação do que o fluxo precisa antes de tocar no MV, e a resolução das
-; imagens da tela. O destino do .xml é uma decisão do macro e do roteiro da V2
-; (remessa_protocolo.ahk:1504-1508): Documentos\Praxis\XML\<remessa>.xml.
+; Validacao do fluxo antes de tocar no MV e resolucao das imagens da tela.
+; O nome do XML deriva da remessa; a pasta vem de Configuracao.PastaXml.
 
 CaminhoXml(remessa) {
     if !RemessaValida(remessa)

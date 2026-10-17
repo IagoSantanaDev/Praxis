@@ -1,17 +1,12 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-; Origem dos seletores: Window Spy em "Tela de Gerar XML\Fluxo tela de xml.txt"
-; (2026-10-14). O comportamento de referencia esta em
-; references\Praxis V2\scripts\remessa_protocolo.ahk (GerarXML), que nunca rodou
-; no MV2000i. O numero da remessa e o nome do arquivo sao do macro que chama.
+; O numero da remessa e o nome do arquivo sao do macro que chama.
 
 ; A tela e um filho MDI do FFCV, entao o nome dela entra entre colchetes no
 ; titulo da raiz. O fluxo trabalha com a janela do modulo, que e a que o MV
 ; reusa entre telas.
 TISS_TITULO := "Monitoração de Faturamento - TISS"
-; Atalho medido e confirmado pelo operador na V2 (mv_session.ahk:67), que e o
-; caminho do mesmo "fechar&gerarxml" citado no arquivo de fluxo. O Alt fica
-; pressionado durante o caminho inteiro: soltar entre as teclas faz o mnemonico
-; nao casar e a tela nao abre, sem erro visivel.
+; O Alt fica pressionado durante o caminho inteiro: soltar entre as teclas pode
+; impedir o mnemonico e a tela nao abrir, sem erro visivel.
 TISS_ATALHO := "{Alt down}lmm{Enter}{Alt up}"
 
 TISS_CAMPO_REMESSA := "Edit4"
