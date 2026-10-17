@@ -4,17 +4,6 @@
 ; uma data errada, uma remessa errada ou um fechamento que não conclui deixam
 ; a remessa em estado intermediário sem qualquer sinal na tela.
 
-; Esta tela tem duas entradas e o caminho comum começa aqui. Quando outro fluxo
-; abriu a tela, quem chama garante que ela está aberta: o fluxo não navega e só
-; espera que o FFCV apresente o título.
-GarantirJanelaFechamento() {
-    janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    EsperarTelaPronta(() => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
-        , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    return janela
-}
-
 ; No MV a troca de tela acontece no mesmo HWND: o que muda é o título e a
 ; contagem de controles, não a existência da janela.
 AbrirTelaFechamento(janela) {
@@ -31,16 +20,6 @@ InformarRemessa(janela, remessa) {
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de fechamento.", "InformarRemessa")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a remessa " remessa " com Enter.", "InformarRemessa")
-}
-
-; A tela que outro fluxo abriu vem com a remessa preenchida, e o número é lido
-; do campo em vez de escrito: quem abriu já o conhece.
-CopiarRemessaExistente(janela) {
-    remessa := Trim(LerTexto(janela, FECHAMENTO_CAMPO_REMESSA_EXISTENTE))
-    if !RemessaValida(remessa)
-        throw ErroFatal("Não consegui ler a remessa que veio preenchida na tela de fechamento. Lido: "
-            remessa, "CopiarRemessaExistente")
-    return remessa
 }
 
 ; As duas datas vão no mesmo ClassNN: depois do Enter o MV avança e o campo de

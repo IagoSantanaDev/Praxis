@@ -13,11 +13,9 @@ FECHAMENTO_JANELA := "Cadastro: Faturas e Remessas ahk_class ui60MDIroot_W32 ahk
 ; teclas faz o mnemonico nao casar e a tela nao abre, sem erro visivel.
 FECHAMENTO_ATALHO := "{Alt down}l{e}{Alt up}"
 
-; O campo Remessa e o mesmo campo em dois estados da tela: Edit4 quando este
-; fluxo abriu a tela e Edit5 quando outro fluxo abriu. Sao ClassNN medidos em
-; janelas diferentes, portanto nao sao o mesmo controle por construcao.
+; O campo Remessa e o mesmo campo da tela que este fluxo abre: Edit4. O Edit5
+; medido na tela que outro fluxo abria saiu com essa entrada em 2026-10-14.
 FECHAMENTO_CAMPO_REMESSA_ABERTA := "Edit4"
-FECHAMENTO_CAMPO_REMESSA_EXISTENTE := "Edit5"
 FECHAMENTO_CAMPO_DATA := "Edit1"
 
 ; Apesar do nome, e checkbox: marca com ControlSetChecked, nao com clique.

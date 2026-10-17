@@ -4,9 +4,10 @@
 ; FFCV). Ele fecha a remessa, imprime o relatório de atendimentos e devolve o
 ; número da remessa. As duas datas são do macro, porque mudam por execução.
 ;
-; Duas entradas, um núcleo só. A primeira abre a tela pelo atalho; a segunda
-; espera que outro fluxo — o de inserir contas no FFCV — já a tenha aberto, e
-; por isso não recebe a remessa: lê a que veio preenchida, ou não lê nada.
+; Uma entrada só: o fluxo abre a tela pelo atalho e escreve a remessa. A
+; entrada que esperava outro fluxo ter aberto a tela saiu em 2026-10-14 — a
+; Manutenção de Remessa parou de entregar a remessa aqui, e não sobrou quem
+; consumisse a tela já aberta.
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
     ValidarFechamento(remessa, dataEntrega, dataVencimento)
@@ -24,20 +25,9 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
     return remessa
 }
 
-FecharRemessaAberta(dataEntrega, dataVencimento, copiarRemessa := true) {
-    ValidarDatasFechamento(dataEntrega, dataVencimento)
-
-    janela := GarantirJanelaFechamento()
-    ; Sem copiar, o campo Remessa não é lido: quem chamou já conhece o número,
-    ; e o fluxo devolve "" para não inventar um.
-    remessa := copiarRemessa ? CopiarRemessaExistente(janela) : ""
-    FecharRemessaNaTela(janela, dataEntrega, dataVencimento)
-    return remessa
-}
-
-; O caminho que as duas entradas compartilham. A impressão entra sem condição:
-; o roteiro manda abrir Atendimentos da Remessa assim que o fechamento conclui,
-; e a V2 também imprimia sempre.
+; O caminho da entrada, passo a passo. O que muda por execução — as duas datas —
+; vem do macro. A impressão entra sem condição: o roteiro manda abrir Atendimentos
+; da Remessa assim que o fechamento conclui, e a V2 também imprimia sempre.
 FecharRemessaNaTela(janela, dataEntrega, dataVencimento) {
     InformarDatas(janela, dataEntrega, dataVencimento)
     MarcarSemFaturas(janela)
