@@ -4,6 +4,7 @@
 ; Prende os seletores medidos no Window Spy. Um ClassNN trocado aqui muda o que
 ; o MV recebe sem erro visivel, e o probe e o unico lugar que denuncia.
 
+#Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\telas\tiss_xml\constantes.ahk
 
 probe_marcador := A_Temp "\Praxis\tiss_constantes-" A_ScriptHwnd ".txt"
@@ -36,7 +37,7 @@ try {
 
     if (TISS_TABS_CAMPO_REMESSA != 5
         || TISS_TIMEOUT_TELA_XML_MS != 180000
-        || TISS_AUSENCIA_PAINEL_MS != 1000)
+        || TISS_AUSENCIA_PAINEL_MS != Configuracao.AusenciaEstavelMs)
         throw Error("Tabs, prazo da tela embarcada e ausencia do painel divergem dos valores aprovados")
 
     FileAppend("OK: tiss_constantes`n", probe_marcador, "UTF-8")

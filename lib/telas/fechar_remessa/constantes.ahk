@@ -25,9 +25,7 @@ FECHAMENTO_BOTAO_ATENDIMENTOS := "Button4"
 FECHAMENTO_BOTAO_RETORNA := "Button1"
 FECHAMENTO_BOTAO_FECHAR := "ui60Viewcore_W326"
 
-; A imagem do log de erro fica na tela enquanto o MV ainda esta fechando a
-; remessa, e some quando ele termina. Ausencia so conta como conclusao depois
-; de FECHAMENTO_AUSENCIA_LOG_ERRO_MS sem ela, porque some e reaparece durante
-; o redraw. O teto de voltas limita quantas vezes o fluxo reage.
-FECHAMENTO_AUSENCIA_LOG_ERRO_MS := 1000
+; A imagem do log de erro pode sumir durante o redraw. Esta constante dá nome
+; ao papel do tempo compartilhado de ausência estável neste fluxo.
+FECHAMENTO_AUSENCIA_LOG_ERRO_MS := Configuracao.AusenciaEstavelMs
 FECHAMENTO_VOLTAS_CONFIRMACAO := 5

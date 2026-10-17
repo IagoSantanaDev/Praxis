@@ -38,11 +38,9 @@ TISS_ROTULO_SUBSTITUIR := "&Sim"
 TISS_ROTULO_NAO_ABRIR := "&Não"
 
 ; A tela embarcada pode levar de alguns segundos a minutos, bem mais que o
-; prazo de tela do projeto. O valor e exclusivo desta tela, como
-; FECHAMENTO_AUSENCIA_LOG_ERRO_MS.
+; prazo de tela do projeto. Este timeout é exclusivo desta tela.
 TISS_TIMEOUT_TELA_XML_MS := 180000
 
-; Tempo sem a imagem do painel antes de dar o Voltar por eficaz: a imagem
-; some e volta no redraw, e absence no primeiro instante fecharia a tela antes
-; da hora.
-TISS_AUSENCIA_PAINEL_MS := 1000
+; O painel some e volta no redraw; a constante nomeia o uso local do tempo
+; compartilhado de ausência estável.
+TISS_AUSENCIA_PAINEL_MS := Configuracao.AusenciaEstavelMs

@@ -1,6 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
+#Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\telas\janela_impressao\constantes.ahk
 
 probe_marcador := A_Temp "\Praxis\impressao_constantes-" A_ScriptHwnd ".txt"
@@ -20,7 +21,7 @@ try {
         || IMPRESSAO_JANELA_FUNDO != "Operação de Fundo dos Relatórios ahk_class RWRBE_WINCLASS ahk_exe RWRBE60.EXE"
         || IMPRESSAO_JANELA_ANDAMENTO != "Andamento do Relatório ahk_class ui60Modal_W32 ahk_exe RWRBE60.EXE")
         throw Error("Seletores compartilhados de impressao divergem dos valores aprovados")
-    if (IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS != 1000
+    if (IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS != Configuracao.AusenciaEstavelMs
         || IMPRESSAO_ROTULO_ITEM != "Impressão | —")
         throw Error("Espera de ausencia e rotulo do item divergem dos valores aprovados")
     FileAppend("OK: impressao_constantes`n", probe_marcador, "UTF-8")

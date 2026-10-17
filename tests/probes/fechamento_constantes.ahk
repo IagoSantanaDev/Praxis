@@ -4,6 +4,7 @@
 ; Prende os seletores medidos no Window Spy. Um ClassNN trocado aqui muda o que
 ; o MV recebe sem erro visivel, e o probe e o unico lugar que denuncia.
 
+#Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\telas\fechar_remessa\constantes.ahk
 
 probe_marcador := A_Temp "\Praxis\fechamento_constantes-" A_ScriptHwnd ".txt"
@@ -27,7 +28,7 @@ try {
         || FECHAMENTO_BOTAO_FECHAR != "ui60Viewcore_W326")
         throw Error("Botoes divergem dos valores aprovados")
 
-    if (FECHAMENTO_AUSENCIA_LOG_ERRO_MS != 1000
+    if (FECHAMENTO_AUSENCIA_LOG_ERRO_MS != Configuracao.AusenciaEstavelMs
         || FECHAMENTO_VOLTAS_CONFIRMACAO != 5)
         throw Error("Ausencia estavel e teto de voltas divergem dos valores aprovados")
 

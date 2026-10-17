@@ -1182,6 +1182,8 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 ## 1.66 Duração comum para confirmar ausência estável (2026-10-17)
 
 - **[você, decisão em 2026-10-17]** As esperas de ausência de fechamento, TISS e impressão usam um único tempo em `configuracao.json`. Os sinais e as condições de conclusão continuam próprios de cada fluxo.
+- **[código, implementado em 2026-10-17]** `Configuracao.AusenciaEstavelMs` é gerado de `tempos_ms.ausencia_estavel`; os três nomes de constante locais permanecem como aliases, preservando a semântica de cada fluxo.
+- **[código, verificado em probes em 2026-10-17]** O gerador (`-Check`), `probe_includes.py` e os probes `fechamento_constantes`, `tiss_constantes` e `impressao_constantes` passaram. O valor continua em 1000 ms; **nenhuma validação visual no MV foi feita**.
 
 ## 2. Fatos observados (não são decisões
 
