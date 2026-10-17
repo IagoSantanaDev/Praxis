@@ -68,6 +68,7 @@ class Configuracao {
     static CaminhoImagemFfcvRemessaPopupAbertoSource => Configuracao.PastaAplicacao "\" "assets\ffcv_remessa\ffcv_popup_aberto.png"
     static CaminhoImagemFfcvRemessaPopupAbertoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\ffcv_popup_aberto.png"
     static ArquivoLogIntegridade => "integridade.txt"
+    static AusenciaEstavelMs => 1000
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000
     static IntervaloHandshakeMs => 20

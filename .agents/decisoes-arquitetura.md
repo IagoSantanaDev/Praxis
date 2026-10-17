@@ -1179,6 +1179,10 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, implementado em 2026-10-17]** Baixa e Protocolação passaram a chamar a função comum; a cópia de `regras_ffcv.ahk` foi removida. Unir Remessas, Remessa por Protocolo e Fechar/XML mantêm seus call sites.
 - **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e os probes AHK de Baixa, Protocolação, Unir Remessas, Remessa por Protocolo e manifesto Remessa por Protocolo passaram. A regra de categoria não interage com o MV; **nenhuma validação visual no MV foi feita**.
 
+## 1.66 Duração comum para confirmar ausência estável (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** As esperas de ausência de fechamento, TISS e impressão usam um único tempo em `configuracao.json`. Os sinais e as condições de conclusão continuam próprios de cada fluxo.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

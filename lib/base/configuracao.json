@@ -139,6 +139,7 @@
         }
     },
     "tempos_ms": {
+        "ausencia_estavel": 1000,
         "handshake_ui": 60000,
         "controller_webview": 60000,
         "poll_handshake": 20,

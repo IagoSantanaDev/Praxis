@@ -155,6 +155,7 @@ $backgroundColor = Require-String $configuration.janela.cor_fundo 'janela.cor_fu
 $stopHotkey = Require-String $configuration.teclas.parada_macro 'teclas.parada_macro'
 
 $handshakeTimeout = Require-PositiveInteger $configuration.tempos_ms.handshake_ui 'tempos_ms.handshake_ui'
+$absenceStableWindow = Require-PositiveInteger $configuration.tempos_ms.ausencia_estavel 'tempos_ms.ausencia_estavel'
 $controllerTimeout = Require-PositiveInteger $configuration.tempos_ms.controller_webview 'tempos_ms.controller_webview'
 $handshakePoll = Require-PositiveInteger $configuration.tempos_ms.poll_handshake 'tempos_ms.poll_handshake'
 $childConfirmTimeout = Require-PositiveInteger $configuration.tempos_ms.confirmacao_filho 'tempos_ms.confirmacao_filho'
@@ -226,6 +227,7 @@ if ((@($configuration.contrato.ordem_severidade).Count -ne @($configuration.cont
 
 $ahkProperties = [ordered]@{
     ArquivoLogIntegridade = $integrityLogName
+    AusenciaEstavelMs = $absenceStableWindow
     TimeoutHandshakeMs = $handshakeTimeout
     TimeoutControllerWebViewMs = $controllerTimeout
     IntervaloHandshakeMs = $handshakePoll
