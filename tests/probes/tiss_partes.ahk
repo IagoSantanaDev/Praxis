@@ -173,7 +173,7 @@ try {
     if !concluiu
         throw Error("VoltarDoPainelXml nao concluiu sem o painel na tela apos " tentativas " tentativas")
     decorrido := A_TickCount - inicio
-    if (decorrido < TISS_AUSENCIA_PAINEL_MS)
+    if (decorrido < Configuracao.AusenciaEstavelMs)
         throw Error("O Voltar concluiu antes da ausencia estavel: " decorrido " ms")
     telaSemPainel.Destroy()
 

@@ -199,7 +199,7 @@ try {
     if !AguardarConclusaoFechamento(janelaSemImagem)
         throw Error("O loop nao concluiu sem a imagem na tela")
     decorrido := A_TickCount - inicio
-    if (decorrido < FECHAMENTO_AUSENCIA_LOG_ERRO_MS)
+    if (decorrido < Configuracao.AusenciaEstavelMs)
         throw Error("O loop concluiu antes da ausencia estavel: " decorrido " ms")
     telaSemImagem.Destroy()
 

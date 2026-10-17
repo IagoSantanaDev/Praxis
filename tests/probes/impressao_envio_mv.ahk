@@ -123,7 +123,7 @@ GravarRelatorio() {
         arquivo.WriteLine("")
         arquivo.WriteLine("Prazo de tela (s): " Configuracao.TimeoutTela / 1000)
         arquivo.WriteLine("Estabilidade exigida (ms): " Configuracao.EstabilidadeTela)
-        arquivo.WriteLine("Fechamento do andamento: aguarda " IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS " ms sem janela correspondente; sem prazo total, Parar continua disponível.")
+        arquivo.WriteLine("Fechamento do andamento: aguarda " Configuracao.AusenciaEstavelMs " ms sem janela correspondente; sem prazo total, Parar continua disponível.")
         arquivo.WriteLine("")
         arquivo.WriteLine("Situação inicial da tela do relatório: " (hwndInicial ? "aberta" : "AUSENTE - pre-condição não cumprida"))
         arquivo.WriteLine("")

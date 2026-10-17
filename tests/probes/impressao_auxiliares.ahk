@@ -34,7 +34,7 @@ try {
         throw Error("O processo continua vivo apos EncerrarProcessoDaJanela")
 
     criterio := "ProbeJanelaImpressao ahk_pid " pid
-    AguardarJanelaAndamentoFechar(criterio, IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
+    AguardarJanelaAndamentoFechar(criterio, Configuracao.AusenciaEstavelMs)
     if WinExist("ahk_id " hwnd)
         throw Error("AguardarJanelaAndamentoFechar devolveu com a janela aberta")
 
@@ -44,7 +44,7 @@ try {
         throw Error("O segundo processo sintetico nao abriu a janela esperada")
     criterioLento := "ProbeJanelaImpressao ahk_pid " pidLento
     inicioEspera := A_TickCount
-    AguardarJanelaAndamentoFechar(criterioLento, IMPRESSAO_AUSENCIA_ANDAMENTO_ESTAVEL_MS)
+    AguardarJanelaAndamentoFechar(criterioLento, Configuracao.AusenciaEstavelMs)
     duracaoEspera := A_TickCount - inicioEspera
     if (duracaoEspera < 2000)
         throw Error("A espera aceitou o desaparecimento transitorio, antes do reaparecimento da janela")

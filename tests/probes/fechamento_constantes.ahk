@@ -28,7 +28,7 @@ try {
         || FECHAMENTO_BOTAO_FECHAR != "ui60Viewcore_W326")
         throw Error("Botoes divergem dos valores aprovados")
 
-    if (FECHAMENTO_AUSENCIA_LOG_ERRO_MS != Configuracao.AusenciaEstavelMs
+    if (Configuracao.AusenciaEstavelMs != 1000
         || FECHAMENTO_VOLTAS_CONFIRMACAO != 5)
         throw Error("Ausencia estavel e teto de voltas divergem dos valores aprovados")
 

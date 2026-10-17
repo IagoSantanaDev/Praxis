@@ -37,7 +37,7 @@ try {
 
     if (TISS_TABS_CAMPO_REMESSA != 5
         || TISS_TIMEOUT_TELA_XML_MS != 180000
-        || TISS_AUSENCIA_PAINEL_MS != Configuracao.AusenciaEstavelMs)
+        || Configuracao.AusenciaEstavelMs != 1000)
         throw Error("Tabs, prazo da tela embarcada e ausencia do painel divergem dos valores aprovados")
 
     FileAppend("OK: tiss_constantes`n", probe_marcador, "UTF-8")
