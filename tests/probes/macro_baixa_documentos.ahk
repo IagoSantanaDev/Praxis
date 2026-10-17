@@ -9,6 +9,7 @@
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\vendor\JSON.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\execucao\resultados.ahk
 #Include ..\..\lib\base\mv\constantes.ahk
 #Include ..\..\lib\base\mv\esperas.ahk
 #Include ..\..\lib\base\mv\janelas.ahk

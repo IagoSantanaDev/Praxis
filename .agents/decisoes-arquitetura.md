@@ -1173,6 +1173,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-17] ListBox nasce sem seleção.** O primeiro `{Down}` já cai no item 1, então chegar ao terceiro item são três `{Down}`, não duas. Contagem de fixture, não de código.
 - **[código, medido em 2026-10-17] Cobertura do retry, por contagem: 43 `ClicarBotao` no projeto, 14 dentro de `ClicarEConferir`.** Telas com **zero** passos migrados: `fechar_remessa` (5), `relatorio_personalizado` (4 dos 5 depois deste passo), `tiss_xml` (5, 2 deles por rótulo — fora de propósito, o prazo de 3 min do `F10` do TISS significaria ~360 cliques), `ffcv_remessa/fluxo.ahk` (2), `janela_impressao` (1), `popups.ahk` (1). **O lado do valor está coberto; o lado do clique está pela metade.** O guard de `TrazerAFrente` chegou a todos; o retry não.
 
+## 1.65 Categoria final dos macros é compartilhada pela execução (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** `CategoriaDoLote` mora em `base/execucao/resultados.ahk`, pois lê os itens acumulados e usa categorias comuns, não regras específicas do FFCV. O nome e o resultado permanecem iguais.
+- **[código, implementado em 2026-10-17]** Baixa e Protocolação passaram a chamar a função comum; a cópia de `regras_ffcv.ahk` foi removida. Unir Remessas, Remessa por Protocolo e Fechar/XML mantêm seus call sites.
+- **[código, verificado em probes em 2026-10-17]** `probe_includes.py` e os probes AHK de Baixa, Protocolação, Unir Remessas, Remessa por Protocolo e manifesto Remessa por Protocolo passaram. A regra de categoria não interage com o MV; **nenhuma validação visual no MV foi feita**.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

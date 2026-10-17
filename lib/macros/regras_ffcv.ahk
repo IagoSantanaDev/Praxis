@@ -2,9 +2,8 @@
 ;
 ; O que os macros do FFCV usam igual: a entrada do operador que os dois pedem
 ; (remessa unica e o par de datas), o barramento do fechamento por aviso, a
-; leitura dos itens por rotulo e a derivacao da categoria. Dois macros leem as
-; mesmas regras do MV, e cada um com a sua copia seria duas verdades para a
-; mesma tela (decisao de 2026-10-15).
+; leitura dos itens por rotulo. Dois macros leem as mesmas regras do MV, e cada
+; um com a sua copia seria duas verdades para a mesma tela (decisao de 2026-10-15).
 
 ; ─── Entrada do operador ───────────────────────────────────────────────────
 
@@ -93,15 +92,6 @@ RemessaBarrada(itens) {
             return true
     }
     return false
-}
-
-CategoriaDoLote() {
-    for item in ItensAcumulados() {
-        if (item["nivel"] = Configuracao.NivelItemAviso)
-            || (item["nivel"] = Configuracao.NivelItemExigeAcao)
-            return Configuracao.CategoriaOkComAvisos
-    }
-    return Configuracao.CategoriaOk
 }
 
 ; ─── Textos ───────────────────────────────────────────────────────────────

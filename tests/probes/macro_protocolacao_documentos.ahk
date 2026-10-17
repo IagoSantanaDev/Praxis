@@ -7,6 +7,7 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\execucao\resultados.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\vendor\JSON.ahk
 #Include ajudantes.ahk

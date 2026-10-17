@@ -18,14 +18,6 @@ ExecutarMacroBaixaDocumentos(parametros) {
 }
 
 FormarResultadoMacroBaixa(processados) {
-    categoria := Configuracao.CategoriaOk
-    for item in ItensAcumulados() {
-        if (item["nivel"] = Configuracao.NivelItemAviso
-            || item["nivel"] = Configuracao.NivelItemExigeAcao) {
-            categoria := Configuracao.CategoriaOkComAvisos
-            break
-        }
-    }
     resumo := StrReplace(Configuracao.TextoBaixaResumoMacro, "{quantidade}", processados)
-    return Map("categoria", categoria, "resumo", resumo)
+    return Map("categoria", CategoriaDoLote(), "resumo", resumo)
 }

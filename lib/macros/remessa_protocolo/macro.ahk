@@ -195,7 +195,8 @@ ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
 ; ─── Como o resultado e lido ───────────────────────────────────────────────
 ; O rotulo e a chave de tudo, e separa os itens de uma remessa dos itens das
 ; outras. As pecas que o macro de unir remessas usa iguais — RotuloDaRemessa,
-; ItensDoRotulo, RemessaBarrada e CategoriaDoLote — moram em regras_ffcv.ahk.
+; ItensDoRotulo e RemessaBarrada — moram em regras_ffcv.ahk. CategoriaDoLote
+; usa os itens acumulados da execução e mora em base/execucao/resultados.ahk.
 
 FormarResultadoRemessa(remessas, quantidadeProtocolos) {
     return Map("categoria", CategoriaDoLote()

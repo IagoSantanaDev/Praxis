@@ -12,6 +12,7 @@
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\execucao\resultados.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 ; CatalogoParaUI converte `mesma_linha` com JSON.true, e JSON so existe com a
 ; biblioteca versionada. Sem este include o probe falha em runtime dentro de

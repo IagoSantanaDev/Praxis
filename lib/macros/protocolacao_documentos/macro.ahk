@@ -98,14 +98,7 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
 }
 
 FormarResultadoProtocolacaoDocumentos(envios) {
-    categoria := Configuracao.CategoriaOk
-    for item in ItensAcumulados() {
-        if (item["nivel"] = Configuracao.NivelItemAviso
-            || item["nivel"] = Configuracao.NivelItemExigeAcao) {
-            categoria := Configuracao.CategoriaOkComAvisos
-            break
-        }
-    }
+    categoria := CategoriaDoLote()
 
     if !envios.Length
         return Map("categoria", categoria, "resumo", Configuracao.TextoEnvioResumoSemEnvio)
