@@ -66,7 +66,7 @@ try {
             throw Error("Allowlist nao cobre o grupo " prefixo)
 
     imagens := [
-        "ImageSearch\baixa_consulta.png",
+        "ImageSearch\mv_consulta.png",
         "ImageSearch\baixa_salvou.png",
         "ImageSearch\envio_setor_atual.png",
         "ImageSearch\envio_setor_envio.png",

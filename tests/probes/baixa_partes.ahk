@@ -23,8 +23,8 @@ DirCreate(A_Temp "\Praxis")
 ; imagem ausente e instalacao quebrada, nao passo que falhou.
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\mv\baixa_consulta.png"
-    , pastaImagemProbe "\baixa_consulta.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta.png"
+    , pastaImagemProbe "\mv_consulta.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\baixa_documentos\baixa_salvou.png"
     , pastaImagemProbe "\baixa_salvou.png", 1)
 janelaTeste := Gui("+ToolWindow", "Baixa Sintetica")
@@ -81,7 +81,7 @@ try {
     ; Os assets primeiro. Qualquer coisa depois pode lançar — `Destroy` numa
     ; janela já fechada lança — e o `finally` pula o resto, deixando PNG dentro
     ; do repositório para o próximo probe que usa a mesma pasta.
-    for imagem in ["baixa_consulta.png", "baixa_salvou.png"] {
+    for imagem in ["mv_consulta.png", "baixa_salvou.png"] {
         caminhoImagem := pastaImagemProbe "\" imagem
         if FileExist(caminhoImagem)
             FileDelete(caminhoImagem)

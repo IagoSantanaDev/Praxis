@@ -35,8 +35,8 @@
     },
     "imagens_mv": {
       "consulta": {
-        "distribuicao": "ImageSearch\\baixa_consulta.png",
-        "source": "assets\\mv\\baixa_consulta.png"
+        "distribuicao": "ImageSearch\\mv_consulta.png",
+        "source": "assets\\mv\\mv_consulta.png"
       },
       "registro_salvou": {
         "distribuicao": "ImageSearch\\mv_registro_salvou.png",

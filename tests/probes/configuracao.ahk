@@ -20,8 +20,8 @@ try {
         || Configuracao.TextoBaixaDevolvidasComContas != "Protocolo {protocolo}: {quantidade} contas devolvidas ({contas}); não seguem para remessa."
         || !InStr(Configuracao.TextoBaixaContagensProtocolo, "(aprox.)"))
         throw Error("Textos da Baixa divergem dos valores aprovados")
-    if (Configuracao.CaminhoImagemMvConsultaSource != A_ScriptDir "\assets\mv\baixa_consulta.png"
-        || Configuracao.CaminhoImagemMvConsultaDistribuicao != A_ScriptDir "\ImageSearch\baixa_consulta.png"
+    if (Configuracao.CaminhoImagemMvConsultaSource != A_ScriptDir "\assets\mv\mv_consulta.png"
+        || Configuracao.CaminhoImagemMvConsultaDistribuicao != A_ScriptDir "\ImageSearch\mv_consulta.png"
         || Configuracao.CaminhoImagemBaixaSalvouSource != A_ScriptDir "\assets\baixa_documentos\baixa_salvou.png"
         || Configuracao.CaminhoImagemBaixaSalvouDistribuicao != A_ScriptDir "\ImageSearch\baixa_salvou.png"
         || Configuracao.TimeoutModalEnvioMs != 200)
