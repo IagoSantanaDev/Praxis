@@ -545,10 +545,12 @@ try {
         if WinExist("ahk_id " tela.Hwnd)
             try WinClose("ahk_id " tela.Hwnd)
     }
-    for nomeImagem in ["ffcv_consulta_habilitada.png", "ffcv_popup_aberto.png"] {
-        if FileExist(pastaImagemProbe "\" nomeImagem)
-            FileDelete(pastaImagemProbe "\" nomeImagem)
-    }
+    ; A pasta dos assets inteira, recursiva: apagar os PNG por nome deixava a
+    ; pasta vazia dentro do repositório, e a lista de nomes quebra a cada
+    ; renome de imagem (1.54). Ela cobre também a primeira janela de popup, que
+    ; é limpa no meio do `try` e ficaria vazia se o probe morresse antes.
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe, true)
 }
 
 ExitApp(falhou ? 1 : 0)

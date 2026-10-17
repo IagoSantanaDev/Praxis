@@ -78,14 +78,12 @@ try {
     falhou := true
     RegistrarFalhaProbe(erro)
 } finally {
-    ; Os assets primeiro. Qualquer coisa depois pode lançar — `Destroy` numa
-    ; janela já fechada lança — e o `finally` pula o resto, deixando PNG dentro
-    ; do repositório para o próximo probe que usa a mesma pasta.
-    for imagem in ["mv_consulta.png", "mv_salvo.png"] {
-        caminhoImagem := pastaImagemProbe "\" imagem
-        if FileExist(caminhoImagem)
-            FileDelete(caminhoImagem)
-    }
+    ; A pasta dos assets inteira, recursiva, e primeiro de tudo: qualquer coisa
+    ; depois daqui pode lançar — `Destroy` numa janela já fechada lança — e o
+    ; `finally` pula o resto. Apagar os PNG por nome deixa a pasta vazia dentro
+    ; do repositório, e a lista de nomes quebra a cada renome de imagem (1.54).
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe, true)
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
         EncerrarExecucao("ociosa")
     janelaTeste.Destroy()

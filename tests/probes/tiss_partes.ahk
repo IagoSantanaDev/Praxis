@@ -205,10 +205,11 @@ try {
     falhou := true
     GravarFalhaProbe(erro)
 } finally {
-    if FileExist(imagemPainel)
-        FileDelete(imagemPainel)
-    if FileExist(imagemLista)
-        FileDelete(imagemLista)
+    ; A pasta dos assets inteira, recursiva: apagar os PNG por nome deixava a
+    ; pasta vazia dentro do repositório, e a lista de nomes quebra a cada
+    ; renome de imagem (1.54).
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe, true)
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")

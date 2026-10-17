@@ -208,13 +208,13 @@ try {
     falhou := true
     RegistrarFalhaProbe(erro)
 } finally {
+    ; A pasta dos assets inteira, recursiva: apagar os PNG por nome deixava a
+    ; pasta vazia dentro do repositório, e a lista de nomes quebra a cada
+    ; renome de imagem (1.54).
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe, true)
     if (telaPopup != "" && WinExist(telaPopup))
         try WinClose(telaPopup)
-    for _, origem in imagensFfcv {
-        caminhoImagem := pastaImagemProbe "\" NomeDoAsset(origem)
-        if FileExist(caminhoImagem)
-            FileDelete(caminhoImagem)
-    }
 }
 
 ExitApp(falhou ? 1 : 0)

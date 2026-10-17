@@ -239,14 +239,13 @@ try {
     falhou := true
     RegistrarFalhaProbe(erro)
 } finally {
+    ; A pasta dos assets inteira, recursiva: apagar os PNG por nome deixava a
+    ; pasta vazia dentro do repositório, e a lista de nomes quebra a cada
+    ; renome de imagem (1.54).
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe, true)
     if (janelaSintetica != "" && WinExist(janelaSintetica))
         try WinClose(janelaSintetica)
-    if FileExist(imagemProbe)
-        FileDelete(imagemProbe)
-    if FileExist(imagemPopupProbe)
-        FileDelete(imagemPopupProbe)
-    if FileExist(imagemCampoContaProbe)
-        FileDelete(imagemCampoContaProbe)
 }
 
 ; A tela de produção não consulta os quatro controles do popup: quem reconhece o
