@@ -62,15 +62,31 @@ AvancarGrid(janela) {
     VerificarParada()
     if ModalAberto()
         return FecharPopupFim()
-    ; Os quatro downs num `Send` só. Medido em 2026-10-16 na grade sintética:
-    ; quatro chamadas separadas pagavam `AssentamentoTecla` quatro vezes (200 ms)
-    ; para o mesmo bloco, e uma chamada só custa 47 ms. O laço por linha só
-    ; existia para checar o modal entre um `{Down}` e outro; como a página só
-    ; avança se o MV aceitar as teclas, um popup no meio engole as que sobram e
-    ; aparece na conferência logo depois, com o mesmo desfecho.
-    ; **Não verificado no MV:** a repetição de tecla num `Send` foi medida para
-    ; `{Enter 2}` em controle Delphi, não para a grid do Forms.
-    Send("{Down " BAIXA_GRID_LINHAS_Y.Length "}")
+    ; A conferência de modal fica **entre** um `{Down}` e outro, e o `Sleep`
+    ; sai do laço.
+    ;
+    ; Os quatro downs num `Send` só pareciam render 150 ms, porque se pagava
+    ; `AssentamentoTecla` quatro vezes (200 ms) para o mesmo bloco — e o `Send`
+    ; em si custa 0 ms medido. Chamar um por vez e dormir uma vez entrega os
+    ; 150 ms sem perder nada.
+    ;
+    ; E a conferência no meio não é ornamentso: **o popup de fim não só
+    ; aparece quando o cursor passa da última linha, ele pode aparecer na
+    ; primeira, na segunda ou na terceira** (observação do usuário em
+    ; 2026-10-16). Num `Send` único, as teclas que sobram iriam para o popup em
+    ; vez de para a grade. Enviando uma por vez, o popup da linha 1 é visto
+    ; antes de a 2, a 3 e a 4 saírem.
+    ;
+    ; Medido em 2026-10-16: um modal que abre a qualquer momento durante a
+    ; chamada é visto pela conferência seguinte, de 31 ms a 125 ms, porque o
+    ; popup é janela persistente. Isso prova que a detecção não depende de qual
+    ; conferência roda — **não** prova que o popup do MV apareça, nem o que ele
+    ; faz com as teclas restantes. Isso é o roteiro no MV.
+    Loop BAIXA_GRID_LINHAS_Y.Length {
+        if ModalAberto()
+            return FecharPopupFim()
+        Send("{Down}")
+    }
     Sleep(Configuracao.AssentamentoTecla)
     VerificarParada()
     if ModalAberto()

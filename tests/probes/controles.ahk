@@ -196,12 +196,15 @@ try {
         throw Error("ClicarNaCelula clicou sem trazer a janela para frente")
     janelaRival.Destroy()
 
-    ; `AvancarGrid` da Baixa manda `Send("{Down 4}")` num Send só, e a
-    ; afirmação que sustenta isso é que quatro repetidas equivalem a quatro
-    ; chamadas. Um Edit multilinha é onde isso é verificável: o `{Down}` move o
-    ; cursor de linha, então as duas rotas têm de terminar na mesma linha. Num
-    ; `Gui` do AutoHotkey isso **não** prova nada sobre a grade do Forms — lá
-    ; cada linha é um Edit separado, e o Forms continua sem prova.
+    ; `AvancarGrid` da Baixa **não** usa mais `Send("{Down 4}")`: o popup de fim
+    ; pode aparecer na primeira, na segunda ou na terceira linha, e num `Send`
+    ; único as teclas restantes iriam para o popup em vez de para a grade. A
+    ; afirmação de que a repetição funciona continua valendo para quem usa
+    ; repetição de verdade — `InformarConvenio` manda `{Tab N}` — e um Edit
+    ; multilinha é onde isso é verificável: o `{Down}` move o cursor de linha,
+    ; então as duas rotas têm de terminar na mesma linha. Num `Gui` do
+    ; AutoHotkey isso **não** prova nada sobre a grade do Forms, que segue sem
+    ; prova: lá cada linha é um Edit separado.
     ; Janela própria: um Edit multilinha na janela do fixture faz o `SendText`
     ; literal do teste anterior falhar, porque `SendText` não manda quebra de
     ; linha como tecla.
