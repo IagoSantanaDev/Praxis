@@ -21,8 +21,6 @@ class Configuracao {
     static CaminhoImagemEnvioCampoContaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\envio_campo_conta.png"
     static CaminhoImagemMvConsultaSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_consulta.png"
     static CaminhoImagemMvConsultaDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_consulta.png"
-    static CaminhoImagemMvRegistroSalvouSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_consulta.png"
-    static CaminhoImagemMvRegistroSalvouDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_consulta.png"
     static CaminhoImagemMvModalAvisoSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_modal_aviso.png"
     static CaminhoImagemMvModalAvisoDistribuicao => Configuracao.PastaAplicacao "\" "ImageSearch\mv_modal_aviso.png"
     static CaminhoImagemMvModalErroSource => Configuracao.PastaAplicacao "\" "assets\mv\mv_modal_erro.png"

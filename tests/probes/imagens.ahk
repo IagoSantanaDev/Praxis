@@ -30,6 +30,16 @@ try {
     if !IniciarExecucao("imagens_probe")
         throw Error("Nao iniciou execucao de probe")
 
+    try {
+        CaminhoImagemMv("registro_salvou")
+        throw Error("CaminhoImagemMv ainda expoe o slot sem consumidor registro_salvou")
+    } catch ValueError as erro {
+        if (erro.What != "CaminhoImagemMv" || erro.Extra != "registro_salvou")
+            throw Error("Slot removido nao foi recusado com o contexto esperado")
+    } catch ErroFatal as erro {
+        throw Error("CaminhoImagemMv ainda resolve o slot removido: " erro.Message)
+    }
+
     modoPixelAnterior := CoordMode("Pixel", "Screen")
     if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99], 1000) != 1)
         throw Error("ImageSearch nao encontrou a imagem exibida na GUI sintetica")

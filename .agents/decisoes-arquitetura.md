@@ -1247,6 +1247,11 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[você, decisão em 2026-10-17]** O timeout TISS próprio da tela fica em `tempos_ms.timeout_tiss_xml`, com padrão de 180.000 ms. Uma configuração atende F8 e abertura do painel XML até medir o prazo real do F8; não separar agora.
 - **[código, implementado e verificado em 2026-10-17]** O gerador expõe `Configuracao.TimeoutTissXmlMs`; consulta F8 e painel usam essa propriedade, e a constante local saiu. `gerar-configuracao.ps1 -Check`, `configuracao` e `tiss_constantes` passaram. `tests/probes/tiss_partes.ahk:144` falhou em `VoltarDoPainelXml` ao não detectar imagem sintética ainda exibida, fora das linhas alteradas e da configuração nova. **Não verificado no MV.**
 
+## 1.78 Remover slot de imagem sem consumidor (2026-10-17)
+
+- **[você, revogação em 2026-10-17]** Remover `imagens_mv.registro_salvou` e seu case em `CaminhoImagemMv`; a busca não achou consumidor, e a imagem antiga não prova salvamento. Isto revoga somente o mapeamento `mv.registro_salvou` da tabela 1.53.
+- **[código, implementado e verificado em 2026-10-17]** O JSON, o case e as propriedades AHK geradas foram removidos; `gerar-configuracao.ps1 -Check` passou e `tests/probes/imagens.ahk` confirmou a recusa do slot. O probe depois falhou duas vezes em `ClicarEConferir aceitou a imagem sem repetir o clique; tentativas=1` (`:80`), fora da asserção nova. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

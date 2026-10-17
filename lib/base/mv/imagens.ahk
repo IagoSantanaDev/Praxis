@@ -29,11 +29,6 @@ CaminhoImagemMv(tipo) {
                 Configuracao.CaminhoImagemMvConsultaSource,
                 Configuracao.CaminhoImagemMvConsultaDistribuicao
             ])
-        case "registro_salvou":
-            return ResolverCaminhoImagem([
-                Configuracao.CaminhoImagemMvRegistroSalvouSource,
-                Configuracao.CaminhoImagemMvRegistroSalvouDistribuicao
-            ])
         case "modal_aviso":
             return ResolverCaminhoImagem([
                 Configuracao.CaminhoImagemMvModalAvisoSource,

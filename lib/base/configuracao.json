@@ -38,10 +38,6 @@
                 "distribuicao": "ImageSearch\\mv_consulta.png",
                 "source": "assets\\mv\\mv_consulta.png"
             },
-            "registro_salvou": {
-                "distribuicao": "ImageSearch\\mv_consulta.png",
-                "source": "assets\\mv\\mv_consulta.png"
-            },
             "modal_aviso": {
                 "distribuicao": "ImageSearch\\mv_modal_aviso.png",
                 "source": "assets\\mv\\mv_modal_aviso.png"
