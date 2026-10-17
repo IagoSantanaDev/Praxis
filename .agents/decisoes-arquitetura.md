@@ -1214,6 +1214,12 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[você, decisão em 2026-10-17]** Manter `lib/base/utilitarios.ahk` como está por enquanto; não extrair `CitarArgumentoWindows` isoladamente. A extração não removeria a dependência de utilitários em `processos.ahk`, que também usa `DescreverValorRecusado`, `ErroWin32` e `ObterCaminhoCompleto`.
 - **[código, analisado em 2026-10-17]** O módulo reúne funções de texto/erro, caminho, data de gravação, quoting, hash e Base64. Quarenta e dois probes o incluem diretamente; não foi confirmado bug funcional que exija a divisão.
 
+## 1.72 Manter zero como sentinela em Aguardar (2026-10-17)
+
+- **[você, decisão em 2026-10-17]** Manter o contrato atual: `intervaloMs = 0` significa usar `Configuracao.PollEspera`; não adicionar suporte a `Sleep(0)` sem caso de uso.
+- **[código, analisado em 2026-10-17]** `Aguardar` aplica o padrão em `lib/base/mv/esperas.ahk:2-4`; não há chamada produtiva com zero como terceiro argumento. Os probes passam intervalos positivos e usam zero apenas como timeout (`tests/probes/esperas.ahk:19-31`).
+- **[documentação consultada em 2026-10-17]** A página oficial [Sleep](https://www.autohotkey.com/docs/v2/lib/Sleep.htm) descreve `Sleep(0)` como ceder o restante do timeslice. A documentação de [Functions](https://www.autohotkey.com/docs/v2/Functions.htm) permite parâmetro opcional `unset`, mas Context7 não estava disponível nesta sessão.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
