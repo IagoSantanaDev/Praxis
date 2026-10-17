@@ -2,7 +2,7 @@
 
 ; Todo passo é fatal: a tela não abriu, não estabilizou ou o item escolhido não
 ; é o que o macro pediu interrompe a execução, porque um relatório errado é
-; falha silenciosa (referência V2: "falha silenciosa — não ignore").
+; falha silenciosa.
 
 AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
     if !EnviarAtalho(ffcv, RELATORIO_ALTALHO)
@@ -28,8 +28,7 @@ SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
     ; `{Home}{Down N}`, recomeçando do topo, e **`{Home}` não foi verificado
     ; neste controle**. Os outros quatro que ganharam retry aplicam um valor, e
     ; aplicar o mesmo valor duas vezes é idempotente; navegar duas vezes não
-    ; é. Decisão do usuário em 2026-10-17: agora só o guard; o retry fica
-    ; pendente de `{Home}` medido no MV.
+    ; é. O retry fica pendente de `{Home}` ser medido no MV.
     if !EnviarAtalho(modal, "{Down " quantidadeDowns "}")
         throw ErroFatal("Não consegui trazer o modal Relatórios Personalizado para frente antes de escolher o relatório.", "SelecionarRelatorio")
     atualizado := Aguardar(() => StrCompare(

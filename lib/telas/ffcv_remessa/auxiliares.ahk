@@ -4,7 +4,7 @@
 ; popup de erro.
 
 ; O caminho de uma imagem depende do modo em que o Praxis esta rodando, entao
-; ele e resolvido no uso e nunca em constante de topo (1.8). O nome e o mesmo
+; ele e resolvido no uso e nunca em constante de topo. O nome e o mesmo
 ; da chave em configuracao.json.
 CaminhoImagemFfcvRemessa(nome) {
     switch nome {
@@ -119,8 +119,8 @@ ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
                 ")", "ValidarInsercaoRemessa", conta)
     }
 
-    ; Imprimir nao e validado por tipo: EnviarContasDocumentos (1.32) tambem
-    ; nao valida e decide por teste de verdade. Em v2.0.30 `x is Boolean` nao
+    ; Imprimir nao e validado por tipo: a validacao decide por teste de verdade.
+    ; Em v2.0.30 `x is Boolean` nao
     ; reconhece nem o proprio literal true, medido, entao exigir Boolean aqui
     ; recusaria entrada legitima.
     return true
@@ -219,7 +219,7 @@ RecusaDaConta(motivo) {
     return recusas[motivo]
 }
 
-; Popup desconhecido e modal inesperado, e modal inesperado e fatal (1.3). As
+; Popup desconhecido e modal inesperado, e modal inesperado e fatal. As
 ; cinco recusas conhecidas nao param o lote: elas viram resultado por conta, e
 ; quem escreve o item e o macro — a tela so diz o que o popup era.
 ClassificarErroConta(modal) {

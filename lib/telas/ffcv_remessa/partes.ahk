@@ -4,8 +4,7 @@
 ;
 ; A tela nao tem titulo proprio, entao a chegada e conferida por controle: o
 ; botao "Button10 - &1 - Inserir Conta" so existe no menu da manutencao de
-; remessa. Nao se usa a espera por titulo da V2 porque MV_WIN_FFCV_REMESSA
-; (mv_session.ahk:33) casa a raiz do modulo, que ja existe antes de navegar.
+; remessa. A raiz do modulo ja existe antes de navegar e nao confirma a chegada.
 
 ; Garantir o FFCV, abrir a manutencao de remessa e esperar ela ficar pronta.
 GarantirJanelaRemessa() {
@@ -80,8 +79,7 @@ AvancarBloco(janela) {
 
 ; Remessa que já existe: F7 no campo do número, o número, e F8. Este é o
 ; único campo do roteiro que não vem com ClassNN, então o texto entra por
-; teclado depois que o F7 põe o cursor no campo — que é o caminho que a V2
-; validou (remessa_protocolo.ahk:770-777). Os demais campos, que o roteiro
+; teclado depois que o F7 põe o cursor no campo. Os demais campos, que o roteiro
 ; nomeia, são escritos por ClassNN com releitura.
 SelecionarRemessaExistente(janela, remessa) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
@@ -126,8 +124,7 @@ CriarRemessaNova(janela, tipo, campos) {
 }
 
 ; O número da remessa criada fica na célula (16,196) da grade. A coordenada é
-; bruta: LerCampoPorClique aplica o mesmo deslocamento de grid que a V2 aplicava
-; no clique (remessa_protocolo.ahk:689).
+; bruta: LerCampoPorClique aplica o deslocamento de grid.
 CopiarNumeroRemessa(janela) {
     remessa := LerCampoPorClique(janela, FFCV_REMESSA_CELULA_REMESSA_X
         , FFCV_REMESSA_CELULA_REMESSA_Y, RemessaValida)
@@ -149,7 +146,7 @@ CopiarNumeroRemessa(janela) {
 ; depois de Retorna.
 ;
 ; A área é o Client inteiro da tela, que é o que "tela inteira" quer dizer
-; quando o `ImageSearch` roda em `CoordMode Pixel, Client` (1.33, 1.34): as
+; quando o `ImageSearch` roda em `CoordMode Pixel, Client`: as
 ; coordenadas de tela deslocariam a região pelo canto da janela. A posição
 ; dessa imagem dentro do popup não foi medida.
 PopupContaAberto(janela) {
@@ -252,8 +249,8 @@ AguardarDesfechoConta(janela, conta, campo) {
                 , "motivo", ClassificarErroConta("ahk_id " modal))
         }
 
-        ; O campo esvaziar é a prova de aceitação: é o que a V2 media antes de
-        ; liberar a próxima conta (remessa_protocolo.ahk:1200-1208).
+        ; O campo esvaziar é a prova de aceitação antes de liberar a próxima
+        ; conta.
         if (LerTexto(janela, campo) = "") {
             if (campoVazioDesde = 0)
                 campoVazioDesde := A_TickCount
@@ -318,7 +315,7 @@ SalvarRemessa(janela) {
     return true
 }
 
-; Todo fluxo de tela fecha a própria tela e deixa o módulo aberto (1.3).
+; Todo fluxo de tela fecha a própria tela e deixa o módulo aberto.
 ; ─── A desvinculacao ──────────────────────────────────────────────────────
 
 ; Desvincular e laco, nao clique: cada "&2-Desvincular Cta" tira uma conta da
@@ -377,7 +374,7 @@ ExcluirRemessaVazia(janela) {
     return true
 }
 
-; Todo fluxo de tela fecha a propria tela e deixa o módulo aberto (1.3).
+; Todo fluxo de tela fecha a propria tela e deixa o módulo aberto.
 FecharTelaRemessa(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_FECHAR)
         throw ErroFatal("Não consegui fechar a tela de manutenção de remessa.", "FecharTelaRemessa")

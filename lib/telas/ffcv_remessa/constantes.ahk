@@ -1,23 +1,15 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-; Origem dos seletores: Window Spy e roteiro em
-; "Tela FFCV\Para fluxo de ffcv.txt" (2026-10-14). O comportamento de
-; referencia esta em references\Praxis V2\scripts\remessa_protocolo.ahk, o
-; unico dos tres fluxos da V2 que rodou no MV2000i. Nenhum valor de execucao
-; mora aqui: convenio, competencia, remessa, tipo, contas, impressao e as duas
-; datas chegam do macro.
+; Nenhum valor de execucao mora aqui: convenio, competencia, remessa, tipo,
+; contas, impressao e as duas datas chegam do macro.
 
-; Atalho validado no MV pela V2 (remessa_protocolo.ahk:747), que o descreve
-; como "Lancamentos -> Manutencao de Remessa". O Alt fica pressionado durante
-; as duas letras, como na Baixa e no fechamento de remessa: soltar entre as
-; teclas faz o mnemonico nao casar e a tela nao abre, sem erro visivel.
+; O Alt fica pressionado durante as duas letras: soltá-lo entre elas pode
+; impedir o mnemonico sem erro visivel.
 FFCV_REMESSA_ATALHO := "{Alt down}lm{Enter}{Alt up}"
 
-; A tela nao tem titulo proprio (Para fluxo de ffcv.txt:89), entao a chegada e
-; por controle: "Button10 - &1 - Inserir Conta" so existe no menu da manutencao
-; de remessa. A V2 nao serve aqui: MV_WIN_FFCV_REMESSA (mv_session.ahk:33) casa
-; "MV2000i - Faturamento" fora dos colchetes, ou seja, a raiz do modulo, que ja
-; existe antes de navegar, e a espera da V2 (remessa_protocolo.ahk:749) passava
-; no primeiro instante.
+; A tela nao tem titulo proprio, entao a chegada e por controle:
+; "Button10 - &1 - Inserir Conta" so existe no menu da manutencao de remessa.
+; A raiz "MV2000i - Faturamento" existe antes de navegar e nao
+; confirma que a tela de manutencao abriu.
 FFCV_REMESSA_BOTAO_SENTINELA := "Button10"
 FFCV_REMESSA_BOTAO_INSERIR_POPUP := "Button12"
 FFCV_REMESSA_BOTAO_INSERIR_TEXTO := "&1 - Inserir Conta"

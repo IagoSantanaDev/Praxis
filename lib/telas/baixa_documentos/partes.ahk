@@ -41,7 +41,7 @@ ConsultarProtocolo(janela, protocolo) {
 
 ; Este passo nao usa ClicarEConferir de proposito: os dois desfechos nao sao
 ; equivalentes aqui. Clique que nao pegou e fatal; imagem que nao veio no prazo
-; e gravacao incerta, que vira aviso e o lote continua (1.23). O helper junta os
+; e gravacao incerta, que vira aviso e o lote continua. O helper junta os
 ; dois em um so booleano, e perder essa distincao troca um aviso por uma parada.
 SalvarBaixa(janela, protocolo) {
     inicio := A_TickCount
@@ -91,12 +91,12 @@ AvancarGrid(janela) {
     ;
     ; E a conferência no meio não é ornamentso: **o popup de fim não só
     ; aparece quando o cursor passa da última linha, ele pode aparecer na
-    ; primeira, na segunda ou na terceira** (observação do usuário em
-    ; 2026-10-16). Num `Send` único, as teclas que sobram iriam para o popup em
+    ; primeira, na segunda ou na terceira.
+    ; Num `Send` único, as teclas que sobram iriam para o popup em
     ; vez de para a grade. Enviando uma por vez, o popup da linha 1 é visto
     ; antes de a 2, a 3 e a 4 saírem.
     ;
-    ; Medido em 2026-10-16: um modal que abre a qualquer momento durante a
+    ; Um probe mediu que um modal que abre a qualquer momento durante a
     ; chamada é visto pela conferência seguinte, de 31 ms a 125 ms, porque o
     ; popup é janela persistente. Isso prova que a detecção não depende de qual
     ; conferência roda — **não** prova que o popup do MV apareça, nem o que ele

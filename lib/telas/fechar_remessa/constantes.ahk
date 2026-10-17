@@ -1,7 +1,4 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-; Origem dos seletores: Window Spy em "Tela de Fechar Remessa\Fluxo tela de
-; fechar remessa.txt" (2026-10-14). O comportamento de referencia esta em
-; references\Praxis V2\scripts\fechar&xml.ahk, que nunca rodou no MV2000i.
 ; Nenhum valor de execucao mora aqui: as duas datas sao do macro que chama.
 
 FECHAMENTO_TITULO := "Cadastro: Faturas e Remessas"
@@ -13,8 +10,6 @@ FECHAMENTO_JANELA := "Cadastro: Faturas e Remessas ahk_class ui60MDIroot_W32 ahk
 ; teclas faz o mnemonico nao casar e a tela nao abre, sem erro visivel.
 FECHAMENTO_ATALHO := "{Alt down}l{e}{Alt up}"
 
-; O campo Remessa e o mesmo campo da tela que este fluxo abre: Edit4. O Edit5
-; medido na tela que outro fluxo abria saiu com essa entrada em 2026-10-14.
 FECHAMENTO_CAMPO_REMESSA_ABERTA := "Edit4"
 FECHAMENTO_CAMPO_DATA := "Edit1"
 

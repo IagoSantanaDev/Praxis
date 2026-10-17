@@ -7,18 +7,17 @@
 ;
 ; Tudo que muda por execucao e parametro: o macro e quem conhece a operacao, o
 ; dia e a competencia. Nenhum item de resultado sai daqui: a tela classifica a
-; recusa e devolve, e quem decide o nivel do item e o macro (1.32).
+; recusa e devolve, e quem decide o nivel do item e o macro.
 ;
 ; Nao ha nada opcional. Erro de tela, popup de recusa desconhecido, conta em
-; estado incerto e remessa que nao fecha sao fatais (1.3).
+; estado incerto e remessa que nao fecha sao fatais.
 
 ; Segunda ramificacao da mesma tela: desvincular as contas de uma remessa e
 ; apagar a remessa que ficou vazia. E o que o macro de unir remessas chama antes
-; de montar a remessa de destino — as contas nao saem da remessa, elas vem do
-; relatorio (1.37).
+; de montar a remessa de destino — as contas vem do relatorio, nao da remessa.
 ;
 ; O roteiro nao mede popup de recusa neste caminho, entao nenhum caso conhecido
-; se aplica aqui: erro de tela e modal inesperado seguem fatais (1.3).
+; se aplica aqui: erro de tela e modal inesperado seguem fatais.
 
 DesvincularRemessa(convenio, competencia, remessa) {
     inicio := A_TickCount
@@ -90,9 +89,8 @@ PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos) {
     return CopiarNumeroRemessa(janela)
 }
 
-; O popup de conta fica aberto durante o lote, como a V2 fazia
-; (remessa_protocolo.ahk:117,983): reabrir por conta custaria um clique e um
-; carregamento, e o roteiro tambem mantem o popup.
+; O popup de conta fica aberto durante o lote: reabrir por conta custaria um
+; clique e um carregamento, e o roteiro tambem mantem o popup.
 InserirContas(janela, contas, campo, tipo) {
     AbrirPopupConta(janela)
     ConfigurarPopupConta(janela, tipo)
@@ -146,20 +144,19 @@ FecharRecusaDaConta() {
     return true
 }
 
-; Depois da recusa o popup de conta volta, e e ele que libera a proxima conta
-; (remessa_protocolo.ahk:838).
+; Depois da recusa o popup de conta volta, e e ele que libera a proxima conta.
 AguardarPopupConta(janela) {
     if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutControle)
         throw ErroFatal("O popup de conta não voltou depois da recusa.", "AguardarPopupConta")
     return true
 }
 
-; Imprimir e o unico desfecho desta tela. A entrega da remessa saiu daqui em
-; 2026-10-14: o botao "Entregar Rem." nao e clicado e o fluxo de fechamento de
-; remessa nao e chamado, entao as duas datas nao entram mais na entrada.
+; Imprimir e o unico desfecho desta tela. O botao "Entregar Rem." nao e
+; clicado e o fluxo de fechamento de remessa nao e chamado, entao as duas
+; datas nao entram na entrada.
 ;
 ; O relatorio de atendimentos e o unico motivo para a tela abrir outra: o
-; botao e acionado aqui porque o fluxo de impressao nao abre a tela (1.24), e o
+; botao e acionado aqui porque o fluxo de impressao nao abre a tela, e o
 ; conteudo e dele.
 ImprimirRelatorioDaRemessa(janela, imprimir) {
     if !imprimir
