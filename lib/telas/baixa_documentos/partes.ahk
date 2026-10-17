@@ -35,7 +35,8 @@ ConsultarProtocolo(janela, protocolo) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, BAIXA_BOTAO_F8)
         , [CaminhoImagemMv("consulta")], BAIXA_IMG_AREA, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
-            " nem ver a consulta terminar em 12 s.", "ConsultarProtocolo")
+            " nem ver a consulta terminar em " (Configuracao.TimeoutTela / 1000) " s."
+            , "ConsultarProtocolo")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: consulta (F8) do protocolo " protocolo " confirmada pela imagem em " (A_TickCount - inicio) " ms.")
 }
 
@@ -61,7 +62,8 @@ SairDaBaixa(janela, assinaturaAntes) {
     if !ClicarBotao(janela, BAIXA_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar a saída da tela Baixa.", "SairDaBaixa")
     if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("A tela Baixa de Documentos não fechou em 12 s.", "SairDaBaixa")
+        throw ErroFatal("A tela Baixa de Documentos não fechou em "
+            (Configuracao.TimeoutTela / 1000) " s.", "SairDaBaixa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa fechada em " (A_TickCount - inicio) " ms e assinatura anterior restaurada.")
 }
 

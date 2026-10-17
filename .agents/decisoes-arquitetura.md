@@ -1238,6 +1238,10 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[você, decisão em 2026-10-17]** Telas e macros exigem no mínimo `Configuracao.DigitosRemessaMin` dígitos (atualmente 6). Remessa preenchida com 1–5 dígitos deve ser recusada antes de tocar no MV; remessa vazia continua permitida somente onde já representa criação de remessa nova. Isto supera a regra anterior de `RemessaValida` sem mínimo.
 - **[código, implementado e verificado em 2026-10-17]** `RemessaValida` usa o mínimo configurado e as validações de FFCV, fechamento e TISS informam o limite na recusa. Os probes `ffcv_remessa_auxiliares`, `fechamento_auxiliares` e `tiss_auxiliares` falharam com o comportamento antigo e passaram após a mudança. **Não verificado no MV.**
 
+## 1.76 Mensagens de timeout da Baixa seguem a configuração (2026-10-17)
+
+- **[código, implementado e verificado em 2026-10-17]** As mensagens de consulta e saída usam `Configuracao.TimeoutTela / 1000`, em vez de `12 s` fixos. `baixa_partes` confere a mensagem de consulta contra a configuração. O probe também passou a ativar sua janela sintética antes da espera: sem isso, `AguardarImagem` reprovava por falta de foco antes de alcançar a mensagem; `TrazerAFrente` após `Show` corrigiu a fixture. **Não verificado no MV.**
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

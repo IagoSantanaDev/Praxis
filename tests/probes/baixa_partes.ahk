@@ -36,6 +36,9 @@ falhou := false
 try {
     janelaTeste.Show("w260 h100")
     janela := "ahk_id " janelaTeste.Hwnd
+    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        throw Error("A janela sintetica da Baixa nao foi ativada")
+    timeoutSegundos := Configuracao.TimeoutTela / 1000
     if !IniciarExecucao("baixa_partes_probe")
         throw Error("Nao iniciou execucao de probe")
     IniciarRegistroNaPasta(A_Temp "\Praxis")
@@ -45,7 +48,8 @@ try {
         ConsultarProtocolo(janela, "1234567")
     } catch ErroFatal as erro {
         consultaCapturada := true
-        if (erro.What != "ConsultarProtocolo" || !InStr(erro.Message, "consulta (F8)"))
+        if (erro.What != "ConsultarProtocolo" || !InStr(erro.Message, "consulta (F8)")
+            || !InStr(erro.Message, "terminar em " timeoutSegundos " s."))
             throw Error("Falha de consulta nao foi convertida corretamente: What=" erro.What
                 " Message=" erro.Message)
     }
