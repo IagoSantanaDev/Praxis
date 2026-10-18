@@ -26,7 +26,7 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
     agrupamento := AgruparContasPorRemessa(contasPorRemessa, remessas)
 
     for deixada in agrupamento["deixadas"]
-        AdicionarItem(Configuracao.NivelItemAviso, "remessa " deixada["remessa"]
+        AdicionarItem(Configuracao.NivelItemAviso, "— | " deixada["remessa"]
             , StrReplace(Configuracao.TextoEnvioRemessaForaDaLista, "{quantidade}", deixada["quantidade"]))
 
     gruposComContas := []
@@ -34,7 +34,7 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
         if (grupo["contas"].Length)
             gruposComContas.Push(grupo)
         else
-            AdicionarItem(Configuracao.NivelItemAviso, "remessa " grupo["remessa"]
+            AdicionarItem(Configuracao.NivelItemAviso, "— | " grupo["remessa"]
                 , Configuracao.TextoEnvioRemessaSemContas)
     }
 
