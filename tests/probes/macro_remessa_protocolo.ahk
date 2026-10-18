@@ -35,11 +35,11 @@ probe_xmls := []
 
 ; A baixa devolve o que a rodada montou. `probe_baixadas` mapeia protocolo para
 ; a lista de linhas, e o que faltar vira linha vazia — o macro tem de aguentar.
-BaixarProtocolo(protocolo, coletarContas := true, notificarUI := true) {
+; O contrato real e Map {resultado, eventos}; a duble devolve so o resultado.
+BaixarProtocolo(protocolo, coletarContas := true) {
     global probe_baixadas
-    if !probe_baixadas.Has(protocolo)
-        return []
-    return probe_baixadas[protocolo].Clone()
+    linhas := probe_baixadas.Has(protocolo) ? probe_baixadas[protocolo].Clone() : []
+    return Map("resultado", linhas, "eventos", [])
 }
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {

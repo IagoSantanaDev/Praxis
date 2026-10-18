@@ -196,7 +196,7 @@ ProcessarBlocoSemContas(janela, protocolo, coleta) {
     return Map("estados", estados, "marcadas", marcadas, "repetido", repetido)
 }
 
-PercorrerGrid(janela, protocolo, notificarUI := true) {
+PercorrerGrid(janela, protocolo, eventos) {
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: percorrendo grid sem coleta de contas do protocolo " protocolo ".")
     coleta := NovaColeta()
     padroesIguais := 0
@@ -212,7 +212,7 @@ PercorrerGrid(janela, protocolo, notificarUI := true) {
         else
             padroesIguais := 1
         if (padroesIguais >= Configuracao.BaixaBlocosRepetidosSemContas) {
-            AvisarParadaAntecipada(protocolo, notificarUI)
+            AvisarParadaAntecipada(protocolo, eventos)
             return coleta
         }
         if AvancarGrid(janela) {
@@ -223,44 +223,37 @@ PercorrerGrid(janela, protocolo, notificarUI := true) {
     throw ErroFatal("A grid do protocolo " protocolo " passou de " Configuracao.BaixaBlocosGrid " blocos. Nada foi salvo.", "PercorrerGrid")
 }
 
-FinalizarBaixa(janela, protocolo, coleta, coletarContas, notificarUI := true) {
+FinalizarBaixa(janela, protocolo, coleta, coletarContas, eventos) {
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: finalizando protocolo " protocolo
         " (marcadas=" coleta["marcadas"] ", linhas=" coleta["linhas"].Length
         ", jaRecebidas=" coleta["jaRecebidas"] ", devolvidas=" coleta["devolvidas"] ").")
     marcadas := coleta["marcadas"]
     if (marcadas = 0 && coleta["linhas"].Length = 0
         && coleta["devolvidas"] = 0 && coleta["jaRecebidas"] = 0) {
-        if notificarUI
-            AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", Configuracao.TextoBaixaSemRegistros)
+        RegistrarEvento(eventos, "Baixa", "sem_registros", Map("protocolo", protocolo))
         return
     }
 
     if (marcadas > 0 && SalvarBaixa(janela, protocolo) = 0) {
-        texto := StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
-            , "{timeout}", Configuracao.TimeoutTela / 1000)
-        Registrar(Configuracao.NivelRegistroAviso, "Protocolo " protocolo ": " texto, notificarUI)
-        if notificarUI
-            AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", texto)
+        RegistrarEvento(eventos, "Baixa", "salvamento_nao_confirmado", Map(
+            "protocolo", protocolo,
+            "timeoutSegundos", Configuracao.TimeoutTela / 1000))
     } else if (marcadas = 0) {
-        if notificarUI
-            AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | —", Configuracao.TextoBaixaF10NaoAcionado)
+        RegistrarEvento(eventos, "Baixa", "sem_marca_nova", Map("protocolo", protocolo))
     }
 
-    if (coleta["devolvidas"] > 0) {
-        if !coletarContas {
-            textoDevolvidas := StrReplace(Configuracao.TextoBaixaDevolvidasSemConta
-                , "{quantidade}", coleta["devolvidas"])
-            Registrar(Configuracao.NivelRegistroAviso, textoDevolvidas, notificarUI)
-            if notificarUI
-                AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", textoDevolvidas)
-        }
+    if (!coletarContas && coleta["devolvidas"] > 0) {
+        RegistrarEvento(eventos, "Baixa", "contas_devolvidas", Map(
+            "protocolo", protocolo,
+            "quantidade", coleta["devolvidas"]))
     }
 
-    if !coletarContas && notificarUI {
-        resumo := StrReplace(Configuracao.TextoBaixaContagensProtocolo, "{marcadas}", marcadas)
-        resumo := StrReplace(resumo, "{recebidas}", coleta["jaRecebidas"])
-        resumo := StrReplace(resumo, "{devolvidas}", coleta["devolvidas"])
-        AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | —", resumo)
+    if !coletarContas {
+        RegistrarEvento(eventos, "Baixa", "contagens", Map(
+            "protocolo", protocolo,
+            "marcadas", marcadas,
+            "recebidas", coleta["jaRecebidas"],
+            "devolvidas", coleta["devolvidas"]))
     }
 }
 
@@ -271,10 +264,8 @@ PadraoBloco(estados) {
     return padrao
 }
 
-AvisarParadaAntecipada(protocolo, notificarUI := true) {
-    texto := StrReplace(Configuracao.TextoBaixaParadaAntecipada
-        , "{quantidade}", Configuracao.BaixaBlocosRepetidosSemContas)
-    Registrar(Configuracao.NivelRegistroAviso, "Protocolo " protocolo ": " texto, notificarUI)
-    if notificarUI
-        AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —", texto)
+AvisarParadaAntecipada(protocolo, eventos) {
+    RegistrarEvento(eventos, "Baixa", "parada_antecipada", Map(
+        "protocolo", protocolo,
+        "blocos", Configuracao.BaixaBlocosRepetidosSemContas))
 }

@@ -29,8 +29,8 @@
 
 ; Dublês das quatro telas que o macro chama. O manifesto nao abre MV, e quem
 ; mede aqui e o contrato do formulario; a orquestracao e do outro probe.
-BaixarProtocolo(protocolo, coletarContas := true, notificarUI := true) {
-    return []
+BaixarProtocolo(protocolo, coletarContas := true) {
+    return Map("resultado", [], "eventos", [])
 }
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {

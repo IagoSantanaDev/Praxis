@@ -11,10 +11,48 @@ ExecutarMacroBaixaDocumentos(parametros) {
 
     processados := 0
     for protocolo in protocolos {
-        BaixarProtocolo(protocolo, false)
+        resultado := BaixarProtocolo(protocolo, false)
+        for evento in resultado["eventos"]
+            AdicionarItemDaBaixa(evento)
         processados += 1
     }
     return FormarResultadoMacroBaixa(processados)
+}
+
+; O fluxo de tela nao fala com a tela: devolve o que aconteceu. O nivel e o
+; texto de cada evento sao decididos aqui, porque quem sabe o que o operador
+; precisa ver neste macro e este macro.
+AdicionarItemDaBaixa(evento) {
+    rotulo := evento["protocolo"] " | —"
+    switch evento["tipo"] {
+        case "sem_registros":
+            AdicionarItem(Configuracao.NivelItemAviso, rotulo, Configuracao.TextoBaixaSemRegistros)
+        case "salvamento_nao_confirmado":
+            AdicionarItem(Configuracao.NivelItemAviso, rotulo
+                , StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
+                    , "{timeout}", evento["timeoutSegundos"]))
+        case "sem_marca_nova":
+            AdicionarItem(Configuracao.NivelItemInformativo, rotulo, Configuracao.TextoBaixaF10NaoAcionado)
+        case "contas_devolvidas":
+            AdicionarItem(Configuracao.NivelItemAviso, rotulo
+                , StrReplace(Configuracao.TextoBaixaDevolvidasSemConta
+                    , "{quantidade}", evento["quantidade"]))
+        case "parada_antecipada":
+            AdicionarItem(Configuracao.NivelItemAviso, rotulo
+                , StrReplace(Configuracao.TextoBaixaParadaAntecipada
+                    , "{quantidade}", evento["blocos"]))
+        case "contagens":
+            AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+                , TextoDasContagensDaBaixa(evento))
+        default:
+            throw ValueError("Evento de baixa fora do contrato", "AdicionarItemDaBaixa", evento["tipo"])
+    }
+}
+
+TextoDasContagensDaBaixa(evento) {
+    resumo := StrReplace(Configuracao.TextoBaixaContagensProtocolo, "{marcadas}", evento["marcadas"])
+    resumo := StrReplace(resumo, "{recebidas}", evento["recebidas"])
+    return StrReplace(resumo, "{devolvidas}", evento["devolvidas"])
 }
 
 FormarResultadoMacroBaixa(processados) {

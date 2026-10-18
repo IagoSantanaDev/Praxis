@@ -43,12 +43,13 @@ try {
     IniciarRegistroNaPasta(probe_raiz_log)
 
     semRegistros := NovaColeta()
-    FinalizarBaixa("janela sintetica", "1234567", semRegistros, false)
-    itens := ItensAcumulados()
-    if (itens.Length != 1
-        || itens[1]["nivel"] != Configuracao.NivelItemAviso
-        || itens[1]["mensagem"] != Configuracao.TextoBaixaSemRegistros)
-        throw Error("Finalizacao sem registros deveria emitir apenas aviso")
+    eventos := []
+    FinalizarBaixa("janela sintetica", "1234567", semRegistros, false, eventos)
+    if (ItensAcumulados().Length != 0)
+        throw Error("Fluxo de tela nao deveria criar item de resultado")
+    if (eventos.Length != 1 || eventos[1]["tipo"] != "sem_registros"
+        || eventos[1]["protocolo"] != "1234567")
+        throw Error("Finalizacao sem registros nao devolveu o evento sem_registros")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("baixa_fluxo_marcadas_probe")
@@ -57,8 +58,9 @@ try {
     coletaMarcadas := NovaColeta()
     coletaMarcadas["marcadas"] := 1
     salvamentoTentado := false
+    eventosMarcadas := []
     try {
-        FinalizarBaixa("janela sintetica", "1234567", coletaMarcadas, false)
+        FinalizarBaixa("janela sintetica", "1234567", coletaMarcadas, false, eventosMarcadas)
     } catch ErroFatal as erro {
         if (erro.What != "SalvarBaixa")
             throw
@@ -73,30 +75,46 @@ try {
     IniciarRegistroNaPasta(probe_raiz_log)
     coletaDevolvidas := NovaColeta()
     coletaDevolvidas["devolvidas"] := 2
-    FinalizarBaixa("janela sintetica", "1234567", coletaDevolvidas, false)
-    itens := ItensAcumulados()
-    if (itens.Length != 3
-        || itens[1]["mensagem"] != Configuracao.TextoBaixaF10NaoAcionado
-        || itens[2]["nivel"] != Configuracao.NivelItemAviso
-        || !InStr(itens[2]["mensagem"], "2")
-        || itens[3]["nivel"] != Configuracao.NivelItemInformativo
-        || !InStr(itens[3]["mensagem"], "Marcadas: 0")
-        || !InStr(itens[3]["mensagem"], "devolvidas: 2 (aprox.)"))
-        throw Error("Finalizacao sem contas nao reportou devolvidas e contagens aproximadas")
+    eventosDevolvidas := []
+    FinalizarBaixa("janela sintetica", "1234567", coletaDevolvidas, false, eventosDevolvidas)
+    if (ItensAcumulados().Length != 0)
+        throw Error("Fluxo de tela nao deveria criar item de resultado")
+    if (eventosDevolvidas.Length != 3
+        || eventosDevolvidas[1]["tipo"] != "sem_marca_nova"
+        || eventosDevolvidas[2]["tipo"] != "contas_devolvidas"
+        || eventosDevolvidas[2]["quantidade"] != 2
+        || eventosDevolvidas[3]["tipo"] != "contagens"
+        || eventosDevolvidas[3]["marcadas"] != 0
+        || eventosDevolvidas[3]["devolvidas"] != 2)
+        throw Error("Finalizacao sem contas nao devolveu devolvidas e contagens aproximadas")
+    if InStr(Configuracao.TextoBaixaDevolvidasSemConta, "2 conta(s)")
+        throw Error("O evento nao deveria carregar o texto ja preenchido")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("baixa_fluxo_aninhado_probe")
         throw Error("Nao iniciou execucao para testar saida aninhada")
     IniciarRegistroNaPasta(probe_raiz_log)
     DefinirNotificadorRegistro(CapturarNotificacaoUIProbe)
+    ; Baixa chamada por dentro de outro fluxo: nao notifica a tela em nenhum
+    ; caso, e o arquivo guarda o evento mesmo quando ninguem mostra.
     coletaAninhada := NovaColeta()
     coletaAninhada["devolvidas"] := 2
-    FinalizarBaixa("janela sintetica", "1234567", coletaAninhada, false, false)
+    eventosAninhados := []
+    FinalizarBaixa("janela sintetica", "1234567", coletaAninhada, false, eventosAninhados)
     if (ItensAcumulados().Length != 0 || probe_notificacoes_ui.Length != 0)
-        throw Error("Baixa aninhada emitiu itens ou avisos para a interface")
+        throw Error("Fluxo de tela emitiu item ou aviso para a interface")
     caminhoLogAninhado := probe_raiz_log "\baixa_fluxo_aninhado_probe.txt"
-    if !InStr(FileRead(caminhoLogAninhado), "2 conta(s) devolvida(s); a conta não é lida neste modo.")
-        throw Error("Baixa aninhada deveria preservar o aviso no arquivo de log")
+    conteudoAninhado := FileRead(caminhoLogAninhado)
+    linhaDevolvidas := ""
+    for linha in StrSplit(conteudoAninhado, "`n")
+        if InStr(linha, "Baixa: evento contas_devolvidas.")
+            linhaDevolvidas := linha
+    ; A ordem das chaves e a de percurso do Map, entao a assercao olha a linha
+    ; e cada dado dentro dela, e nao a linha inteira.
+    if (linhaDevolvidas = ""
+        || !InStr(linhaDevolvidas, "protocolo=1234567")
+        || !InStr(linhaDevolvidas, "quantidade=2"))
+        throw Error("Fluxo de tela nao preservou o evento no arquivo de log. Conteudo: " conteudoAninhado)
     DefinirNotificadorRegistro("")
     EncerrarExecucao(Configuracao.EstadoOciosa)
 

@@ -134,7 +134,7 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
     if protocoloPendente != "" {
         ; Sem coletar contas: aqui a pendência é o que importa, e coletar
         ; custaria uma varredura da grade que o macro não pediu.
-        BaixarProtocolo(protocoloPendente, false, false)
+        BaixarProtocolo(protocoloPendente, false)
         AdicionarItem(Configuracao.NivelItemAviso, conta
             , Configuracao.TextoEnvioDocumentoPendenteBaixado)
         return true
@@ -148,7 +148,7 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
         ; auto-chamada devolve o protocolo novo e não há caminho de relatório
         ; no meio.
         protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
-        BaixarProtocolo(protocoloNovo, false, false)
+        BaixarProtocolo(protocoloNovo, false)
         AdicionarItem(Configuracao.NivelItemAviso, conta
             , Configuracao.TextoEnvioSetorDivergenteCorrigido)
         return true

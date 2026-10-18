@@ -59,6 +59,51 @@ try {
     EsperarValueError(() => ListaDeProtocolos("1234A67"), "protocolo nao numerico")
     EsperarValueError(() => ExecutarMacroBaixaDocumentos(Map("protocolos", "123456")), "macro rejeita lista antes do fluxo")
 
+    ; O fluxo devolve o fato; quem decide nivel, rotulo e texto do item e o macro.
+    eventosDaBaixa := [
+        Map("tipo", "sem_registros", "protocolo", "1111111"),
+        Map("tipo", "salvamento_nao_confirmado", "protocolo", "1111111", "timeoutSegundos", 12),
+        Map("tipo", "sem_marca_nova", "protocolo", "1111111"),
+        Map("tipo", "contas_devolvidas", "protocolo", "1111111", "quantidade", 2),
+        Map("tipo", "parada_antecipada", "protocolo", "1111111", "blocos", 5),
+        Map("tipo", "contagens", "protocolo", "1111111", "marcadas", 0, "recebidas", 3, "devolvidas", 2)
+    ]
+    if !IniciarExecucao("macro_baixa_eventos_probe")
+        throw Error("Nao iniciou execucao para testar os eventos da baixa")
+    for evento in eventosDaBaixa
+        AdicionarItemDaBaixa(evento)
+    itens := ItensAcumulados()
+    if (itens.Length != eventosDaBaixa.Length)
+        throw Error("Cada evento deveria virar um item")
+    if (itens[1]["nivel"] != Configuracao.NivelItemAviso
+        || itens[1]["mensagem"] != Configuracao.TextoBaixaSemRegistros
+        || itens[1]["rotulo"] != "1111111 | —")
+        throw Error("Evento sem_registros nao virou aviso com o texto da configuracao")
+    if (itens[2]["nivel"] != Configuracao.NivelItemAviso
+        || !InStr(itens[2]["mensagem"], "em 12s"))
+        throw Error("Evento salvamento_nao_confirmado nao compôs o prazo")
+    if (itens[3]["nivel"] != Configuracao.NivelItemInformativo
+        || itens[3]["mensagem"] != Configuracao.TextoBaixaF10NaoAcionado)
+        throw Error("Evento sem_marca_nova deveria ser informativo")
+    if (itens[4]["nivel"] != Configuracao.NivelItemAviso
+        || !InStr(itens[4]["mensagem"], "2 conta(s) devolvida(s)"))
+        throw Error("Evento contas_devolvidas nao compôs a quantidade")
+    if (itens[5]["nivel"] != Configuracao.NivelItemAviso
+        || !InStr(itens[5]["mensagem"], "após 5 blocos"))
+        throw Error("Evento parada_antecipada nao compôs o numero de blocos")
+    if (itens[6]["nivel"] != Configuracao.NivelItemInformativo
+        || !InStr(itens[6]["mensagem"], "Marcadas: 0")
+        || !InStr(itens[6]["mensagem"], "já recebidas: 3 (aprox.)")
+        || !InStr(itens[6]["mensagem"], "devolvidas: 2 (aprox.)"))
+        throw Error("Evento contagens nao compôs as tres contagens")
+    EventoForaDoContratoRecusado := false
+    try AdicionarItemDaBaixa(Map("tipo", "evento_que_nao_existe", "protocolo", "1111111"))
+    catch ValueError as erro
+        EventoForaDoContratoRecusado := (erro.What = "AdicionarItemDaBaixa")
+    if !EventoForaDoContratoRecusado
+        throw Error("Evento fora do contrato foi aceito em silencio")
+    EncerrarExecucao(Configuracao.EstadoOciosa)
+
     if !IniciarExecucao("macro_baixa_probe")
         throw Error("Nao iniciou execucao para testar o resultado agregado")
     resultado := FormarResultadoMacroBaixa(2)

@@ -52,17 +52,20 @@ try {
         throw Error("PadraoBloco produziu texto incorreto")
 
     if !IniciarExecucao("baixa_auxiliares_texto")
-        throw Error("Nao iniciou execucao para testar o texto das devolvidas")
+        throw Error("Nao iniciou execucao para testar o evento das devolvidas")
     coletaDevolvida := NovaColeta()
     coletaDevolvida["devolvidas"] := 3
-    FinalizarBaixa("JanelaInexistente", "1234567", coletaDevolvida, false)
-    mensagemDevolvidaEncontrada := false
-    for item in ItensAcumulados() {
-        if (item["mensagem"] = "3 conta(s) devolvida(s); a conta não é lida neste modo.")
-            mensagemDevolvidaEncontrada := true
+    eventosDevolvida := []
+    FinalizarBaixa("JanelaInexistente", "1234567", coletaDevolvida, false, eventosDevolvida)
+    eventoDevolvidaEncontrado := false
+    for evento in eventosDevolvida {
+        if (evento["tipo"] = "contas_devolvidas" && evento["quantidade"] = 3)
+            eventoDevolvidaEncontrado := true
     }
-    if !mensagemDevolvidaEncontrada
-        throw Error("O placeholder da quantidade de devolvidas nao foi substituido")
+    if !eventoDevolvidaEncontrado
+        throw Error("O evento de devolvidas nao carregou a quantidade contada")
+    if (ItensAcumulados().Length != 0)
+        throw Error("Fluxo de tela nao deveria criar item de resultado")
     EncerrarExecucao("ociosa")
 
     FileAppend("OK: baixa_auxiliares`n", probe_marcador, "UTF-8")

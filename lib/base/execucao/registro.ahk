@@ -158,6 +158,22 @@ PrefixarHorarioLog(texto) {
 
 ; Separador estruturado entre fluxos de tela. Vai ao log como etapa, para
 ; destacar inicio e fim no arquivo sem poluir a UI.
+; Evento de fluxo de tela: o fluxo nao notifica a tela. Ele grava a linha no
+; arquivo e devolve o fato, com os dados, para quem chamou; quem decide o que o
+; operador ve, e com que texto, e o macro. `dados` sao pares que viram valor do
+; evento e aparecem na linha do arquivo, que e o registro do que a tela fez. A
+; ordem das chaves na linha e a de percurso do Map, que nao e a de insercao.
+RegistrarEvento(eventos, prefixo, tipo, dados := Map()) {
+    evento := Map("tipo", tipo)
+    linha := prefixo ": evento " tipo "."
+    for chave, valor in dados {
+        evento[chave] := valor
+        linha .= " " chave "=" valor
+    }
+    Registrar(Configuracao.NivelRegistroDetalhe, linha)
+    eventos.Push(evento)
+}
+
 RegistrarInicioFluxo(nome, detalhes := "") {
     texto := ">>> Fluxo de tela: " nome
     if (detalhes != "")

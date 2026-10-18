@@ -54,7 +54,7 @@ ParametroRemessa(parametros, id) {
 ColetarContasPorProtocolo(protocolos) {
     porProtocolo := []
     for protocolo in protocolos {
-        linhas := BaixarProtocolo(protocolo)
+        linhas := BaixarProtocolo(protocolo)["resultado"]
         devolvidas := ContasDevolvidas(linhas)
 
         if (devolvidas.Length) {
