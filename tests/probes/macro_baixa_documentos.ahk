@@ -64,7 +64,6 @@ try {
         Map("tipo", "sem_registros", "protocolo", "1111111"),
         Map("tipo", "salvamento_nao_confirmado", "protocolo", "1111111", "timeoutSegundos", 12),
         Map("tipo", "sem_marca_nova", "protocolo", "1111111"),
-        Map("tipo", "contas_devolvidas", "protocolo", "1111111", "quantidade", 2),
         Map("tipo", "parada_antecipada", "protocolo", "1111111", "blocos", 5),
         Map("tipo", "contagens", "protocolo", "1111111", "marcadas", 0, "recebidas", 3, "devolvidas", 2)
     ]
@@ -86,16 +85,22 @@ try {
         || itens[3]["mensagem"] != Configuracao.TextoBaixaF10NaoAcionado)
         throw Error("Evento sem_marca_nova deveria ser informativo")
     if (itens[4]["nivel"] != Configuracao.NivelItemAviso
-        || !InStr(itens[4]["mensagem"], "2 conta(s) devolvida(s)"))
-        throw Error("Evento contas_devolvidas nao compôs a quantidade")
-    if (itens[5]["nivel"] != Configuracao.NivelItemAviso
-        || !InStr(itens[5]["mensagem"], "após 5 blocos"))
+        || !InStr(itens[4]["mensagem"], "após 5 blocos"))
         throw Error("Evento parada_antecipada nao compôs o numero de blocos")
-    if (itens[6]["nivel"] != Configuracao.NivelItemInformativo
-        || !InStr(itens[6]["mensagem"], "Marcadas: 0")
-        || !InStr(itens[6]["mensagem"], "já recebidas: 3 (aprox.)")
-        || !InStr(itens[6]["mensagem"], "devolvidas: 2 (aprox.)"))
+    if (itens[5]["nivel"] != Configuracao.NivelItemInformativo
+        || !InStr(itens[5]["mensagem"], "Marcadas: 0")
+        || !InStr(itens[5]["mensagem"], "já recebidas: 3 (aprox.)")
+        || !InStr(itens[5]["mensagem"], "devolvidas: 2 (aprox.)"))
         throw Error("Evento contagens nao compôs as tres contagens")
+    ; `contas_devolvidas` continua no contrato do fluxo e no arquivo, mas nao
+    ; vira item: o mesmo numero ja sai dentro de `contagens`, e como aviso ele
+    ; derrubar a categoria sem ninguem ter o que fazer.
+    ItemDeDevolvidaRecusado := false
+    try AdicionarItemDaBaixa(Map("tipo", "contas_devolvidas", "protocolo", "1111111", "quantidade", 2))
+    catch ValueError as erro
+        ItemDeDevolvidaRecusado := (erro.What = "AdicionarItemDaBaixa")
+    if !ItemDeDevolvidaRecusado
+        throw Error("Evento contas_devolvidas nao deveria virar item de resultado")
     EventoForaDoContratoRecusado := false
     try AdicionarItemDaBaixa(Map("tipo", "evento_que_nao_existe", "protocolo", "1111111"))
     catch ValueError as erro

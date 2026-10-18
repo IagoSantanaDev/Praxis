@@ -33,10 +33,6 @@ AdicionarItemDaBaixa(evento) {
                     , "{timeout}", evento["timeoutSegundos"]))
         case "sem_marca_nova":
             AdicionarItem(Configuracao.NivelItemInformativo, rotulo, Configuracao.TextoBaixaF10NaoAcionado)
-        case "contas_devolvidas":
-            AdicionarItem(Configuracao.NivelItemAviso, rotulo
-                , StrReplace(Configuracao.TextoBaixaDevolvidasSemConta
-                    , "{quantidade}", evento["quantidade"]))
         case "parada_antecipada":
             AdicionarItem(Configuracao.NivelItemAviso, rotulo
                 , StrReplace(Configuracao.TextoBaixaParadaAntecipada

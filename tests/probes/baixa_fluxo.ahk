@@ -87,8 +87,6 @@ try {
         || eventosDevolvidas[3]["marcadas"] != 0
         || eventosDevolvidas[3]["devolvidas"] != 2)
         throw Error("Finalizacao sem contas nao devolveu devolvidas e contagens aproximadas")
-    if InStr(Configuracao.TextoBaixaDevolvidasSemConta, "2 conta(s)")
-        throw Error("O evento nao deveria carregar o texto ja preenchido")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("baixa_fluxo_aninhado_probe")
