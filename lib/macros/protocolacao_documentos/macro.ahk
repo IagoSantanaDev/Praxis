@@ -95,6 +95,11 @@ AdicionarItensDeEnvio(eventos) {
             case "setor_divergente_corrigido":
                 Registrar(Configuracao.NivelRegistroDetalhe
                     , evento["conta"] " | " Configuracao.TextoEnvioSetorDivergenteCorrigido)
+            case "popup_nao_confirmado":
+                AdicionarItem(Configuracao.NivelItemExigeAcao, evento["conta"] " | —"
+                    , "Popup do MV não confirmado para a conta " evento["conta"] ": " evento["motivo"] ".")
+                Registrar(Configuracao.NivelRegistroDetalhe
+                    , evento["conta"] " | Popup não confirmado: " evento["motivo"])
         }
     }
 }

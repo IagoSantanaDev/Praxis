@@ -142,6 +142,16 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, e
 
     protocoloPendente := leituraPopup["protocoloPendente"]
     if protocoloPendente != "" {
+        ; A conta que o popup cita deve ser a conta em processamento: é a
+        ; âncora independente do OCR (a conta é conhecida, não lida). Se o
+        ; popup não cita conta, ou cita outra, não agir — registrar e seguir.
+        contaPopup := ExtrairContaPopup(leituraPopup["texto"])
+        if (contaPopup != "" && contaPopup != conta) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: popup de pendência não confirmado para a conta " conta " (conta no popup: " contaPopup ").")
+            RegistrarEvento(eventos, "Envio", "popup_nao_confirmado", Map(
+                "conta", conta, "motivo", "pendencia_conta_divergente"))
+            return false
+        }
         ; Sem coletar contas: aqui a pendência é o que importa, e coletar
         ; custaria uma varredura da grade que o macro não pediu.
         BaixarProtocolo(protocoloPendente, false)
@@ -152,6 +162,15 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, e
 
     setorRecebido := leituraPopup["setorRecebido"]
     if setorRecebido != "" {
+        ; A conta que o popup cita deve ser a conta em processamento (mesma
+        ; âncora independente do caso de pendência). Divergência: não corrigir.
+        contaPopup := ExtrairContaPopup(leituraPopup["texto"])
+        if (contaPopup != "" && contaPopup != conta) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: popup de setor divergente não confirmado para a conta " conta " (conta no popup: " contaPopup ").")
+            RegistrarEvento(eventos, "Envio", "popup_nao_confirmado", Map(
+                "conta", conta, "motivo", "setor_conta_divergente"))
+            return false
+        }
         ; A correção é este mesmo fluxo com uma conta e os setores invertidos:
         ; Setor Atual passa a ser o recebido e Setor de Envio, o configurado.
         ; Como o fluxo exclui a linha vazia, salva e lê o protocolo, a
