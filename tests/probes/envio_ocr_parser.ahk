@@ -113,6 +113,16 @@ try {
         [linha, "355 para conta: 13273872"]))
         falhas.Push("Setores complementares divergentes foram aceitos")
 
+    ; ExtrairContaPopup: a conta do popup e a ancora independente.
+    if (ExtrairContaPopup("Atençâad O Setor no 34 EEtá diferente do Setor recebida* para conta, 13273872") != "13273872")
+        falhas.Push("ExtrairContaPopup nao recuperou a conta do popup")
+    if (ExtrairContaPopup("Documento pendente de devolucao. Protocolo n. 3342211 para conta: 13280661") != "13280661")
+        falhas.Push("ExtrairContaPopup nao recuperou a conta de uma pendencia")
+    if (ExtrairContaPopup("Popup sem numero de conta") != "")
+        falhas.Push("ExtrairContaPopup inventou conta ausente")
+    if (ExtrairContaPopup("") != "")
+        falhas.Push("ExtrairContaPopup nao tratou texto vazio")
+
     if (falhas.Length)
         throw Error(JoinTextos(falhas, "`n"))
     FileAppend("OK: envio_ocr_parser`n", probe_marcador, "UTF-8")
