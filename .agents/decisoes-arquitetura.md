@@ -1312,6 +1312,13 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-18]** Os quatro arquivos já leem `ponte_ui` por outro motivo (`catalogo`, `pronta`, `fim_pendente`, `host`, `controller`), então o acesso direto ao `Map` não sai da cena com o predicado. Um predicado só trocaria `ponte_ui["core"]` por um nome e deixaria `aplicacao_ui` lendo `ponte_ui["pronta"]` ao lado.
 - **[não verificado]** Nada muda em `lib/`; nada foi rodado.
 
+### 1.87 Os dois laços da grid da Baixa não são duplicata (2026-10-18)
+
+- **[você, decisão em 2026-10-18]** `ColetarGrid` e `PercorrerGrid` **ficam** como estão. Nenhum núcleo compartilhado, nenhuma extração da cauda.
+- **[código, medido em 2026-10-18]** O que é literal são 4 linhas (a cauda `if AvancarGrid(janela) { ProcessarBloco…; return coleta }`) e o `throw` de teto. O que diverge é o resto: o teste de fim (`bloco["fim"]`, que `ProcessarBlocoComContas` já devolve no `Map`, contra `estados.Length < BAIXA_GRID_LINHAS_Y.Length` recalculado) e a heurística de parada (`semNovos` ≥ `BaixaBlocosSemNovoComContas`, contra `padroesIguais` ≥ `BaixaBlocosRepetidosSemContas`, que **avisa** antes de devolver). Unificar o laço exigiria dois callbacks por call site — processar bloco e decidir parada — ou seja, mais código nos dois pontos, contra a regra 5.
+- **[código, medido em 2026-10-18]** O bloco de grid da Manutenção de Remessa (`ffcv_remessa/partes.ahk`) **não tem** laço de coleta equivalente: a desvinculação clica o botão em repetição e para por imagem. Não há segundo consumidor para uma peça compartilhada de grid.
+- **[não verificado]** Nada muda em `lib/`; nada foi rodado.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
