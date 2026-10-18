@@ -169,10 +169,14 @@ ClicarBotaoPorTexto(janela, texto) {
                 ControlClick(hwnd, , , , 1, "NA")
                 Sleep(Configuracao.AssentamentoTecla)
                 return true
+            } catch ParadaSolicitada {
+                throw
             } catch {
                 continue
             }
         }
+    } catch ParadaSolicitada {
+        throw
     } catch {
         return false
     }
