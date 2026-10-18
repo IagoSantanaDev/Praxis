@@ -329,7 +329,7 @@ try {
     if (probe_fechamentos.Length || probe_xmls.Length)
         throw Error("Remessa com conta recusada foi fechada e gerou XML")
     itens := ItensAcumulados()
-    if (itens.Length != 4)
+    if (itens.Length != 3)
         throw Error("A remessa barrada nao registrou os itens esperados: " itens.Length)
 
     ; ─── Sem recusa, fecha e gera XML uma vez ──────────────────────────────

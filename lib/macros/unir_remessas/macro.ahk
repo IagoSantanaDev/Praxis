@@ -115,7 +115,8 @@ ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
     rotulo := RotuloDaRemessa(numeroRemessa, remessas)
 
     for conta in resultado["aceitas"]
-        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+        ; A conta inserida e rastro, nao decisão do operador: vai para o arquivo.
+        Registrar(Configuracao.NivelRegistroDetalhe
             , TextoDaRemessa(Configuracao.TextoRemessaContaInserida
                 , ["{conta}", conta]))
 
