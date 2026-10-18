@@ -1353,6 +1353,13 @@ Regra geral decidida na mesma rodada, depois da 1.88:
 - **[código, medido em 2026-10-18] `impressao_fluxo` passou a custo de 13 s**, porque o caso do evento usa a janela sintética com `Button2` (o ClassNN sai da ordem de criação: `Add("Button2")` é *Invalid control type*, como já registrado) e a tela de andamento nunca aparece, então o `TimeoutTela` de 12 s roda inteiro. Custo aceito: é o único caminho que prova o evento pela função real.
 - **[não verificado]** Nada rodou no MV.
 
+- **[código, medido em 2026-10-18] Passo 3 (Envio) fecha a regra.** Os 3 pontos que criavam item viraram evento: `conta_aviso_repetido` (`fluxo.ahk:103`), `documento_pendente_baixado` (`:139`) e `setor_divergente_corrigido` (`:154`). `EnviarContasNaTela`, `EnviarContaAteConcluir` e `CorrigirPopupDeErro` recebem o `Array` de eventos; a auto-chamada de correção de setor **encaminha** os eventos da chamada interna, para nada se perder no caminho.
+- **[código, medido em 2026-10-18] `AdicionarItensDeEnvio` mora em `protocolacao_documentos/macro.ahk`**, com `switch` de 3 casos, no mesmo padrão de `AdicionarItemDaBaixa`. Evento de outra tela passa direto — quem cuida do evento de impressão é `AdicionarItensDeImpressao`.
+- **[código, medido em 2026-10-18] Passo 3 vermelho e verde:** tirar o caso `documento_pendente_baixado` do `switch` reprova `macro_protocolacao_documentos` em *"Os eventos do envio não viraram os três avisos com os textos da configuração"* — que é o defeito realista, um caso esquecido. Com os 3 casos, verde.
+- **[código, medido em 2026-10-18] Varredura que fecha a regra:** `AdicionarItem(` = **0 ocorrências** e `NivelRegistroAviso|NivelRegistroErro` = **0** em `lib/telas/`; `notificarUI` = **0** em `lib/` e `tests/`. Os 2 `AdicionarItem` que restam no projeto estão em `estado.ahk:57` (a própria definição) e `registro.ahk:267` (aviso de log indisponível) — infra, não tela.
+- **[código, medido em 2026-10-18] Limite declarado do passo 3:** nenhum probe exercita `EnviarContaAteConcluir` nem `CorrigirPopupDeErro` (`grep` em `tests/` não acha nenhum dos dois nomes). A prova é a ponta do macro; **o lado do fluxo desses 3 pontos fica sem cobertura automática**, exatamente como estava antes. Não é regressão, e também não é prova.
+- **[código, medido em 2026-10-18] Build `9.9.9-prova` passou** depois dos três passos — é o filtro que pega colisão de nome entre arquivos, que `probe_includes.py` não pega. `Praxis.exe --integrity-check` não acrescentou linha em `integridade.txt` (21 antes, 21 depois); o exit code do executável continua vazio e não é sinal.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
