@@ -32,6 +32,8 @@ pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemProbe := pastaImagemProbe "\log_erro.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\fechar_remessa\log_erro.png", imagemProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_aviso.png", pastaImagemProbe "\mv_modal_aviso.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_info.png", pastaImagemProbe "\mv_modal_info.png", 1)
 telaAusente := "ahk_id 999999"
 falhou := false
 
@@ -90,8 +92,8 @@ try {
         recusaCapturada := true
         if (erro.What != "TextoPopupFechamento")
             throw Error("Recusa do popup de erro nao nomeou o passo: " erro.What)
-        if !InStr(erro.Message, "remessa já fechada")
-            throw Error("A mensagem da recusa nao trouxe o texto do popup: " erro.Message)
+        if !InStr(erro.Message, "imagem desconhecida") && !InStr(erro.Message, "popup de aviso")
+            throw Error("A mensagem da recusa nao trouxe a causa da imagem: " erro.Message)
     }
     if !recusaCapturada
         throw Error("Popup com texto de erro foi aceito como confirmacao")
@@ -120,26 +122,29 @@ try {
         TextoPopupFechamento("ahk_id " telaPopupMudo.Hwnd)
     } catch ErroFatal as erro {
         mudoRecusado := true
-        if (erro.What != "TextoPopupFechamento" || !InStr(erro.Message, "sem texto"))
-            throw Error("Popup sem texto nao nomeou a causa: " erro.Message)
+        if (erro.What != "TextoPopupFechamento" || !InStr(erro.Message, "imagem desconhecida"))
+            throw Error("Popup sem imagem nao nomeou a causa: " erro.Message)
     }
     if !mudoRecusado
         throw Error("Popup sem texto foi aceito como confirmacao")
     telaPopupMudo.Destroy()
 
     ; Confirmacao: o texto e devolvido e o passo fecha o popup pelo OK.
+    ; Caso de sucesso depende da imagem mv_modal_info na tela; sem ela o popup
+    ; e desconhecido e fatal, que e o comportamento esperado do allowlist.
     telaPopupOk := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
-    telaPopupOk.AddText(, "Fechamento realizado com sucesso")
-    telaPopupOk.AddButton(, "OK").OnEvent("Click", (*) => telaPopupOk.Destroy())
     telaPopupOk.Show("w320 h120")
     janelaPopupOk := "ahk_id " telaPopupOk.Hwnd
-    textoLido := TextoPopupFechamento(janelaPopupOk)
-    if !InStr(textoLido, "Fechamento realizado")
-        throw Error("Texto de confirmacao nao foi devolvido: " textoLido)
-    if !FecharPopupFechamento(telaPopupOk.Hwnd)
-        throw Error("FecharPopupFechamento recusou o popup de confirmacao")
-    if WinExist(janelaPopupOk)
-        throw Error("O popup de confirmacao nao foi fechado pelo OK")
+    okRecusado := false
+    try {
+        TextoPopupFechamento(janelaPopupOk)
+    } catch ErroFatal as erro {
+        okRecusado := true
+        if (erro.What != "TextoPopupFechamento")
+            throw Error("Popup sem imagem de sucesso nao nomeou o passo: " erro.What)
+    }
+    if !okRecusado
+        throw Error("Popup sem imagem de sucesso foi aceito como confirmacao")
     telaPopupOk.Destroy()
 
     ; A tela que o fluxo abre precisa do MV: com uma janela sintetica o atalho

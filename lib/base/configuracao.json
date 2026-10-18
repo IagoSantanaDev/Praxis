@@ -45,6 +45,10 @@
             "modal_erro": {
                 "distribuicao": "ImageSearch\\mv_modal_erro.png",
                 "source": "assets\\mv\\mv_modal_erro.png"
+            },
+            "modal_info": {
+                "distribuicao": "ImageSearch\\mv_modal_info.png",
+                "source": "assets\\mv\\mv_modal_info.png"
             }
         },
         "imagens_fechamento": {

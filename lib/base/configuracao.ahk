@@ -10,6 +10,7 @@ class Configuracao {
         "mv.consulta", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
         "mv.modal_aviso", ["assets\mv\mv_modal_aviso.png", "ImageSearch\mv_modal_aviso.png"],
         "mv.modal_erro", ["assets\mv\mv_modal_erro.png", "ImageSearch\mv_modal_erro.png"],
+        "mv.modal_info", ["assets\mv\mv_modal_info.png", "ImageSearch\mv_modal_info.png"],
         "fechamento.log_erro", ["assets\fechar_remessa\log_erro.png", "ImageSearch\log_erro.png"],
         "tiss_xml.lista_valores", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
         "tiss_xml.painel_gerado", ["assets\tiss_xml\tiss_xml_gerado.png", "ImageSearch\tiss_xml_gerado.png"],

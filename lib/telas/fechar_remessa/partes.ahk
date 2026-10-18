@@ -63,22 +63,20 @@ ConfirmarEntrega(janela) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: entrega confirmada.")
 }
 
-; O popup do fechamento e a mesma janela que confirma e que recusa: "Erro" ou
-; "Log de Erro" indicam recusa. Ao contrario do modal de envio, esta janela nao
-; teve icone medido; a classificacao usa o texto. Texto vazio nao e
-; confirmacao: sem leitura nao ha como separar confirmacao de erro, e seguir
-; seria engolir o erro em silencio, que e o defeito que este passo corrige.
-; Devolve o texto do popup quando ele e confirmacao.
+; O popup do fechamento tem dois icones possiveis, reconhecidos por imagem
+; (o Forms nao expoe texto confiavel por WinGetText): mv_modal_aviso indica
+; recusa do MV e e fatal; mv_modal_info indica fechamento correto. Qualquer
+; outro estado (nenhuma das duas imagens) tambem e fatal, para nao engolir
+; um popup desconhecido como confirmacao. Devolve "confirmacao" no sucesso.
 TextoPopupFechamento(popup) {
-    texto := ""
-    try texto := Trim(WinGetText(popup))
-    catch
-        throw ErroFatal("Não consegui ler o texto do popup do fechamento.", "TextoPopupFechamento")
-    if texto = ""
-        throw ErroFatal("O popup do fechamento apareceu sem texto legível.", "TextoPopupFechamento")
-    if RegExMatch(texto, "i)erro")
-        throw ErroFatal("O MV recusou o fechamento da remessa. Texto do popup: " texto, "TextoPopupFechamento")
-    return texto
+    if !WinExist(popup)
+        throw ErroFatal("O popup do fechamento não está mais na tela.", "TextoPopupFechamento")
+    area := AreaCliente(popup)
+    if AguardarImagem(popup, [CaminhoImagemMv("modal_aviso")], area, 0)
+        throw ErroFatal("O MV recusou o fechamento da remessa (popup de aviso).", "TextoPopupFechamento")
+    if !AguardarImagem(popup, [CaminhoImagemMv("modal_info")], area, 0)
+        throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
+    return "confirmacao"
 }
 
 FecharPopupFechamento(hwnd) {
