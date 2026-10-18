@@ -379,7 +379,8 @@ Decidido em 2026-10-05, em rodada de desenho da UI. Base material: `references/P
   **O que é protocolo e o que é conta é o macro que decide**, e vai variar: um macro de remessa pode exibir `remessa | protocolo` (a remessa criada a partir do protocolo X), outro exibe `protocolo | conta`. A UI não interpreta as colunas, só imprime.
   O item continua sendo `{nivel, rotulo, mensagem}` (Anexo C) — **sem** `protocolo` e `conta` como campos separados; quem monta `rotulo` é o macro, e a convenção é `protocolo-ou-remessa | conta`. A marcação `[[red]]`/`[[aviso]]` da V2 não volta: a cor vem do `nivel`. Implementado em `c5f7be0`; o bloco de resultado fora do log foi removido.
 - **[você]** No log, `aviso` e `erro` saem **coloridos**, usando os tokens que já existem (`.lw`, `.le`, `:232-233`). `detalhe` não vem para a UI (1.5), então são três pesos na tela. A marcação `[[red]]` (`:548`) sai: o nível vem no contrato.
-- **[você]** O log da UI **limpa a cada execução**, com linha de cabeçalho da execução (id do macro e data/hora). Histórico só no arquivo (1.5).
+- **[você, decisão em 2026-10-18; supersede a decisão abaixo]** O log da UI **não é mais apagado** no clique em Executar; cada execução escreve a própria linha de cabeçalho e as linhas anteriores ficam. Ver 1.88.
+- ~~**[você]** O log da UI **limpa a cada execução**, com linha de cabeçalho da execução (id do macro e data/hora). Histórico só no arquivo (1.5).~~
 - **[você]** **Teto de 2000 linhas** no log da UI, descartando as mais antigas com uma linha marcadora. Hoje não há limite algum e a altura é fixa em 108px (`:223-227`).
 - **[você]** Timestamp da linha em hora (`toLocaleTimeString('pt-BR')`, `:543`); a data fica no cabeçalho da execução. Execução que atravessa meia-noite continua legível.
 - **[você]** Campo obrigatório vazio: **erro no campo, embaixo dele, com foco automático**. O log continua recebendo a linha (comportamento de `collectParams:487-491`), mas o aviso principal fica onde o operador está olhando.
@@ -1318,6 +1319,15 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-18]** O que é literal são 4 linhas (a cauda `if AvancarGrid(janela) { ProcessarBloco…; return coleta }`) e o `throw` de teto. O que diverge é o resto: o teste de fim (`bloco["fim"]`, que `ProcessarBlocoComContas` já devolve no `Map`, contra `estados.Length < BAIXA_GRID_LINHAS_Y.Length` recalculado) e a heurística de parada (`semNovos` ≥ `BaixaBlocosSemNovoComContas`, contra `padroesIguais` ≥ `BaixaBlocosRepetidosSemContas`, que **avisa** antes de devolver). Unificar o laço exigiria dois callbacks por call site — processar bloco e decidir parada — ou seja, mais código nos dois pontos, contra a regra 5.
 - **[código, medido em 2026-10-18]** O bloco de grid da Manutenção de Remessa (`ffcv_remessa/partes.ahk`) **não tem** laço de coleta equivalente: a desvinculação clica o botão em repetição e para por imagem. Não há segundo consumidor para uma peça compartilhada de grid.
 - **[não verificado]** Nada muda em `lib/`; nada foi rodado.
+
+### 1.88 O log da tela deixou de ser apagado a cada execução (2026-10-18)
+
+- **[você, decisão em 2026-10-18]** O `clearLog()` no clique de Executar **sai**. Cada execução escreve a própria linha de cabeçalho (`<id> — dd/MM/aaaa HH:mm:ss`) e as linhas da execução anterior ficam na tela. Isso **revoga** a decisão de 1.10 "O log da UI limpa a cada execução".
+- **[você, decisão em 2026-10-18]** O **log em arquivo continua sendo sobrescrito** a cada execução (`FileOpen(caminho, "w")` em `lib/base/execucao/registro.ahk:39`). A decisão pegava só a tela. Nada muda em 1.5, e o assert "Nova execução não substituiu arquivo anterior" (`tests/probes/registro.ahk:96-97`) continua valendo.
+- **[código, medido em 2026-10-18]** A função mudou de nome: `iniciarLogDaExecucao` → `marcarInicioDaExecucao`, porque o nome dizia o que ela deixou de fazer. O nome antigo só aparecia em `runScript` (`lib/ui/index.html`); nenhum check o citava.
+- **[código, medido em 2026-10-18]** `TETO_LINHAS` (2000) passa a valer de verdade: com o log acumulando, é o limite que descarta execuções antigas, e a linha "linhas anteriores removidas" já existia. `appendLog` continua rolando para o fim só quando o operador já estava nele.
+- **[código, medido em 2026-10-18]** Vermelho e verde no `tests/ui_harness/driver.js` (`verificarLogEntreExecucoes`): com o `clearLog()` de volta, as duas asserções novas reprovaram (`cabecalhos=1`); sem ele, `python tests/checks/ui_contrato.py` deu **92/92**.
+- **[não verificado]** Nada rodou no MV. Não foi conferido o que o operador vê com muitas execuções acumuladas, nem o teto de 2000 linhas em uso real.
 
 ## 2. Fatos observados (não são decisões
 
