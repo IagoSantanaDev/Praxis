@@ -117,8 +117,7 @@ ContasDevolvidas(linhas) {
 
 AvisoDasDevolvidas(protocolo, devolvidas) {
     return TextoDaRemessa(Configuracao.TextoBaixaDevolvidasComContas
-        , ["{protocolo}", protocolo
-        , "{quantidade}", devolvidas.Length
+        , ["{quantidade}", devolvidas.Length
         , "{contas}", JoinTextos(devolvidas, ", ")])
 }
 

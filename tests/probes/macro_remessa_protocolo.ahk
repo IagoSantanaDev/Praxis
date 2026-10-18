@@ -345,8 +345,8 @@ try {
     ConferirIgual(itens.Length, 1, "um aviso so, mesmo com a conta repetida na grade")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"]
-        , "Protocolo 99887766: 2 contas devolvidas (95667788, 95667799); não seguem para remessa."
-        , "o aviso nomeia o protocolo, a quantidade e as contas, uma vez cada")
+        , "2 conta(s) devolvida(s) (95667788, 95667799); não seguem para remessa."
+        , "o aviso traz a quantidade e as contas, uma vez cada; o protocolo esta no rotulo")
     ConferirIgual(probe_fechamentos.Length, 1
         , "o aviso das devolvidas não impede o fechamento de outra remessa")
     ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")
@@ -393,7 +393,7 @@ try {
     itens := itensComRotulo("99887766 | —")
     ConferirIgual(itens.Length, 1, "so o aviso das devolvidas")
     ConferirIgual(itens[1]["mensagem"]
-        , "Protocolo 99887766: 1 contas devolvidas (55667788); não seguem para remessa."
+        , "1 conta(s) devolvida(s) (55667788); não seguem para remessa."
         , "e o aviso das devolvidas")
 
     ; ─── Baixa sem confirmação de salvamento ────────────────────────────────
