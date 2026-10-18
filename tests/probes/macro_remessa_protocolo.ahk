@@ -33,6 +33,7 @@ probe_baixadas := Map()
 probe_insercoes := []
 probe_fechamentos := []
 probe_xmls := []
+probe_raiz_log := A_Temp "\Praxis\macro-remessa-log-" A_ScriptHwnd
 
 ; A baixa devolve o que a rodada montou. `probe_baixadas` mapeia protocolo para
 ; a lista de linhas, e o que faltar vira linha vazia — o macro tem de aguentar.
@@ -119,11 +120,16 @@ obterTexto(valor) {
 ; ficariam no fim do proximo. E o duplo da baixa precisa de uma variavel global
 ; de verdade — atribuir direto aqui criaria uma local que a sombrearia.
 PrepararColeta(coleta) {
-    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls, probe_eventos_baixa
+    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls
+    global probe_eventos_baixa, probe_raiz_log
     if (EstadoAtual() = Configuracao.EstadoRodando)
         EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("macro_remessa_protocolo")
         throw Error("A execucao de teste nao iniciou")
+    ; A conta inserida virou linha de arquivo, entao o log precisa existir: sem
+    ; ele o `Registrar` cala e o probe nao teria onde olhar. O nome do arquivo
+    ; vem do id da execucao, entao so pode chamar depois de `IniciarExecucao`.
+    IniciarRegistroNaPasta(probe_raiz_log)
     probe_baixadas := coleta
     probe_eventos_baixa := Map()
     probe_insercoes := []
@@ -165,13 +171,20 @@ try {
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788", "55667799"]
         , "as contas vao no texto, nao as linhas")
     ConferirIgual(probe_insercoes[1]["imprimir"], true, "imprimir chega a tela")
+    itens := itensComRotulo("551 | 99887766")
+    ConferirIgual(itens.Length, 1, "so o resumo da remessa; a conta inserida foi para o arquivo")
+    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemInformativo, "o resumo e informativo")
+    ; A conta inserida e linha de arquivo, e nao item: o probe tem de achar o
+    ; texto no log para provar que ela nao sumiu do registro.
+    conteudo := FileRead(probe_raiz_log "\macro_remessa_protocolo.txt")
+    ConferirIgual(InStr(conteudo, "Conta 55667788 inserida na remessa.") > 0, true
+        , "a conta inserida ficou no arquivo")
+    ConferirIgual(InStr(conteudo, "Conta 55667799 inserida na remessa.") > 0, true
+        , "a segunda conta inserida tambem")
     ConferirIgual(probe_fechamentos.Length, 0, "sem data nao fecha remessa")
     ConferirIgual(probe_xmls.Length, 0, "sem data nao gera xml")
 
     itens := itensComRotulo("551 | 99887766")
-    ConferirIgual(itens.Length, 3, "duas contas inseridas e o resumo da remessa")
-    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemInformativo, "conta inserida e informativa")
-    ConferirIgual(itens[3]["nivel"], Configuracao.NivelItemInformativo, "resumo da remessa e informativo")
     ConferirIgual(resultado["categoria"], Configuracao.CategoriaOk, "sem aviso a categoria e ok")
 
     ; ─── Convênio diferente vira exige ação e barra o fechamento ───────────────
@@ -198,9 +211,8 @@ try {
     for item in itens
         niveis.Push(item["nivel"])
     ConferirIgual(niveis, [Configuracao.NivelItemExigeAcao
-        , Configuracao.NivelItemInformativo, Configuracao.NivelItemInformativo
-        , Configuracao.NivelItemAviso]
-        , "convenio diferente exige acao e a remessa poupada e aviso")
+        , Configuracao.NivelItemInformativo, Configuracao.NivelItemAviso]
+        , "convenio diferente exige acao, resumo e remessa poupada; a conta inserida foi para o arquivo")
     ConferirIgual(probe_fechamentos.Length, 0, "exige acao impede o fechamento")
     ConferirIgual(probe_xmls.Length, 0, "exige acao impede o xml")
     ConferirIgual(resultado["categoria"], Configuracao.CategoriaOkComAvisos
@@ -273,8 +285,8 @@ try {
     ConferirIgual(probe_insercoes.Length, 2, "uma remessa por protocolo sao duas chamadas")
     ConferirIgual(probe_insercoes[1]["remessa"], "", "remessa nova ignora a remessa informada")
     ConferirIgual(probe_insercoes[1]["competencia"], "", "sem competencia no modo um por um")
-    ConferirIgual(itensComRotulo("551 | 99887766").Length, 2, "primeira remessa")
-    ConferirIgual(itensComRotulo("552 | 44556677").Length, 2, "segunda remessa")
+    ConferirIgual(itensComRotulo("551 | 99887766").Length, 1, "uma remessa por protocolo: so o resumo, a conta inserida foi para o arquivo")
+    ConferirIgual(itensComRotulo("552 | 44556677").Length, 1, "a segunda tambem")
 
     ; ─── Tudo junto ─────────────────────────────────────────────────────────
     ; Sem o checkbox uma unica chamada leva as contas de todos os protocolos, na
@@ -300,8 +312,8 @@ try {
         , "tudo junto leva as contas de todos na ordem")
     ConferirIgual(probe_insercoes[1]["remessa"], "518974", "usa a remessa informada")
     ConferirIgual(probe_insercoes[1]["competencia"], "10/2026", "usa a competencia informada")
-    ConferirIgual(itensComRotulo("551 | 99887766, 44556677").Length, 3
-        , "o rotulo junta os protocolos quando a remessa e uma so")
+    ConferirIgual(itensComRotulo("551 | 99887766, 44556677").Length, 1
+        , "tudo junto: so o resumo, as contas inseridas foram para o arquivo")
 
     ; ─── Devolvida avisa e não entra ─────────────────────────────────────────
     ; A devolvida não vai para a remessa, mas não some: aviso por protocolo com a
@@ -411,8 +423,8 @@ try {
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"], "Confirmação visual não observada em 12s; o salvamento pode ter ocorrido."
         , "e o aviso de salvamento, com o prazo da configuracao")
-    ConferirIgual(itensComRotulo("551 | 99887766").Length, 4
-        , "a remessa leva conta, resumo, fechamento e XML")
+    ConferirIgual(itensComRotulo("551 | 99887766").Length, 3
+        , "a remessa leva resumo, fechamento e XML; a conta inserida foi para o arquivo")
     ConferirIgual(probe_fechamentos.Length, 1
         , "o aviso do protocolo nao impede o fechamento da remessa")
     ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")

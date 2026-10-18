@@ -156,9 +156,12 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     }
 
     for conta in resultado["aceitas"] {
-        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoRemessaContaInserida
-                , ["{conta}", conta]))
+        ; Uma linha por conta e volume, e nao informacao: a remessa ja diz o
+        ; total em `TextoRemessaProtocoloResumoRemessa`, e a recusada do lado
+        ; mostra o que nao entrou. O registro de quais contas entraram fica no
+        ; arquivo, que e onde o detalhe mora.
+        Registrar(Configuracao.NivelRegistroDetalhe
+            , TextoDaRemessa(Configuracao.TextoRemessaContaInserida, ["{conta}", conta]))
     }
 
     for recusada in resultado["recusadas"] {
