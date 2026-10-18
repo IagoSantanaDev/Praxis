@@ -664,6 +664,48 @@
       !linhasLog().some(t => t.includes('PROTOCOLO OU REMESSA')));
   }
 
+  // O teto de linhas da tela. Com o log acumulando entre execuções, os 2000
+  // viraram o limite real e não um número decorativo: o que for descartado
+  // sai com o aviso de linha fixa. Este cenário enche o log de verdade.
+  // Ele roda por último de propósito — os outros medem por índice de linha.
+  // `linhasLog()` devolve o `textContent` de cada div, e ele inclui o
+  // `[HH:mm:ss]` que `appendLog` prefixa; a comparação é por substring.
+  const algumaLinha = (texto) => linhasLog().some(t => t.includes(texto));
+  // `includes` casa "enchimento 1" dentro de "enchimento 1500"; o fim da linha
+  // é o que separa uma linha da outra.
+  const terminaEm = (texto) => linhasLog().some(t => t.endsWith(texto));
+
+  function verificarTetoDeLinhas() {
+    const area = document.getElementById('log');
+    const linhaMaisAntiga = linhasLog()[0];
+    const aEncher = TETO_LINHAS + 50 - area.childElementCount;
+    for (let i = 1; i <= aEncher; i++) appendLog(`enchimento ${i}`, 'i');
+
+    const marcadores = area.querySelectorAll('.l-marcador');
+    ok('teto: o log para em 2000 linhas mais o marcador fixo',
+      area.childElementCount === TETO_LINHAS + 1 && marcadores.length === 1,
+      `linhas=${area.childElementCount} marcadores=${marcadores.length}`);
+    ok('teto: o aviso de linhas removidas e a linha fixa',
+      marcadores[0]?.textContent === '… linhas anteriores removidas',
+      marcadores[0]?.textContent);
+    ok('teto: a linha mais antiga de antes foi descartada',
+      !linhasLog().includes(linhaMaisAntiga), linhaMaisAntiga);
+    ok('teto: o que ficou sao as linhas mais recentes',
+      terminaEm(`enchimento ${aEncher}`)
+      && terminaEm(`enchimento ${aEncher - 5}`)
+      && !terminaEm('enchimento 1'),
+      `encheu ate=${aEncher}`);
+    ok('teto: o marcador fica na posicao 0',
+      area.children[0]?.className === 'l-marcador', area.children[0]?.className);
+
+    for (let i = 1; i <= 10; i++) appendLog(`depois do teto ${i}`, 'i');
+    ok('teto: novas linhas nao criam segundo marcador nem estouram o teto',
+      area.querySelectorAll('.l-marcador').length === 1 &&
+      area.childElementCount === TETO_LINHAS + 1 &&
+      algumaLinha('depois do teto 10'),
+      `linhas=${area.childElementCount} marcadores=${area.querySelectorAll('.l-marcador').length}`);
+  }
+
   function publicar() {
     const pre = document.createElement('pre');
     pre.id = '__harness__';
@@ -694,6 +736,7 @@
         verificarFim();
         verificarOrdemDeSeveridade();
         verificarCabecalhoDosItens();
+        verificarTetoDeLinhas();
       } catch (erro) {
         resultado.passos.push({
           nome: 'harness: excecao',
