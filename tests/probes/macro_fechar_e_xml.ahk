@@ -39,7 +39,7 @@ try {
         || itens[3]["mensagem"] != "XML gravado em C:\PraxisProbe\123456.xml.")
         throw Error("Macro nao formatou os textos compartilhados de remessa")
     if (itens[2]["nivel"] != Configuracao.NivelItemAviso
-        || itens[2]["rotulo"] != "123456 | —"
+        || itens[2]["rotulo"] != "123456"
         || !InStr(itens[2]["mensagem"], "em 12s"))
         throw Error("Macro nao virou o evento de impressao em item de aviso")
     if (resultado["categoria"] != Configuracao.CategoriaOkComAvisos)
