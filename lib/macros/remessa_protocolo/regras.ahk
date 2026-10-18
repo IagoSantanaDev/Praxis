@@ -111,17 +111,23 @@ GruposDeEnvio(porProtocolo, umaPorProtocolo) {
     if !umaPorProtocolo {
         protocolos := []
         linhas := []
+        protocolosInfo := []
         for grupo in porProtocolo {
             protocolos.Push(grupo["protocolo"])
             for linha in grupo["linhas"]
                 linhas.Push(linha)
+            protocolosInfo.Push(Map("protocolo", grupo["protocolo"]
+                , "devolvidas", grupo["devolvidas"], "eventos", grupo["eventos"]))
         }
-        return [Map("protocolos", protocolos, "linhas", linhas)]
+        return [Map("protocolos", protocolos, "linhas", linhas
+            , "protocolosInfo", protocolosInfo)]
     }
 
     grupos := []
     for grupo in porProtocolo
-        grupos.Push(Map("protocolos", [grupo["protocolo"]], "linhas", grupo["linhas"]))
+        grupos.Push(Map("protocolos", [grupo["protocolo"]], "linhas", grupo["linhas"]
+            , "protocolosInfo", [Map("protocolo", grupo["protocolo"]
+                , "devolvidas", grupo["devolvidas"], "eventos", grupo["eventos"])]))
     return grupos
 }
 

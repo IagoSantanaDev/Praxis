@@ -56,23 +56,37 @@ ColetarContasPorProtocolo(protocolos) {
     for protocolo in protocolos {
         baixa := BaixarProtocolo(protocolo)
         linhas := baixa["resultado"]
-        AdicionarItensDaBaixa(baixa["eventos"])
         devolvidas := ContasDevolvidas(linhas)
 
-        if (devolvidas.Length) {
-            AdicionarItem(Configuracao.NivelItemAviso, "— | " protocolo
-                , AvisoDasDevolvidas(protocolo, devolvidas))
-        }
-
         if !TemContaParaRemessa(linhas) {
-            if !devolvidas.Length
+            ; Sem remessa, os avisos ficam com o protocolo na segunda coluna:
+            ; nao ha remessa para dar o numero.
+            if (devolvidas.Length)
+                ComporAvisosDeProtocolo("— | " protocolo, protocolo, devolvidas, baixa["eventos"])
+            else
                 AdicionarItem(Configuracao.NivelItemAviso, "— | " protocolo
                     , Configuracao.TextoRemessaProtocoloProtocoloSemContas)
             continue
         }
-        porProtocolo.Push(Map("protocolo", protocolo, "linhas", linhas))
+        porProtocolo.Push(Map("protocolo", protocolo, "linhas", linhas
+            , "devolvidas", devolvidas, "eventos", baixa["eventos"]))
     }
     return porProtocolo
+}
+
+; Avisos do protocolo: devolvidas e salvamento nao confirmado. O rotulo e quem
+; chama que decide — com remessa, e o da remessa; sem, e "— | protocolo". O
+; texto de cada aviso nao muda; so o rotulo.
+ComporAvisosDeProtocolo(rotulo, protocolo, devolvidas, eventos) {
+    if (devolvidas.Length)
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo
+            , AvisoDasDevolvidas(protocolo, devolvidas))
+    for evento in eventos {
+        if (evento["tipo"] = "salvamento_nao_confirmado")
+            AdicionarItem(Configuracao.NivelItemAviso, rotulo
+                , StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
+                    , "{timeout}", evento["timeoutSegundos"]))
+    }
 }
 
 TemContaParaRemessa(linhas) {
@@ -87,18 +101,6 @@ TemContaParaRemessa(linhas) {
 ; confirmado vira item. Depois dele este macro monta a remessa com as contas
 ; cuja marcacao nao foi confirmada: a remessa sai certa, porque vem do
 ; relatorio; o que se perde e a baixa no MOV DOC, e alguem precisa conferir.
-; Os outros dois eventos ja tem dono — `sem_registros` vira "Nenhuma conta a
-; receber deste protocolo" e `sem_marca_nova` aparece na contagem final da
-; remessa. Evento de outro tipo passa direto.
-AdicionarItensDaBaixa(eventos) {
-    for evento in eventos {
-        if (evento["tipo"] = "salvamento_nao_confirmado")
-            AdicionarItem(Configuracao.NivelItemAviso, "— | " evento["protocolo"]
-                , StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
-                    , "{timeout}", evento["timeoutSegundos"]))
-    }
-}
-
 ; A conta devolvida aparece uma vez no aviso, mesmo que a grade a repita em
 ; mais de uma linha: o operador precisa do numero, nao da quantidade de linhas
 ; em que ele estava escrito.
@@ -140,6 +142,11 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
 
     numeroRemessa := resultado["remessa"]
     rotulo := RotuloDaRemessa(numeroRemessa, grupo["protocolos"])
+
+    ; Avisos do protocolo, agora com o numero da remessa no rotulo: quem tem
+    ; remessa nao fica orfao na tela.
+    for info in grupo["protocolosInfo"]
+        ComporAvisosDeProtocolo(rotulo, info["protocolo"], info["devolvidas"], info["eventos"])
 
     ; As contas de outro convenio sao ditas antes das inseridas: sao as que o
     ; operador precisa ver primeiro para saber por que a quantidade da remessa

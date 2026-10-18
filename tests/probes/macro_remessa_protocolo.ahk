@@ -341,8 +341,8 @@ try {
 
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
         , "a devolvida nao entra na remessa")
-    itens := itensComRotulo("— | 99887766")
-    ConferirIgual(itens.Length, 1, "um aviso so, mesmo com a conta repetida na grade")
+    itens := itensComRotulo("551 | 99887766")
+    ConferirIgual(itens.Length, 4, "devolvidas agora compartilham o rotulo da remessa: 4 itens")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"]
         , "2 conta(s) devolvida(s) (95667788, 95667799); não seguem para remessa."
@@ -369,6 +369,8 @@ try {
     ConferirIgual(probe_insercoes.Length, 0, "protocolo vazio nao monta remessa")
     itens := itensComRotulo("— | 99887766")
     ConferirIgual(itens.Length, 1, "o aviso sai com o protocolo no rotulo")
+    ; O cenário acima (protocolo sem conta) não cria remessa, então o rótulo
+    ; permanece "— | 99887766". O rótulo só muda quando há remessa.
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"], Configuracao.TextoRemessaProtocoloProtocoloSemContas
         , "e o aviso de protocolo vazio, nao o das devolvidas")
@@ -420,13 +422,17 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    itens := itensComRotulo("— | 99887766")
-    ConferirIgual(itens.Length, 1, "so o aviso de salvamento vira item de protocolo")
+    itens := itensComRotulo("551 | 99887766")
+    salvamento := 0
+    for item in itens
+        if InStr(item["mensagem"], "Confirmação visual não observada")
+            salvamento += 1
+    ConferirIgual(salvamento, 1, "so o aviso de salvamento vira item de protocolo")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"], "Confirmação visual não observada em 12s; o salvamento pode ter ocorrido."
         , "e o aviso de salvamento, com o prazo da configuracao")
-    ConferirIgual(itensComRotulo("551 | 99887766").Length, 3
-        , "a remessa leva resumo, fechamento e XML; a conta inserida foi para o arquivo")
+    ConferirIgual(itensComRotulo("551 | 99887766").Length, 4
+        , "a remessa leva salvamento, resumo, fechamento e XML; a conta inserida foi para o arquivo")
     ConferirIgual(probe_fechamentos.Length, 1
         , "o aviso do protocolo nao impede o fechamento da remessa")
     ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")
