@@ -285,7 +285,7 @@ try {
         throw Error("Resumo singular divergiu: " resultado["resumo"])
     itens := ItensAcumulados()
     if (itens.Length != 1
-        || itens[1]["rotulo"] != "envio | PROT1 | 519141, 518974"
+        || itens[1]["rotulo"] != "PROT1 | 519141, 518974"
         || itens[1]["mensagem"] != "Protocolo gerado com 4 conta(s).")
         throw Error("Registro do protocolo não trouxe protocolo, remessas e quantidade")
 
@@ -341,8 +341,8 @@ try {
         throw Error("Resumo plural divergiu: " resultado["resumo"])
     itens := ItensAcumulados()
     if (itens.Length != 2
-        || itens[1]["rotulo"] != "envio | PROT2 | 519141"
-        || itens[2]["rotulo"] != "envio | PROT3 | 518974"
+        || itens[1]["rotulo"] != "PROT2 | 519141"
+        || itens[2]["rotulo"] != "PROT3 | 518974"
         || itens[1]["mensagem"] != "Protocolo gerado com 1 conta(s)."
         || itens[2]["mensagem"] != "Protocolo gerado com 3 conta(s).")
         throw Error("Registro por remessa não associou cada protocolo à remessa correta")
@@ -381,7 +381,7 @@ try {
             throw Error("O probe não completou exatamente um envio antes da interrupção")
         itens := ItensAcumulados()
         if (itens.Length != 1
-            || itens[1]["rotulo"] != "envio | PROT1 | 519141"
+            || itens[1]["rotulo"] != "PROT1 | 519141"
             || itens[1]["mensagem"] != "Protocolo gerado com 1 conta(s).")
             throw Error("O fim perdeu o protocolo concluído antes da interrupção: " tipoInterrupcao)
 

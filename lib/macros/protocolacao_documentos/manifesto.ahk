@@ -6,6 +6,9 @@ ManifestoMacroProtocolacaoDocumentos() {
         "categoria", "Movimentação",
         "descricao", "Gera o relatório de contas no FFCV e envia ao protocolo as contas do MOV DOC das remessas informadas.",
         "entrada", ExecutarMacroProtocolacaoDocumentos,
+        "registro", Map(
+            "cabeçalho", "Protocolo | Remessa | Descrição"
+        ),
         "parametros", [
             ParametroListaNumericaManifesto(
                 "remessas", "Remessas", Configuracao.DigitosRemessaMin, "remessa"),

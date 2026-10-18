@@ -65,13 +65,13 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
         envios.Push(registro)
         RegistrarEnvioProtocolacao(registro)
         AdicionarItensDeEnvio(envio["eventos"])
-        AdicionarItensDeImpressao(envio["eventos"], "envio | " envio["resultado"])
+        AdicionarItensDeImpressao(envio["eventos"], envio["resultado"])
     }
     return envios
 }
 
 RegistrarEnvioProtocolacao(envio) {
-    AdicionarItem(Configuracao.NivelItemInformativo, "envio | " envio["protocolo"]
+    AdicionarItem(Configuracao.NivelItemInformativo, envio["protocolo"]
         . " | " JoinTextos(envio["remessas"], ", ")
         , StrReplace(Configuracao.TextoEnvioProtocoloGerado, "{quantidade}", envio["contas"]))
 }
@@ -121,7 +121,7 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
     )
     RegistrarEnvioProtocolacao(registro)
     AdicionarItensDeEnvio(envio["eventos"])
-    AdicionarItensDeImpressao(envio["eventos"], "envio | " envio["resultado"])
+    AdicionarItensDeImpressao(envio["eventos"], envio["resultado"])
     return [registro]
 }
 
