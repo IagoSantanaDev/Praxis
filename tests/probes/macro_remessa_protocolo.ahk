@@ -367,7 +367,7 @@ try {
     ))
 
     ConferirIgual(probe_insercoes.Length, 0, "protocolo vazio nao monta remessa")
-    itens := itensComRotulo("99887766 | —")
+    itens := itensComRotulo("— | 99887766")
     ConferirIgual(itens.Length, 1, "o aviso sai com o protocolo no rotulo")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"], Configuracao.TextoRemessaProtocoloProtocoloSemContas
@@ -420,7 +420,7 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    itens := itensComRotulo("99887766 | —")
+    itens := itensComRotulo("— | 99887766")
     ConferirIgual(itens.Length, 1, "so o aviso de salvamento vira item de protocolo")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"], "Confirmação visual não observada em 12s; o salvamento pode ter ocorrido."

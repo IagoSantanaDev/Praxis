@@ -66,7 +66,7 @@ ColetarContasPorProtocolo(protocolos) {
 
         if !TemContaParaRemessa(linhas) {
             if !devolvidas.Length
-                AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —"
+                AdicionarItem(Configuracao.NivelItemAviso, "— | " protocolo
                     , Configuracao.TextoRemessaProtocoloProtocoloSemContas)
             continue
         }
@@ -93,7 +93,7 @@ TemContaParaRemessa(linhas) {
 AdicionarItensDaBaixa(eventos) {
     for evento in eventos {
         if (evento["tipo"] = "salvamento_nao_confirmado")
-            AdicionarItem(Configuracao.NivelItemAviso, evento["protocolo"] " | —"
+            AdicionarItem(Configuracao.NivelItemAviso, "— | " evento["protocolo"]
                 , StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
                     , "{timeout}", evento["timeoutSegundos"]))
     }
