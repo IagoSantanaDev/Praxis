@@ -21,13 +21,18 @@ ItemDaImpressao(evento) {
 ; Devolve o número de itens que entrou. Um evento que o macro não reconhece não
 ; vira item nem erro: o macro decidiu calar sobre ele, que é o que a regra
 ; permite.
-AdicionarItensDeImpressao(eventos) {
+; O rotulo vem de quem chamou: a impressao pertence a uma remessa, e o item
+; precisa carregar o numero dela para não ficar solto na tela. Sem rotulo, cai
+; no rótulo generico da configuracao.
+AdicionarItensDeImpressao(eventos, rotulo := "") {
+    if (rotulo = "")
+        rotulo := Configuracao.TextoImpressaoRotuloItem
     itens := 0
     for evento in eventos {
         if evento["tipo"] != "impressao_andamento_ausente"
             continue
         item := ItemDaImpressao(evento)
-        AdicionarItem(item["nivel"], item["rotulo"], item["mensagem"])
+        AdicionarItem(item["nivel"], rotulo, item["mensagem"])
         itens += 1
     }
     return itens

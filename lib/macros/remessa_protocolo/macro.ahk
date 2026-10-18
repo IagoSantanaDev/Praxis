@@ -178,7 +178,7 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
                 , "{motivo}", recusa["texto"]]))
     }
 
-    AdicionarItensDeImpressao(resultado["eventos"])
+    AdicionarItensDeImpressao(resultado["eventos"], rotulo)
 
     AdicionarItem(Configuracao.NivelItemInformativo, rotulo
         , TextoDaRemessa(Configuracao.TextoRemessaProtocoloResumoRemessa

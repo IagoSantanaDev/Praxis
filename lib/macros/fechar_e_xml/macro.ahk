@@ -37,7 +37,7 @@ ExecutarMacroFecharEGerarXml(parametros) {
             AdicionarItem(Configuracao.NivelItemInformativo, remessa " | —"
                 , TextoDaRemessa(Configuracao.TextoRemessaFechada
                     , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
-            AdicionarItensDeImpressao(fechamento["eventos"])
+            AdicionarItensDeImpressao(fechamento["eventos"], remessa " | —")
         }
     }
 

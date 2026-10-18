@@ -65,7 +65,7 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
         envios.Push(registro)
         RegistrarEnvioProtocolacao(registro)
         AdicionarItensDeEnvio(envio["eventos"])
-        AdicionarItensDeImpressao(envio["eventos"])
+        AdicionarItensDeImpressao(envio["eventos"], "envio | " envio["resultado"])
     }
     return envios
 }
@@ -117,7 +117,7 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
     )
     RegistrarEnvioProtocolacao(registro)
     AdicionarItensDeEnvio(envio["eventos"])
-    AdicionarItensDeImpressao(envio["eventos"])
+    AdicionarItensDeImpressao(envio["eventos"], "envio | " envio["resultado"])
     return [registro]
 }
 
