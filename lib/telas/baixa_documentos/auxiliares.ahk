@@ -1,9 +1,9 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 SoDigitosBaixa(valor, minimo, maximo := 0) {
-    if !RegExMatch(valor, "^\d+$")
+    if !DigitosValidos(valor, minimo)
         return false
     tamanho := StrLen(valor)
-    return tamanho >= minimo && (maximo = 0 || tamanho <= maximo)
+    return (maximo = 0 || tamanho <= maximo)
 }
 
 ConvenioValido(valor) {
