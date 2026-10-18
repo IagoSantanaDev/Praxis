@@ -983,16 +983,18 @@ function runScript() {  if (!podeExecutar()) return;
   const parametros = collectParams();
   if (!parametros) return;
   setRunning(true);
-  iniciarLogDaExecucao(current.id);
+  marcarInicioDaExecucao(current.id);
   ahk.send({ tipo: CONTRATO.mensagens.executar_macro, macro_id: current.id, parametros });
 }
 
-// O log mostra só a execução corrente (histórico fica no arquivo). A hora
-// de cada linha não traz o dia, então a data fica neste cabeçalho: uma execução
-// que atravessa a meia-noite continua legível.
-function iniciarLogDaExecucao(macroId) {
+// Cada execução ganha uma linha de cabeçalho, e o log anterior fica na tela:
+// quem está olhando o fim de uma execução precisa encontrar onde a seguinte
+// começou. A hora de cada linha não traz o dia, então a data fica neste
+// cabeçalho — uma execução que atravessa a meia-noite continua legível — e o
+// teto de linhas descarta o que for mais antigo, com a linha de aviso que já
+// existia.
+function marcarInicioDaExecucao(macroId) {
   const agora = new Date();
-  clearLog();
   appendLog(`${macroId} — ${agora.toLocaleDateString(CONTRATO.idioma)} ${agora.toLocaleTimeString(CONTRATO.idioma)}`, 'i');
 }
 

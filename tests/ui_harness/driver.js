@@ -364,6 +364,28 @@
       document.getElementById('btn-clear').disabled === false);
   }
 
+  // O log da tela não é apagado no clique em Executar: cada execução escreve o
+  // próprio cabeçalho e as linhas da execução anterior continuam acima. Com o
+  // `clearLog()` de volta, o log ficava com um cabeçalho só e o operador perdia
+  // o que tinha acontecido antes.
+  function verificarLogEntreExecucoes() {
+    selectScript('exemplo_sem_parametros');
+    const antes = contaLog();
+    const antesLinhas = linhasLog().join('\n');
+
+    runScript();
+    setRunning(false);            // o `fim` de uma execução libera a tela
+    runScript();
+    setRunning(false);
+
+    const cabecalhos = linhasLog().filter(t => t.includes('exemplo_sem_parametros — '));
+    ok('runScript: cada execução escreve o próprio cabeçalho',
+      cabecalhos.length === 2, `cabecalhos=${cabecalhos.length}`);
+    ok('runScript: o log não é apagado ao iniciar uma macro',
+      linhasLog().slice(0, antes).join('\n') === antesLinhas,
+      `antes=${antes} agora=${contaLog()}`);
+  }
+
   function verificarNavegacaoCamposComEnter() {
     selectScript('exemplo_campos');
     const campos = ['numeros', 'setor', 'data']
@@ -664,6 +686,7 @@
         verificarLayoutLogEMesmaLinha();
         verificarNavegacaoCamposComEnter();
         verificarPodeExecutar();
+        verificarLogEntreExecucoes();
         verificarLimparSelecao();
         verificarCatalogoForaDoContrato();
         verificarMensagemForaDoContrato();
