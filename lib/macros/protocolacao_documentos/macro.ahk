@@ -64,6 +64,7 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
         )
         envios.Push(registro)
         RegistrarEnvioProtocolacao(registro)
+        AdicionarItensDeEnvio(envio["eventos"])
         AdicionarItensDeImpressao(envio["eventos"])
     }
     return envios
@@ -73,6 +74,25 @@ RegistrarEnvioProtocolacao(envio) {
     AdicionarItem(Configuracao.NivelItemInformativo, "envio | " envio["protocolo"]
         . " | " JoinTextos(envio["remessas"], ", ")
         , StrReplace(Configuracao.TextoEnvioProtocoloGerado, "{quantidade}", envio["contas"]))
+}
+
+; Os tres eventos que a tela de Envio devolve, com o nivel e o texto que este
+; macro escolhe mostrar. Evento de outra tela passa direto: quem cuida da
+; impressao e AdicionarItensDeImpressao.
+AdicionarItensDeEnvio(eventos) {
+    for evento in eventos {
+        switch evento["tipo"] {
+            case "conta_aviso_repetido":
+                AdicionarItem(Configuracao.NivelItemAviso, evento["conta"]
+                    , Configuracao.TextoEnvioContaAvisoRepetido)
+            case "documento_pendente_baixado":
+                AdicionarItem(Configuracao.NivelItemAviso, evento["conta"]
+                    , Configuracao.TextoEnvioDocumentoPendenteBaixado)
+            case "setor_divergente_corrigido":
+                AdicionarItem(Configuracao.NivelItemAviso, evento["conta"]
+                    , Configuracao.TextoEnvioSetorDivergenteCorrigido)
+        }
+    }
 }
 
 ; Sem o checkbox marcado, todas as remessas informadas vao em uma chamada so e
@@ -96,6 +116,7 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
         "contas", contas.Length
     )
     RegistrarEnvioProtocolacao(registro)
+    AdicionarItensDeEnvio(envio["eventos"])
     AdicionarItensDeImpressao(envio["eventos"])
     return [registro]
 }

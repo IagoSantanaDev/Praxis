@@ -29,7 +29,7 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         SelecionarTipo(janela, tipo)
         IrParaCampoConta(janela, CaminhoImagemEnvio("campo_conta"))
 
-        EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo)
+        EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo, eventos)
 
         ExcluirLinhaVazia(janela)
         SalvarEnvio(janela)
@@ -81,18 +81,18 @@ ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo) {
 ; Uma conta por vez: o popup é a resposta do MV para aquela conta, e a resposta
 ; muda o que fazer com ela — reenviar, baixar um documento pendente ou corrigir
 ; o setor. Nenhum item de resumo sai daqui; o macro é quem agrega.
-EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo) {
+EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo, eventos) {
     for conta in contas {
         VerificarParada()
         EnviarConta(janela, conta)
-        EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo)
+        EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos)
     }
 }
 
 ; O Enter pode chegar antes da conta: o popup de aviso significa que a conta
 ; não entrou e ela é reenviada. O segundo aviso da mesma conta vira item e o
 ; lote segue. O popup de erro é o único que paga OCR.
-EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
+EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
     tentativas := 0
     Loop {
         classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
@@ -103,8 +103,7 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
             FecharModalEnvio()
             EnviarConta(janela, conta)
             if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs) = "aviso" ? 2 : 1) {
-                AdicionarItem(Configuracao.NivelItemAviso, conta
-                    , Configuracao.TextoEnvioContaAvisoRepetido)
+                RegistrarEvento(eventos, "Envio", "conta_aviso_repetido", Map("conta", conta))
                 return false
             }
             continue
@@ -120,7 +119,7 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
                 conta, tentativas), "EnviarContaAteConcluir")
 
         leituraPopup := LerMensagemDeErro()
-        CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo)
+        CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos)
         ReenviarContaAposRecuperacao(janela, conta)
         continue
     }
@@ -130,7 +129,7 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo) {
 ; exige baixar o protocolo antes de seguir; setor divergente, que se corrige
 ; reenviando a conta com os setores trocados; e qualquer outra coisa, que é
 ; modal inesperado e sempre fatal.
-CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
+CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos) {
     mensagem := leituraPopup["texto"]
     FecharModalEnvio()
 
@@ -139,8 +138,8 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
         ; Sem coletar contas: aqui a pendência é o que importa, e coletar
         ; custaria uma varredura da grade que o macro não pediu.
         BaixarProtocolo(protocoloPendente, false)
-        AdicionarItem(Configuracao.NivelItemAviso, conta
-            , Configuracao.TextoEnvioDocumentoPendenteBaixado)
+        RegistrarEvento(eventos, "Envio", "documento_pendente_baixado", Map(
+            "conta", conta, "protocolo", protocoloPendente))
         return true
     }
 
@@ -153,8 +152,10 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
         ; no meio.
         protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
         BaixarProtocolo(protocoloNovo["resultado"], false)
-        AdicionarItem(Configuracao.NivelItemAviso, conta
-            , Configuracao.TextoEnvioSetorDivergenteCorrigido)
+        for evento in protocoloNovo["eventos"]
+            eventos.Push(evento)
+        RegistrarEvento(eventos, "Envio", "setor_divergente_corrigido", Map(
+            "conta", conta, "protocolo", protocoloNovo["resultado"]))
         return true
     }
 

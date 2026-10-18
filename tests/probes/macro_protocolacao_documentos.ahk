@@ -291,6 +291,29 @@ try {
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
+    ; Os três eventos da tela de Envio viram item de aviso no macro, e o evento
+    ; de outra tela passa direto sem virar item.
+    if !IniciarExecucao("macro_protocolacao_eventos_probe")
+        throw Error("Não iniciou execução para os eventos de envio")
+    AdicionarItensDeEnvio([
+        Map("tipo", "conta_aviso_repetido", "conta", "13273872"),
+        Map("tipo", "documento_pendente_baixado", "conta", "13273872", "protocolo", "3342211"),
+        Map("tipo", "setor_divergente_corrigido", "conta", "13273872", "protocolo", "PROT9"),
+        Map("tipo", "impressao_andamento_ausente", "relatorio", "Relatório de Registro de Envio", "timeoutSegundos", 12)
+    ])
+    itens := ItensAcumulados()
+    if (itens.Length != 3
+        || itens[1]["rotulo"] != "13273872"
+        || itens[1]["mensagem"] != Configuracao.TextoEnvioContaAvisoRepetido
+        || itens[2]["mensagem"] != Configuracao.TextoEnvioDocumentoPendenteBaixado
+        || itens[3]["mensagem"] != Configuracao.TextoEnvioSetorDivergenteCorrigido)
+        throw Error("Os eventos do envio não viraram os três avisos com os textos da configuração")
+    if (itens[1]["nivel"] != Configuracao.NivelItemAviso
+        || itens[2]["nivel"] != Configuracao.NivelItemAviso
+        || itens[3]["nivel"] != Configuracao.NivelItemAviso)
+        throw Error("Evento do envio virou item com nivel diferente de aviso")
+    EncerrarExecucao(Configuracao.EstadoOciosa)
+
     ; Uma chamada por remessa, na ordem digitada, e um protocolo por remessa.
     if !IniciarExecucao("macro_protocolacao_probe")
         throw Error("Não iniciou segunda execução para o macro")
