@@ -28,13 +28,13 @@
 #Include base\execucao\erros.ahk
 #Include base\execucao\estado.ahk
 
+; Utilitarios compartilhados. ValidarDatasFechamento (identificadores) e ocr.ahk
+; usam DescreverValorRecusado: o #Include e textual, entao utilitarios precisa
+; vir antes de quem o usa.
+#Include base\utilitarios.ahk
+
 ; A mesma regra de id protege o manifesto e o nome do arquivo de log.
 #Include base\execucao\identificadores.ahk
-
-; Utilitarios compartilhados. Ficam antes de base/mv porque ocr.ahk usa
-; DescreverValorRecusado: o #Include e textual, entao um simbolo usado por um
-; arquivoincluded antes nao existe ainda e vira variavel.
-#Include base\utilitarios.ahk
 
 ; ─── base/mv ──────────────────────────────────────────────────────────────
 #Include base\mv\constantes.ahk

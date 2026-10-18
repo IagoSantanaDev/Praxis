@@ -4,6 +4,7 @@
 #Include ..\..\lib\base\configuracao.ahk
 #Include *i ..\..\build\generated\Praxis_Version.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 
 probe_macro_id := "registro_probe"

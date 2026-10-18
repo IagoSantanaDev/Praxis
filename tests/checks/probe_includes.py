@@ -245,12 +245,43 @@ def main():
                 )
                 problemas += 1
 
+    # Cadastro de macro: partida.ahk lista os manifestos e incluir.ahk lista os
+    # includes. Os dois precisam concordar; um macro esquecido em um dos dois so
+    # aparece no compilador (ou nunca). Confere os conjuntos.
+    partida = REPO / "lib" / "infra" / "partida.ahk"
+    incluir = REPO / "lib" / "incluir.ahk"
+    # Manifestos registrados na partida.
+    manifestos_partida = set(re.findall(r"ManifestoMacro([A-Za-z0-9_]+)\s*\(", partida.read_text(encoding="utf-8")))
+    # Manifestos definidos nos arquivos manifesto.ahk incluidos.
+    manifestos_definidos = set()
+    for manifesto_path in (REPO / "lib" / "macros").rglob("manifesto.ahk"):
+        for m in re.findall(r"ManifestoMacro([A-Za-z0-9_]+)\s*\(", manifesto_path.read_text(encoding="utf-8")):
+            manifestos_definidos.add(m)
+    # Macros cuja pasta e incluida em incluir.ahk.
+    pastas_incluir = set(re.findall(r"#Include\s+macros\\([A-Za-z0-9_]+)\\", incluir.read_text(encoding="utf-8")))
+
+    # 1. Todo manifesto chamado na partida precisa estar definido.
+    for m in sorted(manifestos_partida - manifestos_definidos):
+        print(f"ERRO: partida.ahk chama ManifestoMacro{m}() mas nenhum manifesto.ahk o define")
+        problemas += 1
+    # 2. Todo manifesto definido precisa ser chamado na partida (evita macro morto).
+    for m in sorted(manifestos_definidos - manifestos_partida):
+        print(f"ERRO: ManifestoMacro{m}() esta definido mas partida.ahk nao o chama")
+        problemas += 1
+    # 3. Toda pasta de macro incluida em incluir.ahk precisa existir em disco.
+    for pasta in sorted(pastas_incluir):
+        if not (REPO / "lib" / "macros" / pasta).exists():
+            print(f"ERRO: incluir.ahk inclui macros/{pasta}/ mas a pasta nao existe")
+            problemas += 1
+
     if problemas:
         print(f"{problemas} problema(s) nas listas de include dos probes.")
         return 1
 
     total = len(list(PROBES.glob("*.ahk")))
     print(f"{total} probes: toda lista de include cobre o que o probe usa.")
+    if manifestos_partida:
+        print(f"Cadastro de macro: {len(manifestos_partida)} macro(s) alinhado(s) entre partida.ahk e incluir.ahk.")
     return 0
 
 
