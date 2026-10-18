@@ -13,6 +13,14 @@ IniciarPraxis() {
         return
     }
 
+    ; Uma segunda instancia nao substitui a primeira no meio de um macro
+    ; (achado 8 da auditoria): avisar o operador e sair, em vez de
+    ; #SingleInstance Force, que trocava a instancia silenciosamente.
+    if WinExist("Praxis ahk_class AutoHotkeyGUI") {
+        MsgBox("O Praxis já está em execução.", "Praxis", "Icon!")
+        ExitApp()
+    }
+
     try {
         ; 1. Integridade: com o Praxis servido pela rede, arquivo alterado e
         ; risco real, e se falhar nada mais roda.
