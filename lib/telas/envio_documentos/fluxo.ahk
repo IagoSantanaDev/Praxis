@@ -51,7 +51,14 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         RegistrarFimFluxo("Envio de Documentos", A_TickCount - inicio, "protocolo=" protocolo)
         return Map("resultado", protocolo, "eventos", eventos)
     } finally {
-        A_Clipboard := clipboardSalvo
+        ; Restaurar o clipboard nao deve mascarar o erro original (inclusive
+        ; ParadaSolicitada): se o Windows/rdpclip segurar o clipboard, registrar
+        ; a falha e seguir, sem propagar.
+        try {
+            A_Clipboard := clipboardSalvo
+        } catch as erroClipboard {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: falha ao restaurar o clipboard: " erroClipboard.Message ".")
+        }
     }
 }
 

@@ -31,7 +31,14 @@ BaixarProtocolo(protocolo, coletarContas := true) {
         RegistrarFimFluxo("Baixa de Documentos", A_TickCount - inicio, "protocolo=" protocolo ", marcadas=" coleta["marcadas"] ", linhas=" coleta["linhas"].Length)
         return Map("resultado", coleta["linhas"], "eventos", eventos)
     } finally {
-        A_Clipboard := clipboardSalvo
-        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: clipboard restaurado para o protocolo " protocolo ".")
+        ; Restaurar o clipboard nao deve mascarar o erro original (inclusive
+        ; ParadaSolicitada): se o Windows/rdpclip segurar o clipboard, registrar
+        ; a falha e seguir, sem propagar.
+        try {
+            A_Clipboard := clipboardSalvo
+            Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: clipboard restaurado para o protocolo " protocolo ".")
+        } catch as erroClipboard {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: falha ao restaurar o clipboard para o protocolo " protocolo ": " erroClipboard.Message ".")
+        }
     }
 }
