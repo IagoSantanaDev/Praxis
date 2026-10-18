@@ -5,10 +5,19 @@
 CriarControllerPonteUI(caminhoWebViewLoader) {
     global ponte_ui
 
+    ; Pasta de dados propria, sob %LOCALAPPDATA%\\Praxis\\WebView2, em vez do
+    ; perfil real do Edge (decisao do achado 2 da auditoria): evita misturar
+    ; cache/cookies/historico do operador e conflito de lock/versao com o Edge.
+    dataDir := A_AppData "\\..\\Local\\Praxis\\WebView2"
+    try DirCreate(dataDir)
+    catch OSError {
+        ; Pasta ja existe ou nao pude ser criada: o wrapper usa o perfil do
+        ; Edge como fallback, que e o comportamento anterior.
+    }
     ; O wrapper expira sozinho em 60 s: e o mesmo prazo do handshake, e o
     ; prazo unico do Anexo D.
     controller := WebView2.CreateControllerAsync(
-        ponte_ui["host"].Hwnd, 0, "", "", caminhoWebViewLoader
+        ponte_ui["host"].Hwnd, 0, dataDir, "", caminhoWebViewLoader
     ).await(Configuracao.TimeoutControllerWebViewMs)
     if !(controller is WebView2.Controller)
         throw ErroFatal("O controller do WebView2 nao foi criado", "IniciarPonteUI")
@@ -48,6 +57,17 @@ ConfigurarCorePonteUI(core) {
     settings.IsWebMessageEnabled := true
     settings.AreDefaultContextMenusEnabled := false
     settings.AreDevToolsEnabled := false
+    ; Achado 2 da auditoria: desligar host objects, barra de status, zoom,
+    ; salvamento automatico de senha e autofill generico, que o padrao do
+    ; wrapper deixa ligados.
+    settings.AreHostObjectsAllowed := false
+    settings.IsStatusBarEnabled := false
+    settings.IsZoomControlEnabled := false
+    ; IsPasswordAutosaveEnabled/IsGeneralAutofillEnabled vivem em outro IID
+    ; (ICoreWebView2Settings6); o objeto devolvido por core.Settings pode nao
+    ; implementa-lo. Desligar quando disponivel, sem quebrar a partida.
+    try settings.IsPasswordAutosaveEnabled := false
+    try settings.IsGeneralAutofillEnabled := false
 }
 
 FalharPonteUI(mensagem) {
