@@ -1399,7 +1399,10 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
   - **Por quê:** item informativo é puramente apresentacional (1.90.1), e a mesma informação já sai em `{N} conta(s) do convênio X.`. A tela mantém as que barra e as que exigem ação; o rastro de quais contas entraram fica no arquivo.
   - **Ainda consumida por:** `unir_remessas` (mesmo texto, não tocado neste lote).
 - **[você, decisão em 2026-10-18] `Conta {conta} do convênio {convenio} não segue para a remessa.` fica como está.** Exige ação, barra o fechamento e o XML (rótulo da remessa), e é o que explica ao operador por que a quantidade da remessa não bate com a do protocolo.
-- **[não decidido]** As linhas restantes do `remessa_protocolo` (protocolo sem conta, aviso de devolvidas, resumo por remessa, fechada, XML) ainda não foram discutidas.
+- **[você, decisão em 2026-10-18] As quatro linhas restantes de `remessa_protocolo` ficam como estão.** `Nenhuma conta a receber deste protocolo.` (aviso), `Protocolo {p}: {N} contas devolvidas ({contas}); não seguem para remessa.` (aviso), `{N} conta(s) do convênio {convenio}.` (informativo), `Remessa não fechada e sem XML: houve aviso ou conta que exige ação.` (aviso), `Remessa fechada; entrega {d}, vencimento {v}.` (informativo) e `XML gravado em {caminho}.` (informativo). A única mudança de código deste lote foi o nível do convênio-diferente (acima) e a barra.
+- **[você, decisão em 2026-10-18] O bloqueio de fechamento e XML é por `exige_acao` apenas**, não mais por `aviso`. `RemessaBarrada` passou a barra só `exige_acao`. Commit `eb5a807`.
+  - **Efeito:** convênio-diferente (agora aviso) e devolvidas (aviso, rótulo do protocolo, que já não entrava) deixam de bloquear. `ja_inclusa` continua aviso e também deixa de bloquear — e esse efeito colateral foi aceito, porque barrar por aviso era o que permitia que um aviso de conta já inclusa parasse uma remessa que tinha conta de convênio diferente sem nenhum exige_acao.
+  - **Efeito em `unir_remessas`:** `remessa sem contas` (aviso) deixa de bloquear; as recusas pela tela continuam exige_acao e bloqueiam. O probe de bloqueio foi ajustado para usar recusa `outra_remessa` (exige_acao) em vez de `ja_inclusa`.
 
 ### 1.90.2 Defeito medido, ainda sem decisão: a Baixa perde voz nos outros macros
 
