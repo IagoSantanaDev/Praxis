@@ -82,6 +82,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     for conta in contas {
         if (SubStr(conta, 1, 1) = "9")
             recusadas.Push(Map("conta", conta, "motivo", "ja_inclusa"))
+        else if (SubStr(conta, 1, 1) = "8")
+            recusadas.Push(Map("conta", conta, "motivo", "outra_remessa"))
         else
             aceitas.Push(conta)
     }
@@ -318,7 +320,7 @@ try {
     ; de remessa incompleta desvia o rastreio do hospital.
     ReiniciarProbe()
     DefinirRelatorioProbe([
-        ["518974", "912345", "930"],
+        ["518974", "812345", "930"],
         ["518975", "13274400", "930"]
     ])
     ExecutarMacroUnirRemessas(ParametrosUnir(Map(

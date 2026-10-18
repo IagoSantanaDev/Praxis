@@ -87,8 +87,12 @@ ItensDoRotulo(rotulo) {
 ; hospital, e o fechamento entrega o conjunto incompleto.
 RemessaBarrada(itens) {
     for item in itens {
-        if (item["nivel"] = Configuracao.NivelItemAviso)
-            || (item["nivel"] = Configuracao.NivelItemExigeAcao)
+        ; So o que exige acao bloqueia: aviso informa e deixa o operador decidir.
+        ; Contas de outro convenio e devolvidas sao avisos, nao bloqueadores, e
+        ; a recusa da tela (conta aberta, fora do filtro, outra remessa) e
+        ; exige_acao. Avisos de salvamento e de remessa poupada tambem nao
+        ; bloqueiam por este caminho.
+        if (item["nivel"] = Configuracao.NivelItemExigeAcao)
             return true
     }
     return false

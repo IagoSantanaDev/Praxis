@@ -149,7 +149,7 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     ; num argumento so; a forma por parametro nao e exigencia do StrReplace,
     ; que aceita propriedade e encadeamento, medido em 2.0.30.
     for linha in selecao["fora"] {
-        AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo
             , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaConvenioDiferente
                 , ["{conta}", linha["conta"]
                 , "{convenio}", linha["convenio"]]))

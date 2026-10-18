@@ -210,11 +210,12 @@ try {
     niveis := []
     for item in itens
         niveis.Push(item["nivel"])
-    ConferirIgual(niveis, [Configuracao.NivelItemExigeAcao
-        , Configuracao.NivelItemInformativo, Configuracao.NivelItemAviso]
-        , "convenio diferente exige acao, resumo e remessa poupada; a conta inserida foi para o arquivo")
-    ConferirIgual(probe_fechamentos.Length, 0, "exige acao impede o fechamento")
-    ConferirIgual(probe_xmls.Length, 0, "exige acao impede o xml")
+    ConferirIgual(niveis, [Configuracao.NivelItemAviso
+        , Configuracao.NivelItemInformativo, Configuracao.NivelItemInformativo
+        , Configuracao.NivelItemInformativo]
+        , "convênio diferente (aviso), resumo, fechada e XML (informativo); nenhum bloqueia")
+    ConferirIgual(probe_fechamentos.Length, 1, "aviso nao bloqueia mais: a remessa fecha")
+    ConferirIgual(probe_xmls.Length, 1, "e o XML gera")
     ConferirIgual(resultado["categoria"], Configuracao.CategoriaOkComAvisos
         , "com exige acao a categoria nao e ok")
 
@@ -239,10 +240,11 @@ try {
     for item in itens
         niveis.Push(item["nivel"])
     ConferirIgual(niveis, [Configuracao.NivelItemAviso
-        , Configuracao.NivelItemInformativo, Configuracao.NivelItemAviso]
-        , "recusa de aviso fica aviso e a remessa e poupada")
-    ConferirIgual(probe_fechamentos.Length, 0, "aviso tambem impede o fechamento")
-    ConferirIgual(probe_xmls.Length, 0, "aviso tambem impede o xml")
+        , Configuracao.NivelItemInformativo, Configuracao.NivelItemInformativo
+        , Configuracao.NivelItemInformativo]
+        , "recusa de aviso nao bloqueia mais: convênio (aviso), resumo, fechada, XML")
+    ConferirIgual(probe_fechamentos.Length, 1, "a remessa fecha")
+    ConferirIgual(probe_xmls.Length, 1, "e o XML gera")
 
     ; ─── Data sem pendencia: fecha e gera xml ────────────────────────────────
     PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
