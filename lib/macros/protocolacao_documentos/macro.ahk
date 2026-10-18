@@ -55,15 +55,16 @@ ParametroProtocolacao(parametros, id) {
 EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
     envios := []
     for grupo in grupos {
-        protocolo := EnviarContasDocumentos(
+        envio := EnviarContasDocumentos(
             grupo["contas"], setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
-        envio := Map(
+        registro := Map(
             "remessas", [grupo["remessa"]],
-            "protocolo", protocolo,
+            "protocolo", envio["resultado"],
             "contas", grupo["contas"].Length
         )
-        envios.Push(envio)
-        RegistrarEnvioProtocolacao(envio)
+        envios.Push(registro)
+        RegistrarEnvioProtocolacao(registro)
+        AdicionarItensDeImpressao(envio["eventos"])
     }
     return envios
 }
@@ -88,13 +89,15 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
 
     if !contas.Length
         return []
-    envio := Map(
+    envio := EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+    registro := Map(
         "remessas", remessas,
-        "protocolo", EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias),
+        "protocolo", envio["resultado"],
         "contas", contas.Length
     )
-    RegistrarEnvioProtocolacao(envio)
-    return [envio]
+    RegistrarEnvioProtocolacao(registro)
+    AdicionarItensDeImpressao(envio["eventos"])
+    return [registro]
 }
 
 FormarResultadoProtocolacaoDocumentos(envios) {

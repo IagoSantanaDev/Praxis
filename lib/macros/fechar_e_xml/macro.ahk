@@ -33,10 +33,11 @@ ExecutarMacroFecharEGerarXml(parametros) {
                 DescreverValorRecusado(dataVencimento) ")", "ExecutarMacroFecharEGerarXml", dataVencimento)
 
         for remessa in remessas {
-            FecharRemessa(remessa, dataEntrega, dataVencimento)
+            fechamento := FecharRemessa(remessa, dataEntrega, dataVencimento)
             AdicionarItem(Configuracao.NivelItemInformativo, remessa " | —"
                 , TextoDaRemessa(Configuracao.TextoRemessaFechada
                     , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
+            AdicionarItensDeImpressao(fechamento["eventos"])
         }
     }
 

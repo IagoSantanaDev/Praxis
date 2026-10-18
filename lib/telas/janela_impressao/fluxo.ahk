@@ -1,15 +1,17 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 
-; Devolve verdadeiro quando a impressão foi confirmada (a janela de andamento
-; apareceu e fechou) e falso quando nada pôde ser confirmado,
-; o que já virou item de aviso.
+; Devolve Map {confirmada, eventos}. `confirmada` e verdadeiro quando a
+; impressão foi confirmada (a janela de andamento apareceu e fechou); o que
+; aconteceu e o operador precisa ver volta como evento, e quem decide o texto
+; que ele le e o macro que chamou.
 ImprimirRelatorioAtendimentos() {
     inicio := A_TickCount
     RegistrarInicioFluxo("Impressao de Relatorio de Atendimentos", "")
     janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_RELATORIO, IMPRESSAO_TITULO_RELATORIO)
     resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_RELATORIO)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de atendimentos concluido em " (A_TickCount - inicio) " ms. confirmado=" (resultado ? "sim" : "nao") ".")
-    RegistrarFimFluxo("Impressao de Relatorio de Atendimentos", A_TickCount - inicio, "confirmado=" (resultado ? "sim" : "nao"))
+    imprimir := resultado["confirmada"]
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de atendimentos concluido em " (A_TickCount - inicio) " ms. confirmado=" (imprimir ? "sim" : "nao") ".")
+    RegistrarFimFluxo("Impressao de Relatorio de Atendimentos", A_TickCount - inicio, "confirmado=" (imprimir ? "sim" : "nao"))
     return resultado
 }
 
@@ -28,17 +30,19 @@ ImprimirRelatorioAberto(janela, titulo) {
     andamentoApareceu := hwndAndamento != 0
     impressaoConfirmada := ConfirmarAcionamentoImpressao(
         cliqueConfirmado, andamentoApareceu, titulo)
+    eventos := []
     if !impressaoConfirmada {
-        AvisarAndamentoAusente(Configuracao.TimeoutTela)
-        Registrar(Configuracao.NivelRegistroAviso, "Impressao: andamento ausente em " titulo ".")
-        return false
+        RegistrarEvento(eventos, "Impressao", "impressao_andamento_ausente", Map(
+            "relatorio", titulo,
+            "timeoutSegundos", Configuracao.TimeoutTela / 1000))
+        return Map("confirmada", false, "eventos", eventos)
     }
 
     AguardarJanelaAndamentoFechar(
         IMPRESSAO_JANELA_ANDAMENTO,
         Configuracao.AusenciaEstavelMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " (A_TickCount - inicio) " ms.")
-    return true
+    return Map("confirmada", true, "eventos", eventos)
 }
 
 ; A tela de registro de envio tem um campo a mais: Quant. Cópias. O valor é do
@@ -51,7 +55,8 @@ ImprimirRelatorioEnvio(quantidadeCopias := "") {
     janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_ENVIO, IMPRESSAO_TITULO_ENVIO)
     DefinirQuantidadeCopias(janela, quantidadeCopias)
     resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_ENVIO)
+    imprimir := resultado["confirmada"]
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de registro de envio concluido em " (A_TickCount - inicio) " ms.")
-    RegistrarFimFluxo("Impressao de Relatorio de Registro de Envio", A_TickCount - inicio, "confirmado=" (resultado ? "sim" : "nao"))
+    RegistrarFimFluxo("Impressao de Relatorio de Registro de Envio", A_TickCount - inicio, "confirmado=" (imprimir ? "sim" : "nao"))
     return resultado
 }

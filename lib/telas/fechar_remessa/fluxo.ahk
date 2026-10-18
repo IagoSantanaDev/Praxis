@@ -15,19 +15,20 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
     assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
+    eventos := []
     AbrirTelaFechamento(janela)
     InformarRemessa(janela, remessa)
-    FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes)
+    FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, eventos)
 
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " concluida em " (A_TickCount - inicio) " ms.")
     RegistrarFimFluxo("Fechamento de Remessa", A_TickCount - inicio, "remessa=" remessa)
-    return remessa
+    return Map("remessa", remessa, "eventos", eventos)
 }
 
 ; O caminho da entrada, passo a passo. O que muda por execução — as duas datas —
 ; vem do macro. A impressão entra sem condição: o roteiro manda abrir Atendimentos
 ; da Remessa assim que o fechamento conclui.
-FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes) {
+FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, eventos) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando datas, marcando sem faturas e confirmando entrega.")
     InformarDatas(janela, dataEntrega, dataVencimento)
     MarcarSemFaturas(janela)
@@ -38,7 +39,9 @@ FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes) {
 
     ; A confirmação da impressão e o aviso de andamento ausente são do fluxo de
     ; impressão, que já trata tela, instância de fundo e processo.
-    ImprimirRelatorioAtendimentos()
+    impressao := ImprimirRelatorioAtendimentos()
+    for evento in impressao["eventos"]
+        eventos.Push(evento)
 
     FecharTelaFechamento(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")

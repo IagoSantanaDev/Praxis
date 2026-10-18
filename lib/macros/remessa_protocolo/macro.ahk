@@ -151,6 +151,8 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
                 , "{motivo}", recusa["texto"]]))
     }
 
+    AdicionarItensDeImpressao(resultado["eventos"])
+
     AdicionarItem(Configuracao.NivelItemInformativo, rotulo
         , TextoDaRemessa(Configuracao.TextoRemessaProtocoloResumoRemessa
             , ["{quantidade}", resultado["aceitas"].Length
@@ -179,11 +181,12 @@ ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
         return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
     }
 
-    FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
+    fechamento := FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
     AdicionarItem(Configuracao.NivelItemInformativo, rotulo
         , TextoDaRemessa(Configuracao.TextoRemessaFechada
             , ["{entrega}", datas["entrega"]
             , "{vencimento}", datas["vencimento"]]))
+    AdicionarItensDeImpressao(fechamento["eventos"])
 
     caminho := GerarXmlTiss(numeroRemessa)
     AdicionarItem(Configuracao.NivelItemInformativo, rotulo

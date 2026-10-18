@@ -16,6 +16,7 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
     ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo)
 
     clipboardSalvo := ClipboardAll()
+    eventos := []
     try {
         janela := GarantirModulo(MV_JANELA_MOVDOC, "MOV DOC"
             , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
@@ -36,16 +37,19 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
 
         if imprimir {
             AcionarImpressaoRegistro(janela)
-            ; Confirmação da impressão e aviso de andamento ausente são do fluxo
-            ; de impressão, que já trata tela, instância de fundo e cópias.
-            ImprimirRelatorioEnvio(quantidadeCopias)
+            ; Confirmação da impressão e o que aconteceu sem confirmação são do
+            ; fluxo de impressão, que já trata tela, instância de fundo e
+            ; cópias. O evento sobe para quem chamou e vira item no macro.
+            impressao := ImprimirRelatorioEnvio(quantidadeCopias)
+            for evento in impressao["eventos"]
+                eventos.Push(evento)
             RetomarTelaEnvio(janela)
         }
 
         FecharTelaEnvio(janela, assinaturaAntes)
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: protocolo gerado " protocolo " em " (A_TickCount - inicio) " ms.")
         RegistrarFimFluxo("Envio de Documentos", A_TickCount - inicio, "protocolo=" protocolo)
-        return protocolo
+        return Map("resultado", protocolo, "eventos", eventos)
     } finally {
         A_Clipboard := clipboardSalvo
     }
@@ -148,7 +152,7 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo) {
         ; auto-chamada devolve o protocolo novo e não há caminho de relatório
         ; no meio.
         protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
-        BaixarProtocolo(protocoloNovo, false)
+        BaixarProtocolo(protocoloNovo["resultado"], false)
         AdicionarItem(Configuracao.NivelItemAviso, conta
             , Configuracao.TextoEnvioSetorDivergenteCorrigido)
         return true

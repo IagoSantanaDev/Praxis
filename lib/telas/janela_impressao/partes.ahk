@@ -49,13 +49,6 @@ EsperarJanelaAndamento(timeoutMs) {
     return hwnd
 }
 
-AvisarAndamentoAusente(timeoutMs) {
-    texto := StrReplace(Configuracao.TextoImpressaoAndamentoNaoApareceu
-        , "{timeout}", timeoutMs / 1000)
-    Registrar(Configuracao.NivelRegistroAviso, texto)
-    AdicionarItem(Configuracao.NivelItemAviso, IMPRESSAO_ROTULO_ITEM, texto)
-}
-
 ; O campo só é reescrito quando o macro pediu outro valor. O foco vai até ele
 ; por Shift+Tab e o texto entra pelo Edit1 da tela; quem escreve confirma a
 ; gravação pelo mesmo texto lido de volta.

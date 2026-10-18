@@ -94,6 +94,7 @@ class Configuracao {
     static TextoMvFechamentoSaida => "Não consegui acionar a saída da tela {tela}."
     static TextoMvFechamentoRetorno => "A tela {tela} não voltou ao estado anterior em {timeout}s."
     static TextoImpressaoAndamentoNaoApareceu => "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."
+    static TextoImpressaoRotuloItem => "Impressão | —"
     static TextoEnvioContaAvisoRepetido => "A tela de envio continuou avisando depois do reenvio; a conta não entrou."
     static TextoEnvioDocumentoPendenteBaixado => "Documento pendente baixado antes do envio da conta."
     static TextoEnvioSetorDivergenteCorrigido => "Setor divergente corrigido e a conta reenviada com os setores trocados."

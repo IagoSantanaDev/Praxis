@@ -60,13 +60,14 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
     SalvarRemessa(janela)
 
-    ImprimirRelatorioDaRemessa(janela, imprimir)
+    impressao := ImprimirRelatorioDaRemessa(janela, imprimir)
     if imprimir
         VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
 
     FecharTelaRemessa(janela, assinaturaAnterior)
 
     resultado["remessa"] := numeroRemessa
+    resultado["eventos"] := impressao["eventos"]
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " (A_TickCount - inicio) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
     RegistrarFimFluxo("Inserir Contas na Remessa FFCV", A_TickCount - inicio, "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado
@@ -160,7 +161,7 @@ AguardarPopupConta(janela) {
 ; conteudo e dele.
 ImprimirRelatorioDaRemessa(janela, imprimir) {
     if !imprimir
-        return ""
+        return Map("confirmada", false, "eventos", [])
 
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_RELATORIO)
         throw ErroFatal("Não consegui abrir o relatório de atendimentos.", "ImprimirRelatorioDaRemessa")
