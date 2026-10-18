@@ -68,6 +68,19 @@ try {
         || LerCheckbox(janela, BAIXA_CHECK_RECEBIDO[4]) != 1)
         throw Error("Modo sem contas nao preservou/marcou o estado esperado")
 
+    ; O segundo bloco tem o mesmo padrao do primeiro e mesmo assim entra na
+    ; contagem: `PadraoBloco` compara so devolvido/recebido, entao bloco de
+    ; padrao repetido pode trazer contas diferentes. O preco, medido: como a
+    ; marca `marcada` e por bloco, as duas linhas que o fluxo acabou de marcar
+    ; voltam como "ja recebidas" e o total vai de 1 para 4. E o que o
+    ; "(aproq.)" do item de contagens declara ao operador.
+    blocoRepetido := ProcessarBlocoSemContas(janela, "1234567", coletaSemContas)
+    if (blocoRepetido["repetido"] != 1 || blocoRepetido["marcadas"] != 0)
+        throw Error("O segundo bloco deveria repetir o padrao sem marcar linha")
+    if (coletaSemContas["jaRecebidas"] != 4 || coletaSemContas["devolvidas"] != 2)
+        throw Error("Bloco de padrao repetido nao entrou na contagem: jaRecebidas="
+            coletaSemContas["jaRecebidas"] ", devolvidas=" coletaSemContas["devolvidas"])
+
     EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("baixa_grade_contas_probe")
         throw Error("Nao iniciou segunda execucao de probe")

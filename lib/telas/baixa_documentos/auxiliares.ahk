@@ -182,13 +182,16 @@ ProcessarBlocoSemContas(janela, protocolo, coleta) {
 
     padrao := PadraoBloco(estados)
     repetido := (padrao = coleta["ultimoPadrao"])
-    if !repetido {
-        for estado in estados {
-            if estado["devolvido"]
-                coleta["devolvidas"] += 1
-            else if (estado["recebido"] = 1 && !estado.Has("marcada"))
-                coleta["jaRecebidas"] += 1
-        }
+    ; O bloco de padrao repetido tambem entra na contagem. `PadraoBloco`
+    ; compara so devolvido/recebido, entao dois blocos de mesmo padrao podem
+    ; trazer contas diferentes, e parar no primeiro repetido perde conta. O
+    ; preco e a grade que nao avancou contar a mesma linha de novo, e e o que
+    ; o "(aprox.)" do item de contagens declara ao operador.
+    for estado in estados {
+        if estado["devolvido"]
+            coleta["devolvidas"] += 1
+        else if (estado["recebido"] = 1 && !estado.Has("marcada"))
+            coleta["jaRecebidas"] += 1
     }
     coleta["ultimoPadrao"] := padrao
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco sem contas do protocolo " protocolo
