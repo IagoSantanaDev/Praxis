@@ -1098,8 +1098,29 @@ function onFim(data) {
   appendLog(resumo ? `${cat.rotulo} — ${resumo}` : cat.rotulo, cat.nivelLog);
   problemasDoFim(data).forEach(problema => appendLog(`Fim fora do contrato — ${problema}`, 'e'));
 
-  const itens = (Array.isArray(data.itens) ? data.itens : [])
+  const itensBrutos = (Array.isArray(data.itens) ? data.itens : [])
     .filter((item, posicao) => problemaNoItemDoFim(item, posicao) === null);
+  // Ordena por severidade, mas só dentro de cada grupo: itens com o mesmo rótulo
+  // (mesma remessa ou protocolo) ficam juntos, e a severidade só decide a ordem
+  // dentro do grupo. Grupos diferentes não se misturam, como o arquivo faz por
+  // severidade global — a tela mantém o agrupamento visual.
+  const itens = [];
+  let grupoAtual = [];
+  let rotuloDoGrupo = null;
+  for (const item of itensBrutos) {
+    const r = item.rotulo ?? '';
+    if (r !== rotuloDoGrupo && grupoAtual.length > 0) {
+      grupoAtual.sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel));
+      itens.push(...grupoAtual);
+      grupoAtual = [];
+    }
+    rotuloDoGrupo = r;
+    grupoAtual.push(item);
+  }
+  if (grupoAtual.length > 0) {
+    grupoAtual.sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel));
+    itens.push(...grupoAtual);
+  }
   if (itens.length > 0) {
     const cabecalho = cabecalhoDosItens(cat);
     if (cabecalho) appendLog(cabecalho, 'i');
