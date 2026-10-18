@@ -11,7 +11,7 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
-#Include ..\..\lib\base\execucao\processos.ahk
+
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\infra\janela_ui.ahk
@@ -352,9 +352,6 @@ VerificarOnExitProbe(argumento, falhaPonte) {
         throw Error("OnExit alterou o exit code original: " codigo)
 
     caminhoLog := A_Temp "\Praxis\encerramento-filho-" childPid ".txt"
-    caminhoTemporario := A_Temp "\Praxis\encerramento-filho-" childPid ".tmp"
-    if FileExist(caminhoTemporario)
-        throw Error("OnExit nao apagou temporario registrado")
     texto := FileRead(caminhoLog, "UTF-8")
     if !InStr(texto, "Execucao interrompida pelo fechamento do Praxis")
         throw Error("OnExit nao registrou motivo de interrupcao")
@@ -377,8 +374,6 @@ VerificarOnExitSemMacroProbe() {
         ProcessClose(childPid)
         throw Error("OnExit sem macro ativo nao terminou: provavel MsgBox bloqueando")
     }
-    if FileExist(A_Temp "\Praxis\encerramento-filho-" childPid ".tmp")
-        throw Error("Falha de limpeza sem macro ativo impediu apagar temporario")
 }
 
 VerificarFalhaEnvioPonteUIProbe() {
@@ -422,8 +417,6 @@ RodarFilhoOnExit(argumento) {
     pid := DllCall("GetCurrentProcessId")
     DirCreate(A_Temp "\Praxis")
     caminhoLog := A_Temp "\Praxis\encerramento-filho-" pid ".txt"
-    caminhoTemporario := A_Temp "\Praxis\encerramento-filho-" pid ".tmp"
-    FileAppend("temporario", caminhoTemporario, "UTF-8")
 
     if (argumento != "--onexit-sem-macro") {
         IniciarExecucao("encerramento_probe")
@@ -431,7 +424,6 @@ RodarFilhoOnExit(argumento) {
         registro_execucao["iniciado"] := true
         registro_execucao["indisponivel"] := false
     }
-    RegistrarTemporario(caminhoTemporario)
     if (argumento = "--onexit-falha-ponte" || argumento = "--onexit-sem-macro")
         ponte_ui["controller"] := Map()
 

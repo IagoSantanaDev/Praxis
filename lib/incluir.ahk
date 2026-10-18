@@ -43,7 +43,7 @@
 #Include base\execucao\registro.ahk
 #Include base\execucao\resultados.ahk
 #Include base\execucao\parada.ahk
-#Include base\execucao\processos.ahk
+
 #Include base\mv\esperas.ahk
 #Include base\mv\janelas.ahk
 #Include base\mv\modulos.ahk

@@ -150,17 +150,8 @@ EncerrarPraxis(motivo, codigoSaida) {
     catch Any as erro
         falhas.Push("FecharPonteUI: " erro.Message)
 
-    try {
-        falhasFilhos := EncerrarFilhosDiretos()
-        for falha in falhasFilhos
-            falhas.Push("Filho PID " falha["pid"] ": " falha["mensagem"])
-    } catch Any as erro
-        falhas.Push("EncerrarFilhosDiretos: " erro.Message)
-
-    try ApagarTemporarios()
-    catch Any as erro
-        falhas.Push("ApagarTemporarios: " erro.Message)
-
+    ; Infraestrutura de filhos/temporarios removida (codigo morto, auditoria):
+    ; nenhum fluxo registra filho ou temporario em producao.
     if execucaoAtiva {
         linha := MotivoInterrupcaoFinalizacao(motivo)
         if encerramento_praxis["falha_envio_ui"]

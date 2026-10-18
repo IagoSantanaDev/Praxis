@@ -16,7 +16,7 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
-#Include ..\..\lib\base\execucao\processos.ahk
+
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\infra\integridade.ahk
