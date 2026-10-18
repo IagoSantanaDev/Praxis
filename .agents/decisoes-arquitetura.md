@@ -1345,6 +1345,14 @@ Regra geral decidida na mesma rodada, depois da 1.88:
 - **[código, medido em 2026-10-18] `registro` reprova em `registro.ahk:112`, "Registro anterior permaneceu ativo apos id invalido", e reprova **igual em `HEAD`** (medido com `git stash`).** Não é deste lote; fica como pendência registrada aqui para não ser atribuído ao passo seguinte.
 - **[não verificado]** Nada rodou no MV.
 
+- **[código, medido em 2026-10-18] Passo 2 (Impressão) — a cadeia inteira sobe o evento.** Você decidiu que o aviso sobe até os macros, e a cadeia é `ImprimirRelatorioAberto` → `ImprimirRelatorioAtendimentos`/`ImprimirRelatorioEnvio` → `FecharRemessa`/`ImprimirRelatorioDaRemessa` → `InserirContasNaRemessa`/`EnviarContasDocumentos`. **Cinco entradas passam a devolver `{confirmada, eventos}`** e os 3 macros (`fechar_e_xml`, `remessa_protocolo`, `protocolacao_documentos`) compõem o item.
+- **[você, decisão em 2026-10-18] A composição do item da Impressão é uma peça só**, `AdicionarItensDeImpressao` em `lib/macros/eventos_impressao.ahk` (novo, junto de `relatorios_ffcv.ahk` e `parametros_manifesto.ahk`): os 3 macros recebem o mesmo evento e mostram a mesma frase, escrevê-la 3 vezes seria 3 lugares para errar. Evento de outro tipo é ignorado em silêncio — o macro decidiu calar, que é o que a regra permite.
+- **[você, decisão em 2026-10-18] O rótulo do item saiu da tela e foi para a configuração.** `IMPRESSAO_ROTULO_ITEM` (`janela_impressao/constantes.ahk:11`) virou `impressao.textos.rotulo_item` → `Configuracao.TextoImpressaoRotuloItem`, com o mesmo valor `"Impressão | —"`. Motivo: 1.9 põe texto estático apresentado na configuração, e macro não depende de tela. Gerador `-Check` verde; `marcadores_texto.py` 23/23.
+- **[código, medido em 2026-10-18] `EnviarContasDocumentos` passou a devolver `Map {resultado, eventos}`** e `CorrigirPopupDeErro` lê `["resultado"]` da auto-chamada. Os 3 eventos próprios do Envio (1.89) **continuam como `AdicionarItem` dentro do fluxo** — são o passo 3, e é o que falta para fechar a regra.
+- **[código, medido em 2026-10-18] Passo 2 vermelho e verde:** `impressao_fluxo` reprova com `AdicionarItem` injetado no fluxo — *"Fluxo de tela nao deveria criar item de resultado"* — e passa sem ele. `macro_fechar_e_xml` prova a ponta do macro: 3 itens na ordem (fechada, impressão, XML), o item de impressão com nível `aviso`, rótulo da configuração e `em 12s`, e a categoria final em `ok_com_avisos`.
+- **[código, medido em 2026-10-18] `impressao_fluxo` passou a custo de 13 s**, porque o caso do evento usa a janela sintética com `Button2` (o ClassNN sai da ordem de criação: `Add("Button2")` é *Invalid control type*, como já registrado) e a tela de andamento nunca aparece, então o `TimeoutTela` de 12 s roda inteiro. Custo aceito: é o único caminho que prova o evento pela função real.
+- **[não verificado]** Nada rodou no MV.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
