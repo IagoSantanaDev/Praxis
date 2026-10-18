@@ -1329,6 +1329,22 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-18]** Vermelho e verde no `tests/ui_harness/driver.js` (`verificarLogEntreExecucoes`): com o `clearLog()` de volta, as duas asserções novas reprovaram (`cabecalhos=1`); sem ele, `python tests/checks/ui_contrato.py` deu **92/92**.
 - **[não verificado]** Nada rodou no MV. Não foi conferido o que o operador vê com muitas execuções acumuladas, nem o teto de 2000 linhas em uso real.
 
+### 1.89 Fluxo de tela não fala com a tela; devolve evento e o macro decide (2026-10-18)
+
+Regra geral decidida na mesma rodada, depois da 1.88:
+
+- **[você, decisão em 2026-10-18]** **Fluxo de tela não gera log na interface.** Ele grava no arquivo e devolve o fato com os dados; quem decide o nível, o rótulo e o texto que o operador vê é o macro. Isso vale para toda tela, na ordem Baixa → Impressão → Envio.
+- **[você, decisão em 2026-10-18]** **O evento leva o fato, não o texto.** `Map("tipo", ..., dados)`: `Map("tipo", "salvamento_nao_confirmado", "protocolo", "12345678", "timeoutSegundos", 12)`. A alternativa — evento com `nivel`/`rotulo`/`mensagem` prontos — foi recusada porque **já há prova de que o texto depende do consumidor**: `TextoBaixaDevolvidasSemConta` (`configuracao.json:211`) e `TextoBaixaDevolvidasComContas` (`:210`) são o mesmo fato com textos diferentes, e só o macro tem a lista de contas.
+- **[você, decisão em 2026-10-18]** A forma do retorno é **`Map {resultado, eventos}`** para quem já devolvia valor, **só o `Array` de eventos** para quem não devolvia nada, e `Map {confirmada, eventos}` para a Impressão. Nome `eventos`, não "avisos": "aviso" no vocabulário de 1.3 é o que alguém precisa agir, e entre os eventos há informativo.
+- **[você, decisão em 2026-10-18] Parâmetro de saída foi descartado por medição.** `&c := ""` dá *"requires a variable reference, but received an empty string"*, e `&c` sem default depois de um opcional dá `Parameter default required` na carga. E **`&` recusa `Array`** (`requires a variable reference, but received an Array`), enquanto `Array` passado **sem** `&` é mutado no chamador — que é a forma usada.
+- **[você, decisão em 2026-10-18] O evento continua no arquivo, como `detalhe`.** `RegistrarEvento(eventos, prefixo, tipo, dados := Map())` em `base/execucao/registro.ahk`, ao lado de `ValidarItemRegistro`/`FormatarItemRegistro`: uma linha por evento, com `chave=valor`. O arquivo não perde o registro (1.5), e só o macro fala com a tela.
+- **[você, decisão em 2026-10-18] A lista de eventos é 12.** Baixa: `sem_registros`, `salvamento_nao_confirmado`, `sem_marca_nova`, `contas_devolvidas`, `parada_antecipada`, `contagens`. Impressão: `impressao_andamento_ausente`. Envio: `conta_aviso_repetido`, `documento_pendente_baixado`, `setor_divergente_corrigido`. **A 3ª linha da Impressão (`janela_impressao/fluxo.ahk:33`, "andamento ausente em `<titulo>`") sai sem virar evento**: era a mesma notícia do evento, pela terceira vez.
+- **[você, decisão em 2026-10-18] `notificarUI` sai.** Ele existia só para não notificar a tela (`baixa_documentos/fluxo.ahk:2`, `auxiliares.ahk:226,274`, `PercorrerGrid`). Sem notificação no fluxo, o parâmetro perde o motivo. Os dois chamadores que passavam `false` (`envio_documentos/fluxo.ahk:137,151`) seguem sem querer o evento — que é o mesmo efeito que antes.
+- **[código, medido em 2026-10-18] `Array.Sort` não existe no v2** (`This value of type "Array" has no method named "Sort"`), então a linha do evento sai com a ordem de percurso do `Map`, que não é a de inserção. A asserção do probe olha **a linha e cada dado dentro dela**, e não a linha inteira.
+- **[código, medido em 2026-10-18] Passo 1 (Baixa) vermelho e verde:** `baixa_fluxo` reprova com o nível do evento trocado de `detalhe` para `aviso` — *"Fluxo de tela emitiu item ou aviso para a interface"* — e passa com `detalhe`. `macro_baixa_documentos` ganhou a prova da composição: os 6 eventos viram os 6 itens com nível e texto esperados, e evento fora do contrato é recusado com `ValueError`.
+- **[código, medido em 2026-10-18] `registro` reprova em `registro.ahk:112`, "Registro anterior permaneceu ativo apos id invalido", e reprova **igual em `HEAD`** (medido com `git stash`).** Não é deste lote; fica como pendência registrada aqui para não ser atribuído ao passo seguinte.
+- **[não verificado]** Nada rodou no MV.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
