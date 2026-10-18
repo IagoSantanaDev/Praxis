@@ -36,11 +36,13 @@ probe_xmls := []
 
 ; A baixa devolve o que a rodada montou. `probe_baixadas` mapeia protocolo para
 ; a lista de linhas, e o que faltar vira linha vazia — o macro tem de aguentar.
-; O contrato real e Map {resultado, eventos}; a duble devolve so o resultado.
+; `probe_eventos_baixa` mapeia protocolo para os eventos devolvidos; sem ele a
+; duble responde lista vazia, que e o caso comum.
 BaixarProtocolo(protocolo, coletarContas := true) {
-    global probe_baixadas
+    global probe_baixadas, probe_eventos_baixa
     linhas := probe_baixadas.Has(protocolo) ? probe_baixadas[protocolo].Clone() : []
-    return Map("resultado", linhas, "eventos", [])
+    eventos := probe_eventos_baixa.Has(protocolo) ? probe_eventos_baixa[protocolo].Clone() : []
+    return Map("resultado", linhas, "eventos", eventos)
 }
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
@@ -117,12 +119,13 @@ obterTexto(valor) {
 ; ficariam no fim do proximo. E o duplo da baixa precisa de uma variavel global
 ; de verdade — atribuir direto aqui criaria uma local que a sombrearia.
 PrepararColeta(coleta) {
-    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls
+    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls, probe_eventos_baixa
     if (EstadoAtual() = Configuracao.EstadoRodando)
         EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("macro_remessa_protocolo")
         throw Error("A execucao de teste nao iniciou")
     probe_baixadas := coleta
+    probe_eventos_baixa := Map()
     probe_insercoes := []
     probe_fechamentos := []
     probe_xmls := []
@@ -378,6 +381,41 @@ try {
     ConferirIgual(itens[1]["mensagem"]
         , "Protocolo 99887766: 1 contas devolvidas (55667788); não seguem para remessa."
         , "e o aviso das devolvidas")
+
+    ; ─── Baixa sem confirmação de salvamento ────────────────────────────────
+    ; A baixa avisa que o F10 foi acionado e a confirmação visual não veio. O
+    ; aviso vira item por protocolo, com nível aviso, e não impede o
+    ; fechamento: o rótulo é do protocolo, não da remessa. Os outros dois
+    ; eventos da baixa não viram item — `sem_registros` já tem dono no macro e
+    ; `sem_marca_nova` aparece na contagem final da remessa.
+    PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
+    probe_eventos_baixa := Map("99887766", [
+        Map("tipo", "salvamento_nao_confirmado", "protocolo", "99887766", "timeoutSegundos", 12),
+        Map("tipo", "sem_marca_nova", "protocolo", "99887766"),
+        Map("tipo", "sem_registros", "protocolo", "99887766")
+    ])
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    itens := itensComRotulo("99887766 | —")
+    ConferirIgual(itens.Length, 1, "so o aviso de salvamento vira item de protocolo")
+    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
+    ConferirIgual(itens[1]["mensagem"], "Confirmação visual não observada em 12s; o salvamento pode ter ocorrido."
+        , "e o aviso de salvamento, com o prazo da configuracao")
+    ConferirIgual(itensComRotulo("551 | 99887766").Length, 4
+        , "a remessa leva conta, resumo, fechamento e XML")
+    ConferirIgual(probe_fechamentos.Length, 1
+        , "o aviso do protocolo nao impede o fechamento da remessa")
+    ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")
 
     FileAppend("OK: macro_remessa_protocolo`n", probe_marcador, "UTF-8")
 } catch Any as erro {

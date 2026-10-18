@@ -54,7 +54,9 @@ ParametroRemessa(parametros, id) {
 ColetarContasPorProtocolo(protocolos) {
     porProtocolo := []
     for protocolo in protocolos {
-        linhas := BaixarProtocolo(protocolo)["resultado"]
+        baixa := BaixarProtocolo(protocolo)
+        linhas := baixa["resultado"]
+        AdicionarItensDaBaixa(baixa["eventos"])
         devolvidas := ContasDevolvidas(linhas)
 
         if (devolvidas.Length) {
@@ -79,6 +81,22 @@ TemContaParaRemessa(linhas) {
             return true
     }
     return false
+}
+
+; A baixa fala com o operador pelo arquivo; aqui so o aviso de salvamento nao
+; confirmado vira item. Depois dele este macro monta a remessa com as contas
+; cuja marcacao nao foi confirmada: a remessa sai certa, porque vem do
+; relatorio; o que se perde e a baixa no MOV DOC, e alguem precisa conferir.
+; Os outros dois eventos ja tem dono — `sem_registros` vira "Nenhuma conta a
+; receber deste protocolo" e `sem_marca_nova` aparece na contagem final da
+; remessa. Evento de outro tipo passa direto.
+AdicionarItensDaBaixa(eventos) {
+    for evento in eventos {
+        if (evento["tipo"] = "salvamento_nao_confirmado")
+            AdicionarItem(Configuracao.NivelItemAviso, evento["protocolo"] " | —"
+                , StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
+                    , "{timeout}", evento["timeoutSegundos"]))
+    }
 }
 
 ; A conta devolvida aparece uma vez no aviso, mesmo que a grade a repita em
