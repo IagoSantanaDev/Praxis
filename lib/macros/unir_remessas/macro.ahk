@@ -25,8 +25,12 @@ ExecutarMacroUnirRemessas(parametros) {
     textoGerador := remessas[1]
     Loop (remessas.Length - 1)
         textoGerador .= ", " remessas[A_Index + 1]
+    ; O nome do .csv carrega as remessas informadas no formulario, para que o
+    ; arquivo de um lote nao sobrescreva o de outro e seja identificavel
+    ; depois (achado 4 da auditoria: perder o numero da remessa).
+    nomeArquivo := "unir_remessas_" JoinTextos(remessas, "_")
     caminhoCsv := GerarRelatorioPersonalizado(
-        regra["downs"], regra["rotulo"], textoGerador, regra["nome_arquivo"])
+        regra["downs"], regra["rotulo"], textoGerador, nomeArquivo)
 
     relatorio := LerLinhasCsv(caminhoCsv)
     contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])

@@ -290,7 +290,7 @@ try {
     if (probe_relatorios.Length != 1)
         throw Error("O relatorio nao foi pedido uma vez")
     if (probe_relatorios[1]["rotulo"] != ambulatorial["rotulo"]
-        || probe_relatorios[1]["nome"] != "unir_remessas_ambulatorial"
+        || probe_relatorios[1]["nome"] != "unir_remessas_518974_518975"
         || probe_relatorios[1]["texto"] != "518974, 518975")
         throw Error("O relatorio nao recebeu a lista como o operador digitou")
 
