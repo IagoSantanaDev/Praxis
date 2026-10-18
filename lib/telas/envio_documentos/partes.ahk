@@ -188,10 +188,7 @@ AcionarImpressaoRegistro(janela) {
 
 ; O fluxo fecha a própria tela e devolve o MOV DOC ao estado anterior.
 FecharTelaEnvio(janela, assinaturaAntes) {
-    if !ClicarBotao(janela, ENVIO_BOTAO_FECHAR)
-        throw ErroFatal("Não consegui acionar o fechamento da tela de envio.", "FecharTelaEnvio")
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("O MOV DOC não voltou ao estado anterior ao envio.", "FecharTelaEnvio")
+    FecharTelaDoMv(janela, ENVIO_BOTAO_FECHAR, assinaturaAntes, "Envio", "FecharTelaEnvio")
 }
 
 ; Depois de uma recuperação — baixa de pendência ou correção de setor — o MV

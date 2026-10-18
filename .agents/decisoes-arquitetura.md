@@ -1293,6 +1293,16 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-18]** Os 21 textos com marcador estão em `lib/base/configuracao.ahk:88-121`; cada um é consumido por **exatamente um arquivo** (os `TextoRemessa*` por três macros, os demais por um só). Nenhum texto é lido por variável intermediária, o que evita falso positivo de escopo.
 - **[não verificado]** O gate é conferência de forma (marcador declarado x marcador citado), não de resultado: ele não prova que o texto final sai correto para o operador. Isso é a rodada no MV.
 
+### 1.85 Fechamento de tela do MV passa a ser peça compartilhada (2026-10-18)
+
+- **[você, decisão em 2026-10-18]** As cinco peças que fecham a própria tela (`SairDaBaixa`, `FecharTelaEnvio`, `FecharTelaRemessa`, `FecharTelaFechamento`, `SairDaTelaTiss`) viram **`FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao)`** em `base/mv/controles.ahk`, e as duas mensagens são **compostas** a partir de `mv.textos` (`fechamento_saida`, `fechamento_retorno`). As mensagens mudam: as cinco passam a dizer "saída da tela {tela}" e a trazer o prazo, que só a Baixa trazia.
+- **[você, decisão em 2026-10-18]** `nomeFuncao` é separado de `nomeTela` porque `Error.What` é o nome da peça que o probe prende (`baixa_partes.ahk:89` exige `What = "SairDaBaixa"`), enquanto a mensagem nomeia a tela que ficou aberta.
+- **[código, medido em 2026-10-18]** O helper mora em **`controles.ahk`** e não em `janelas.ahk`: `janelas.ahk` passou a depender de `ClicarBotao`, e `probe_includes.py` reprovou com 6 probes que incluem `janelas` sem `controles`. Medido dos dois lados: **nenhum** probe inclui `controles` sem `janelas`, e **seis** incluem `janelas` sem `controles` — então em `controles.ahk` a dependência nova custa zero include.
+- **[código, medido em 2026-10-18]** `tests/checks/marcadores_texto.py` (1.84) conferiu os dois textos novos: 23 textos com marcador, 0 ausente.
+- **[código, medido em 2026-10-18] A pós-condição de retorno **não tem prova offline**, e isso é anterior a este passo.** Injeção: removendo do helper a conferência `AguardarAssinatura`, `controles`, `janelas`, `baixa_partes`, `baixa_fluxo`, `fechamento_fluxo`, `tiss_fluxo` e `ffcv_remessa_fluxo` continuam verdes. Motivo: as peças de tela só falham no **primeiro** passo nos fixtures sintéticos, e `AguardarAssinatura` só reprovaria depois de `TimeoutTela` (12 s) com uma assinatura que não volta. **Como evitar:** o caso que fecha essa lacuna precisa de um botão que não muda a assinatura e esperar o prazo inteiro.
+- **[código, medido em 2026-10-18]** `tiss_partes` (`:117`, "A imagem da lista de valores exibida na janela sintetica nao foi encontrada") e `ffcv_remessa_partes` (`:406`, "Chegada reconheceu uma tela so com os controles do popup") reprovam **igual em `HEAD`**, medido com `git stash` do passo: mesma linha, mesma mensagem. Não atribuir a este passo.
+- **[não verificado]** Nenhuma rodada no MV. O que segue sem prova offline: que o botão de saída de cada tela fecha a tela no MV, e que a assinatura anterior é restaurada de fato.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

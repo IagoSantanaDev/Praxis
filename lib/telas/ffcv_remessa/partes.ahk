@@ -377,9 +377,6 @@ ExcluirRemessaVazia(janela) {
 
 ; Todo fluxo de tela fecha a propria tela e deixa o módulo aberto.
 FecharTelaRemessa(janela, assinaturaAntes) {
-    if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_FECHAR)
-        throw ErroFatal("Não consegui fechar a tela de manutenção de remessa.", "FecharTelaRemessa")
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("O FFCV não voltou ao estado anterior à manutenção de remessa.", "FecharTelaRemessa")
-    return true
+    return FecharTelaDoMv(janela, FFCV_REMESSA_BOTAO_FECHAR, assinaturaAntes
+        , "Manutenção de Remessa", "FecharTelaRemessa")
 }

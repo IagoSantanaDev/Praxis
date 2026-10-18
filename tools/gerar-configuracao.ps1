@@ -184,7 +184,7 @@ foreach ($name in $configuration.baixa.limites.PSObject.Properties.Name) {
 }
 # Grupos de texto proprios; cada um vira o prefixo Texto<Grupo>* na classe gerada.
 # O bloco 'baixa' mantem o prefixo que ja tinha.
-$blocosDeTexto = @('baixa', 'impressao', 'envio', 'ffcv_remessa', 'remessa', 'remessa_protocolo', 'unir_remessas', 'fechar_e_xml')
+$blocosDeTexto = @('baixa', 'mv', 'impressao', 'envio', 'ffcv_remessa', 'remessa', 'remessa_protocolo', 'unir_remessas', 'fechar_e_xml')
 $textosPorGrupo = [ordered]@{}
 foreach ($grupo in $blocosDeTexto) {
     $bloco = $configuration.PSObject.Properties[$grupo]

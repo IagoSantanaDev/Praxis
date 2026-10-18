@@ -215,6 +215,12 @@
             "resumo_macro": "Baixa concluída para {quantidade} protocolo(s)."
         }
     },
+    "mv": {
+        "textos": {
+            "fechamento_saida": "Não consegui acionar a saída da tela {tela}.",
+            "fechamento_retorno": "A tela {tela} não voltou ao estado anterior em {timeout}s."
+        }
+    },
     "impressao": {
         "textos": {
             "andamento_nao_apareceu": "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."

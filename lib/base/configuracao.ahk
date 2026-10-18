@@ -91,6 +91,8 @@ class Configuracao {
     static TextoBaixaContagensProtocolo => "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.)."
     static TextoBaixaConfirmacaoSalvamentoAusente => "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido."
     static TextoBaixaResumoMacro => "Baixa concluída para {quantidade} protocolo(s)."
+    static TextoMvFechamentoSaida => "Não consegui acionar a saída da tela {tela}."
+    static TextoMvFechamentoRetorno => "A tela {tela} não voltou ao estado anterior em {timeout}s."
     static TextoImpressaoAndamentoNaoApareceu => "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."
     static TextoEnvioContaAvisoRepetido => "A tela de envio continuou avisando depois do reenvio; a conta não entrou."
     static TextoEnvioDocumentoPendenteBaixado => "Documento pendente baixado antes do envio da conta."

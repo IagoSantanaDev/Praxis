@@ -175,9 +175,6 @@ VoltarDoPainelXml(janela) {
 
 SairDaTelaTiss(janela, assinaturaAntes) {
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: saindo da tela XML.")
-    if !ClicarBotao(janela, TISS_BOTAO_FECHAR)
-        throw ErroFatal("Não consegui acionar o fechamento (Ctrl+Q) da tela de XML.", "SairDaTelaTiss")
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
-        throw ErroFatal("O FFCV não voltou ao estado anterior à geração do XML.", "SairDaTelaTiss")
+    FecharTelaDoMv(janela, TISS_BOTAO_FECHAR, assinaturaAntes, "XML", "SairDaTelaTiss")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela XML fechada.")
 }

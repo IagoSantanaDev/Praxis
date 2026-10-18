@@ -127,6 +127,26 @@ ClicarBotao(janela, classNN) {
     return true
 }
 
+; O contrato de "todo fluxo de tela fecha a propria tela e deixa o modulo
+; aberto" (decisao 1.3): aciona o botao de saida e so termina quando a janela
+; volta a assinatura que tinha antes da navegacao. As cinco telas que fecham a
+; propria tela escreviam esses dois passos a mao, e foi por isso que a decisao
+; 1.81 custou cinco edicoes para acrescentar a conferencia de retorno.
+;
+; O texto das duas falhas e composto, e o prazo entra nas duas mensagens — so a
+; Baixa o trazia. `nomeFuncao` vai separado de `nomeTela` porque o `Error.What`
+; e o nome da peca que o probe prende (`baixa_partes.ahk:89`), enquanto a
+; mensagem nomeia a tela que ficou aberta.
+FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao) {
+    if !ClicarBotao(janela, botao)
+        throw ErroFatal(StrReplace(Configuracao.TextoMvFechamentoSaida, "{tela}", nomeTela)
+            , nomeFuncao)
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvFechamentoRetorno, "{tela}", nomeTela)
+            , "{timeout}", Configuracao.TimeoutTela / 1000), nomeFuncao)
+    return true
+}
+
 ; Clica pelo rotulo que o operador ve, e nao por ClassNN. No MV o ButtonN e
 ; reatribuido a cada render e o Window Spy do mesmo popup mostra Button1 e
 ; Button2 com rotulos trocados; o rotulo e o que nao muda. O "&" do mnemonico
