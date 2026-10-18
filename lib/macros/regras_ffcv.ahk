@@ -95,11 +95,15 @@ RemessaBarrada(itens) {
 }
 
 ; ─── Textos ───────────────────────────────────────────────────────────────
-; O texto vem da configuracao como propriedade, e StrReplace reescreve a propria
-; variavel fonte: passar `Configuracao.Algo` na primeira chamada e recusado, e
-; aninhar duas chamadas passa o resultado da primeira, que tambem nao e variavel.
-; Aqui o texto entra num parametro — que e variavel — e as trocas sao pares
-; {variacao, valor} na ordem em que aparecem no texto.
+; O texto entra por parametro e as trocas sao pares {variacao, valor} na ordem em
+; que aparecem no texto: um lugar so para N marcadores, e a guarda de par impar
+; acusa erro de digitacao na lista.
+; A ideia original era que `StrReplace` reescreve a fonte e por isso recusaria
+; propriedade de classe e expressao aninhada. **Isso e falso**, medido em
+; AutoHotkey v2.0.30 com `vendor/AutoHotkey64.exe`: passar `Configuracao.X` e
+; aninhar `StrReplace(StrReplace(...))` funcionam. A forma por parametro ficou
+; por legibilidade e por caber as duas trocas num argumento so; o que a medicao
+; refuta e o motivo declarado, nao a escolha.
 TextoDaRemessa(texto, pares) {
     if Mod(pares.Length, 2)
         throw ValueError("Os pares de {marcador} precisam vir em dupla: "

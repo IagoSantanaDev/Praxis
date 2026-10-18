@@ -1284,6 +1284,15 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[aprendizado confirmado em 2026-10-17]** O probe FFCV esperava o trecho `"imagem desconhecida"`, mas o contrato existente diz `"Imagem da tela de remessa desconhecida"`; o teste passou a conferir o trecho real, além de `What` e `Extra`.
 - **[aprendizado confirmado em 2026-10-17]** Validar `nome` como texto antes de compor a chave evita que a conversão implícita de um valor não textual substitua o `ValueError` previsto; os probes verificam a preservação de `What` e `Extra`.
 
+### 1.84 A premissa de `StrReplace` registrada em 1.36 era falsa (2026-10-18)
+
+- **[você, decisão em 2026-10-18]** `TextoDaRemessa` **fica**. A coexistência entre ele e o `StrReplace` direto também fica: nenhuma das duas formas tem defeito observável, e unificar seria trocar uma convenção por outra sem corrigir nada. O que a medição obrigou a corrigir foram os **comentários** e este registro.
+- **[código, medido em 2026-10-18]** `StrReplace` **aceita** propriedade de classe como fonte e **aceita** aninhamento, em `vendor/AutoHotkey64.exe` v2.0.30: `StrReplace(Configuracao.X, "{quantidade}", 7)` devolve `abc 7 fim` e `StrReplace(StrReplace("aa","a","b"), "b","c")` devolve `cc`. Isso **refuta** a premissa gravada em 1.36, que fora registrada como fato.
+- **[você, decisão em 2026-10-18]** O risco real é outro: `{marcador}` renomeado no texto e não no call site chega literal à tela, e nada o acusa. A verificação é **`tests/checks/marcadores_texto.py`**, com escopo por **função**: para cada texto com marcador, todo marcador declarado precisa aparecer em algum ponto da função que consome `Configuracao.<Texto>`.
+- **[código, medido em 2026-10-18]** O escopo por expressão **não serve**: `baixa_documentos/auxiliares.ahk:260-262` encadeia em linhas separadas, então 2 dos 3 marcadores ficam fora da primeira expressão. **Limite declarado do gate:** marcador com o mesmo nome usado por outro texto **da mesma função** pode mascarar o esquecimento.
+- **[código, medido em 2026-10-18]** Os 21 textos com marcador estão em `lib/base/configuracao.ahk:88-121`; cada um é consumido por **exatamente um arquivo** (os `TextoRemessa*` por três macros, os demais por um só). Nenhum texto é lido por variável intermediária, o que evita falso positivo de escopo.
+- **[não verificado]** O gate é conferência de forma (marcador declarado x marcador citado), não de resultado: ele não prova que o texto final sai correto para o operador. Isso é a rodada no MV.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

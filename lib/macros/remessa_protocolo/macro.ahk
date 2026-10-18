@@ -127,9 +127,9 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     ; As contas de outro convenio sao ditas antes das inseridas: sao as que o
     ; operador precisa ver primeiro para saber por que a quantidade da remessa
     ; nao bate com a quantidade de contas do protocolo.
-    ; Os pares de `{marcador}` vao para TextoDaRemessa porque StrReplace reescreve a
-    ; propria fonte: a propriedade da configuracao nao e variavel, e aninhar duas
-    ; chamadas passa o resultado da primeira, que tambem nao e.
+    ; Os pares de `{marcador}` vao para TextoDaRemessa para caber as duas trocas
+    ; num argumento so; a forma por parametro nao e exigencia do StrReplace,
+    ; que aceita propriedade e encadeamento, medido em 2.0.30.
     for linha in selecao["fora"] {
         AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo
             , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaConvenioDiferente
