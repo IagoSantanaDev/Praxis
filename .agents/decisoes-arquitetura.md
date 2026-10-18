@@ -1305,6 +1305,13 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 - **[código, medido em 2026-10-18]** `tiss_partes` (`:117`, "A imagem da lista de valores exibida na janela sintetica nao foi encontrada") e `ffcv_remessa_partes` (`:406`, "Chegada reconheceu uma tela so com os controles do popup") reprovam **igual em `HEAD`**, medido com `git stash` do passo: mesma linha, mesma mensagem. Não atribuir a este passo.
 - **[não verificado]** Nenhuma rodada no MV. O que segue sem prova offline: que o botão de saída de cada tela fecha a tela no MV, e que a assinatura anterior é restaurada de fato.
 
+### 1.86 O guard da ponte repetido é achado falso positivo (2026-10-18)
+
+- **[você, decisão em 2026-10-18]** `if ponte_ui["core"]` **fica** escrito nos quatro pontos. Nenhum predicado novo, nenhum encapsulamento das chaves.
+- **[código, medido em 2026-10-18]** São **duas** variantes com motivos diferentes, não uma repetição: `mensagens_ui.ahk:53`, `mensagens_ui.ahk:60` e `recepcao_ui.ahk:56` conferem só `core` e **aceitam enviar** durante a reconstrução (o WebView2 descarta mensagem durante navegação, decisão de 1.4.1); `aplicacao_ui.ahk:85` confere `core` **e** `pronta` porque retém o `fim` em `fim_pendente` (decisão de 2026-10-12). Um único predicado forçaria as duas a mesma regra, e a regra que reteria `fim` durante a reconstrução é a que mudou de `registro`/`estado` para `fim`.
+- **[código, medido em 2026-10-18]** Os quatro arquivos já leem `ponte_ui` por outro motivo (`catalogo`, `pronta`, `fim_pendente`, `host`, `controller`), então o acesso direto ao `Map` não sai da cena com o predicado. Um predicado só trocaria `ponte_ui["core"]` por um nome e deixaria `aplicacao_ui` lendo `ponte_ui["pronta"]` ao lado.
+- **[não verificado]** Nada muda em `lib/`; nada foi rodado.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
