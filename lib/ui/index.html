@@ -228,6 +228,7 @@ button, input, select { font: inherit; color: inherit; }
   border-top: 1px solid var(--ink-line); user-select: text; white-space: pre-wrap;
 }
 .ll { margin-bottom: 2px; }
+.ll-grupo { border-top: 1px solid var(--border); padding-top: var(--sp-2); margin-top: var(--sp-1); }
 .l-marcador { color: var(--log-time); margin-bottom: 2px; }
 .lt { color: var(--log-time); margin-right: var(--sp-2); }
 .lk { color: var(--log-ok); }
@@ -1102,12 +1103,25 @@ function onFim(data) {
   if (itens.length > 0) {
     const cabecalho = cabecalhoDosItens(cat);
     if (cabecalho) appendLog(cabecalho, 'i');
+    // Linha fina acima do primeiro item de cada grupo: quando o rótulo muda,
+    // o operador enxerga onde uma remessa (ou protocolo) termina e a seguinte
+    // começa. O elemento continua sendo `.ll`, então teto de linhas e contagem
+    // do harness não mudam.
+    let rotuloAnterior = null;
     itens
       .forEach(i => {
+        const rotulo = i.rotulo ?? '';
+        const ehNovoGrupo = rotulo !== rotuloAnterior;
+        rotuloAnterior = rotulo;
         appendLog(
           i.rotulo ? `${i.rotulo} | ${i.mensagem ?? ''}` : (i.mensagem ?? ''),
           NIVEL_ITEM_LOG[i.nivel] ?? 'i'
         );
+        if (ehNovoGrupo) {
+          const area = document.getElementById('log');
+          const ultimo = area.lastElementChild;
+          if (ultimo) ultimo.classList.add('ll-grupo');
+        }
         if (!NIVEL_ITEM_LOG[i.nivel])
           appendLog(`Item com nível fora do contrato: "${i.nivel}"`, 'e');
       });
