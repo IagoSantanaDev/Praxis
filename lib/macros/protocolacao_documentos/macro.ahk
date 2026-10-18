@@ -80,17 +80,21 @@ RegistrarEnvioProtocolacao(envio) {
 ; macro escolhe mostrar. Evento de outra tela passa direto: quem cuida da
 ; impressao e AdicionarItensDeImpressao.
 AdicionarItensDeEnvio(eventos) {
+    ; A tela de Envio fala pelo arquivo; o que o operador precisa ver na tela
+    ; e o protocolo gerado e a impressao. Os tres avisos por conta (conta que
+    ; nao entrou, documento pendente, setor corrigido) vão ao arquivo como
+    ; detalhe — sao rastreio tecnico, nao decisão do operador.
     for evento in eventos {
         switch evento["tipo"] {
             case "conta_aviso_repetido":
-                AdicionarItem(Configuracao.NivelItemAviso, evento["conta"]
-                    , Configuracao.TextoEnvioContaAvisoRepetido)
+                Registrar(Configuracao.NivelRegistroDetalhe
+                    , evento["conta"] " | " Configuracao.TextoEnvioContaAvisoRepetido)
             case "documento_pendente_baixado":
-                AdicionarItem(Configuracao.NivelItemAviso, evento["conta"]
-                    , Configuracao.TextoEnvioDocumentoPendenteBaixado)
+                Registrar(Configuracao.NivelRegistroDetalhe
+                    , evento["conta"] " | " Configuracao.TextoEnvioDocumentoPendenteBaixado)
             case "setor_divergente_corrigido":
-                AdicionarItem(Configuracao.NivelItemAviso, evento["conta"]
-                    , Configuracao.TextoEnvioSetorDivergenteCorrigido)
+                Registrar(Configuracao.NivelRegistroDetalhe
+                    , evento["conta"] " | " Configuracao.TextoEnvioSetorDivergenteCorrigido)
         }
     }
 }

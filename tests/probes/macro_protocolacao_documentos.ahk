@@ -291,10 +291,13 @@ try {
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
-    ; Os três eventos da tela de Envio viram item de aviso no macro, e o evento
-    ; de outra tela passa direto sem virar item.
+    ; Os três eventos da tela de Envio viram linha de arquivo (detalhe), e não
+    ; item: o operador não precisa vê-los na tela, mas o arquivo guarda o
+    ; rastreio. O evento de outra tela passa direto sem virar nada.
+    probe_raiz_eventos := A_Temp "\Praxis\macro-protocolacao-eventos-" A_ScriptHwnd
     if !IniciarExecucao("macro_protocolacao_eventos_probe")
         throw Error("Não iniciou execução para os eventos de envio")
+    IniciarRegistroNaPasta(probe_raiz_eventos)
     AdicionarItensDeEnvio([
         Map("tipo", "conta_aviso_repetido", "conta", "13273872"),
         Map("tipo", "documento_pendente_baixado", "conta", "13273872", "protocolo", "3342211"),
@@ -302,16 +305,17 @@ try {
         Map("tipo", "impressao_andamento_ausente", "relatorio", "Relatório de Registro de Envio", "timeoutSegundos", 12)
     ])
     itens := ItensAcumulados()
-    if (itens.Length != 3
-        || itens[1]["rotulo"] != "13273872"
-        || itens[1]["mensagem"] != Configuracao.TextoEnvioContaAvisoRepetido
-        || itens[2]["mensagem"] != Configuracao.TextoEnvioDocumentoPendenteBaixado
-        || itens[3]["mensagem"] != Configuracao.TextoEnvioSetorDivergenteCorrigido)
-        throw Error("Os eventos do envio não viraram os três avisos com os textos da configuração")
-    if (itens[1]["nivel"] != Configuracao.NivelItemAviso
-        || itens[2]["nivel"] != Configuracao.NivelItemAviso
-        || itens[3]["nivel"] != Configuracao.NivelItemAviso)
-        throw Error("Evento do envio virou item com nivel diferente de aviso")
+    if (itens.Length != 0)
+        throw Error("Os eventos do envio não deveriam virar item de resultado")
+    ; A prova de que não sumiram e o arquivo: as três linhas de detalhe precisam
+    ; estar lá, uma por conta, com o texto da configuração.
+    conteudo := FileRead(probe_raiz_eventos "\macro_protocolacao_eventos_probe.txt")
+    for texto in [Configuracao.TextoEnvioContaAvisoRepetido
+        , Configuracao.TextoEnvioDocumentoPendenteBaixado
+        , Configuracao.TextoEnvioSetorDivergenteCorrigido] {
+        if !InStr(conteudo, texto)
+            throw Error("Evento do envio nao foi para o arquivo: " texto)
+    }
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
     ; Uma chamada por remessa, na ordem digitada, e um protocolo por remessa.
