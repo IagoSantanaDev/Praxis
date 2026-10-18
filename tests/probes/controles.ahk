@@ -280,6 +280,43 @@ try {
     EncerrarExecucao("parado")
     probe_execucao_iniciada := false
 
+    ; `FecharTelaDoMv` aciona a saída e só termina quando a janela volta à
+    ; assinatura que tinha antes da navegação.
+    camposAssinatura := ["hwnd", "classe", "titulo", "controles"]
+    cliquesAntes := probe_cliques
+    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !FecharTelaDoMv(janela, classeBotao, AssinaturaTela(janela, camposAssinatura)
+        , "Tela do Probe", "PecaDoProbe")
+        throw Error("FecharTelaDoMv nao confirmou o retorno da assinatura anterior")
+    if (probe_cliques != cliquesAntes + 1)
+        throw Error("FecharTelaDoMv nao acionou o botao de saida")
+
+    ; Agora a janela que **nao** volta: o titulo muda antes da chamada e o botão
+    ; não o devolve. É o que acontece com o popup que engole o clique, ou com o
+    ; atalho que o MV ignora. A conferência tem de reprovar depois do prazo
+    ; inteiro, com a mensagem composta e o `What` da peça.
+    ; Este é o vermelho da conferência de retorno: sem este bloco, remover
+    ; `AguardarAssinatura` do helper deixa os 8 probes verdes.
+    assinaturaPerdida := AssinaturaTela(janela, camposAssinatura)
+    janelaTeste.Title := "Praxis Probe Controles fora da tela"
+    inicioRetorno := A_TickCount
+    retornoCapturado := false
+    try {
+        FecharTelaDoMv(janela, classeBotao, assinaturaPerdida, "Tela do Probe", "PecaDoProbe")
+    } catch ErroFatal as erro {
+        retornoCapturado := true
+        if (erro.What != "PecaDoProbe")
+            throw Error("FecharTelaDoMv lancou com What incorreto: " erro.What)
+        if !InStr(erro.Message, "Tela do Probe") || !InStr(erro.Message, "não voltou ao estado anterior")
+            throw Error("FecharTelaDoMv nao nomeou a tela nem a falha de retorno: " erro.Message)
+        if !InStr(erro.Message, (Configuracao.TimeoutTela / 1000) "s")
+            throw Error("FecharTelaDoMv nao traz o prazo na mensagem: " erro.Message)
+    }
+    if !retornoCapturado
+        throw Error("FecharTelaDoMv aceitou uma janela que nao voltou a assinatura anterior")
+    if (A_TickCount - inicioRetorno < Configuracao.TimeoutTela)
+        throw Error("FecharTelaDoMv reprovou antes do prazo do chamador")
+
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
