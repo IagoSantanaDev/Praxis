@@ -76,7 +76,7 @@ try {
         throw Error("Cada evento deveria virar um item")
     if (itens[1]["nivel"] != Configuracao.NivelItemAviso
         || itens[1]["mensagem"] != Configuracao.TextoBaixaSemRegistros
-        || itens[1]["rotulo"] != "1111111 | —")
+        || itens[1]["rotulo"] != "1111111")
         throw Error("Evento sem_registros nao virou aviso com o texto da configuracao")
     if (itens[2]["nivel"] != Configuracao.NivelItemAviso
         || !InStr(itens[2]["mensagem"], "em 12s"))
@@ -115,10 +115,10 @@ try {
     if (resultado["categoria"] != Configuracao.CategoriaOk
         || resultado["resumo"] != "Baixa concluída para 2 protocolo(s).")
         throw Error("Resultado sem avisos divergiu")
-    AdicionarItem(Configuracao.NivelItemInformativo, "1234567 | —", "Informativo de teste")
+    AdicionarItem(Configuracao.NivelItemInformativo, "1234567", "Informativo de teste")
     if (FormarResultadoMacroBaixa(2)["categoria"] != Configuracao.CategoriaOk)
         throw Error("Item informativo deveria manter categoria ok")
-    AdicionarItem(Configuracao.NivelItemAviso, "1234567 | —", "Aviso de teste")
+    AdicionarItem(Configuracao.NivelItemAviso, "1234567", "Aviso de teste")
     if (FormarResultadoMacroBaixa(2)["categoria"] != Configuracao.CategoriaOkComAvisos)
         throw Error("Aviso deveria elevar categoria para ok_com_avisos")
     EncerrarExecucao(Configuracao.EstadoOciosa)

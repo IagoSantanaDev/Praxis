@@ -60,7 +60,7 @@ ColetarContasPorProtocolo(protocolos) {
         devolvidas := ContasDevolvidas(linhas)
 
         if (devolvidas.Length) {
-            AdicionarItem(Configuracao.NivelItemAviso, protocolo " | —"
+            AdicionarItem(Configuracao.NivelItemAviso, "— | " protocolo
                 , AvisoDasDevolvidas(protocolo, devolvidas))
         }
 

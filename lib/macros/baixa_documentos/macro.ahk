@@ -23,7 +23,7 @@ ExecutarMacroBaixaDocumentos(parametros) {
 ; texto de cada evento sao decididos aqui, porque quem sabe o que o operador
 ; precisa ver neste macro e este macro.
 AdicionarItemDaBaixa(evento) {
-    rotulo := evento["protocolo"] " | —"
+    rotulo := evento["protocolo"]
     switch evento["tipo"] {
         case "sem_registros":
             AdicionarItem(Configuracao.NivelItemAviso, rotulo, Configuracao.TextoBaixaSemRegistros)

@@ -341,7 +341,7 @@ try {
 
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
         , "a devolvida nao entra na remessa")
-    itens := itensComRotulo("99887766 | —")
+    itens := itensComRotulo("— | 99887766")
     ConferirIgual(itens.Length, 1, "um aviso so, mesmo com a conta repetida na grade")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"]
@@ -390,7 +390,7 @@ try {
     ))
 
     ConferirIgual(probe_insercoes.Length, 0, "protocolo so com devolvida nao monta remessa")
-    itens := itensComRotulo("99887766 | —")
+    itens := itensComRotulo("— | 99887766")
     ConferirIgual(itens.Length, 1, "so o aviso das devolvidas")
     ConferirIgual(itens[1]["mensagem"]
         , "1 conta(s) devolvida(s) (55667788); não seguem para remessa."
