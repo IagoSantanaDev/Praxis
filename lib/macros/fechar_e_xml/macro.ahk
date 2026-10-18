@@ -25,12 +25,7 @@ ExecutarMacroFecharEGerarXml(parametros) {
         if (Type(dataVencimento) != "String") || (Trim(dataVencimento) = "")
             throw ValueError("A data de vencimento é obrigatória quando Fechar Remessa estiver ativo."
                 , "ExecutarMacroFecharEGerarXml", dataVencimento)
-        if !DataFechamentoValida(dataEntrega)
-            throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
-                DescreverValorRecusado(dataEntrega) ")", "ExecutarMacroFecharEGerarXml", dataEntrega)
-        if !DataFechamentoValida(dataVencimento)
-            throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
-                DescreverValorRecusado(dataVencimento) ")", "ExecutarMacroFecharEGerarXml", dataVencimento)
+        ValidarDatasFechamento(dataEntrega, dataVencimento)
 
         for remessa in remessas {
             fechamento := FecharRemessa(remessa, dataEntrega, dataVencimento)

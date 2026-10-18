@@ -38,6 +38,19 @@ DataFechamentoValida(data) {
     return (data is String) && RegExMatch(data, "^\d{2}/\d{2}/\d{4}$")
 }
 
+; Valida o par de datas de fechamento (formato dd/mm/aaaa). Mora aqui pelo mesmo
+; motivo de `ContaValida` e `DataFechamentoValida`: a mesma regra em mais de um
+; lugar quebrava o carregamento com "conflicts with an existing Func".
+ValidarDatasFechamento(dataEntrega, dataVencimento) {
+    if !DataFechamentoValida(dataEntrega)
+        throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
+            DescreverValorRecusado(dataEntrega) ")", "ValidarDatasFechamento", dataEntrega)
+    if !DataFechamentoValida(dataVencimento)
+        throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
+            DescreverValorRecusado(dataVencimento) ")", "ValidarDatasFechamento", dataVencimento)
+    return true
+}
+
 ListaDeRemessas(texto, minimo, perfilErro) {
     return ListaDeIdentificadores(texto, minimo, perfilErro)
 }

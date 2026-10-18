@@ -55,12 +55,7 @@ ValidarDatasDoMacro(entrega, vencimento) {
 
     entrega := Trim(entrega)
     vencimento := Trim(vencimento)
-    if !DataFechamentoValida(entrega)
-        throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
-            DescreverValorRecusado(entrega) ")", "ValidarDatasDoMacro", entrega)
-    if !DataFechamentoValida(vencimento)
-        throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
-            DescreverValorRecusado(vencimento) ")", "ValidarDatasDoMacro", vencimento)
+    ValidarDatasFechamento(entrega, vencimento)
 
     return Map("fechar", true, "entrega", entrega, "vencimento", vencimento)
 }

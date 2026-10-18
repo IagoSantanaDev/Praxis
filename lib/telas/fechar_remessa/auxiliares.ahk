@@ -16,15 +16,8 @@ ValidarFechamento(remessa, dataEntrega, dataVencimento) {
     return true
 }
 
-ValidarDatasFechamento(dataEntrega, dataVencimento) {
-    if !DataFechamentoValida(dataEntrega)
-        throw ValueError("A data de entrega deve vir como dd/mm/aaaa (recebido: "
-            DescreverValorRecusado(dataEntrega) ")", "ValidarDatasFechamento", dataEntrega)
-    if !DataFechamentoValida(dataVencimento)
-        throw ValueError("A data de vencimento deve vir como dd/mm/aaaa (recebido: "
-            DescreverValorRecusado(dataVencimento) ")", "ValidarDatasFechamento", dataVencimento)
-    return true
-}
+; ValidarDatasFechamento mora em base/execucao/identificadores.ahk (mesma regra,
+; mais de um consumidor). Aqui ficou apenas o chamador ValidarFechamento.
 
 ; Só o formato. Dia e mes impossiveis são problema do MV, que recusa a data na
 ; tela; o que o fluxo precisa é não levar texto livre para o campo.
