@@ -1389,6 +1389,18 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[código, filtro mecânico de 2026-10-18]** `baixa_grade`, `baixa_auxiliares`, `baixa_fluxo`, `baixa_partes`, `macro_baixa_documentos` e `configuracao` com marcador `OK`; `probe_includes.py` (63 probes), `prazos_decorrido.py` (77 arquivos), `marcadores_texto.py` (22 textos depois da remoção); `gerar-configuracao.ps1 -Check` e build `9.9.9-prova` verdes.
 - **[não verificado]** Nenhuma rodada no MV. O Passo A muda número que o operador lê; a contagem só se confirma na rodada, depois do roteiro visual que o usuário escreve.
 
+## 1.91 Macro `remessa_protocolo` — segunda discussão (2026-10-18)
+
+- **[você, decisão em 2026-10-18] O aviso de salvamento não confirmado passa a virar item no `remessa_protocolo`.** Só esse, não os outros dois eventos da baixa. Commit `bb1dd50`.
+  - **Por quê só esse:** `sem_registros` já é dito pelo macro com `TextoRemessaProtocoloProtocoloSemContas` (mesma notícia, outro texto); `sem_marca_nova` já aparece na contagem final da remessa (`{N} conta(s) do convênio X.`). O de salvamento não tem dono e é justamente o que pode derrubar a categoria para `ok_com_avisos`.
+  - **Nível:** aviso (derruba a categoria para `ok_com_avisos`), rótulo `<protocolo> | —`, texto `Confirmação visual não observada em {t}s; o salvamento pode ter ocorrido.`. **Não** barra o fechamento nem o XML: o rótulo é do protocolo, não da remessa, então `RemessaBarrada` não vê.
+- **[você, decisão em 2026-10-18] A linha `Conta {conta} inserida na remessa.` vira linha só de arquivo.** Commit `0513b67`.
+  - **O que ela cobre (medido):** uma linha por conta que a tela do FFCV **aceitou** — isto é, confirmed present na remessa após a inserção. É mais estreito que "todas as contas que foram para o FFCV": só entram as que (a) não eram devolvidas, (b) pertencem ao convênio predominante e (c) o FFCV aceitou. As recusadas viram `Conta {conta} recusada pela tela: {motivo}.` e as de outro convênio viram `Conta {conta} do convênio {convenio} não segue para a remessa.` (exige_acao).
+  - **Por quê:** item informativo é puramente apresentacional (1.90.1), e a mesma informação já sai em `{N} conta(s) do convênio X.`. A tela mantém as que barra e as que exigem ação; o rastro de quais contas entraram fica no arquivo.
+  - **Ainda consumida por:** `unir_remessas` (mesmo texto, não tocado neste lote).
+- **[você, decisão em 2026-10-18] `Conta {conta} do convênio {convenio} não segue para a remessa.` fica como está.** Exige ação, barra o fechamento e o XML (rótulo da remessa), e é o que explica ao operador por que a quantidade da remessa não bate com a do protocolo.
+- **[não decidido]** As linhas restantes do `remessa_protocolo` (protocolo sem conta, aviso de devolvidas, resumo por remessa, fechada, XML) ainda não foram discutidas.
+
 ### 1.90.2 Defeito medido, ainda sem decisão: a Baixa perde voz nos outros macros
 
 - **[código, medido em 2026-10-18] `remessa_protocolo/macro.ahk:57` descarta os eventos da baixa** — `linhas := BaixarProtocolo(protocolo)["resultado"]`. No modo com contas isso engole `salvamento_nao_confirmado` e `sem_marca_nova`. Consequência real: se o F10 foi acionado e a confirmação visual não veio, o macro monta a remessa com essas contas e **nenhum aviso chega à tela**; só a linha de arquivo. `sem_registros` não se perde, porque o macro cobre com `TextoRemessaProtocoloProtocoloSemContas`. **Decisão adiada**: o usuário pediu discuss flow a flow, começando pela Baixa.
