@@ -85,14 +85,14 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
         else
             aceitas.Push(conta)
     }
-    return Map("aceitas", aceitas, "recusadas", recusadas, "remessa", "778001")
+    return Map("aceitas", aceitas, "recusadas", recusadas, "remessa", "778001", "eventos", [])
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
     global probe_fechamentos
     probe_fechamentos.Push(Map("remessa", remessa
         , "entrega", dataEntrega, "vencimento", dataVencimento))
-    return remessa
+    return Map("remessa", remessa, "eventos", [])
 }
 
 GerarXmlTiss(remessa) {

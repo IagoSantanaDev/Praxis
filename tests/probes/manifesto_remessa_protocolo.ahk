@@ -23,6 +23,7 @@
 #include ..\..\lib\infra\catalogo.ahk
 #include ..\..\lib\macros\regras_ffcv.ahk
 #Include ..\..\lib\macros\parametros_manifesto.ahk
+#Include ..\..\lib\macros\eventos_impressao.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 #Include ..\..\lib\macros\remessa_protocolo\macro.ahk
 #Include ..\..\lib\macros\remessa_protocolo\manifesto.ahk
@@ -34,11 +35,11 @@ BaixarProtocolo(protocolo, coletarContas := true) {
 }
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
-    return Map("aceitas", contas, "recusadas", [], "remessa", "551")
+    return Map("aceitas", contas, "recusadas", [], "remessa", "551", "eventos", [])
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
-    return remessa
+    return Map("remessa", remessa, "eventos", [])
 }
 
 GerarXmlTiss(remessa) {

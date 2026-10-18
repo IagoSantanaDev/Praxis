@@ -15,6 +15,7 @@
 #Include ..\..\lib\infra\catalogo.ahk
 #Include ..\..\lib\macros\relatorios_ffcv.ahk
 #Include ..\..\lib\macros\parametros_manifesto.ahk
+#Include ..\..\lib\macros\eventos_impressao.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\regras.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\macro.ahk
 #Include ..\..\lib\macros\protocolacao_documentos\manifesto.ahk
@@ -64,7 +65,10 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidad
         "copias", quantidadeCopias
     ))
     probe_protocolo += 1
-    return "PROT" probe_protocolo
+    ; A duble devolve o contrato novo sem evento: a composicao do item de
+    ; impressao e provada em macro_fechar_e_xml, e aqui ela viria junto com as
+    ; contagens de item que este probe mede.
+    return Map("resultado", "PROT" probe_protocolo, "eventos", [])
 }
 
 try {

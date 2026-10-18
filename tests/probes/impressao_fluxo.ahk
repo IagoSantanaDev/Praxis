@@ -31,8 +31,6 @@ try {
     duracaoEspera := A_TickCount - inicioEspera
     if (duracaoEspera < 200 || !WinExist(janela))
         throw Error("GarantirJanelaRelatorio nao esperou a tela sintetica aparecer")
-    probe_relatorio_gui.Destroy()
-    probe_relatorio_gui := ""
 
     if !ConfirmarAcionamentoImpressao(false, true, "Relatório de prova")
         throw Error("Andamento presente deveria confirmar impressao apesar de falha no clique")
@@ -57,17 +55,22 @@ try {
         throw Error("Nao iniciou execucao para testar o aviso")
     IniciarRegistroNaPasta(probe_raiz_log)
 
-    AvisarAndamentoAusente(Configuracao.TimeoutTela)
-    itens := ItensAcumulados()
-    if (itens.Length != 1
-        || itens[1]["nivel"] != Configuracao.NivelItemAviso
-        || itens[1]["rotulo"] != IMPRESSAO_ROTULO_ITEM)
-        throw Error("Andamento ausente deveria gerar um unico item de aviso com o rotulo da tela")
-    if (itens[1]["mensagem"] != StrReplace(Configuracao.TextoImpressaoAndamentoNaoApareceu
-        , "{timeout}", Configuracao.TimeoutTela / 1000))
-        throw Error("Aviso de andamento ausente nao substituiu o prazo configurado")
-    if InStr(itens[1]["mensagem"], "{timeout}")
-        throw Error("Aviso de andamento ausente ficou com o marcador do prazo")
+    impressao := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_RELATORIO)
+    ; A janela sintetica tem o botao Imprimir, mas a tela de andamento nunca
+    ; aparece: o fluxo nao confirma, devolve o evento e nao cria item. O prazo
+    ; do `TimeoutTela` e esperado aqui, entao este caso demora 12 s.
+    if (impressao["confirmada"] !== false)
+        throw Error("Impressao sem janela de andamento nao deveria estar confirmada")
+    if (ItensAcumulados().Length != 0)
+        throw Error("Fluxo de tela nao deveria criar item de resultado")
+    if (impressao["eventos"].Length != 1
+        || impressao["eventos"][1]["tipo"] != "impressao_andamento_ausente"
+        || impressao["eventos"][1]["relatorio"] != IMPRESSAO_TITULO_RELATORIO
+        || impressao["eventos"][1]["timeoutSegundos"] != Configuracao.TimeoutTela / 1000)
+        throw Error("Andamento ausente nao devolveu o evento com relatorio e prazo")
+
+    probe_relatorio_gui.Destroy()
+    probe_relatorio_gui := ""
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
     FileAppend("OK: impressao_fluxo`n", probe_marcador, "UTF-8")
@@ -85,6 +88,9 @@ CriarJanelaRelatorioProbe() {
     global probe_titulo_relatorio, probe_relatorio_gui
     probe_relatorio_gui := Gui("+AlwaysOnTop", probe_titulo_relatorio)
     probe_relatorio_gui.Add("Text", , "Relatorio sintetico")
+    ; O ClassNN sai da ordem de criacao: o botao Imprimir e o segundo.
+    probe_relatorio_gui.Add("Button", , "Fechar")
+    probe_relatorio_gui.Add("Button", , "Imprimir")
     probe_relatorio_gui.Show()
 }
 

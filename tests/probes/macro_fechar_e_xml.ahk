@@ -10,6 +10,7 @@
 #Include ..\..\lib\base\execucao\resultados.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\macros\regras_ffcv.ahk
+#Include ..\..\lib\macros\eventos_impressao.ahk
 #Include ..\..\lib\macros\fechar_e_xml\regras.ahk
 #Include ..\..\lib\macros\fechar_e_xml\macro.ahk
 
@@ -33,12 +34,16 @@ try {
     itens := ItensAcumulados()
     if (probe_fechamentos.Length != 1 || probe_xmls.Length != 1)
         throw Error("Macro nao chamou fechamento e XML exatamente uma vez")
-    if (itens.Length != 2
+    if (itens.Length != 3
         || itens[1]["mensagem"] != "Remessa fechada; entrega 01/01/2026, vencimento 31/12/2026."
-        || itens[2]["mensagem"] != "XML gravado em C:\PraxisProbe\123456.xml.")
+        || itens[3]["mensagem"] != "XML gravado em C:\PraxisProbe\123456.xml.")
         throw Error("Macro nao formatou os textos compartilhados de remessa")
-    if (resultado["categoria"] != Configuracao.CategoriaOk)
-        throw Error("Categoria final do macro diverge de ok")
+    if (itens[2]["nivel"] != Configuracao.NivelItemAviso
+        || itens[2]["rotulo"] != Configuracao.TextoImpressaoRotuloItem
+        || !InStr(itens[2]["mensagem"], "em 12s"))
+        throw Error("Macro nao virou o evento de impressao em item de aviso")
+    if (resultado["categoria"] != Configuracao.CategoriaOkComAvisos)
+        throw Error("Evento de impressao como aviso deveria elevar a categoria")
 
     EncerrarExecucao("ociosa")
     FileAppend("OK: macro_fechar_e_xml`n", probe_marcador, "UTF-8")
@@ -59,6 +64,13 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
         "entrega", dataEntrega,
         "vencimento", dataVencimento
     ))
+    ; A tela de impressao devolve o evento de andamento ausente; o macro e que
+    ; decide virar item. E o que o probe mede.
+    return Map("remessa", remessa, "eventos", [
+        Map("tipo", "impressao_andamento_ausente"
+            , "relatorio", "Relatório de Atendimentos da Remessa"
+            , "timeoutSegundos", 12)
+    ])
 }
 
 GerarXmlTiss(remessa) {

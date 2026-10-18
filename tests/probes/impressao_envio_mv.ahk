@@ -77,7 +77,8 @@ try {
 
     t0 := A_TickCount
     retorno := ImprimirRelatorioEnvio(RONDADA_COPIAS)
-    Anotar("retorno", retorno ? "true (impressão confirmada)" : "false (só aviso)")
+    Anotar("confirmada", retorno["confirmada"] ? "true (impressão confirmada)" : "false (só evento)")
+    Anotar("eventos", retorno["eventos"].Length)
     Anotar("duracao_total_ms", A_TickCount - t0)
 
     ; ── Estado depois ───────────────────────────────────────────────────────

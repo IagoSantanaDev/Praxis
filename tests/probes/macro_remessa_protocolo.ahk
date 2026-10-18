@@ -21,6 +21,7 @@
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
 #Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
 #Include ..\..\lib\macros\regras_ffcv.ahk
+#Include ..\..\lib\macros\eventos_impressao.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 #Include ..\..\lib\macros\remessa_protocolo\macro.ahk
 
@@ -64,14 +65,14 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
             aceitas.Push(conta)
     }
     return Map("aceitas", aceitas, "recusadas", recusadas
-        , "remessa", "55" numero)
+        , "remessa", "55" numero, "eventos", [])
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
     global probe_fechamentos
     probe_fechamentos.Push(Map("remessa", remessa
         , "entrega", dataEntrega, "vencimento", dataVencimento))
-    return remessa
+    return Map("remessa", remessa, "eventos", [])
 }
 
 GerarXmlTiss(remessa) {

@@ -64,7 +64,8 @@ try {
 
     t0 := A_TickCount
     retorno := ImprimirRelatorioAtendimentos()
-    Anotar("retorno", retorno ? "true (impressao confirmada)" : "false (so aviso)")
+    Anotar("confirmada", retorno["confirmada"] ? "true (impressao confirmada)" : "false (so evento)")
+    Anotar("eventos", retorno["eventos"].Length)
     Anotar("duracao_total_ms", A_TickCount - t0)
     ; ── Estado depois ───────────────────────────────────────────────────────
     Anotar("relatorio_presente_depois", WinExist(IMPRESSAO_JANELA_RELATORIO) ? "sim" : "nao")
