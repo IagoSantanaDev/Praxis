@@ -68,7 +68,7 @@ class Configuracao {
     static EscalaOcr => 2
     static CodificacaoUtf8 => "UTF-8"
     static TimeoutTela => 12000
-    static EstabilidadeTela => 200
+    static EstabilidadeTela => 300
     static PollEspera => 50
     static TimeoutControle => 3000
     static PollControle => 50

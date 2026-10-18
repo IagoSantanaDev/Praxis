@@ -189,7 +189,7 @@
         },
         "tempos_ms": {
             "timeout_tela": 12000,
-            "estabilidade_tela": 200,
+            "estabilidade_tela": 300,
             "poll_espera": 50,
             "timeout_controle": 3000,
             "poll_controle": 50,
