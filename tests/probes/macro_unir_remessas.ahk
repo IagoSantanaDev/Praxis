@@ -25,6 +25,7 @@
 #Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
 #Include ..\..\lib\macros\relatorios_ffcv.ahk
 #Include ..\..\lib\macros\regras_ffcv.ahk
+#Include ..\..\lib\macros\eventos_impressao.ahk
 #Include ..\..\lib\macros\unir_remessas\regras.ahk
 #Include ..\..\lib\macros\unir_remessas\macro.ahk
 

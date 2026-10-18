@@ -14,7 +14,7 @@ ManifestoMacroUnirRemessas() {
         "descricao", "Desvincular as contas das remessas, montar uma remessa única com todas, fechá com as datas e gerar o XML.",
         "entrada", ExecutarMacroUnirRemessas,
         "registro", Map(
-            "cabeçalho", "Remessa | Origem | Descrição"
+            "cabeçalho", "Atual | Origem | Descrição"
         ),
         "parametros", [
             ParametroListaNumericaManifesto(
