@@ -30,6 +30,7 @@
 #Include ..\..\lib\macros\unir_remessas\macro.ahk
 
 probe_marcador := A_Temp "\Praxis\macro_unir_remessas-" A_ScriptHwnd ".txt"
+probeXmlRaiz := A_Temp "\Praxis\XML"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
@@ -101,7 +102,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 GerarXmlTiss(remessa) {
     global probe_xmls
     probe_xmls.Push(remessa)
-    return "C:\Documentos\Praxis\XML\" remessa ".xml"
+    return probeXmlRaiz "\" remessa ".xml"
 }
 
 ; ─── A entrada do operador ─────────────────────────────────────────────────

@@ -43,7 +43,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 }
 
 GerarXmlTiss(remessa) {
-    return "C:\Documentos\Praxis\XML\" remessa ".xml"
+    return probeXmlRaiz "\" remessa ".xml"
 }
 
 RecusaDaConta(motivo) {
@@ -54,6 +54,7 @@ FFCV_REMESSA_TIPO_CODIGO := Map("ambulatorio", "3", "emergencia", "1", "internam
 FFCV_REMESSA_TIPO_COMBO := FFCV_REMESSA_TIPO_CODIGO
 
 probe_marcador := A_Temp "\Praxis\manifesto_remessa_protocolo-" A_ScriptHwnd ".txt"
+probeXmlRaiz := A_Temp "\Praxis\XML"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 

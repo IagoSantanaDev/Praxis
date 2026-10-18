@@ -26,6 +26,7 @@
 #Include ..\..\lib\macros\remessa_protocolo\macro.ahk
 
 probe_marcador := A_Temp "\Praxis\macro_remessa_protocolo-" A_ScriptHwnd ".txt"
+probeXmlRaiz := A_Temp "\Praxis\XML"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
@@ -81,7 +82,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 GerarXmlTiss(remessa) {
     global probe_xmls
     probe_xmls.Push(remessa)
-    return "C:\Documentos\Praxis\XML\" remessa ".xml"
+    return probeXmlRaiz "\" remessa ".xml"
 }
 
 Linha(protocolo, conta, convenio, devolvido := 0) {

@@ -15,6 +15,7 @@
 #Include ..\..\lib\macros\fechar_e_xml\macro.ahk
 
 probe_marcador := A_Temp "\Praxis\macro_fechar_e_xml-" A_ScriptHwnd ".txt"
+probeXmlRaiz := A_Temp "\Praxis\XML"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 probe_fechamentos := []
@@ -36,7 +37,7 @@ try {
         throw Error("Macro nao chamou fechamento e XML exatamente uma vez")
     if (itens.Length != 3
         || itens[1]["mensagem"] != "Remessa fechada; entrega 01/01/2026, vencimento 31/12/2026."
-        || itens[3]["mensagem"] != "XML gravado em C:\PraxisProbe\123456.xml.")
+        || itens[3]["mensagem"] != "XML gravado em " probeXmlRaiz "\123456.xml.")
         throw Error("Macro nao formatou os textos compartilhados de remessa")
     if (itens[2]["nivel"] != Configuracao.NivelItemAviso
         || itens[2]["rotulo"] != "123456"
@@ -75,7 +76,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 
 GerarXmlTiss(remessa) {
     global probe_xmls
-    caminho := "C:\PraxisProbe\" remessa ".xml"
+    caminho := probeXmlRaiz "\" remessa ".xml"
     probe_xmls.Push(caminho)
     return caminho
 }
