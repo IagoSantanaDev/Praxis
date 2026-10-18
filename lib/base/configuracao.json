@@ -223,7 +223,7 @@
     "impressao": {
         "textos": {
             "andamento_nao_apareceu": "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido.",
-            "rotulo_item": "Impressão | —"
+            "rotulo_item": "Impressão"
         }
     },
     "envio": {

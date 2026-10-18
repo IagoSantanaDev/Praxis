@@ -22,7 +22,7 @@ try {
         || IMPRESSAO_JANELA_ANDAMENTO != "Andamento do Relatório ahk_class ui60Modal_W32 ahk_exe RWRBE60.EXE")
         throw Error("Seletores compartilhados de impressao divergem dos valores aprovados")
     if (Configuracao.AusenciaEstavelMs != 1000
-        || Configuracao.TextoImpressaoRotuloItem != "Impressão | —")
+        || Configuracao.TextoImpressaoRotuloItem != "Impressão")
         throw Error("Espera de ausencia e rotulo do item divergem dos valores aprovados")
     FileAppend("OK: impressao_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {
