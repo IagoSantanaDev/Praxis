@@ -90,16 +90,25 @@ LerLinhasCsv(caminhoCsv) {
     if (linhas.Length < 2)
         throw Error("O relatório não tem linhas de dados", "LerLinhasCsv")
 
+    ; O cabecalho tambem passa pelo parser de aspas, para que um ';' dentro
+    ; de aspas nao desloque a coluna da conta ou da remessa.
+    cabecalho := DividirLinhaCsv(linhas[1])
+
     linhasPartidas := []
     Loop (linhas.Length - 1) {
         linha := Trim(linhas[A_Index + 1])
         if (linha = "")
             continue
-        linhasPartidas.Push(StrSplit(linha, ";"))
+        campos := DividirLinhaCsv(linha)
+        ; Linha com numero de colunas diferente do cabecalho nao pode ser lida
+        ; por posicao: pular em vez de deslocar conta/remessa em silencio.
+        if (campos.Length != cabecalho.Length)
+            continue
+        linhasPartidas.Push(campos)
     }
 
     return Map(
-        "cabecalho", StrSplit(linhas[1], ";"),
+        "cabecalho", cabecalho,
         "linhas", linhasPartidas
     )
 }
@@ -122,7 +131,7 @@ LerContasPorRemessa(caminhoCsv, colunaConta) {
 
         remessa := ExtrairDigitos(campos[indiceRemessa + 1])
         conta := ExtrairDigitos(campos[indiceConta + 1])
-        if (remessa = "" || conta = "")
+        if (remessa = "" || conta = "" || !ContaValida(conta))
             continue
         ; A conta e deduplicada no relatorio inteiro, e nao dentro da remessa:
         ; o MV pode repetir a conta em outra linha, e reenvi-la no mesmo envio
@@ -150,4 +159,60 @@ IndiceColunaCsv(cabecalho, nome) {
 
 ExtrairDigitos(valor) {
     return RegExReplace(Trim(valor), "\D")
+}
+
+; Parse de uma linha CSV separada por ';', respeitando campos entre aspas.
+; Aspas duplas escapadas ("") viram uma aspa. Campos fora de aspas nao podem
+; conter ';' nem aspas; se contiverem, a linha e considerada malformada e
+; devolve o que foi lido ate ali.
+DividirLinhaCsv(linha) {
+    campos := []
+    campo := ""
+    entreAspas := false
+    i := 1
+    tamanho := StrLen(linha)
+    aspas := Chr(34)
+    Loop {
+        if (i > tamanho) {
+            campos.Push(campo)
+            break
+        }
+        c := SubStr(linha, i, 1)
+        if (entreAspas) {
+            if (c = aspas) {
+                if (i + 1 <= tamanho && SubStr(linha, i + 1, 1) = aspas) {
+                    campo .= aspas
+                    i += 2
+                    continue
+                }
+                entreAspas := false
+                i += 1
+                continue
+            }
+            campo .= c
+            i += 1
+            continue
+        }
+        if (c = aspas) {
+            ; Aspas so abrem campo se estiverem no inicio do campo.
+            if (campo = "") {
+                entreAspas := true
+                i += 1
+                continue
+            }
+            ; Aspas no meio de campo nao-quoted: tratar como caractere.
+            campo .= c
+            i += 1
+            continue
+        }
+        if (c = ";") {
+            campos.Push(campo)
+            campo := ""
+            i += 1
+            continue
+        }
+        campo .= c
+        i += 1
+    }
+    return campos
 }
