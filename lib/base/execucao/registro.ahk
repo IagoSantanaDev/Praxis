@@ -163,6 +163,8 @@ PrefixarHorarioLog(texto) {
 ; operador ve, e com que texto, e o macro. `dados` sao pares que viram valor do
 ; evento e aparecem na linha do arquivo, que e o registro do que a tela fez. A
 ; ordem das chaves na linha e a de percurso do Map, que nao e a de insercao.
+; Medido em 2.0.30: percorrer devolve as chaves em ordem de chave (7788, 9900,
+; alpha, meio, zebra para chaves inseridas nessa ordem inversa).
 RegistrarEvento(eventos, prefixo, tipo, dados := Map()) {
     evento := Map("tipo", tipo)
     linha := prefixo ": evento " tipo "."
