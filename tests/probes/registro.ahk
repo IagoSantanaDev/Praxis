@@ -40,6 +40,12 @@ try {
     Registrar("aviso", "Conta devolvida")
     Registrar("erro", "Falha controlada")
 
+    ; Contexto de log: dentro do contexto, a linha recebe remessa | protocolo.
+    DefinirContextoRegistro("12345", "3338055, 3338056")
+    Registrar("detalhe", "acao com contexto")
+    LimparContextoRegistro()
+    Registrar("detalhe", "acao sem contexto")
+
     caminho := CaminhoLogAtual()
     SplitPath(caminho, &nomeArquivo)
     if !DirExist(probe_pasta_macro)
@@ -70,6 +76,11 @@ try {
     linhas := StrSplit(conteudo, "`n")
     if (RTrim(linhas[1], "`r") != probe_versao)
         throw Error("Linha 1 do log nao recebeu a versao da global")
+    if !InStr(conteudo, "12345 | 3338055, 3338056 | acao com contexto")
+        throw Error("Contexto de log nao prefixou a linha com remessa e protocolo")
+    if !InStr(conteudo, "acao sem contexto")
+        throw Error("Linha sem contexto nao foi gravada")
+
     if !RegExMatch(conteudo, "m)^registro_probe — \d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}\r?$")
         throw Error("Cabecalho de execucao ausente ou invalido")
     for linha in [textoDetalhe, "Abrindo tela", "Conta devolvida", "Falha controlada"] {
