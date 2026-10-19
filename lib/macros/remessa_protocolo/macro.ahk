@@ -26,12 +26,41 @@ ExecutarMacroRemessaProtocolo(parametros) {
         competencia := ""
     }
 
-    porProtocolo := ColetarContasPorProtocolo(protocolos)
-    remessas := []
-    for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
-        remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas))
+    try {
+        porProtocolo := ColetarContasPorProtocolo(protocolos)
+        remessas := []
+        for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
+            remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas))
 
-    return FormarResultadoRemessa(protocolos.Length)
+        return FormarResultadoRemessa(protocolos.Length)
+    } catch {
+        ConverterFatosDoDiarioRemessaProtocolo()
+        throw
+    }
+}
+
+ConverterFatosDoDiarioRemessaProtocolo() {
+    for fato in FatosDoDiario() {
+        tipo := fato["tipo"]
+        remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
+        protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
+        protocolos := (fato.Has("protocolos") && fato["protocolos"] != "") ? fato["protocolos"] : protocolo
+        switch tipo {
+            case "remessa_criada":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolos, "Remessa criada.")
+            case "conta_inserida":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolos
+                    , quantidade " conta(s) inserida(s) até a falha.")
+            case "remessa_salva":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolos, "Remessa salva.")
+            case "protocolo_salvo":
+                remessas := (fato.Has("remessas") && fato["remessas"] != "") ? fato["remessas"] : remessa
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | " remessas, "Protocolo salvo.")
+            default:
+                continue
+        }
+    }
 }
 
 ParametroRemessa(parametros, id) {
@@ -83,7 +112,7 @@ ComporAvisosDeProtocolo(rotulo, protocolo, devolvidas, eventos) {
             , AvisoDasDevolvidas(protocolo, devolvidas))
     for evento in eventos {
         if (evento["tipo"] = "salvamento_nao_confirmado")
-            AdicionarItem(Configuracao.NivelItemAviso, rotulo
+            AdicionarItem(Configuracao.NivelItemAviso, "— | " protocolo
                 , StrReplace(Configuracao.TextoBaixaConfirmacaoSalvamentoAusente
                     , "{timeout}", evento["timeoutSegundos"]))
     }
@@ -155,7 +184,7 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     ; num argumento so; a forma por parametro nao e exigencia do StrReplace,
     ; que aceita propriedade e encadeamento, medido em 2.0.30.
     for linha in selecao["fora"] {
-        AdicionarItem(Configuracao.NivelItemAviso, rotulo
+        AdicionarItem(Configuracao.NivelItemAviso, "— | " linha["protocolo"]
             , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaConvenioDiferente
                 , ["{conta}", linha["conta"]
                 , "{convenio}", linha["convenio"]]))
@@ -175,8 +204,7 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
         recusa := RecusaDaConta(recusada["motivo"])
         if (recusa["nivel"] = Configuracao.NivelItemExigeAcao)
             temRecusaQueExigeAcao := true
-        rotuloConta := RotuloDaRemessa(numeroRemessa
-            , [ProtocoloDaConta(selecao["contas"], recusada["conta"])])
+        rotuloConta := "— | " ProtocoloDaConta(selecao["contas"], recusada["conta"])
         AdicionarItem(recusa["nivel"], rotuloConta
             , TextoDaRemessa(Configuracao.TextoRemessaContaRecusada
                 , ["{conta}", recusada["conta"]

@@ -22,34 +22,68 @@ ExecutarMacroUnirRemessas(parametros) {
         ParametroUnir(parametros, "data_entrega"),
         ParametroUnir(parametros, "data_vencimento"))
 
-    textoGerador := remessas[1]
-    Loop (remessas.Length - 1)
-        textoGerador .= ", " remessas[A_Index + 1]
-    ; O nome do .csv carrega as remessas informadas no formulario, para que o
-    ; arquivo de um lote nao sobrescreva o de outro e seja identificavel
-    ; depois (achado 4 da auditoria: perder o numero da remessa).
-    nomeArquivo := "unir_remessas_" JoinTextos(remessas, "_")
-    caminhoCsv := GerarRelatorioPersonalizado(
-        regra["downs"], regra["rotulo"], textoGerador, nomeArquivo)
+    try {
+        textoGerador := remessas[1]
+        Loop (remessas.Length - 1)
+            textoGerador .= ", " remessas[A_Index + 1]
+        ; O nome do .csv carrega as remessas informadas no formulario, para que o
+        ; arquivo de um lote nao sobrescreva o de outro e seja identificavel
+        ; depois (achado 4 da auditoria: perder o numero da remessa).
+        nomeArquivo := "unir_remessas_" JoinTextos(remessas, "_")
+        caminhoCsv := GerarRelatorioPersonalizado(
+            regra["downs"], regra["rotulo"], textoGerador, nomeArquivo)
 
-    relatorio := LerLinhasCsv(caminhoCsv)
-    contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
-    convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
-    contas := ContasOrdenadas(contasPorRemessa, remessas)
+        relatorio := LerLinhasCsv(caminhoCsv)
+        contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+        convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
+        contas := ContasOrdenadas(contasPorRemessa, remessas)
 
-    AvisarRemessaSemConta(contasPorRemessa, remessas)
-    if !contas.Length
-        return Map("categoria", CategoriaDoLote()
-            , "resumo", Configuracao.TextoUnirRemessasResumoSemConta)
+        AvisarRemessaSemConta(contasPorRemessa, remessas)
+        if !contas.Length
+            return Map("categoria", CategoriaDoLote()
+                , "resumo", Configuracao.TextoUnirRemessasResumoSemConta)
 
-    for remessa in remessas {
-        if !TemConta(contasPorRemessa, remessa)
-            continue
-        DesvincularRemessa(convenio, competencia, remessa)
+        for remessa in remessas {
+            if !TemConta(contasPorRemessa, remessa)
+                continue
+            DesvincularRemessa(convenio, competencia, remessa)
+        }
+
+        resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true)
+        return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
+    } catch {
+        ConverterFatosDoDiarioUnirRemessas()
+        throw
     }
+}
 
-    resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true)
-    return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
+ConverterFatosDoDiarioUnirRemessas() {
+    for fato in FatosDoDiario() {
+        tipo := fato["tipo"]
+        remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
+        origem := (fato.Has("origem") && fato["origem"] != "") ? fato["origem"] : remessa
+        switch tipo {
+            case "remessa_criada":
+                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem, "Remessa criada.")
+            case "conta_inserida":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem
+                    , quantidade " conta(s) inserida(s) até a falha.")
+            case "remessa_salva":
+                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem, "Remessa salva.")
+            case "contas_desvinculadas":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem
+                    , quantidade " conta(s) desvinculada(s).")
+            case "remessa_excluida":
+                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem, "Remessa excluída.")
+            case "protocolo_salvo":
+                protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | " remessa, "Protocolo salvo.")
+            default:
+                continue
+        }
+    }
 }
 
 ParametroUnir(parametros, id) {
@@ -85,7 +119,7 @@ TemConta(contasPorRemessa, remessa) {
 AvisarRemessaSemConta(contasPorRemessa, remessas) {
     for remessa in remessas {
         if !TemConta(contasPorRemessa, remessa)
-            AdicionarItem(Configuracao.NivelItemAviso, remessa " | —"
+            AdicionarItem(Configuracao.NivelItemAviso, "— | " remessa
                 , Configuracao.TextoUnirRemessasRemessaSemContas)
     }
 }

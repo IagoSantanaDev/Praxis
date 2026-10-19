@@ -9,14 +9,34 @@ ExecutarMacroBaixaDocumentos(parametros) {
         throw ValueError("Parametro protocolos ausente", "ExecutarMacroBaixaDocumentos")
     protocolos := ListaDeProtocolos(parametros["protocolos"])
 
-    processados := 0
-    for protocolo in protocolos {
-        resultado := BaixarProtocolo(protocolo, false)
-        for evento in resultado["eventos"]
-            AdicionarItemDaBaixa(evento)
-        processados += 1
+    try {
+        processados := 0
+        for protocolo in protocolos {
+            resultado := BaixarProtocolo(protocolo, false)
+            for evento in resultado["eventos"]
+                AdicionarItemDaBaixa(evento)
+            processados += 1
+        }
+        return FormarResultadoMacroBaixa(processados)
+    } catch {
+        ConverterFatosDoDiarioBaixaDocumentos()
+        throw
     }
-    return FormarResultadoMacroBaixa(processados)
+}
+
+ConverterFatosDoDiarioBaixaDocumentos() {
+    for fato in FatosDoDiario() {
+        tipo := fato["tipo"]
+        protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
+        switch tipo {
+            case "baixa_salva":
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo, "Baixa salva.")
+            case "protocolo_salvo":
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo, "Protocolo salvo.")
+            default:
+                continue
+        }
+    }
 }
 
 ; O fluxo de tela nao fala com a tela: devolve o que aconteceu. O nivel e o

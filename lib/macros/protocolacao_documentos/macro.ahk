@@ -13,36 +13,71 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
     umaRemessaUmProtocolo := ParametroProtocolacao(parametros, "uma_remessa_um_protocolo") = "true"
     quantidadeCopias := parametros.Has("quantidade_copias") ? parametros["quantidade_copias"] : ""
 
-    regra := RegraProtocolacaoDocumentos(tipo)
-    ; O campo TEdit1 recebe a lista como texto CSV; a lista tipada segue abaixo
-    ; para agrupar as contas na ordem digitada.
-    textoGerador := remessas[1]
-    Loop (remessas.Length - 1)
-        textoGerador .= ", " remessas[A_Index + 1]
-    caminhoCsv := GerarRelatorioPersonalizado(
-        regra["downs"], regra["rotulo"], textoGerador, regra["nome_arquivo"])
+    try {
+        regra := RegraProtocolacaoDocumentos(tipo)
+        ; O campo TEdit1 recebe a lista como texto CSV; a lista tipada segue abaixo
+        ; para agrupar as contas na ordem digitada.
+        textoGerador := remessas[1]
+        Loop (remessas.Length - 1)
+            textoGerador .= ", " remessas[A_Index + 1]
+        caminhoCsv := GerarRelatorioPersonalizado(
+            regra["downs"], regra["rotulo"], textoGerador, regra["nome_arquivo"])
 
-    contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
-    agrupamento := AgruparContasPorRemessa(contasPorRemessa, remessas)
+        contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+        agrupamento := AgruparContasPorRemessa(contasPorRemessa, remessas)
 
-    for deixada in agrupamento["deixadas"]
-        AdicionarItem(Configuracao.NivelItemAviso, "— | " deixada["remessa"]
-            , StrReplace(Configuracao.TextoEnvioRemessaForaDaLista, "{quantidade}", deixada["quantidade"]))
+        for deixada in agrupamento["deixadas"]
+            AdicionarItem(Configuracao.NivelItemAviso, "— | " deixada["remessa"]
+                , StrReplace(Configuracao.TextoEnvioRemessaForaDaLista, "{quantidade}", deixada["quantidade"]))
 
-    gruposComContas := []
-    for grupo in agrupamento["grupos"] {
-        if (grupo["contas"].Length)
-            gruposComContas.Push(grupo)
-        else
-            AdicionarItem(Configuracao.NivelItemAviso, "— | " grupo["remessa"]
-                , Configuracao.TextoEnvioRemessaSemContas)
+        gruposComContas := []
+        for grupo in agrupamento["grupos"] {
+            if (grupo["contas"].Length)
+                gruposComContas.Push(grupo)
+            else
+                AdicionarItem(Configuracao.NivelItemAviso, "— | " grupo["remessa"]
+                    , Configuracao.TextoEnvioRemessaSemContas)
+        }
+
+        envios := umaRemessaUmProtocolo
+            ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+            : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+
+        return FormarResultadoProtocolacaoDocumentos(envios)
+    } catch {
+        ConverterFatosDoDiarioProtocolacaoDocumentos()
+        throw
     }
+}
 
-    envios := umaRemessaUmProtocolo
-        ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
-        : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
-
-    return FormarResultadoProtocolacaoDocumentos(envios)
+ConverterFatosDoDiarioProtocolacaoDocumentos() {
+    for fato in FatosDoDiario() {
+        tipo := fato["tipo"]
+        remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
+        protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
+        switch tipo {
+            case "remessa_criada":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolo, "Remessa criada.")
+            case "conta_inserida":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolo
+                    , quantidade " conta(s) inserida(s) até a falha.")
+            case "remessa_salva":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolo, "Remessa salva.")
+            case "contas_desvinculadas":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolo
+                    , quantidade " conta(s) desvinculada(s).")
+            case "remessa_excluida":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolo, "Remessa excluída.")
+            case "protocolo_salvo":
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | " remessa, "Protocolo salvo.")
+            case "baixa_salva":
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo, "Baixa salva.")
+            default:
+                continue
+        }
+    }
 }
 
 ParametroProtocolacao(parametros, id) {

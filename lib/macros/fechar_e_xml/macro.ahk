@@ -18,39 +18,75 @@ ExecutarMacroFecharEGerarXml(parametros) {
     dataEntrega := ParametroFecharEGerarXml(parametros, "data_entrega")
     dataVencimento := ParametroFecharEGerarXml(parametros, "data_vencimento")
 
-    if fechar {
-        if (Type(dataEntrega) != "String") || (Trim(dataEntrega) = "")
-            throw ValueError("A data de entrega é obrigatória quando Fechar Remessa estiver ativo."
-                , "ExecutarMacroFecharEGerarXml", dataEntrega)
-        if (Type(dataVencimento) != "String") || (Trim(dataVencimento) = "")
-            throw ValueError("A data de vencimento é obrigatória quando Fechar Remessa estiver ativo."
-                , "ExecutarMacroFecharEGerarXml", dataVencimento)
-        datas := ValidarDatasDoMacro(dataEntrega, dataVencimento)
-        dataEntrega := datas["entrega"]
-        dataVencimento := datas["vencimento"]
+    try {
+        if fechar {
+            if (Type(dataEntrega) != "String") || (Trim(dataEntrega) = "")
+                throw ValueError("A data de entrega é obrigatória quando Fechar Remessa estiver ativo."
+                    , "ExecutarMacroFecharEGerarXml", dataEntrega)
+            if (Type(dataVencimento) != "String") || (Trim(dataVencimento) = "")
+                throw ValueError("A data de vencimento é obrigatória quando Fechar Remessa estiver ativo."
+                    , "ExecutarMacroFecharEGerarXml", dataVencimento)
+            datas := ValidarDatasDoMacro(dataEntrega, dataVencimento)
+            dataEntrega := datas["entrega"]
+            dataVencimento := datas["vencimento"]
 
-        for remessa in remessas {
-            fechamento := FecharRemessa(remessa, dataEntrega, dataVencimento)
-            jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], remessa)
-            if !jaEstavaFechada
+            for remessa in remessas {
+                fechamento := FecharRemessa(remessa, dataEntrega, dataVencimento)
+                jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], remessa)
+                if !jaEstavaFechada
+                    AdicionarItem(Configuracao.NivelItemInformativo, remessa
+                        , TextoDaRemessa(Configuracao.TextoRemessaFechada
+                            , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
+                AdicionarItensDeImpressao(fechamento["eventos"], remessa)
+            }
+        }
+
+        if gerar {
+            for remessa in remessas {
+                caminho := GerarXmlTiss(remessa)
                 AdicionarItem(Configuracao.NivelItemInformativo, remessa
-                    , TextoDaRemessa(Configuracao.TextoRemessaFechada
-                        , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
-            AdicionarItensDeImpressao(fechamento["eventos"], remessa)
+                    , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
+            }
+        }
+
+        return Map("categoria", CategoriaDoLote()
+            , "resumo", TextoDaRemessa(Configuracao.TextoFecharEXmlResumoMacro
+                , ["{quantidade}", remessas.Length]))
+    } catch {
+        ConverterFatosDoDiarioFecharEXml()
+        throw
+    }
+}
+
+ConverterFatosDoDiarioFecharEXml() {
+    for fato in FatosDoDiario() {
+        tipo := fato["tipo"]
+        remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
+        switch tipo {
+            case "remessa_criada":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa, "Remessa criada.")
+            case "conta_inserida":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa
+                    , quantidade " conta(s) inserida(s) até a falha.")
+            case "remessa_salva":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa, "Remessa salva.")
+            case "contas_desvinculadas":
+                quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa
+                    , quantidade " conta(s) desvinculada(s).")
+            case "remessa_excluida":
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa, "Remessa excluída.")
+            case "protocolo_salvo":
+                protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo, "Protocolo salvo.")
+            case "baixa_salva":
+                protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo, "Baixa salva.")
+            default:
+                continue
         }
     }
-
-    if gerar {
-        for remessa in remessas {
-            caminho := GerarXmlTiss(remessa)
-            AdicionarItem(Configuracao.NivelItemInformativo, remessa
-                , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
-        }
-    }
-
-    return Map("categoria", CategoriaDoLote()
-        , "resumo", TextoDaRemessa(Configuracao.TextoFecharEXmlResumoMacro
-            , ["{quantidade}", remessas.Length]))
 }
 
 ParametroFecharEGerarXml(parametros, id) {
