@@ -47,7 +47,7 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         }
 
         FecharTelaEnvio(janela, assinaturaAntes)
-        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: protocolo gerado " protocolo " em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: protocolo gerado " protocolo " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
         RegistrarFimFluxo("Envio de Documentos", ((A_TickCount - inicio) & 0xFFFFFFFF), "protocolo=" protocolo)
         return Map("resultado", protocolo, "eventos", eventos)
     } finally {

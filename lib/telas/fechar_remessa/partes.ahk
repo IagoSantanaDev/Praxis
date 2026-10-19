@@ -15,7 +15,7 @@ AbrirTelaFechamento(janela) {
     chegada := () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento aberta em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento aberta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
 
@@ -44,7 +44,7 @@ InformarDatas(janela, dataEntrega, dataVencimento) {
             " na tela de fechamento.", "InformarDatas")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a data de vencimento com Enter.", "InformarDatas")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: datas informadas em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: datas informadas em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; "Fechar contas sem imprimir faturas" é checkbox: ControlSetChecked e
@@ -128,7 +128,7 @@ AguardarConclusaoFechamento(janela) {
         ; sem ela e sem nenhum dos dois desfechos aparecer.
         if !Aguardar(() => WinExist(MV_MODAL_FECHAMENTO) || WinExist(IMPRESSAO_JANELA_RELATORIO)
             || LogDeErroVisivel(janela, imagem), Configuracao.AusenciaEstavelMs) {
-            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: conclusao confirmada por ausencia de log de erro em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: conclusao confirmada por ausencia de log de erro em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
             return true
         }
 

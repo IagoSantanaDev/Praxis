@@ -121,7 +121,7 @@ LerMensagemDeErro() {
         mensagem := Trim(LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
             , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala).Text)
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " A_Index
-            " escala=" escala " tempo=" (((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
+            " escala=" escala " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
         linhaComplementar := ""
         precisaSetor := MensagemIndicaDivergenciaSetor(mensagem)
             && ExtrairSetorRecebido(mensagem) = ""
@@ -134,7 +134,7 @@ LerMensagemDeErro() {
                 , ENVIO_OCR_COMPLEMENTAR_LARGURA, ENVIO_OCR_COMPLEMENTAR_ALTURA
                 , ENVIO_OCR_ESCALA, ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
             Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar leitura " A_Index
-                " tempo=" (((A_TickCount - complementarInicio) & 0xFFFFFFFF) "ms texto=" linhaComplementar ".")
+                " tempo=" ((A_TickCount - complementarInicio) & 0xFFFFFFFF) "ms texto=" linhaComplementar ".")
         }
         leituras.Push(mensagem)
         linhasComplementares.Push(linhaComplementar)
@@ -142,7 +142,7 @@ LerMensagemDeErro() {
         confirmado := LeituraConfirmadaPopup(leituras, linhasComplementares)
         if IsObject(confirmado) {
             Registrar(Configuracao.NivelRegistroDetalhe, "Envio: leitura OCR do popup confirmada em "
-                (((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
+                ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
             return confirmado
         }
     }

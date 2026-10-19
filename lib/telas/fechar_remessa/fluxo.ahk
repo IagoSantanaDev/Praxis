@@ -20,7 +20,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
     InformarRemessa(janela, remessa)
     FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, eventos)
 
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " concluida em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     RegistrarFimFluxo("Fechamento de Remessa", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" remessa)
     return Map("remessa", remessa, "eventos", eventos)
 }

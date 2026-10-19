@@ -68,7 +68,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
 
     resultado["remessa"] := numeroRemessa
     resultado["eventos"] := impressao["eventos"]
-    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
     RegistrarFimFluxo("Inserir Contas na Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado
 }

@@ -36,7 +36,7 @@ GerarXmlTiss(remessa) {
     ConfirmarGravacaoDoXml(caminho, dataAnterior)
     VoltarDoPainelXml(painel)
     SairDaTelaTiss(janela, assinaturaAntes)
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. caminho=" caminho ".")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. caminho=" caminho ".")
     RegistrarFimFluxo("Gerar XML TISS", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" remessa ", caminho=" caminho)
     return caminho
 }
