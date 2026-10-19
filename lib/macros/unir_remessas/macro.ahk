@@ -12,7 +12,7 @@
 ExecutarMacroUnirRemessas(parametros) {
     ConfirmarTiposConhecidosPelaTelaUnir()
 
-    remessas := ValidarListaRemessasUnir(ParametroUnir(parametros, "remessas"))
+    remessas := ListaDeRemessas(ParametroUnir(parametros, "remessas"))
     tipoConta := ChaveTipoContaUnir(ParametroUnir(parametros, "tipo"))
     competencia := ValidarCompetenciaUnir(ParametroUnir(parametros, "competencia"))
     regra := RegraUnirRemessas(tipoConta)

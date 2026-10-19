@@ -21,36 +21,36 @@ try {
     remessaComZero := "0" remessaNoMinimo
     remessaCurta := SubStr("12345678901234567890", 1, minimoRemessa - 1)
 
-    remessas := ListaDeRemessasFecharEGerarXml(
+    remessas := ListaDeRemessas(
         " " remessaComZero " , " remessaNoMinimo ", ")
     if (remessas.Length != 2 || remessas[1] != remessaComZero || remessas[2] != remessaNoMinimo)
         throw Error("A lista perdeu ordem, Trim ou zeros a esquerda")
-    if (ListaDeRemessasFecharEGerarXml(remessaNoMinimo).Length != 1)
+    if (ListaDeRemessas(remessaNoMinimo).Length != 1)
         throw Error("A lista recusou o mínimo configurado")
 
     EsperarValueErrorContexto(
-        () => ListaDeRemessasFecharEGerarXml(" , , "),
+        () => ListaDeRemessas(" , , "),
         "Informe ao menos uma remessa (recebido: " DescreverValorRecusado(" , , ") ")",
         "ListaDeRemessas",
         " , , ",
         true
     )
     EsperarValueErrorContexto(
-        () => ListaDeRemessasFecharEGerarXml(remessaCurta),
+        () => ListaDeRemessas(remessaCurta),
         "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
         "ListaDeRemessas",
         remessaCurta,
         true
     )
     EsperarValueErrorContexto(
-        () => ListaDeRemessasFecharEGerarXml("12345A"),
+        () => ListaDeRemessas("12345A"),
         "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado("12345A") ")",
         "ListaDeRemessas",
         "12345A",
         true
     )
     EsperarValueErrorContexto(
-        () => ListaDeRemessasFecharEGerarXml(remessaNoMinimo ", " remessaNoMinimo),
+        () => ListaDeRemessas(remessaNoMinimo ", " remessaNoMinimo),
         "A lista contém remessa repetida (recebido: " DescreverValorRecusado(remessaNoMinimo) ")",
         "ListaDeRemessas",
         remessaNoMinimo,

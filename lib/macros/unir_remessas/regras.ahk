@@ -70,12 +70,8 @@ ConfirmarTiposConhecidosPelaTelaUnir() {
 ; ─── Entrada do operador ───────────────────────────────────────────────────
 ; A lista de remessas e a regra compartilhada, como no macro de protocolacao:
 ; virgula separa, so digitos, espacos e vazios nao contam, e remessa repetida e
-; recusada antes de o FFCV ser tocado. O minimo e o mesmo da remessa, porque e
-; o numero que o FFCV aceita consultar.
-ValidarListaRemessasUnir(texto) {
-    return ListaDeRemessas(
-        texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
-}
+; recusada antes de o FFCV ser tocado. A regra mora em
+; `base/execucao/identificadores.ahk`, compartilhada com os outros macros.
 
 ; ─── O convenio ────────────────────────────────────────────────────────────
 ; O convenio sai do proprio relatorio no ambulatorial e do formulario no

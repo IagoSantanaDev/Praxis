@@ -5,7 +5,7 @@
 ; janela, coordenada e tecla e a camada de telas.
 
 ExecutarMacroProtocolacaoDocumentos(parametros) {
-    remessas := ValidarListaRemessasProtocolacao(ParametroProtocolacao(parametros, "remessas"))
+    remessas := ListaDeRemessas(ParametroProtocolacao(parametros, "remessas"))
     setorAtual := ValidarSetorProtocolacaoDocumentos("Setor atual", ParametroProtocolacao(parametros, "setor_atual"))
     setorEnvio := ValidarSetorProtocolacaoDocumentos("Setor de envio", ParametroProtocolacao(parametros, "setor_envio"))
     tipo := ChaveTipoProtocolacaoDocumentos(ParametroProtocolacao(parametros, "tipo"))

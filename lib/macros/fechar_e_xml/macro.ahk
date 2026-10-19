@@ -7,7 +7,7 @@
 ; telas.
 
 ExecutarMacroFecharEGerarXml(parametros) {
-    remessas := ListaDeRemessasFecharEGerarXml(ParametroFecharEGerarXml(parametros, "remessas"))
+    remessas := ListaDeRemessas(ParametroFecharEGerarXml(parametros, "remessas"))
     fechar := ParametroFecharEGerarXml(parametros, "fechar_remessa") = "true"
     gerar := ParametroFecharEGerarXml(parametros, "gerar_xml") = "true"
 

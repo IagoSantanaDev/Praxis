@@ -2,8 +2,5 @@
 
 ; Lista de remessas digitada pelo operador: separadas por vírgula, só dígitos,
 ; no mínimo o que o FFCV aceita consultar, e espaços e vazios não contam.
-; Remessa repetida é recusada antes de tocar no MV.
-ListaDeRemessasFecharEGerarXml(texto) {
-    return ListaDeRemessas(
-        texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
-}
+; Remessa repetida é recusada antes de tocar no MV. A regra mora em
+; `base/execucao/identificadores.ahk`, compartilhada com os outros macros.

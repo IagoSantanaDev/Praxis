@@ -51,10 +51,6 @@ ValidarDatasFechamento(dataEntrega, dataVencimento) {
     return true
 }
 
-ListaDeRemessas(texto, minimo, perfilErro) {
-    return ListaDeIdentificadores(texto, minimo, perfilErro)
-}
-
 ; A política de erro vem do chamador; o parser fica independente de utilitarios.
 ListaDeIdentificadores(texto, minimo, perfilErro) {
     if Type(texto) != "String" || Trim(texto) = ""
@@ -81,6 +77,16 @@ ListaDeIdentificadores(texto, minimo, perfilErro) {
 
 ListaDeProtocolos(texto) {
     return ListaDeIdentificadores(texto, Configuracao.DigitosProtocoloMin, ErroListaProtocolos)
+}
+
+; O mesmo formato de `ListaDeProtocolos`: o minimo e o perfil de erro ficam
+; aqui, e nao em cada macro. Havia uma funcao que so repassava os tres
+; argumentos e tres wrappers de macro com corpo byte-identico; a decisao que os
+; mantinha — preservar mensagem diferente por macro — foi supersedida pela 1.68,
+; que deu a mesma mensagem, o mesmo `Error.What` e o mesmo `Error.Extra` aos
+; tres macros. Os macros agora chamam esta funcao pelo nome.
+ListaDeRemessas(texto) {
+    return ListaDeIdentificadores(texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
 }
 
 ErroListaProtocolos(tipo, valor, minimo) {

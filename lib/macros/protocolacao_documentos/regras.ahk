@@ -54,11 +54,8 @@ ChaveTipoProtocolacaoDocumentos(texto) {
 ; A lista inteira e conferida antes de o FFCV ser tocado: remessa com letra
 ; viraria um filtro silencioso no relatorio, e remessa repetida faria a mesma
 ; remessa ser contada duas vezes. A ordem digitada e preservada porque e ela
-; que decide a ordem dos grupos de envio.
-ValidarListaRemessasProtocolacao(texto) {
-    return ListaDeRemessas(
-        texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
-}
+; que decide a ordem dos grupos de envio. A regra mora em
+; `base/execucao/identificadores.ahk`, compartilhada com os outros macros.
 
 ValidarSetorProtocolacaoDocumentos(rotulo, valor) {
     if Type(valor) != "String" || !RegExMatch(Trim(valor), "^\d+$")

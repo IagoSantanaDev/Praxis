@@ -157,38 +157,38 @@ try {
     minimoRemessa := Configuracao.DigitosRemessaMin
     remessaNoMinimo := SubStr("12345678901234567890", 1, minimoRemessa)
     remessaComZero := "0" remessaNoMinimo
-    remessas := ValidarListaRemessasProtocolacao(
+    remessas := ListaDeRemessas(
         " " remessaComZero " , " remessaNoMinimo ",  ")
     if (remessas.Length != 2 || remessas[1] != remessaComZero || remessas[2] != remessaNoMinimo)
         throw Error("Lista de remessas perdeu ordem, Trim ou zeros a esquerda")
-    if (ValidarListaRemessasProtocolacao(" , " remessaNoMinimo ", ,  ").Length != 1)
+    if (ListaDeRemessas(" , " remessaNoMinimo ", ,  ").Length != 1)
         throw Error("Lista de remessas não ignorou item vazio")
     remessaCurta := SubStr("12345678901234567890", 1, minimoRemessa - 1)
-    if (ValidarListaRemessasProtocolacao(remessaNoMinimo).Length != 1)
+    if (ListaDeRemessas(remessaNoMinimo).Length != 1)
         throw Error("A lista de remessas recusou o mínimo configurado")
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasProtocolacao(remessaCurta),
+        () => ListaDeRemessas(remessaCurta),
         "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
         "ListaDeRemessas",
         remessaCurta,
         true
     )
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasProtocolacao("5189A4"),
+        () => ListaDeRemessas("5189A4"),
         "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado("5189A4") ")",
         "ListaDeRemessas",
         "5189A4",
         true
     )
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasProtocolacao(remessaNoMinimo ", " remessaNoMinimo),
+        () => ListaDeRemessas(remessaNoMinimo ", " remessaNoMinimo),
         "A lista contém remessa repetida (recebido: " DescreverValorRecusado(remessaNoMinimo) ")",
         "ListaDeRemessas",
         remessaNoMinimo,
         true
     )
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasProtocolacao(" , , "),
+        () => ListaDeRemessas(" , , "),
         "Informe ao menos uma remessa (recebido: " DescreverValorRecusado(" , , ") ")",
         "ListaDeRemessas",
         " , , ",

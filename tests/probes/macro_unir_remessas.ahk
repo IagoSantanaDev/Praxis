@@ -171,25 +171,25 @@ try {
     minimoRemessa := Configuracao.DigitosRemessaMin
     remessaNoMinimo := SubStr("12345678901234567890", 1, minimoRemessa)
     remessaComZero := "0" remessaNoMinimo
-    if (ValidarListaRemessasUnir(
+    if (ListaDeRemessas(
         " " remessaComZero " , " remessaNoMinimo ", ").Length != 2)
         throw Error("A lista de remessas perdeu Trim ou texto")
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasUnir(remessaNoMinimo " , " remessaNoMinimo),
+        () => ListaDeRemessas(remessaNoMinimo " , " remessaNoMinimo),
         "A lista contém remessa repetida (recebido: " DescreverValorRecusado(remessaNoMinimo) ")",
         "ListaDeRemessas",
         remessaNoMinimo,
         true
     )
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasUnir(" , , "),
+        () => ListaDeRemessas(" , , "),
         "Informe ao menos uma remessa (recebido: " DescreverValorRecusado(" , , ") ")",
         "ListaDeRemessas",
         " , , ",
         true
     )
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasUnir("527735A"),
+        () => ListaDeRemessas("527735A"),
         "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado("527735A") ")",
         "ListaDeRemessas",
         "527735A",
@@ -197,13 +197,13 @@ try {
     )
     remessaCurta := SubStr("12345678901234567890", 1, minimoRemessa - 1)
     EsperarValueErrorContexto(
-        () => ValidarListaRemessasUnir(remessaCurta),
+        () => ListaDeRemessas(remessaCurta),
         "Remessa deve conter somente dígitos e no mínimo " minimoRemessa " dígitos (recebido: " DescreverValorRecusado(remessaCurta) ")",
         "ListaDeRemessas",
         remessaCurta,
         true
     )
-    if (ValidarListaRemessasUnir("000" remessaNoMinimo)[1] != "000" remessaNoMinimo)
+    if (ListaDeRemessas("000" remessaNoMinimo)[1] != "000" remessaNoMinimo)
         throw Error("A lista de remessas perdeu zeros a esquerda")
 
     ; ─── Competencia ───────────────────────────────────────────────────────
