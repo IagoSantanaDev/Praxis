@@ -56,7 +56,7 @@ imagensFfcv := Map(
     "erro_fora_do_filtro", "ffcv_remessa\erro_fora_do_filtro.png",
     "erro_conta_outra_remessa", "ffcv_remessa\erro_conta_outra_remessa.png",
     "ffcv_consulta_sem_registros", "ffcv_remessa\ffcv_consulta_sem_registros.png",
-    "ffcv_remessa_excluida", "ffcv_remessa\ffcv_remessa_excluida.png",
+    "ffcv_remessa_sinal", "ffcv_remessa\ffcv_remessa_sinal.png",
     "ffcv_campo_conta", "ffcv_remessa\ffcv_campo_conta.png",
     "ffcv_popup_aberto", "ffcv_remessa\ffcv_popup_aberto.png")
 for _, origem in imagensFfcv {
@@ -75,7 +75,7 @@ try {
         "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
-        "consulta_sem_registros", "remessa_excluida", "campo_conta", "popup_aberto"
+        "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto"
     ]
     for chaveImagem in chavesImagem {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))

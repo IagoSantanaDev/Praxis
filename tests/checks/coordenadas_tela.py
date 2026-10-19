@@ -13,7 +13,7 @@ em vez de feita no lugar certo.
 
 **Estado medido em 2026-10-18 (item 17 da auditoria, "coordenadas fixas").** O
 `lib/` está **limpo**: os três retângulos (`MV_AREA_FAIXA_STATUS`,
-`BAIXA_GRID_LINHAS_Y`, `FFCV_REMESSA_EXCLUSAO_IMG_AREA`) e todos os pares
+`BAIXA_GRID_LINHAS_Y`, `FFCV_REMESSA_SINAL_IMG_AREA`) e todos os pares
 `_X`/`_Y` estão em `constantes.ahk`. O único array de quatro números fora deles é
 `janelas.ahk:33`, `[0, 0, largura, altura]`, que é **calculado** da janela e por
 isso não conta. O gate entrou verde e serve de trava de regressão.

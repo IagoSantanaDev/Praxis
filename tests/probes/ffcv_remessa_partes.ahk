@@ -29,19 +29,34 @@ probe_marcador := A_Temp "\Praxis\ffcv_remessa_partes-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
-if (A_Args.Length && A_Args[1] = "popup-close-synthetic") {
-    falhouPopupFechavel := false
+if (A_Args.Length && A_Args[1] = "popup-waits-synthetic") {
+    falhouEsperaPopup := false
     try {
-        if !IniciarExecucao("ffcv_remessa_popup_close_synthetic")
+        if !IniciarExecucao("ffcv_remessa_popup_waits_synthetic")
             throw Error("Nao iniciou execucao de probe")
 
+        ProvarAberturaPopupComImagemAtrasada()
         ProvarFechamentoPopupComControlesOcultos()
-        FileAppend("OK: ffcv_popup_close_synthetic`n", probe_marcador, "UTF-8")
+        FileAppend("OK: ffcv_popup_waits_synthetic`n", probe_marcador, "UTF-8")
     } catch Any as erro {
-        falhouPopupFechavel := true
-        FileAppend("FAIL: ffcv_popup_close_synthetic`n" erro.Message "`n", probe_marcador, "UTF-8")
+        falhouEsperaPopup := true
+        FileAppend("FAIL: ffcv_popup_waits_synthetic`n" erro.Message "`n", probe_marcador, "UTF-8")
     }
-    ExitApp(falhouPopupFechavel ? 1 : 0)
+    ExitApp(falhouEsperaPopup ? 1 : 0)
+}
+
+SimularRedrawAoFecharPopupProbe(janela, imagemPopup) {
+    MarcarPopupFechadoProbe(janela, imagemPopup)
+    SetTimer(() => ReexibirImagemPopupProbe(imagemPopup), -100)
+    SetTimer(() => OcultarImagemPopupProbe(imagemPopup), -250)
+}
+
+ReexibirImagemPopupProbe(imagemPopup) {
+    imagemPopup.Visible := true
+}
+
+OcultarImagemPopupProbe(imagemPopup) {
+    imagemPopup.Visible := false
 }
 
 if (A_Args.Length && A_Args[1] = "popup-controls-only") {
@@ -567,6 +582,47 @@ RegistrarFalhaProbe(erro, *) {
     FileAppend("FAIL: ffcv_remessa_partes`n" detalhe "`n", probe_marcador, "UTF-8")
 }
 
+ProvarAberturaPopupComImagemAtrasada() {
+    telaPopup := Gui("+ToolWindow", "Praxis Probe Popup Atrasado")
+    pastaImagemProbe := A_ScriptDir "\ImageSearch"
+    caminhoImagemPopup := pastaImagemProbe "\ffcv_popup_aberto.png"
+    try {
+        DirCreate(pastaImagemProbe)
+        FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
+            , caminhoImagemPopup, 1)
+        Loop 9
+            telaPopup.AddButton(, "Botao " A_Index)
+        botaoInserir := telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+        imagemPopup := telaPopup.AddPicture("x10 y220", caminhoImagemPopup)
+        imagemPopup.Visible := false
+        janelaPopup := "ahk_id " telaPopup.Hwnd
+        botaoInserir.OnEvent("Click", (*) => AgendarAberturaPopupProbe(imagemPopup))
+        telaPopup.Show("w420 h260")
+        TrazerAFrente(janelaPopup, Configuracao.TimeoutControleMs)
+
+        inicio := A_TickCount
+        AbrirPopupConta(janelaPopup)
+        decorrido := A_TickCount - inicio
+        if (decorrido < 200)
+            throw Error("A abertura do popup foi aceita antes da imagem atrasada")
+        if !PopupContaAberto(janelaPopup)
+            throw Error("O popup nao foi reconhecido depois da imagem aparecer")
+    } finally {
+        telaPopup.Destroy()
+        if FileExist(caminhoImagemPopup)
+            FileDelete(caminhoImagemPopup)
+    }
+    return true
+}
+
+AgendarAberturaPopupProbe(imagemPopup) {
+    SetTimer(() => MostrarPopupProbe(imagemPopup), -250)
+}
+
+MostrarPopupProbe(imagemPopup) {
+    imagemPopup.Visible := true
+}
+
 ProvarFechamentoPopupComControlesOcultos() {
     telaPopup := Gui("+ToolWindow", "Praxis Probe Popup Fechavel")
     pastaImagemProbe := A_ScriptDir "\ImageSearch"
@@ -584,13 +640,17 @@ ProvarFechamentoPopupComControlesOcultos() {
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
         imagemPopup := telaPopup.AddPicture("x10 y220", caminhoImagemPopup)
         janelaPopup := "ahk_id " telaPopup.Hwnd
-        botaoRetorna.OnEvent("Click", (*) => MarcarPopupFechadoProbe(janelaPopup, imagemPopup))
+        botaoRetorna.OnEvent("Click", (*) => SimularRedrawAoFecharPopupProbe(janelaPopup, imagemPopup))
         telaPopup.Show("w420 h260")
         TrazerAFrente(janelaPopup, Configuracao.TimeoutControleMs)
 
         if !PopupContaAberto(janelaPopup)
             throw Error("Popup sintetico nao foi reconhecido como aberto")
+        inicioFechamento := A_TickCount
         FecharPopupConta(janelaPopup)
+        decorridoFechamento := A_TickCount - inicioFechamento
+        if (decorridoFechamento < FFCV_REMESSA_AUSENCIA_POPUP_MS + 150)
+            throw Error("O fechamento nao aguardou a ausencia estavel depois do redraw")
         if !PopupTemOsQuatroControles(janelaPopup)
             throw Error("O fixture deveria manter os HWNDs dos controles depois de Retorna")
         if PopupContaAberto(janelaPopup)
