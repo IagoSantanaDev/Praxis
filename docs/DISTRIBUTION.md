@@ -19,20 +19,39 @@ LICENSE
 NOTICE.md
 Praxis-build-manifest.json
 WebView2Loader/WebView2Loader-x64.dll
-ImageSearch/baixa_consulta.png
-ImageSearch/baixa_salvou.png
+ImageSearch/envio_campo_conta.png
 ImageSearch/envio_setor_atual.png
 ImageSearch/envio_setor_envio.png
-ImageSearch/envio_campo_conta.png
-ImageSearch/mv_registro_salvou.png
+ImageSearch/erro_campo_obrigatorio.png
+ImageSearch/erro_conta_aberta.png
+ImageSearch/erro_conta_ja_inclusa.png
+ImageSearch/erro_conta_outra_remessa.png
+ImageSearch/erro_fora_do_filtro.png
+ImageSearch/ffcv_campo_conta.png
+ImageSearch/ffcv_campo_tipo.png
+ImageSearch/ffcv_consulta_habilitada.png
+ImageSearch/ffcv_consulta_sem_registros.png
+ImageSearch/ffcv_f10_sem_alteracao.png
+ImageSearch/ffcv_foco_grid.png
+ImageSearch/ffcv_popup_aberto.png
+ImageSearch/ffcv_remessa_excluida.png
+ImageSearch/log_erro.png
+ImageSearch/mv_consulta.png
 ImageSearch/mv_modal_aviso.png
 ImageSearch/mv_modal_erro.png
+ImageSearch/mv_modal_info.png
+ImageSearch/mv_salvo.png
+ImageSearch/tiss_xml_gerado.png
+ImageSearch/xml_gerado_sucesso.png
+ImageSearch/xml_substituir.png
 docs/
 ```
 
+São **25 arquivos** de imagem em `ImageSearch/`, de **28 entradas** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram emMany commits e o documento nunca acompanhou.
+
 A versão tem **fonte única**: o parâmetro `-Version` do build. Dele saem as três saídas, sempre com o mesmo valor — o recurso do executável, o artefato embutido `praxis_versao` (que cobre o modo source, onde não há `.exe` para ler) e o `Praxis-build-manifest.json`. Não há `VERSION.txt` no pacote: era uma quarta cópia do mesmo número, sem nenhum consumidor no código.
 
-`WebView2Loader-x64.dll` e as imagens usadas pelos fluxos ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. As imagens da tela de Baixa e da tela de Envio têm fonte em `assets/baixa_documentos/` e `assets/envio_documentos/`; as do MV — o registro salvo e os dois ícones de aviso e erro do modal — têm fonte em `assets/mv/`, porque servem a qualquer tela que reconheça esses estados. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
+`WebView2Loader-x64.dll` e as imagens usadas pelos fluxos ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. **Não há `assets/baixa_documentos/`**: as imagens da tela de Baixa e as do Envio saem de `assets/mv/` e `assets/envio_documentos/`, as da tela de FFCV Remessa de `assets/ffcv_remessa/` (13 arquivos, a maior parte), as do TISS XML de `assets/tiss_xml/` e a do fechamento de `assets/fechar_remessa/`. As de `assets/mv/` servem a qualquer tela que reconheça esses estados — o registro salvo e os ícones de aviso, info e erro do modal. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
 
 O Base64 embutido é emitido em **várias linhas concatenadas**, e não em um literal único. O motivo é um defeito medido deste build do compilador: um literal com mais de **65.521 caracteres na mesma linha** é aceito com código de saída `0`, mas não é embutido, e o executável falha ao carregar com `Missing """`. O mesmo artefato carrega normalmente em modo source, então o defeito é do compilador e não do artefato gerado. Ver a seção "Defeito conhecido do compilador" em `docs/THIRD_PARTY_NOTICES.md`.
 
