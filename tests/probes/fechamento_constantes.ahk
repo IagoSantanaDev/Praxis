@@ -23,14 +23,14 @@ try {
 
     if (FECHAMENTO_CHECK_SEM_FATURAS != "Button3"
         || FECHAMENTO_BOTAO_CONFIRMAR != "Button10"
-        || FECHAMENTO_BOTAO_ATENDIMENTOS != "Button4"
+        || FECHAMENTO_BOTAO_ATENDIMENTOS != "Button3"
+        || FECHAMENTO_ROTULO_ATENDIMENTOS != "&4 - Atendimentos da Remessa"
         || FECHAMENTO_BOTAO_RETORNA != "Button1"
         || FECHAMENTO_BOTAO_FECHAR != "ui60Viewcore_W326")
         throw Error("Botoes divergem dos valores aprovados")
 
-    if (Configuracao.AusenciaEstavelMs != 1000
-        || FECHAMENTO_VOLTAS_CONFIRMACAO != 5)
-        throw Error("Ausencia estavel e teto de voltas divergem dos valores aprovados")
+    if (Configuracao.AusenciaEstavelMs != 1000)
+        throw Error("Ausencia estavel diverge do valor aprovado")
 
     FileAppend("OK: fechamento_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {

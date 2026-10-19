@@ -90,6 +90,18 @@ try {
     if (caminhosLog[1] != "assets\fechar_remessa\log_erro.png"
         || caminhosLog[2] != "ImageSearch\log_erro.png")
         throw Error("Caminhos da imagem de log de erro fora do esperado")
+    caminhosEntrega := Configuracao.CaminhosImagem["fechamento.data_entrega"]
+    if (caminhosEntrega[1] != "assets\fechar_remessa\fechamento_data_entrega.png"
+        || caminhosEntrega[2] != "ImageSearch\fechamento_data_entrega.png")
+        throw Error("Caminhos da imagem de data de entrega fora do esperado")
+    caminhosVencimento := Configuracao.CaminhosImagem["fechamento.data_vencimento"]
+    if (caminhosVencimento[1] != "assets\fechar_remessa\fechamento_data_vencimento.png"
+        || caminhosVencimento[2] != "ImageSearch\fechamento_data_vencimento.png")
+        throw Error("Caminhos da imagem de data de vencimento fora do esperado")
+    caminhosLote := Configuracao.CaminhosImagem["fechamento.lote_referencia"]
+    if (caminhosLote[1] != "assets\fechar_remessa\fechamento_lote_referencia.png"
+        || caminhosLote[2] != "ImageSearch\fechamento_lote_referencia.png")
+        throw Error("Caminhos da imagem de lote em referência fora do esperado")
 
     FileAppend("OK: fechamento_auxiliares`n", probe_marcador, "UTF-8")
 } catch Any as erro {

@@ -36,24 +36,12 @@ FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_aviso.png", pastaImagemProbe "\m
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_info.png", pastaImagemProbe "\mv_modal_info.png", 1)
 telaAusente := "ahk_id 999999"
 falhou := false
+MV_MODAL_FECHAMENTO := "Sistema de Faturamento de Contas de Convênio"
+IMPRESSAO_JANELA_RELATORIO := "Praxis Probe Relatorio"
 
 try {
     if !IniciarExecucao("fechamento_partes")
         throw Error("Nao iniciou execucao de probe")
-
-    ; O teto conta voltas e recusa a que passa do limite.
-    if (ContarVolta(0) != 1 || ContarVolta(3) != 4)
-        throw Error("ContarVolta nao contou as voltas")
-    tetoRecusado := false
-    try {
-        ContarVolta(FECHAMENTO_VOLTAS_CONFIRMACAO)
-    } catch ErroFatal as erro {
-        tetoRecusado := true
-        if (erro.What != "ContarVolta" || !InStr(erro.Message, "não concluiu"))
-            throw Error("Teto de voltas nao nomeou a causa: " erro.Message)
-    }
-    if !tetoRecusado
-        throw Error("ContarVolta aceitou a volta acima do teto")
 
     ; Cada passo, com uma tela que nao existe, nomeia o proprio erro. Sem esse
     ; nome, o relato da rodada nao diz onde parou.
@@ -78,43 +66,7 @@ try {
             throw Error(caso[1] " aceitou uma tela que nao existe")
     }
 
-    ; O popup do fechamento e lido antes do OK: a mesma janela que confirma
-    ; carrega erro, e fecha-la sem ler engolia o erro em silencio.
-    telaPopupErro := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
-    telaPopupErro.AddText(, "Erro: remessa já fechada")
-    telaPopupErro.AddButton(, "OK")
-    telaPopupErro.Show("w320 h120")
-    janelaPopupErro := "ahk_id " telaPopupErro.Hwnd
-    recusaCapturada := false
-    try {
-        TextoPopupFechamento(janelaPopupErro)
-    } catch ErroFatal as erro {
-        recusaCapturada := true
-        if (erro.What != "TextoPopupFechamento")
-            throw Error("Recusa do popup de erro nao nomeou o passo: " erro.What)
-        if !InStr(erro.Message, "imagem desconhecida") && !InStr(erro.Message, "popup de aviso")
-            throw Error("A mensagem da recusa nao trouxe a causa da imagem: " erro.Message)
-    }
-    if !recusaCapturada
-        throw Error("Popup com texto de erro foi aceito como confirmacao")
-    ; O OK nao e clicado: o popup fica na tela para o operador ler.
-    if !WinExist(janelaPopupErro)
-        throw Error("O fluxo fechou o popup de erro antes de ler")
-    fechamentoErrou := false
-    try {
-        FecharPopupFechamento(telaPopupErro.Hwnd)
-    } catch ErroFatal as erro {
-        fechamentoErrou := true
-        if (erro.What != "TextoPopupFechamento")
-            throw Error("FecharPopupFechamento seguiu com o popup de erro: " erro.What)
-    }
-    if !fechamentoErrou
-        throw Error("FecharPopupFechamento aceitou o popup de erro")
-    if !WinExist(janelaPopupErro)
-        throw Error("FecharPopupFechamento fechou o popup de erro sem ler")
-    telaPopupErro.Destroy()
-
-    ; Sem texto legivel tambem nao e confirmacao.
+    ; Popup desconhecido continua fatal, sem ser fechado.
     telaPopupMudo := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
     telaPopupMudo.Show("w320 h120")
     mudoRecusado := false
@@ -129,23 +81,75 @@ try {
         throw Error("Popup sem texto foi aceito como confirmacao")
     telaPopupMudo.Destroy()
 
-    ; Confirmacao: o texto e devolvido e o passo fecha o popup pelo OK.
-    ; Caso de sucesso depende da imagem mv_modal_info na tela; sem ela o popup
-    ; e desconhecido e fatal, que e o comportamento esperado do allowlist.
-    telaPopupOk := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
-    telaPopupOk.Show("w320 h120")
-    janelaPopupOk := "ahk_id " telaPopupOk.Hwnd
-    okRecusado := false
-    try {
-        TextoPopupFechamento(janelaPopupOk)
-    } catch ErroFatal as erro {
-        okRecusado := true
-        if (erro.What != "TextoPopupFechamento")
-            throw Error("Popup sem imagem de sucesso nao nomeou o passo: " erro.What)
-    }
-    if !okRecusado
-        throw Error("Popup sem imagem de sucesso foi aceito como confirmacao")
-    telaPopupOk.Destroy()
+    telaFechamento := Gui("+ToolWindow", "Praxis Probe Tela Fechamento")
+    telaFechamento.Show("w400 h200")
+    janelaFechamento := "ahk_id " telaFechamento.Hwnd
+
+    ; Aviso deve ser dispensado duas vezes; a segunda janela e aberta pelo
+    ; callback do primeiro OK, como ocorre no protocolo do MV.
+    popupAvisoInicial := CriarPopupFechamentoProbe("aviso", FecharPrimeiroAvisoProbe)
+    popupAvisoRepetido := 0
+    if !AguardarConclusaoFechamento(janelaFechamento)
+        throw Error("O popup de aviso nao concluiu o protocolo")
+    if WinExist(MV_MODAL_FECHAMENTO)
+        throw Error("O segundo popup de aviso permaneceu aberto")
+    telaFechamento.Destroy()
+
+    ; Informação fecha uma vez e retorna à tela normal.
+    telaFechamentoInfo := Gui("+ToolWindow", "Praxis Probe Tela Fechamento Info")
+    telaFechamentoInfo.Show("w400 h200")
+    janelaFechamentoInfo := "ahk_id " telaFechamentoInfo.Hwnd
+    popupInfo := CriarPopupFechamentoProbe("info", FecharPopupInfoComRelatorioAdiadoProbe)
+    if !AguardarConclusaoFechamento(janelaFechamentoInfo)
+        throw Error("O popup de informacao nao concluiu o protocolo")
+    if WinExist(MV_MODAL_FECHAMENTO)
+        throw Error("O popup de informacao permaneceu aberto")
+    if !WinExist(IMPRESSAO_JANELA_RELATORIO)
+        throw Error("O relatorio que abriu depois do retorno estavel nao foi reconhecido")
+    WinClose(IMPRESSAO_JANELA_RELATORIO)
+    telaFechamentoInfo.Destroy()
+
+    ; No estado apos Button10, Button3 e Atendimentos. Desabilitado significa
+    ; que a remessa ja estava fechada, sem tentar abrir o relatorio.
+    telaAtendimentosDesabilitado := CriarTelaAtendimentosProbe(false)
+    if AbrirAtendimentos("ahk_id " telaAtendimentosDesabilitado.Hwnd)
+        throw Error("Atendimentos desabilitado foi tratado como habilitado")
+    telaAtendimentosDesabilitado.Destroy()
+
+    ; Habilitado permite o clique e o fluxo espera a janela do relatório.
+    telaAtendimentosHabilitado := CriarTelaAtendimentosProbe(true)
+    if !AbrirAtendimentos("ahk_id " telaAtendimentosHabilitado.Hwnd)
+        throw Error("Atendimentos habilitado nao abriu o relatorio")
+    if !WinExist(IMPRESSAO_JANELA_RELATORIO)
+        throw Error("O relatorio nao ficou aberto depois de Atendimentos")
+    WinClose(IMPRESSAO_JANELA_RELATORIO)
+    telaAtendimentosHabilitado.Destroy()
+
+    ; Um estado desabilitado transitório não pode virar o aviso de remessa
+    ; fechada; o fluxo espera Button3 estabilizar e clica pelo rótulo correto.
+    telaAtendimentosTransitorio := CriarTelaAtendimentosProbe(false)
+    janelaAtendimentosTransitorioProbe := "ahk_id " telaAtendimentosTransitorio.Hwnd
+    SetTimer(AtivarAtendimentosTransitorioProbe, -100)
+    if !AbrirAtendimentos(janelaAtendimentosTransitorioProbe)
+        throw Error("Atendimentos desabilitado transitoriamente foi tratado como remessa fechada")
+    WinClose(IMPRESSAO_JANELA_RELATORIO)
+    telaAtendimentosTransitorio.Destroy()
+
+    ; Quando o log aparece, Retorna precisa ser clicado e a imagem deve sumir
+    ; antes de o fluxo consultar o estado de Button3.
+    telaComLog := Gui("+ToolWindow", "Praxis Probe Log Erro")
+    imagemLogRetornaProbe := telaComLog.AddPicture("", imagemProbe)
+    telaComLog.AddButton(, "Retorna").OnEvent("Click", OcultarLogErroProbe)
+    telaComLog.AddButton(, "2")
+    telaComLog.AddButton(, "Atendimentos").Enabled := false
+    telaComLog.Show("w400 h300")
+    janelaComLog := "ahk_id " telaComLog.Hwnd
+    cliquesRetornaProbe := 0
+    if !Aguardar(() => LogDeErroVisivel(janelaComLog, imagemProbe), 2000)
+        throw Error("A imagem de log nao apareceu na tela sintetica")
+    if AbrirAtendimentos(janelaComLog) || cliquesRetornaProbe != 1
+        throw Error("O fluxo nao clicou uma vez em Retorna depois do log")
+    telaComLog.Destroy()
 
     ; A tela que o fluxo abre precisa do MV: com uma janela sintetica o atalho
     ; vai e a tela nunca chega.
@@ -164,8 +168,7 @@ try {
         throw Error("AbrirTelaFechamento aceitou uma tela que nunca abriu")
     telaAbertura.Destroy()
 
-    ; Com a imagem visivel, o fluxo reage a cada volta e acerta o teto: prova o
-    ; ramo "ainda nao terminou" e o limite, no mesmo caminho.
+    ; Prova que a imagem do log continua sendo encontrada na tela do MV.
     telaComImagem := Gui("+ToolWindow", "Praxis Probe Fechamento Imagem")
     telaComImagem.BackColor := "0xFFFFFF"
     telaComImagem.AddPicture("", imagemProbe)
@@ -180,32 +183,21 @@ try {
     ; única. O que se prova aqui é que a imagem está na tela e é encontrada.
     if !Aguardar(() => LogDeErroVisivel(janelaComImagem, imagemProbe), 2000)
         throw Error("A imagem exibida na janela sintetica nao foi encontrada pelo ImageSearch")
-    loopComImagemRecusado := false
-    try {
-        AguardarConclusaoFechamento(janelaComImagem)
-    } catch ErroFatal as erro {
-        loopComImagemRecusado := true
-        if (erro.What != "ContarVolta")
-            throw Error("O loop com a imagem na tela parou por outro motivo: " erro.Message)
-    }
-    if !loopComImagemRecusado
-        throw Error("O loop aceitou uma tela que nunca conclui")
     telaComImagem.Destroy()
 
-    ; Sem a imagem, o mesmo loop conclui — e so depois da ausencia estavel, que
-    ; e o que separa o fim do fechamento de um redraw.
+    ; A ausencia inicial leva direto à consulta de Button3, sem inferir que o
+    ; fechamento concluiu apenas por uma espera.
     telaSemImagem := Gui("+ToolWindow", "Praxis Probe Fechamento Ausencia")
+    telaSemImagem.AddButton(, "1")
+    telaSemImagem.AddButton(, "2")
+    telaSemImagem.AddButton(, "Atendimentos").Enabled := false
     telaSemImagem.BackColor := "0xFFFFFF"
     telaSemImagem.Show("w400 h300")
     janelaSemImagem := "ahk_id " telaSemImagem.Hwnd
     if !TrazerAFrente(janelaSemImagem, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela sem a imagem")
-    inicio := A_TickCount
-    if !AguardarConclusaoFechamento(janelaSemImagem)
-        throw Error("O loop nao concluiu sem a imagem na tela")
-    decorrido := A_TickCount - inicio
-    if (decorrido < Configuracao.AusenciaEstavelMs)
-        throw Error("O loop concluiu antes da ausencia estavel: " decorrido " ms")
+    if (EstadoBotaoAtendimentos(janelaSemImagem) != "desabilitado")
+        throw Error("Button3 desabilitado nao foi identificado")
     telaSemImagem.Destroy()
 
     FileAppend("OK: fechamento_partes`n", probe_marcador, "UTF-8")
@@ -237,4 +229,71 @@ GravarFalhaProbe(erro, *) {
     else if !IsObject(erro)
         detalhe .= " " erro
     FileAppend("FAIL: fechamento_partes`n" detalhe "`n", probe_marcador, "UTF-8")
+}
+
+CriarPopupFechamentoProbe(tipo, callback) {
+    global pastaImagemProbe
+    popup := Gui("+ToolWindow", "Sistema de Faturamento de Contas de Convênio")
+    popup.AddPicture("", pastaImagemProbe "\mv_modal_" tipo ".png")
+    popup.AddButton(, "OK").OnEvent("Click", callback)
+    popup.Show("w320 h160")
+    return popup
+}
+
+FecharPrimeiroAvisoProbe(*) {
+    global popupAvisoInicial
+    popupAvisoInicial.Destroy()
+    SetTimer(CriarSegundoAvisoProbe, -100)
+}
+
+CriarSegundoAvisoProbe(*) {
+    global popupAvisoRepetido
+    popupAvisoRepetido := CriarPopupFechamentoProbe("aviso", FecharSegundoAvisoProbe)
+}
+
+FecharSegundoAvisoProbe(*) {
+    global popupAvisoRepetido
+    popupAvisoRepetido.Destroy()
+}
+
+FecharPopupInfoProbe(*) {
+    global popupInfo
+    popupInfo.Destroy()
+}
+
+FecharPopupInfoComRelatorioAdiadoProbe(*) {
+    global popupInfo
+    popupInfo.Destroy()
+    SetTimer(AbrirRelatorioProbe, -100)
+}
+
+CriarTelaAtendimentosProbe(habilitado) {
+    global botaoAtendimentosTransitorioProbe
+    tela := Gui("+ToolWindow", "Praxis Probe Atendimentos")
+    tela.AddButton(, "1")
+    tela.AddButton(, "2")
+    botao := tela.AddButton(, FECHAMENTO_ROTULO_ATENDIMENTOS)
+    botao.Enabled := habilitado
+    if !habilitado
+        botaoAtendimentosTransitorioProbe := botao
+    botao.OnEvent("Click", AbrirRelatorioProbe)
+    tela.Show("w400 h300")
+    return tela
+}
+
+AbrirRelatorioProbe(*) {
+    global IMPRESSAO_JANELA_RELATORIO, relatorioProbe
+    relatorioProbe := Gui("+ToolWindow", IMPRESSAO_JANELA_RELATORIO)
+    relatorioProbe.Show("w320 h160")
+}
+
+AtivarAtendimentosTransitorioProbe(*) {
+    global botaoAtendimentosTransitorioProbe
+    botaoAtendimentosTransitorioProbe.Enabled := true
+}
+
+OcultarLogErroProbe(*) {
+    global imagemLogRetornaProbe, cliquesRetornaProbe
+    cliquesRetornaProbe += 1
+    imagemLogRetornaProbe.Visible := false
 }

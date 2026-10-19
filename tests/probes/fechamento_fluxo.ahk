@@ -59,12 +59,16 @@ try {
 
     ; Sem FFCV, a entrada para no modulo e não chega a tocar a tela.
     semFfcv := false
+    moduloAntes := MV_JANELA_FFCV
+    MV_JANELA_FFCV := "ahk_id 999999"
     try {
         FecharRemessa("516837", "01/01/2026", "31/12/2026")
     } catch ErroFatal as erro {
         semFfcv := true
         if (erro.What != "GarantirModulo")
             throw Error("Entrada que abre a tela nao parou no modulo: " erro.What)
+    } finally {
+        MV_JANELA_FFCV := moduloAntes
     }
     if !semFfcv
         throw Error("Entrada que abre a tela rodou sem FFCV")

@@ -26,19 +26,25 @@ try {
         throw Error("Nao iniciou execucao de probe")
 
     resultado := ExecutarMacroFecharEGerarXml(Map(
-        "remessas", "123456",
+        "remessas", "123456,654321",
         "fechar_remessa", "true",
         "gerar_xml", "true",
-        "data_entrega", "01/01/2026",
-        "data_vencimento", "31/12/2026"
+        "data_entrega", "2026-01-01",
+        "data_vencimento", "2026-12-31"
     ))
     itens := ItensAcumulados()
-    if (probe_fechamentos.Length != 1 || probe_xmls.Length != 1)
-        throw Error("Macro nao chamou fechamento e XML exatamente uma vez")
-    if (itens.Length != 3
+    if (probe_fechamentos.Length != 2 || probe_xmls.Length != 2)
+        throw Error("Macro nao chamou fechamento e XML para as duas remessas")
+    if (probe_fechamentos[1]["entrega"] != "01/01/2026"
+        || probe_fechamentos[1]["vencimento"] != "31/12/2026")
+        throw Error("Macro nao converteu as datas ISO antes de chamar o fechamento")
+    if (itens.Length != 5
         || itens[1]["mensagem"] != "Remessa fechada; entrega 01/01/2026, vencimento 31/12/2026."
-        || itens[3]["mensagem"] != "XML gravado em " probeXmlRaiz "\123456.xml.")
-        throw Error("Macro nao formatou os textos compartilhados de remessa")
+        || itens[3]["nivel"] != Configuracao.NivelItemAviso
+        || itens[3]["mensagem"] != Configuracao.TextoRemessaJaFechadaAntesDaTentativa
+        || itens[4]["mensagem"] != "XML gravado em " probeXmlRaiz "\123456.xml."
+        || itens[5]["mensagem"] != "XML gravado em " probeXmlRaiz "\654321.xml.")
+        throw Error("Macro nao tratou o aviso de remessa ja fechada e continuou com o XML")
     if (itens[2]["nivel"] != Configuracao.NivelItemAviso
         || itens[2]["rotulo"] != "123456"
         || !InStr(itens[2]["mensagem"], "em 12s"))
@@ -65,13 +71,15 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
         "entrega", dataEntrega,
         "vencimento", dataVencimento
     ))
-    ; A tela de impressao devolve o evento de andamento ausente; o macro e que
-    ; decide virar item. E o que o probe mede.
-    return Map("remessa", remessa, "eventos", [
-        Map("tipo", "impressao_andamento_ausente"
+    ; Uma remessa segue pela impressao; a outra ja estava fechada e deve virar
+    ; aviso sem bloquear a etapa posterior de XML.
+    if (remessa = "654321")
+        eventos := [Map("tipo", "remessa_ja_fechada")]
+    else
+        eventos := [Map("tipo", "impressao_andamento_ausente"
             , "relatorio", "Relatório de Atendimentos da Remessa"
-            , "timeoutSegundos", 12)
-    ])
+            , "timeoutSegundos", 12)]
+    return Map("remessa", remessa, "eventos", eventos)
 }
 
 GerarXmlTiss(remessa) {
