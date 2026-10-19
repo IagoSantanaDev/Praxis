@@ -1768,17 +1768,26 @@ A auditoria (#7) escreveu "integridade não cobre `Praxis.exe`; assinatura opcio
 - **[você, decisão em 2026-10-19] Não há mudança de código no #7.** Registrar a prova é o suficiente: um commit que "conserta" isso teria de mexer na arquitetura da integridade (tirar a allowlist de dentro do exe) e, mesmo assim, a allowlist passaria a ser um arquivo adulterável sem assinatura. O que fica declarado é o custo: **um `Praxis.exe` adulterado passa na verificação**, porque ela nunca olha para ele.
 - **[código, medido em 2026-10-19] O Anexo H deste registro está desatualizado em dois pontos, e foi quase um erro meu.** A entrada de `processos.ahk` (`ExecutarFilho`, `RegistrarTemporario`, `ApagarTemporarios`, `EncerrarFilhosDiretos`, confinado a `Configuracao.PastaTemporarios`) descreve um arquivo que **não existe mais** — e nenhuma das funções tem referência viva em `lib/` ou `main.ahk`. A entrada de `parada.ahk` afirma que `VerificarParada()` "não tem chamador produtivo: V3 não contém `base/mv/esperas.ahk` nem macro real", e as duas afirmações estão erradas: `base/mv/esperas.ahk` existe e `VerificarParada(` tem **13** ocorrências em `lib/`. Conferi antes de confiar no anexo, porque a remoção de `PastaTemporarios` do `configuracao.json` (commit `8dd9dee`) podia ter quebrado `processos.ahk` — não quebrou, porque o arquivo já não existia. **Como evitar:** o Anexo H diz "responsabilidades **atuais**" e foi escrito antes de remoções; ao citá-lo, confirmar que o arquivo ainda existe.
 
-### Reprovações medidas ao longo desta rodada (todas com controle alternado)
+### Estado dos vermelhos, medido em 2026-10-19
 
-| probe | resultado | prova |
+**Esta tabela foi reescrita porque envelheceu.** A versão anterior era "reprovações medidas ao longo desta rodada" e ela mesma apodreceu: quatro das sete linhas estavam erradas quando alguém foi conferir em 2026-10-19. A tabela existia justamente para não ter que investigate cada falha do zero, e uma tabela desatualizada faz o oposto — ela manda perseguir o que já foi consertado e descartar o que mudou de sintoma. **É a mesma classe do teste verde em cima de chave morta, uma camada acima.**
+
+**Como ler esta tabela.** "verde" quer dizer que passou quando foi medido, **não** que foi consertado. Flake que passa uma vez continua sendo flake.
+
+| probe | medido em 2026-10-19 | prova e histórico |
 |---|---|---|
-| `baixa_partes` |flake de foco | reprovou 3/3 com e **igual no `HEAD`**, e depois passou quando o ambiente ficou bom — é o ponto cego de janela sintética de 1.47 |
-| `ffcv_remessa_partes` | SEM_MARCADOR | idêntico com e sem mudança; flake registrado em 1.44/1.57 |
-| `ffcv_remessa_fluxo` | flake de foco | `What=AguardarImagem … deixou de estar ativa` |
-| `imagens` | vermelho consistente em `:92` | reprovou **com `VerificacaoCliqueImagemMs` = 500 e = 1000**, então não veio da mudança de configuração desta rodada; pré-existente em 1.78/1.83 |
-| `envio_constantes` | `Seletores da tela Envio divergem` | pré-existente, 1.53 |
-| `ffcv_remessa_constantes` | `Atalho divergem do valor validado na V2` | pré-existente, 1.53 |
-| `remessa_protocolo_regras` | `Item has no value` em `regras.ahk:128` | **mesma linha e mesma mensagem no `HEAD`**, por controle alternado; não está no registro como pendência |
+| `envio_constantes` | **FAIL** `:21` | `Seletores da tela Envio divergem dos valores aprovados`. Pré-existente desde 1.53 e **nunca corrigido** |
+| `ffcv_remessa_constantes` | **FAIL** `:16` | `Atalho divergem do valor validado na V2 (remessa_protocolo.ahk:747)`. Pré-existente desde 1.53 e **nunca corrigido** |
+| `remessa_protocolo_regras` | **FAIL** `:128` | `Item has no value`. **Mesma linha e mesma mensagem no `HEAD`** por controle alternado com `git stash`. Continua não registrado como pendência |
+| `ffcv_remessa_partes` | **FAIL** `:406` | `Chegada reconheceu uma tela so com os controles do popup`. **Mudou de sintoma**: a tabela anterior dizia `SEM_MARCADOR`. É de `ChegadaDaTelaRemessa`/`TelaRemessaPresente`, área diferente de `CampoVazio` |
+| `tiss_partes` | flake aberto | Reprovou **1 vez sem mensagem e sem linha impressas**, e passou 4 de 4 depois. **Não diagnosticado e não registrado** como pré-existente. Sem reprovação nova não há o que diagnosticar |
+| `imagens` | **OK 4 de 4** | A tabela anterior dizia "vermelho consistente em `:92`", e **`:92` hoje é um comentário**, não uma asserção: a referência ficou obsoleta quando o comentário do contrato antigo foi corrigido. O vermelho era da janela de verificação, e o contrato de clique único (`2127b3a`) mudou o que o probe afirma |
+| `baixa_partes` | **OK 1 de 1** | Era flake de foco (reprovou 3/3 igual no `HEAD`, depois passou com o ambiente bom — ponto cego de janela sintética de 1.47). **Passar uma vez não conserta flake** |
+| `ffcv_remessa_fluxo` | **OK 1 de 1** | Era flake de foco, `What=AguardarImagem … deixou de estar ativa`. Mesma ressalva |
+
+**Nenhum dos três vermelhos abertos foi investigado.** "Pré-existente" descreve a origem, não uma decisão de não mexer — e trêsMutias rodadas depois continuam exatamente iguais.
+
+
 
 ## Anexo A — Teste de fumaça da rede
 
