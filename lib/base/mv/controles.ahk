@@ -6,25 +6,19 @@ LerTexto(janela, classNN) {
 }
 
 ; Aplica, confere relendo o estado do controle, e reaplica enquanto a leitura não
-; casar. É o ClicarEConferir (imagens.ahk:77) com a unidade trocada: lá quem
-; confirma é a imagem, aqui é a releitura. O motivo é o mesmo — o MV engole
-; ControlSetText e ControlSetChecked em silêncio, o comando chega, o Forms
-; ignora e a tela não muda; esperar o prazo inteiro só consome o tempo sem
-; tentar de novo.
+; casar. O motivo é o mesmo do clique: o MV engole ControlSetText e
+; ControlSetChecked em silêncio, o comando chega, o Forms ignora e a tela não
+; muda; esperar o prazo inteiro só consome o tempo sem tentar de novo.
 ;
 ; Aplicar e conferir são lambdas porque existem dois comandos e dois estados
-; distintos, e duas funções quase iguais seriam duplicata real. A janela curta
-; é VerificacaoControleMs; o prazo é do chamador.
+; distintos. O laço é o de `RepetirAteConferir` (`esperas.ahk`), compartilhado
+; com `ClicarEConferir`; aqui só o que é desta base: a releitura com espera
+; curta, reconsultada a cada PollControle, e o prazo do chamador.
 AplicarEConferir(acionar, conferir, prazoMs) {
-    inicio := A_TickCount
-    Loop {
-        VerificarParada()
-        acionar()
-        if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControle)
-            return true
-        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
-            return false
-    }
+    return RepetirAteConferir(acionar
+        , () => Aguardar(conferir, Configuracao.VerificacaoControleMs
+            , Configuracao.PollControle)
+        , prazoMs)
 }
 
 EscreverTexto(janela, classNN, texto) {

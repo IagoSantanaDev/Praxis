@@ -65,21 +65,16 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; Clica, espera a imagem, e re-clica enquanto ela não aparecer. O clique é a
 ; parte que o MV engole em silêncio — o botão recebe, o Forms processa e nada
 ; acontece na tela — e esperar o prazo inteiro só consome o tempo todo sem
-; tentar de novo. Cada tentativa abre uma janela curta de ImageSearch; se a
-; imagem não vier, o clique é repetido até o prazo, que é do chamador.
+; tentar de novo. Cada tentativa abre uma janela de ImageSearch; se a imagem não
+; vier, o clique é repetido até o prazo, que é do chamador.
 ;
 ; O clique vem como lambda porque existem três tipos dele — ClassNN, rótulo e
-; coordenada — e três funções quase iguais seriam duplicata real. A imagem é a
-; unidade do laço, então a peça mora aqui, ao lado de AguardarImagem, e não em
-; controles.ahk, que não tem por que conhecer imagem nenhuma.
+; coordenada — e três funções quase iguais seriam duplicata real. O laço é o de
+; `RepetirAteConferir` (`esperas.ahk`), compartilhado com `AplicarEConferir`;
+; aqui só o que é desta tela: o que dispara e o que confirma.
 ClicarEConferir(janela, acionar, caminhos, area, prazoMs) {
-    inicio := A_TickCount
-    Loop {
-        VerificarParada()
-        acionar()
-        if AguardarImagem(janela, caminhos, area, Configuracao.VerificacaoCliqueImagemMs)
-            return true
-        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
-            return false
-    }
+    return RepetirAteConferir(acionar
+        , () => AguardarImagem(janela, caminhos, area
+            , Configuracao.VerificacaoCliqueImagemMs)
+        , prazoMs)
 }
