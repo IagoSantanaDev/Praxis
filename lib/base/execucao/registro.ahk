@@ -57,6 +57,25 @@ IniciarRegistroNaPasta(raiz) {
     }
 }
 
+; O estado do log e privado deste arquivo. Quem precisa ler chama estas duas,
+; e nao `global registro_execucao`: medir em 2.0.30 que `Map["chave"]` com
+; chave ausente lanca `UnsetItemError`, entao um renome de chave aqui viraria
+; excecao nos dois consumidores, e um deles e o `OnExit` — onde a excecao
+; impediria a ultima linha do log de ser gravada. Os outros dois mapas com
+; estado do projeto (`estado_execucao` e `encerramento_praxis`) ja eram
+; acessados so pelo arquivo que os declara; este era o unico com furo.
+; Os probes continuam montando o estado direto, porque montar estado e o que
+; o probe faz — `tests/checks/estado_global.py` cobra o padrao em `lib/`.
+CaminhoLogAtual() {
+    global registro_execucao
+    return registro_execucao["caminho"]
+}
+
+RegistroIndisponivel() {
+    global registro_execucao
+    return registro_execucao["indisponivel"]
+}
+
 Registrar(nivel, texto, notificarUI := true) {
     global registro_execucao
 

@@ -56,11 +56,10 @@ FinalizarMacro(resultado, manifesto) {
     for problema in itens["problemas"]
         RegistrarDetalheFinalizacao("Item de resultado descartado: " problema)
 
-    global registro_execucao
     GravarResultadoMacro(categoria, resumo, itens["itens"], manifesto)
 
     ; A gravacao final pode ser a primeira a marcar o log como indisponivel.
-    logIndisponivel := registro_execucao["indisponivel"]
+    logIndisponivel := RegistroIndisponivel()
     if (categoria = Configuracao.CategoriaOk && logIndisponivel)
         categoria := Configuracao.CategoriaOkComAvisos
 
@@ -135,7 +134,7 @@ RegistrarDetalheFinalizacao(texto) {
 }
 
 EncerrarPraxis(motivo, codigoSaida) {
-    global encerramento_praxis, registro_execucao
+    global encerramento_praxis
 
     if encerramento_praxis["executado"]
         return 0
@@ -143,7 +142,7 @@ EncerrarPraxis(motivo, codigoSaida) {
 
     execucaoAtiva := EstadoAtual() = Configuracao.EstadoRodando
         || EstadoAtual() = Configuracao.EstadoParando
-    caminhoLog := registro_execucao["caminho"]
+    caminhoLog := CaminhoLogAtual()
     falhas := []
 
     try FecharPonteUI()
