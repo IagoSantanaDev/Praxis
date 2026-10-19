@@ -16,8 +16,9 @@ ExecutarMacro(entrada, parametros) {
 }
 
 AgendarExecucao(entrada, parametros, manifesto, callbackParada, callbackConclusao) {
-    ; O Call do macro e sincrono e segura a thread; chamado direto no callback
-    ; do WebView2, o Sleep do macro impediria parar_macro de chegar.
+    ; O Call do macro e sincrono e segura a thread; por isso a execucao roda
+    ; via SetTimer, e a thread da macro fica interrompivel pelo atalho F3 e
+    ; pela mensagem parar_macro. O atalho so fica ativo durante a execucao.
     AtivarAtalhoParada(callbackParada)
     SetTimer(ExecutarMacroAgendado.Bind(
         entrada,
@@ -39,10 +40,9 @@ DesativarAtalhoParada(callbackParada) {
 }
 
 ExecutarMacroAgendado(entrada, parametros, manifesto, callbackParada, callbackConclusao) {
-    ; A thread da macro nao deve ser interrompida no meio de mutacoes de
-    ; estado (IniciarExecucao, AdicionarItem, EncerrarExecucao). Critical
-    ; fica ativo ate o fim, inclusive em caminho de erro.
-    Critical
+    ; A thread da macro e interrompivel pelo atalho de parada e pela
+    ; mensagem parar_macro enquanto executa, para que F3 tenha efeito.
+    ; Mutacoes de estado da finalizacao ficam sob Critical.
     try {
         retorno := ""
         try {
@@ -55,22 +55,26 @@ ExecutarMacroAgendado(entrada, parametros, manifesto, callbackParada, callbackCo
             )
         }
 
+        Critical
         try {
-            resultadoFinal := FinalizarMacro(retorno, manifesto)
-        } catch as erroFinalizacao {
-            RegistrarDetalheFinalizacao(DescreverErro(
-                erroFinalizacao,
-                "Falha ao finalizar o resultado do macro"
-            ))
-            resultadoFinal := Map(
-                "categoria", Configuracao.CategoriaErro,
-                "resumo", "Falha ao finalizar o resultado do macro",
-                "itens", NormalizarItensFinalizacao(ItensAcumulados())["itens"]
-            )
-        }
+            resultadoFinal := ""
+            try {
+                resultadoFinal := FinalizarMacro(retorno, manifesto)
+            } catch as erroFinalizacao {
+                RegistrarDetalheFinalizacao(DescreverErro(
+                    erroFinalizacao,
+                    "Falha ao finalizar o resultado do macro"
+                ))
+                resultadoFinal := Map(
+                    "categoria", Configuracao.CategoriaErro,
+                    "resumo", "Falha ao finalizar o resultado do macro",
+                    "itens", NormalizarItensFinalizacao(ItensAcumulados())["itens"]
+                )
+            }
 
-        callbackConclusao.Call(resultadoFinal)
-    } finally {
-        Critical "Off"
+            callbackConclusao.Call(resultadoFinal)
+        } finally {
+            Critical "Off"
+        }
     }
 }
