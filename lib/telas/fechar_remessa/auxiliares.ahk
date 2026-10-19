@@ -1,8 +1,13 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 
+CaminhoImagemFechamento(tipo) {
+    mensagem := "Imagem de fechamento desconhecida (recebido: " DescreverValorRecusado(tipo) ")"
+    return CaminhoImagemConfigurada("fechamento", tipo
+        , mensagem, "CaminhoImagemFechamento")
+}
+
 CaminhoImagemLogErro() {
-    return CaminhoImagemConfigurada("fechamento", "log_erro"
-        , "Imagem de log de erro desconhecida", "CaminhoImagemLogErro")
+    return CaminhoImagemFechamento("log_erro")
 }
 
 ; Entrada recusada antes de o MV ser tocado. Data errada e fechamento errado,

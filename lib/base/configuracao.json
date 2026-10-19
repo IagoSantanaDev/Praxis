@@ -54,12 +54,24 @@
             "log_erro": {
                 "distribuicao": "ImageSearch\\log_erro.png",
                 "source": "assets\\fechar_remessa\\log_erro.png"
+            },
+            "data_entrega": {
+                "distribuicao": "ImageSearch\\fechamento_data_entrega.png",
+                "source": "assets\\fechar_remessa\\fechamento_data_entrega.png"
+            },
+            "data_vencimento": {
+                "distribuicao": "ImageSearch\\fechamento_data_vencimento.png",
+                "source": "assets\\fechar_remessa\\fechamento_data_vencimento.png"
+            },
+            "lote_referencia": {
+                "distribuicao": "ImageSearch\\fechamento_lote_referencia.png",
+                "source": "assets\\fechar_remessa\\fechamento_lote_referencia.png"
             }
         },
         "imagens_tiss_xml": {
             "lista_valores": {
-                "distribuicao": "ImageSearch\\mv_consulta.png",
-                "source": "assets\\mv\\mv_consulta.png"
+                "distribuicao": "ImageSearch\\tiss_lista_valores.png",
+                "source": "assets\\tiss_xml\\tiss_lista_valores.png"
             },
             "painel_gerado": {
                 "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
@@ -123,9 +135,9 @@
                 "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
                 "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
             },
-            "remessa_excluida": {
-                "distribuicao": "ImageSearch\\ffcv_remessa_excluida.png",
-                "source": "assets\\ffcv_remessa\\ffcv_remessa_excluida.png"
+            "sinal": {
+                "distribuicao": "ImageSearch\\ffcv_remessa_sinal.png",
+                "source": "assets\\ffcv_remessa\\ffcv_remessa_sinal.png"
             },
             "campo_conta": {
                 "distribuicao": "ImageSearch\\ffcv_campo_conta.png",
@@ -186,7 +198,7 @@
             ]
         },
         "tempos_ms": {
-            "timeout_tela": 12000,
+            "timeout_tela": 30000,
             "estabilidade_tela": 300,
             "poll_espera": 50,
             "timeout_controle": 3000,
@@ -263,6 +275,7 @@
             "conta_inserida": "Conta {conta} inserida na remessa.",
             "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
             "poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
+            "ja_fechada_antes_da_tentativa": "Remessa já estava fechada; relatório de atendimentos não foi aberto.",
             "fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
             "xml_gerado": "XML gravado em {caminho}."
         }

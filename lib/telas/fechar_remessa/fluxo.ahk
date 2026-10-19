@@ -26,8 +26,8 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
 }
 
 ; O caminho da entrada, passo a passo. O que muda por execução — as duas datas —
-; vem do macro. A impressão entra sem condição: o roteiro manda abrir Atendimentos
-; da Remessa assim que o fechamento conclui.
+; vem do macro. A impressão só entra quando Atendimentos da Remessa está
+; habilitado; se não estiver, o macro recebe o fato para compor um aviso.
 FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, eventos) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando datas, marcando sem faturas e confirmando entrega.")
     InformarDatas(janela, dataEntrega, dataVencimento)
@@ -35,13 +35,15 @@ FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, evento
     ConfirmarEntrega(janela)
     AguardarConclusaoFechamento(janela)
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: conclusao do fechamento confirmada.")
-    AbrirAtendimentos(janela)
-
-    ; A confirmação da impressão e o aviso de andamento ausente são do fluxo de
-    ; impressão, que já trata tela, instância de fundo e processo.
-    impressao := ImprimirRelatorioAtendimentos()
-    for evento in impressao["eventos"]
-        eventos.Push(evento)
+    if AbrirAtendimentos(janela) {
+        ; A confirmação da impressão e o aviso de andamento ausente são do
+        ; fluxo de impressão, que já trata tela, instância de fundo e processo.
+        impressao := ImprimirRelatorioAtendimentos()
+        for evento in impressao["eventos"]
+            eventos.Push(evento)
+    } else {
+        RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
+    }
 
     FecharTelaFechamento(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")

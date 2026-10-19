@@ -13,11 +13,11 @@ FECHAMENTO_ATALHO := "{Alt down}l{e}{Alt up}"
 FECHAMENTO_CAMPO_REMESSA_ABERTA := "Edit4"
 FECHAMENTO_CAMPO_DATA := "Edit1"
 
-; Apesar do nome, e checkbox: marca com ControlSetChecked, nao com clique.
+; Antes de confirmar, Button3 e o checkbox. O MV recria os controles depois de
+; Button10; no estado seguinte, Button3 e Atendimentos da Remessa.
 FECHAMENTO_CHECK_SEM_FATURAS := "Button3"
 FECHAMENTO_BOTAO_CONFIRMAR := "Button10"
-FECHAMENTO_BOTAO_ATENDIMENTOS := "Button4"
+FECHAMENTO_BOTAO_ATENDIMENTOS := "Button3"
+FECHAMENTO_ROTULO_ATENDIMENTOS := "&4 - Atendimentos da Remessa"
 FECHAMENTO_BOTAO_RETORNA := "Button1"
 FECHAMENTO_BOTAO_FECHAR := "ui60Viewcore_W326"
-
-FECHAMENTO_VOLTAS_CONFIRMACAO := 5

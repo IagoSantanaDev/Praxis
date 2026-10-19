@@ -12,7 +12,10 @@ class Configuracao {
         "mv.modal_erro", ["assets\mv\mv_modal_erro.png", "ImageSearch\mv_modal_erro.png"],
         "mv.modal_info", ["assets\mv\mv_modal_info.png", "ImageSearch\mv_modal_info.png"],
         "fechamento.log_erro", ["assets\fechar_remessa\log_erro.png", "ImageSearch\log_erro.png"],
-        "tiss_xml.lista_valores", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
+        "fechamento.data_entrega", ["assets\fechar_remessa\fechamento_data_entrega.png", "ImageSearch\fechamento_data_entrega.png"],
+        "fechamento.data_vencimento", ["assets\fechar_remessa\fechamento_data_vencimento.png", "ImageSearch\fechamento_data_vencimento.png"],
+        "fechamento.lote_referencia", ["assets\fechar_remessa\fechamento_lote_referencia.png", "ImageSearch\fechamento_lote_referencia.png"],
+        "tiss_xml.lista_valores", ["assets\tiss_xml\tiss_lista_valores.png", "ImageSearch\tiss_lista_valores.png"],
         "tiss_xml.painel_gerado", ["assets\tiss_xml\tiss_xml_gerado.png", "ImageSearch\tiss_xml_gerado.png"],
         "tiss_xml.substituir", ["assets\tiss_xml\xml_substituir.png", "ImageSearch\xml_substituir.png"],
         "tiss_xml.gerado_sucesso", ["assets\tiss_xml\xml_gerado_sucesso.png", "ImageSearch\xml_gerado_sucesso.png"],
@@ -28,7 +31,7 @@ class Configuracao {
         "ffcv_remessa.erro_fora_do_filtro", ["assets\ffcv_remessa\erro_fora_do_filtro.png", "ImageSearch\erro_fora_do_filtro.png"],
         "ffcv_remessa.erro_conta_outra_remessa", ["assets\ffcv_remessa\erro_conta_outra_remessa.png", "ImageSearch\erro_conta_outra_remessa.png"],
         "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
-        "ffcv_remessa.remessa_excluida", ["assets\ffcv_remessa\ffcv_remessa_excluida.png", "ImageSearch\ffcv_remessa_excluida.png"],
+        "ffcv_remessa.sinal", ["assets\ffcv_remessa\ffcv_remessa_sinal.png", "ImageSearch\ffcv_remessa_sinal.png"],
         "ffcv_remessa.campo_conta", ["assets\ffcv_remessa\ffcv_campo_conta.png", "ImageSearch\ffcv_campo_conta.png"],
         "ffcv_remessa.popup_aberto", ["assets\ffcv_remessa\ffcv_popup_aberto.png", "ImageSearch\ffcv_popup_aberto.png"]
     )
@@ -65,7 +68,7 @@ class Configuracao {
     static TimeoutModalEnvioMs => 200
     static TimeoutTissXmlMs => 180000
     static VerificacaoControleMs => 500
-    static TimeoutTelaMs => 12000
+    static TimeoutTelaMs => 30000
     static EstabilidadeTelaMs => 300
     static PollEsperaMs => 50
     static TimeoutControleMs => 3000
@@ -118,6 +121,7 @@ class Configuracao {
     static TextoRemessaContaInserida => "Conta {conta} inserida na remessa."
     static TextoRemessaContaRecusada => "Conta {conta} recusada pela tela: {motivo}."
     static TextoRemessaPoupada => "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."
+    static TextoRemessaJaFechadaAntesDaTentativa => "Remessa já estava fechada; relatório de atendimentos não foi aberto."
     static TextoRemessaFechada => "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
     static TextoRemessaXmlGerado => "XML gravado em {caminho}."
     static TextoRemessaProtocoloContaConvenioDiferente => "Conta {conta} do convênio {convenio} não segue para a remessa."

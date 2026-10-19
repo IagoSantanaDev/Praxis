@@ -25,6 +25,9 @@ InformarRemessa(janela, remessa) {
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de fechamento.", "InformarRemessa")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a remessa " remessa " com Enter.", "InformarRemessa")
+    if !AguardarImagem(janela, [CaminhoImagemFechamento("data_entrega")]
+        , AreaCliente(janela), Configuracao.TimeoutControleMs)
+        throw ErroFatal("A tela de fechamento não mostrou o campo de data de entrega.", "InformarRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " informada.")
 }
 
@@ -39,11 +42,17 @@ InformarDatas(janela, dataEntrega, dataVencimento) {
             " na tela de fechamento.", "InformarDatas")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a data de entrega com Enter.", "InformarDatas")
+    if !AguardarImagem(janela, [CaminhoImagemFechamento("data_vencimento")]
+        , AreaCliente(janela), Configuracao.TimeoutControleMs)
+        throw ErroFatal("A tela de fechamento não mostrou o campo de data de vencimento.", "InformarDatas")
     if !EscreverTexto(janela, FECHAMENTO_CAMPO_DATA, dataVencimento)
         throw ErroFatal("Não consegui escrever a data de vencimento " dataVencimento
             " na tela de fechamento.", "InformarDatas")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a data de vencimento com Enter.", "InformarDatas")
+    if !AguardarImagem(janela, [CaminhoImagemFechamento("lote_referencia")]
+        , AreaCliente(janela), Configuracao.TimeoutControleMs)
+        throw ErroFatal("A tela de fechamento não mostrou o campo de lote da remessa em referência.", "InformarDatas")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: datas informadas em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
@@ -63,87 +72,74 @@ ConfirmarEntrega(janela) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: entrega confirmada.")
 }
 
-; O popup do fechamento tem dois icones possiveis, reconhecidos por imagem
-; (o Forms nao expoe texto confiavel por WinGetText): mv_modal_aviso indica
-; recusa do MV e e fatal; mv_modal_info indica fechamento correto. Qualquer
-; outro estado (nenhuma das duas imagens) tambem e fatal, para nao engolir
-; um popup desconhecido como confirmacao. Devolve "confirmacao" no sucesso.
+; O Forms nao expoe texto confiavel por WinGetText; os dois resultados sao
+; identificados pelas imagens. Popup sem uma das imagens conhecidas e fatal.
 TextoPopupFechamento(popup) {
     if !WinExist(popup)
         throw ErroFatal("O popup do fechamento não está mais na tela.", "TextoPopupFechamento")
+    if !TrazerAFrente(popup, Configuracao.TimeoutControleMs)
+        throw ErroFatal("Não consegui trazer o popup do fechamento para frente.", "TextoPopupFechamento")
     area := AreaCliente(popup)
-    if AguardarImagem(popup, [CaminhoImagemMv("modal_aviso")], area, 0)
-        throw ErroFatal("O MV recusou o fechamento da remessa (popup de aviso).", "TextoPopupFechamento")
-    if !AguardarImagem(popup, [CaminhoImagemMv("modal_info")], area, 0)
+    aviso := [CaminhoImagemMv("modal_aviso")]
+    info := [CaminhoImagemMv("modal_info")]
+    if !Aguardar(() => AguardarImagem(popup, aviso, area, 0)
+        || AguardarImagem(popup, info, area, 0), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
-    return "confirmacao"
+    if AguardarImagem(popup, aviso, area, 0)
+        return "aviso"
+    if AguardarImagem(popup, info, area, 0)
+        return "info"
+    throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
 }
 
 FecharPopupFechamento(hwnd) {
     popup := "ahk_id " hwnd
     texto := TextoPopupFechamento(popup)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento lido. texto=" texto ".")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento classificado. tipo=" texto ".")
     if !ClicarBotao(popup, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do fechamento.", "FecharPopupFechamento")
     if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do fechamento não fechou.", "FecharPopupFechamento")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento fechado.")
-    return true
+    return texto
 }
 
-; Depois de confirmar a entrega, o MV escolhe entre três coisas: um popup que se
-; fecha pelo OK, a tela de atendimentos que se abre sozinha, ou a própria tela de
-; fechamento de novo. No terceiro caso a imagem do log de erro diz se ele ainda
-; está fechando: enquanto ela estiver na tela o fluxo aciona Retorna e espera de
-; novo, e quando ela sumir por tempo suficiente para não ser um redraw, o
-; fechamento terminou.
+; Confirmar a entrega sempre abre o popup do fechamento. Aviso exige dois OKs;
+; informação exige um. Depois dele, o MV abre o relatório ou volta à tela.
 AguardarConclusaoFechamento(janela) {
     inicio := A_TickCount
-    imagem := CaminhoImagemLogErro()
-    voltas := 0
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: aguardando conclusao do fechamento.")
-    Loop {
-        VerificarParada()
-        hwndModal := WinExist(MV_MODAL_FECHAMENTO)
-        if hwndModal {
-            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup de fechamento detectado. hwnd=" hwndModal ".")
-            FecharPopupFechamento(hwndModal)
-            voltas := ContarVolta(voltas)
-            continue
-        }
+    hwndModal := 0
+    if !Aguardar(() => (hwndModal := WinExist(MV_MODAL_FECHAMENTO)) != 0
+        , Configuracao.TimeoutTelaMs)
+        throw ErroFatal("O popup do fechamento não apareceu depois de confirmar a entrega.", "AguardarConclusaoFechamento")
 
-        if WinExist(IMPRESSAO_JANELA_RELATORIO)
-            return true
-
-        if LogDeErroVisivel(janela, imagem) {
-            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: log de erro visivel; acionando Retorna.")
-            if !ClicarBotao(janela, FECHAMENTO_BOTAO_RETORNA)
-                throw ErroFatal("Não consegui acionar Retorna na tela de fechamento.", "AguardarConclusaoFechamento")
-            voltas := ContarVolta(voltas)
-            continue
-        }
-
-        ; A ausência da imagem é o sinal de conclusão, e sumir também acontece
-        ; durante o redraw. Só conta depois de Configuracao.AusenciaEstavelMs
-        ; sem ela e sem nenhum dos dois desfechos aparecer.
-        if !Aguardar(() => WinExist(MV_MODAL_FECHAMENTO) || WinExist(IMPRESSAO_JANELA_RELATORIO)
-            || LogDeErroVisivel(janela, imagem), Configuracao.AusenciaEstavelMs) {
-            Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: conclusao confirmada por ausencia de log de erro em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-            return true
-        }
-
-        voltas := ContarVolta(voltas)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup detectado. hwnd=" hwndModal ".")
+    resultado := FecharPopupFechamento(hwndModal)
+    if (resultado = "aviso") {
+        hwndModal := 0
+        if !Aguardar(() => (hwndModal := WinExist(MV_MODAL_FECHAMENTO)) != 0
+            , Configuracao.TimeoutTelaMs)
+            throw ErroFatal("O popup de aviso do fechamento não reapareceu depois do primeiro OK.", "AguardarConclusaoFechamento")
+        if (TextoPopupFechamento("ahk_id " hwndModal) != "aviso")
+            throw ErroFatal("O segundo popup do fechamento não mostrou a imagem de aviso.", "AguardarConclusaoFechamento")
+        FecharPopupFechamento(hwndModal)
     }
-}
 
-; O teto limita quantas vezes o fluxo reage a um MV que não converge. Cada volta
-; é um popup fechado, um Retorna acionado ou um segundo inteiro sem desfecho —
-; e nada disso é prova de que a remessa foi fechada.
-ContarVolta(voltas) {
-    if (voltas >= FECHAMENTO_VOLTAS_CONFIRMACAO)
-        throw ErroFatal("O MV não concluiu o fechamento da remessa em "
-            FECHAMENTO_VOLTAS_CONFIRMACAO " voltas.", "ContarVolta")
-    return voltas + 1
+    if !Aguardar(() => WinExist(IMPRESSAO_JANELA_RELATORIO) || WinActive(janela)
+        , Configuracao.TimeoutTelaMs)
+        throw ErroFatal("A tela de fechamento não voltou depois do popup.", "AguardarConclusaoFechamento")
+    if WinExist(IMPRESSAO_JANELA_RELATORIO)
+        return true
+    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+        throw ErroFatal("A tela de fechamento não estabilizou depois do popup.", "AguardarConclusaoFechamento")
+    if WinExist(IMPRESSAO_JANELA_RELATORIO)
+        return true
+    if !WinActive(janela)
+        throw ErroFatal("A tela de fechamento deixou de estar ativa depois do popup.", "AguardarConclusaoFechamento")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup tratado; retorno aguardado em "
+        ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return true
 }
 
 ; Uma varredura só. O prazo zero do AguardarImagem devolve 0 logo na primeira
@@ -155,9 +151,72 @@ LogDeErroVisivel(janela, imagem) {
 
 AbrirAtendimentos(janela) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: abrindo atendimentos da remessa.")
-    if !ClicarBotao(janela, FECHAMENTO_BOTAO_ATENDIMENTOS)
+    if WinExist(IMPRESSAO_JANELA_RELATORIO)
+        return true
+    if WinExist(MV_MODAL_FECHAMENTO)
+        throw ErroFatal("O popup do fechamento ainda está aberto antes de Atendimentos da Remessa.", "AbrirAtendimentos")
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
+        throw ErroFatal("Não consegui trazer a tela de fechamento para frente.", "AbrirAtendimentos")
+
+    imagem := CaminhoImagemLogErro()
+    if LogDeErroVisivel(janela, imagem) {
+        Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: log de erro visivel; acionando Retorna.")
+        if !ClicarBotao(janela, FECHAMENTO_BOTAO_RETORNA)
+            throw ErroFatal("Não consegui acionar Retorna na tela de fechamento.", "AbrirAtendimentos")
+        if !AguardarAusenciaEstavel(() => LogDeErroVisivel(janela, imagem)
+            , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
+            throw ErroFatal("A tela de fechamento não voltou depois de Retorna.", "AbrirAtendimentos")
+    }
+
+    if WinExist(IMPRESSAO_JANELA_RELATORIO)
+        return true
+    estadoBotao := EstadoBotaoAtendimentosEstavel(janela)
+    if (estadoBotao = "")
+        throw ErroFatal("Não consegui confirmar de forma estável se Atendimentos da Remessa está habilitado.", "AbrirAtendimentos")
+    if WinExist(IMPRESSAO_JANELA_RELATORIO)
+        return true
+    if (estadoBotao = "desabilitado") {
+        Registrar(Configuracao.NivelRegistroDetalhe
+            , "Fechamento: remessa já fechada; Atendimentos da Remessa indisponível.")
+        return false
+    }
+    if !ClicarBotaoPorTexto(janela, FECHAMENTO_ROTULO_ATENDIMENTOS)
         throw ErroFatal("Não consegui abrir Atendimentos da Remessa.", "AbrirAtendimentos")
+    if !Aguardar(() => WinExist(IMPRESSAO_JANELA_RELATORIO) || WinExist(MV_MODAL_FECHAMENTO)
+        , Configuracao.TimeoutTelaMs)
+        throw ErroFatal("Atendimentos da Remessa não abriu o relatório de impressão.", "AbrirAtendimentos")
+    if WinExist(MV_MODAL_FECHAMENTO)
+        throw ErroFatal("O popup do fechamento apareceu ao abrir Atendimentos da Remessa.", "AbrirAtendimentos")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: atendimentos abertos.")
+    return true
+}
+
+EstadoBotaoAtendimentos(janela) {
+    try return ControlGetEnabled(FECHAMENTO_BOTAO_ATENDIMENTOS, janela) ? "habilitado" : "desabilitado"
+    catch
+        return ""
+}
+
+EstadoBotaoAtendimentosEstavel(janela) {
+    inicio := A_TickCount
+    estadoAnterior := ""
+    estadoDesde := 0
+    Loop {
+        VerificarParada()
+        estado := EstadoBotaoAtendimentos(janela)
+        if (estado = "") {
+            estadoAnterior := ""
+            estadoDesde := 0
+        } else if (estado != estadoAnterior) {
+            estadoAnterior := estado
+            estadoDesde := A_TickCount
+        } else if (((A_TickCount - estadoDesde) & 0xFFFFFFFF) >= Configuracao.EstabilidadeTelaMs) {
+            return estado
+        }
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
+            return ""
+        Sleep(Configuracao.PollEsperaMs)
+    }
 }
 
 FecharTelaFechamento(janela, assinaturaAntes) {
