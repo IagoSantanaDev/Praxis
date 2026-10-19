@@ -11,6 +11,7 @@
 probe_macro_id := "registro_probe"
 probe_pid := DllCall("GetCurrentProcessId")
 probe_pasta := A_Temp "\PraxisV3-registro-" probe_pid "-" A_TickCount
+probe_pasta_macro := probe_pasta "\" probe_macro_id
 probe_bloqueio := probe_pasta "-arquivo"
 probe_marcador := A_Temp "\Praxis\registro-" A_ScriptHwnd ".txt"
 probe_notificacoes := []
@@ -26,6 +27,12 @@ probe_versao := IsSet(praxis_versao) ? praxis_versao : ""
 
 try {
     DefinirNotificadorRegistro(ReceberRegistro)
+    DirCreate(probe_pasta)
+    DirCreate(probe_pasta_macro)
+    FileAppend("log atual legado", probe_pasta "\" probe_macro_id ".txt", "UTF-8")
+    FileAppend("log atual da pasta legado", probe_pasta_macro "\" probe_macro_id ".txt", "UTF-8")
+    FileAppend("backup legado", probe_pasta "\" probe_macro_id "_2026-10-18_00-00-00.txt", "UTF-8")
+    FileAppend("segundo backup legado", probe_pasta "\" probe_macro_id "_2026-10-17_00-00-00.txt", "UTF-8")
     IniciarRegistroNaPasta(probe_pasta)
     textoDetalhe := "detalhe com " Chr(231) "ao"
     Registrar("detalhe", textoDetalhe)
@@ -33,7 +40,26 @@ try {
     Registrar("aviso", "Conta devolvida")
     Registrar("erro", "Falha controlada")
 
-    caminho := probe_pasta "\" probe_macro_id ".txt"
+    caminho := CaminhoLogAtual()
+    SplitPath(caminho, &nomeArquivo)
+    if !DirExist(probe_pasta_macro)
+        throw Error("Pasta especifica do macro nao foi criada")
+    if FileExist(probe_pasta "\" probe_macro_id ".txt")
+        throw Error("Log atual legado permaneceu fora da pasta do macro")
+    if FileExist(probe_pasta_macro "\" probe_macro_id ".txt")
+        throw Error("Log atual legado da subpasta nao foi migrado")
+    if FileExist(probe_pasta "\" probe_macro_id "_2026-10-18_00-00-00.txt")
+        throw Error("Backup legado permaneceu fora da pasta do macro")
+    if !FileExist(probe_pasta_macro "\" probe_macro_id "_2026-10-18_00-00-00.txt")
+        throw Error("Backup legado nao foi preservado na pasta do macro")
+    if !FileExist(probe_pasta_macro "\" probe_macro_id "_2026-10-17_00-00-00.txt")
+        throw Error("Segundo backup legado nao foi preservado na pasta do macro")
+    if !RegExMatch(nomeArquivo, "^registro_probe_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(_\d{2})?\.txt$")
+        throw Error("Novo log nao recebeu timestamp no nome: " nomeArquivo)
+    if !LogsContemTexto(probe_pasta_macro, probe_macro_id, "log atual legado")
+        throw Error("Conteudo do log atual legado nao foi preservado")
+    if !LogsContemTexto(probe_pasta_macro, probe_macro_id, "log atual da pasta legado")
+        throw Error("Conteudo do log legado da subpasta nao foi preservado")
     conteudo := FileRead(caminho, "UTF-8")
     bytes := FileRead(caminho, "RAW")
     if (bytes.Size < 3 || NumGet(bytes, 0, "UChar") != 0xEF
@@ -92,20 +118,21 @@ try {
     if (probe_notificacoes.Length != 2 || probe_itens.Length)
         throw Error("Falha por caminho disparou aviso ou item do log do macro")
 
+    conteudoAnterior := FileRead(caminho, "UTF-8")
     IniciarRegistroNaPasta(probe_pasta)
+    caminhoAnterior := caminho
+    caminho := CaminhoLogAtual()
+    if (caminho = caminhoAnterior || !FileExist(caminhoAnterior) || !FileExist(caminho))
+        throw Error("Cada execucao deve criar um arquivo timestampado proprio")
+    if (FileRead(caminhoAnterior, "UTF-8") != conteudoAnterior)
+        throw Error("Nova execucao alterou o log anterior")
     conteudo := FileRead(caminho, "UTF-8")
     linhas := StrSplit(conteudo, "`n")
-    if (RTrim(linhas[1], "`r") != probe_versao) || InStr(conteudo, probe_macro_id "`n" probe_macro_id)
-        throw Error("Nova execucao nao substituiu arquivo anterior")
+    if (RTrim(linhas[1], "`r") != probe_versao)
+        throw Error("Novo log nao recebeu a versao na primeira linha")
 
-    ; Retencao de auditoria: cada execucao rotaciona o <id>.txt anterior para
-    ; <id>_<carimbo>.txt e a poda deixa RETENCAO_LOGS_POR_MACRO - 1 backups.
-    ; O caso existe porque a primeira versao da poda usava Array.Sort e
-    ; Array.Remove, que nao existem no AutoHotkey v2.0.30 (medido): lancavam
-    ; dentro de um catch mudo, apagavam um arquivo por execucao e a retencao
-    ; nunca acontecia sem nenhum sinal. O que este caso prova e a contagem, nao
-    ; a ordem por data de modificacao — todos os arquivos caem no mesmo
-    ; segundo, entao o desempate por data fica sem prova offline.
+    ; Retencao: cada execucao cria um arquivo timestampado sem alterar os
+    ; anteriores; acima do limite, a poda remove os mais antigos.
     Loop 9 {
         IniciarRegistroNaPasta(probe_pasta)
     }
@@ -113,17 +140,18 @@ try {
     ; apaga um e engole a excecao. Numa execucao por vez as duas dao a mesma
     ; contagem, e o caso passaria com o defeito dentro — medido.
     Loop 6
-        FileAppend("estouro", probe_pasta "\" probe_macro_id "_estouro-" A_Index ".txt", "UTF-8")
-    if (ContarArquivos(probe_pasta, probe_macro_id "_*.txt")
-        != (Configuracao.LimiteLogsRetidosPorMacro - 1) + 6)
+        FileAppend("estouro", probe_pasta_macro "\" probe_macro_id "_estouro-" A_Index ".txt", "UTF-8")
+    if (ContarArquivos(probe_pasta_macro, probe_macro_id "_*.txt")
+        != Configuracao.LimiteLogsRetidosPorMacro + 6)
         throw Error("O preparo do estouro nao deixou os backups que deveria")
     IniciarRegistroNaPasta(probe_pasta)
-    backups := ContarArquivos(probe_pasta, probe_macro_id "_*.txt")
-    if (backups != Configuracao.LimiteLogsRetidosPorMacro - 1)
-        throw Error("Poda deixou " backups " backup(s) e o limite e "
-            (Configuracao.LimiteLogsRetidosPorMacro - 1))
+    caminho := CaminhoLogAtual()
+    backups := ContarArquivos(probe_pasta_macro, probe_macro_id "_*.txt")
+    if (backups != Configuracao.LimiteLogsRetidosPorMacro)
+        throw Error("Poda deixou " backups " log(s) e o limite e "
+            Configuracao.LimiteLogsRetidosPorMacro)
     if !FileExist(caminho)
-        throw Error("Rotacao levou embora o log da execucao corrente")
+        throw Error("Poda removeu o log da execucao corrente")
     if InStr(FileRead(caminho, "UTF-8"), probe_versao) = 0
         throw Error("Log corrente nao tem a versao na primeira linha")
 
@@ -164,7 +192,7 @@ try {
         || probe_itens[1]["rotulo"] != "Log em arquivo indisponivel"
         || probe_itens[1]["mensagem"] != probe_notificacoes[1]["texto"])
         throw Error("Falha de criacao nao produziu aviso e item esperados")
-    if !InStr(probe_notificacoes[1]["texto"], probe_bloqueio "\" probe_macro_id ".txt")
+    if !InStr(probe_notificacoes[1]["texto"], probe_bloqueio "\" probe_macro_id "\" probe_macro_id "_")
         throw Error("Aviso de falha de criacao nao informou o caminho")
     if !RegExMatch(probe_notificacoes[1]["texto"], ":\s+\(\d+\)\s+\S")
         throw Error("Aviso de falha de criacao nao informou causa do Windows")
@@ -173,7 +201,7 @@ try {
     probe_notificacoes := []
     probe_itens := []
     IniciarRegistroNaPasta(probe_pasta)
-    caminho := probe_pasta "\" probe_macro_id ".txt"
+    caminho := CaminhoLogAtual()
     FileDelete(caminho)
     DirCreate(caminho)
     Registrar("detalhe", "macro continua apos falha de append")
@@ -271,6 +299,13 @@ ContarArquivos(raiz, padrao) {
     Loop Files, raiz "\" padrao
         total += 1
     return total
+}
+
+LogsContemTexto(pastaMacro, id, texto) {
+    Loop Files, pastaMacro "\" id "_*.txt"
+        if InStr(FileRead(A_LoopFileFullPath, "UTF-8"), texto)
+            return true
+    return false
 }
 
 RegistrarFalhaProbe(erro, *) {
