@@ -34,9 +34,9 @@ try {
         throw Error("O processo continua vivo apos EncerrarProcessoDaJanela")
 
     criterio := "ProbeJanelaImpressao ahk_pid " pid
-    AguardarJanelaAndamentoFechar(criterio, Configuracao.AusenciaEstavelMs)
+    AguardarAusenciaEstavel(() => WinExist(criterio), Configuracao.AusenciaEstavelMs)
     if WinExist("ahk_id " hwnd)
-        throw Error("AguardarJanelaAndamentoFechar devolveu com a janela aberta")
+        throw Error("AguardarAusenciaEstavel devolveu com a janela aberta")
 
     Run(A_AhkPath " " filho, , "Hide", &pidLento)
     hwndLento := WinWait("ProbeJanelaImpressao ahk_pid " pidLento, , 10)
@@ -44,12 +44,12 @@ try {
         throw Error("O segundo processo sintetico nao abriu a janela esperada")
     criterioLento := "ProbeJanelaImpressao ahk_pid " pidLento
     inicioEspera := A_TickCount
-    AguardarJanelaAndamentoFechar(criterioLento, Configuracao.AusenciaEstavelMs)
+    AguardarAusenciaEstavel(() => WinExist(criterioLento), Configuracao.AusenciaEstavelMs)
     duracaoEspera := A_TickCount - inicioEspera
     if (duracaoEspera < 2000)
         throw Error("A espera aceitou o desaparecimento transitorio, antes do reaparecimento da janela")
     if WinExist(criterioLento)
-        throw Error("AguardarJanelaAndamentoFechar devolveu com a janela de andamento presente")
+        throw Error("AguardarAusenciaEstavel devolveu com a janela de andamento presente")
     if !ProcessExist(pidLento)
         throw Error("O processo sintetico deveria continuar vivo apos a janela fechar")
     ProcessClose(pidLento)

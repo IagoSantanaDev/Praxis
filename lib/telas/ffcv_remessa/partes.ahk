@@ -285,23 +285,10 @@ FecharPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
         throw ErroFatal("Não consegui fechar o popup de conta com Retorna.", "FecharPopupConta")
 
-    inicio := A_TickCount
-    ausenciaDesde := 0
-    Loop {
-        VerificarParada()
-        if PopupContaAberto(janela) {
-            ausenciaDesde := 0
-        } else {
-            if !ausenciaDesde
-                ausenciaDesde := A_TickCount
-            if (((A_TickCount - ausenciaDesde) & 0xFFFFFFFF) >= FFCV_REMESSA_AUSENCIA_POPUP_MS)
-                return true
-        }
-
-        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutControle)
-            throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
-        Sleep(Configuracao.PollEspera)
-    }
+    if !AguardarAusenciaEstavel(() => PopupContaAberto(janela)
+        , FFCV_REMESSA_AUSENCIA_POPUP_MS, Configuracao.TimeoutControle)
+        throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
+    return true
 }
 
 ; F10 grava. As duas imagens aceitas são o cabeçalho da remessa e a linha de

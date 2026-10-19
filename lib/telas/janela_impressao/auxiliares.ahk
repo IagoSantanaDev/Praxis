@@ -16,23 +16,6 @@ EncerrarProcessoDaJanela(criterio) {
     return !ProcessExist(pid)
 }
 
-; A impressão pode recriar a janela após uma pausa curta. Só conclui depois
-; que nenhum andamento correspondente reaparecer durante o intervalo definido.
-AguardarJanelaAndamentoFechar(criterio, ausenciaEstavelMs) {
-    inicioAusencia := 0
-    loop {
-        VerificarParada()
-        if WinExist(criterio) {
-            inicioAusencia := 0
-        } else if !inicioAusencia {
-            inicioAusencia := A_TickCount
-        } else if (((A_TickCount - inicioAusencia) & 0xFFFFFFFF) >= ausenciaEstavelMs) {
-            return true
-        }
-        Sleep(Configuracao.PollEspera)
-    }
-}
-
 ; A tela de registro de envio só aceita dígitos no campo de cópias, e o valor
 ; que já vem preenchido nela dispensa a escrita. A recusa acontece antes de
 ; o fluxo tocar no MV.

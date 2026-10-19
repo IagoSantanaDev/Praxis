@@ -38,8 +38,10 @@ ImprimirRelatorioAberto(janela, titulo) {
         return Map("confirmada", false, "eventos", eventos)
     }
 
-    AguardarJanelaAndamentoFechar(
-        IMPRESSAO_JANELA_ANDAMENTO,
+    ; Sem prazo total, de proposito: a impressao pode levar minutos e o botao
+    ; Parar e a unica saida alternativa (decisao 1.24).
+    AguardarAusenciaEstavel(
+        () => WinExist(IMPRESSAO_JANELA_ANDAMENTO),
         Configuracao.AusenciaEstavelMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return Map("confirmada", true, "eventos", eventos)
