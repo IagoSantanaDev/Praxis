@@ -222,7 +222,16 @@
     "mv": {
         "textos": {
             "fechamento_saida": "Não consegui acionar a saída da tela {tela}.",
-            "fechamento_retorno": "A tela {tela} não voltou ao estado anterior em {timeout}s."
+            "fechamento_retorno": "A tela {tela} não voltou ao estado anterior em {timeout}s.",
+            "grade_ativacao": "Não consegui ativar a janela para clicar na grid.",
+            "grade_clique": "Falha ao enviar ControlClick para a célula: {erro}",
+            "imagem_ausente": "Imagem não encontrada: {caminho}",
+            "imagem_espera_sem_foco": "A janela do MV deixou de estar ativa durante a espera da imagem.",
+            "tela_nao_apareceu": "A tela {tela} não apareceu em {timeout} ms.",
+            "tela_sumiu": "A tela {tela} sumiu antes de ficar pronta.",
+            "tela_foco_recusado": "A tela {tela} apareceu, mas o Windows recusou o foco. Hwnd: {hwnd}",
+            "tela_nao_estabilizou": "A tela {tela} apareceu, mas não estabilizou em {estavel} ms. Hwnd: {hwnd}",
+            "modulo_fechado": "O {modulo} não está aberto. Abra e autentique o {modulo} manualmente no MV2000i antes de iniciar."
         }
     },
     "impressao": {

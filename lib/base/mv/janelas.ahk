@@ -103,14 +103,17 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
 ; recebida e o hwnd, que e o que identifica a tela no relato.
 EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !Aguardar(chegou, timeoutMs)
-        throw ErroFatal("A tela " janela " não apareceu em " timeoutMs " ms.", "EsperarTelaPronta")
+        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoApareceu, "{tela}", janela)
+            , "{timeout}", timeoutMs), "EsperarTelaPronta")
     hwnd := WinExist(janela)
     if !hwnd
-        throw ErroFatal("A tela " janela " sumiu antes de ficar pronta.", "EsperarTelaPronta")
+        throw ErroFatal(StrReplace(Configuracao.TextoMvTelaSumiu, "{tela}", janela), "EsperarTelaPronta")
     janelaPronta := "ahk_id " hwnd
     if !TrazerAFrente(janelaPronta, Configuracao.TimeoutControle)
-        throw ErroFatal("A tela " janela " apareceu, mas o Windows recusou o foco. Hwnd: " hwnd, "EsperarTelaPronta")
+        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
+            , "{hwnd}", hwnd), "EsperarTelaPronta")
     if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
-        throw ErroFatal("A tela " janela " apareceu, mas não estabilizou em " estavelMs " ms. Hwnd: " hwnd, "EsperarTelaPronta")
+        throw ErroFatal(StrReplace(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoEstabilizou
+            , "{tela}", janela), "{estavel}", estavelMs), "{hwnd}", hwnd), "EsperarTelaPronta")
     return hwnd
 }

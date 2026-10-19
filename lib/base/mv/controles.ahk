@@ -282,7 +282,7 @@ ClicarNaCelula(janela, x, y) {
     ; `baixa_grade`: reativar a cada célula custava ~106 ms, oito vezes por
     ; bloco na grade da Baixa, sem ganho nenhum.
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
-        throw ErroFatal("Não consegui ativar a janela para clicar na grid.", "ClicarNaCelula")
+        throw ErroFatal(Configuracao.TextoMvGradeAtivacao, "ClicarNaCelula")
 
     ; Calcula as coordenadas finais aplicando o offset
     xFinal := x + MV_CELULA_OFFSET_X
@@ -292,7 +292,7 @@ ClicarNaCelula(janela, x, y) {
         ControlClick("X" xFinal " Y" yFinal, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTecla)
     } catch Error as err {
-        throw ErroFatal("Falha ao enviar ControlClick para a célula: " err.Message, "ClicarNaCelula")
+        throw ErroFatal(StrReplace(Configuracao.TextoMvGradeClique, "{erro}", err.Message), "ClicarNaCelula")
     }
 }
 

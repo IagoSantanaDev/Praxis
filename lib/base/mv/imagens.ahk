@@ -6,7 +6,7 @@ ResolverCaminhoImagem(caminhos) {
         if FileExist(caminho)
             return caminho
     }
-    throw ErroFatal("Imagem não encontrada: " JoinTextos(caminhos, " ou ")
+    throw ErroFatal(StrReplace(Configuracao.TextoMvImagemAusente, "{caminho}", JoinTextos(caminhos, " ou "))
         , "ResolverCaminhoImagem")
 }
 
@@ -33,7 +33,7 @@ CaminhoImagemMv(tipo) {
 AguardarImagem(janela, caminhos, area, timeoutMs) {
     for caminho in caminhos {
         if !FileExist(caminho)
-            throw ErroFatal("Imagem não encontrada: " caminho, "AguardarImagem")
+            throw ErroFatal(StrReplace(Configuracao.TextoMvImagemAusente, "{caminho}", caminho), "AguardarImagem")
     }
 
     modoPixelAnterior := CoordMode("Pixel", "Client")
@@ -42,7 +42,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
         Loop {
             VerificarParada()
             if !WinActive(janela)
-                throw ErroFatal("A janela do MV deixou de estar ativa durante a espera da imagem.", "AguardarImagem")
+                throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
             for indice, caminho in caminhos {
                 if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
                     return indice
