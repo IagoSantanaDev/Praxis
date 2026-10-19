@@ -170,6 +170,7 @@ SalvarEnvio(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
         , [CaminhoImagemEnvio("campo_conta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar Salvar na tela de envio nem ver o campo de conta voltar.", "SalvarEnvio")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio salvo.")
 }
 
 ; O protocolo nasce na grade. Ler por Home, Shift+End e Ctrl+C e a leitura que
@@ -178,6 +179,8 @@ LerProtocoloGerado(janela) {
     protocolo := LerCampoPorClique(janela, ENVIO_PROTOCOLO_X, ENVIO_PROTOCOLO_Y, ProtocoloEnvioValido)
     if protocolo = ""
         throw ErroFatal("Não consegui ler o protocolo criado pela tela de envio.", "LerProtocoloGerado")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Protocolo gerado: " protocolo ".")
+    RegistrarFato("protocolo_salvo", Map("protocolo", protocolo))
     return protocolo
 }
 

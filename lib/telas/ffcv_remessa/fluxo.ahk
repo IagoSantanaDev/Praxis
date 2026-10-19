@@ -55,6 +55,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
 
     assinaturaTelaRemessa := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     resultado := InserirContas(janela, contas, campos["conta"], tipo)
+    RegistrarFato("conta_inserida", Map("quantidade", resultado["aceitas"].Length))
 
     FecharPopupConta(janela)
     VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
@@ -102,9 +103,11 @@ InserirContas(janela, contas, campo, tipo) {
         desfecho := InserirContaComReenvio(janela, conta, campo)
         if (desfecho["status"] = "aceita") {
             aceitas.Push(conta)
+            Registrar(Configuracao.NivelRegistroDetalhe, "Conta " conta " inserida na remessa.")
             continue
         }
         recusadas.Push(Map("conta", conta, "motivo", desfecho["motivo"]))
+        Registrar(Configuracao.NivelRegistroDetalhe, "Conta " conta " recusada pela tela: " desfecho["motivo"] ".")
     }
 
     return Map("aceitas", aceitas, "recusadas", recusadas)

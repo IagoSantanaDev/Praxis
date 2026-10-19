@@ -46,6 +46,8 @@ SalvarBaixa(janela, protocolo) {
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: confirmacao visual de salvamento do protocolo " protocolo
         ": " (resultado ? "presente" : "ausente") " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    if resultado
+        RegistrarFato("baixa_salva", Map("protocolo", protocolo))
     return resultado
 }
 

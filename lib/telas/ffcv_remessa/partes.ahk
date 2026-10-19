@@ -121,6 +121,8 @@ CriarRemessaNova(janela, tipo, campos) {
         , [CaminhoImagemFfcvRemessa("remessa_criada")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui salvar a remessa nova nem ver o cabeçalho dela.", "CriarRemessaNova")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Remessa criada.")
+    RegistrarFato("remessa_criada", Map())
     return true
 }
 
@@ -132,6 +134,8 @@ CopiarNumeroRemessa(janela) {
     if (remessa = "")
         throw ErroFatal("Não consegui ler o número da remessa criada na célula "
             FFCV_REMESSA_CELULA_REMESSA_X "," FFCV_REMESSA_CELULA_REMESSA_Y ".", "CopiarNumeroRemessa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Número da remessa lido: " remessa ".")
+    RegistrarFato("remessa_criada", Map("remessa", remessa))
     return remessa
 }
 
@@ -302,6 +306,8 @@ SalvarRemessa(janela) {
             CaminhoImagemFfcvRemessa("conta_inserida")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O F10 não confirmou a gravação da remessa.", "SalvarRemessa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Remessa salva.")
+    RegistrarFato("remessa_salva", Map())
     return true
 }
 
@@ -325,8 +331,11 @@ DesvincularContasDaRemessa(janela) {
         ; leitura falhe por foco em vez de por ausencia da imagem.
         TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         if AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
-            , MV_AREA_FAIXA_STATUS, 0)
+            , MV_AREA_FAIXA_STATUS, 0) {
+            Registrar(Configuracao.NivelRegistroDetalhe, cliques " conta(s) desvinculada(s).")
+            RegistrarFato("contas_desvinculadas", Map("quantidade", cliques))
             return cliques
+        }
 
         if (cliques >= FFCV_REMESSA_DESVINCULAR_TETO)
             throw ErroFatal("A remessa ainda tinha contas depois de "
@@ -361,6 +370,8 @@ ExcluirRemessaVazia(janela) {
         , FFCV_REMESSA_SINAL_IMG_AREA, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A exclusão da remessa vazia não foi confirmada pela imagem esperada.",
             "ExcluirRemessaVazia")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Remessa excluída.")
+    RegistrarFato("remessa_excluida", Map())
     return true
 }
 
