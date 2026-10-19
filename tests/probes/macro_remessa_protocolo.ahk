@@ -59,11 +59,13 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
         "imprimir", imprimir,
         "remessa_devolvida", "55" numero
     ))
-    ; A conta que comeca com 9 e a recusada, para o macro ter o que dizer dela.
+    ; Contas iniciadas por 8 exigem acao; as iniciadas por 9 ja estao inclusas.
     aceitas := []
     recusadas := []
     for conta in contas {
-        if (SubStr(conta, 1, 1) = "9")
+        if (SubStr(conta, 1, 1) = "8")
+            recusadas.Push(Map("conta", conta, "motivo", "outra_remessa"))
+        else if (SubStr(conta, 1, 1) = "9")
             recusadas.Push(Map("conta", conta, "motivo", "ja_inclusa"))
         else
             aceitas.Push(conta)
@@ -177,7 +179,7 @@ try {
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemInformativo, "o resumo e informativo")
     ; A conta inserida e linha de arquivo, e nao item: o probe tem de achar o
     ; texto no log para provar que ela nao sumiu do registro.
-    conteudo := FileRead(probe_raiz_log "\macro_remessa_protocolo.txt")
+    conteudo := FileRead(CaminhoLogAtual())
     ConferirIgual(InStr(conteudo, "Conta 55667788 inserida na remessa.") > 0, true
         , "a conta inserida ficou no arquivo")
     ConferirIgual(InStr(conteudo, "Conta 55667799 inserida na remessa.") > 0, true
@@ -317,6 +319,40 @@ try {
     ConferirIgual(probe_insercoes[1]["competencia"], "10/2026", "usa a competencia informada")
     ConferirIgual(itensComRotulo("551 | 99887766, 44556677").Length, 1
         , "tudo junto: so o resumo, as contas inseridas foram para o arquivo")
+
+    ; A recusa pertence ao protocolo que trouxe a conta, nao ao grupo inteiro
+    ; que formou a remessa.
+    PrepararColeta(Map(
+        "99887766", [Linha("99887766", "85667788", "7788")],
+        "44556677", [Linha("44556677", "55667800", "7788")]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766,44556677",
+        "tipo", "Ambulatório",
+        "remessa", "518974",
+        "competencia", "10/2026",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    itensContaRecusada := itensComRotulo("551 | 99887766")
+    ConferirIgual(itensContaRecusada.Length, 1
+        , "a conta recusada usa apenas o protocolo de origem no rotulo")
+    ConferirIgual(itensContaRecusada[1]["nivel"], Configuracao.NivelItemExigeAcao
+        , "a recusa exige acao")
+    ConferirIgual(InStr(itensContaRecusada[1]["mensagem"], "85667788") > 0, true
+        , "a recusa continua identificando a conta")
+    ConferirIgual(itensComRotulo("551 | 44556677").Length, 0
+        , "o outro protocolo nao recebe o rotulo da conta recusada")
+    ConferirIgual(itensComRotulo("551 | 99887766, 44556677").Length, 2
+        , "resumo e remessa poupada continuam no rotulo do grupo")
+    ConferirIgual(probe_fechamentos.Length, 0
+        , "a recusa continua bloqueando o fechamento apesar do rotulo individual")
+    ConferirIgual(probe_xmls.Length, 0
+        , "a recusa continua bloqueando o XML apesar do rotulo individual")
 
     ; ─── Devolvida avisa e não entra ─────────────────────────────────────────
     ; A devolvida não vai para a remessa, mas não some: aviso por protocolo com a
