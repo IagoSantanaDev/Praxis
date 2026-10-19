@@ -36,7 +36,7 @@ ChegadaDaTelaRemessa(janela, controlesAntes) {
 HabilitarConsulta(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
         , [CaminhoImagemFfcvRemessa("consulta_habilitada")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar a lista de valores do convênio nem ver a consulta ficar disponível.", "HabilitarConsulta")
     return true
 }
@@ -63,7 +63,7 @@ InformarConvenio(janela, convenio, competencia) {
 ExecutarConsulta(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
         , [CaminhoImagemFfcvRemessa("lista_valores")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("A consulta do convênio não deixou a lista de valores disponível.", "ExecutarConsulta")
     return true
 }
@@ -73,7 +73,7 @@ ExecutarConsulta(janela) {
 AvancarBloco(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_PROXIMO_BLOCO)
         , [CaminhoImagemFfcvRemessa("dados_controles")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui avançar para o próximo bloco da grade nem ver o bloco carregar.", "AvancarBloco")
     return true
 }
@@ -85,13 +85,13 @@ AvancarBloco(janela) {
 SelecionarRemessaExistente(janela, remessa) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
         , [CaminhoImagemFfcvRemessa("consulta_habilitada")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar a lista de valores da remessa nem ver a consulta ficar disponível.", "SelecionarRemessaExistente")
     if !EnviarTexto(janela, remessa)
         throw ErroFatal("Não consegui escrever a remessa " remessa " na manutenção de remessa.", "SelecionarRemessaExistente")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
         , [CaminhoImagemFfcvRemessa("dados_controles")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("A remessa " remessa " não carregou depois do F8.", "SelecionarRemessaExistente")
     return true
 }
@@ -100,7 +100,7 @@ SelecionarRemessaExistente(janela, remessa) {
 CriarRemessaNova(janela, tipo, campos) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
         , [CaminhoImagemFfcvRemessa("dados_controles")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("O formulário de remessa nova não abriu.", "CriarRemessaNova")
 
     hoje := FormatTime(, "dd/MM/yyyy")
@@ -110,7 +110,7 @@ CriarRemessaNova(janela, tipo, campos) {
     if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_TIPO "}")
         throw ErroFatal("Não consegui avançar até o campo de tipo de conta.", "CriarRemessaNova")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_tipo")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutControle)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutControle)
         throw ErroFatal("O campo de tipo de conta não ficou disponível.", "CriarRemessaNova")
 
     if !EscreverTexto(janela, campos["tipo"], FFCV_REMESSA_TIPO_CODIGO[tipo])
@@ -119,7 +119,7 @@ CriarRemessaNova(janela, tipo, campos) {
     ; O cabecalho da remessa com o numero e a prova de que o F10 criou ela.
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_SALVAR)
         , [CaminhoImagemFfcvRemessa("remessa_criada")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui salvar a remessa nova nem ver o cabeçalho dela.", "CriarRemessaNova")
     return true
 }
@@ -210,7 +210,7 @@ ConfigurarPopupConta(janela, tipo) {
     if !EnviarAtalho(janela, "+{Tab}")
         throw ErroFatal("Não consegui trazer o popup de conta para frente antes do Shift+Tab.", "ConfigurarPopupConta")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("O campo de conta não apareceu depois do Shift+Tab.", "ConfigurarPopupConta")
     return true
 }
@@ -311,7 +311,7 @@ SalvarRemessa(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_SALVAR), [
             CaminhoImagemFfcvRemessa("remessa_criada"),
             CaminhoImagemFfcvRemessa("conta_inserida")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("O F10 não confirmou a gravação da remessa.", "SalvarRemessa")
     return true
 }
@@ -336,7 +336,7 @@ DesvincularContasDaRemessa(janela) {
         ; leitura falhe por foco em vez de por ausencia da imagem.
         TrazerAFrente(janela, Configuracao.TimeoutControle)
         if AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
-            , FFCV_REMESSA_IMG_AREA, 0)
+            , MV_AREA_FAIXA_STATUS, 0)
             return cliques
 
         if (cliques >= FFCV_REMESSA_DESVINCULAR_TETO)
@@ -351,7 +351,7 @@ DesvincularContasDaRemessa(janela) {
 VoltarAoBlocoDaRemessa(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_BLOCO_ANTERIOR)
         , [CaminhoImagemFfcvRemessa("dados_controles")]
-        , FFCV_REMESSA_IMG_AREA, Configuracao.TimeoutTela)
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("O bloco da remessa não carregou depois do bloco anterior.",
             "VoltarAoBlocoDaRemessa")
     return true

@@ -139,7 +139,7 @@ try {
     ; O popup e reconhecido pela imagem. Retorna precisa esconder a imagem, senao
     ; FecharPopupConta espera uma ausencia que nunca chega.
     imagemPopup := tela.AddPicture("x10 y260", imagemPopupProbe)
-    ; `ffcv_campo_conta` e procurada na faixa FFCV_REMESSA_IMG_AREA, que e a
+    ; `ffcv_campo_conta` e procurada na faixa MV_AREA_FAIXA_STATUS, que e a
     ; barra de status do MV em y643. O fixture precisa ter essa altura para que
     ; a imagem caia dentro da area.
     tela.AddPicture("x200 y643", imagemCampoContaProbe)

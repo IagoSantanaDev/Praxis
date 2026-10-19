@@ -26,7 +26,7 @@ ConsultarProtocolo(janela, protocolo) {
         throw ErroFatal("Não consegui preencher o protocolo " protocolo ".", "ConsultarProtocolo")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: protocolo " protocolo " preenchido no campo " BAIXA_CAMPO_PROTOCOLO ".")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, BAIXA_BOTAO_F8)
-        , [CaminhoImagemMv("consulta")], BAIXA_IMG_AREA, Configuracao.TimeoutTela)
+        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
             " nem ver a consulta terminar em " (Configuracao.TimeoutTela / 1000) " s."
             , "ConsultarProtocolo")
@@ -42,7 +42,7 @@ SalvarBaixa(janela, protocolo) {
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: acionando salvar (F10) do protocolo " protocolo ".")
     if !ClicarBotao(janela, BAIXA_BOTAO_F10)
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
-    resultado := AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA
+    resultado := AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], MV_AREA_FAIXA_STATUS
         , Configuracao.TimeoutTela)
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: confirmacao visual de salvamento do protocolo " protocolo
         ": " (resultado ? "presente" : "ausente") " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")

@@ -23,7 +23,7 @@ InformarSetor(janela, setor, imagem) {
         throw ErroFatal("Não consegui preencher o setor " setor ".", "InformarSetor")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar o setor " setor " com Enter.", "InformarSetor")
-    if (AguardarImagem(janela, [imagem], ENVIO_IMG_AREA, Configuracao.TimeoutTela) = 0)
+    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela) = 0)
         throw ErroFatal("A tela de envio não confirmou o setor " setor ".", "InformarSetor")
 }
 
@@ -157,7 +157,7 @@ LerMensagemDeErro() {
 ; registro nasce com essa linha e o protocolo sai errado.
 ExcluirLinhaVazia(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
-        , [CaminhoImagemMv("consulta")], ENVIO_IMG_AREA, Configuracao.TimeoutTela)
+        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui excluir a linha vazia da tela de envio nem ver a consulta voltar.", "ExcluirLinhaVazia")
 }
 
@@ -165,7 +165,7 @@ ExcluirLinhaVazia(janela) {
 ; registro; sem essa imagem, o protocolo poderia ser de uma execução anterior.
 SalvarEnvio(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
-        , [CaminhoImagemEnvio("campo_conta")], ENVIO_IMG_AREA, Configuracao.TimeoutTela)
+        , [CaminhoImagemEnvio("campo_conta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
         throw ErroFatal("Não consegui acionar Salvar na tela de envio nem ver o campo de conta voltar.", "SalvarEnvio")
 }
 
@@ -210,6 +210,6 @@ ReenviarContaAposRecuperacao(janela, conta) {
 IrParaCampoConta(janela, imagem) {
     if !EnviarAtalho(janela, "+{Tab}")
         throw ErroFatal("Não consegui levar o foco ao campo de conta.", "IrParaCampoConta")
-    if (AguardarImagem(janela, [imagem], ENVIO_IMG_AREA, Configuracao.TimeoutTela) = 0)
+    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela) = 0)
         throw ErroFatal("A tela de envio não mostrou o campo de conta.", "IrParaCampoConta")
 }

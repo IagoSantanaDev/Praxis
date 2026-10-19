@@ -22,9 +22,9 @@ ENVIO_BOTAO_IMPRIMIR := "Button3"
 ENVIO_PROTOCOLO_X := 60
 ENVIO_PROTOCOLO_Y := 115
 
-; Mesma area da tela Baixa (BAIXA_IMG_AREA): as duas telas leem a faixa do
-; codigo de barras na mesma faixa do cliente.
-ENVIO_IMG_AREA := [0, 643, 378, 659]
+; Mesma area da tela Baixa: as duas telas leem a faixa do
+; codigo de barras na mesma faixa do cliente. A area e a da base,
+; MV_AREA_FAIXA_STATUS.
 
 ; Cantos Client do recorte em teste: (76,20)-(386,53). LerRegiaoOcr recebe
 ; origem e dimensões, não coordenadas do canto inferior direito.
