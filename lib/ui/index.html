@@ -223,11 +223,12 @@ button, input, select { font: inherit; color: inherit; }
    Sem altura fixa: o formulário ocupa a altura do conteúdo e o log fica com
    a sobra, de modo que os campos do macro caibam na tela sem rolagem. */
 #log {
-  flex: 1 0 25vh; min-height: 25vh; background: var(--ink); overflow-y: auto; padding: var(--sp-2) var(--sp-4);
+  flex: 1 0 25vh; min-height: 25vh; background: var(--ink); overflow-y: auto; overflow-x: hidden; padding: var(--sp-2) var(--sp-4);
   font-family: var(--font-num); font-size: var(--fs-xs);
-  border-top: 1px solid var(--ink-line); user-select: text; white-space: pre-wrap;
+  border-top: 1px solid var(--ink-line); user-select: text;
 }
-.ll { margin-bottom: 2px; }
+.ll { margin-bottom: 2px; white-space: nowrap; }
+.ll-fatal { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ll-grupo { border-top: 1px solid var(--border); padding-top: var(--sp-2); margin-top: var(--sp-1); }
 .l-marcador { color: var(--log-time); margin-bottom: 2px; }
 .lt { color: var(--log-time); margin-right: var(--sp-2); }
@@ -1095,7 +1096,8 @@ function onFim(data) {
   const cat = CATEGORIAS_FIM[data.categoria]
     ?? { rotulo: `Categoria fora do contrato: "${data.categoria}"`, nivelLog: 'e' };
   const resumo = typeof data.resumo === 'string' ? data.resumo : '';
-  appendLog(resumo ? `${cat.rotulo} — ${resumo}` : cat.rotulo, cat.nivelLog);
+  appendLog(resumo ? `${cat.rotulo} — ${resumo}` : cat.rotulo, cat.nivelLog,
+    data.categoria === CONTRATO.categorias_fim.erro);
   problemasDoFim(data).forEach(problema => appendLog(`Fim fora do contrato — ${problema}`, 'e'));
 
   const itensBrutos = (Array.isArray(data.itens) ? data.itens : [])
@@ -1167,23 +1169,43 @@ function setRunning(val) {
 // `scrollTop` é fracionário em telas com escala; comparar com zero exato erraria.
 const MARGEM_FIM_DO_LOG = 4;
 
-function appendLog(msg, type) {
+function ajustarLarguraLinhaLog(linha) {
+  if (linha.classList.contains('ll-fatal')) return;
+
+  linha.style.fontSize = '';
+  const larguraDisponivel = linha.clientWidth;
+  const larguraTexto = linha.scrollWidth;
+  if (larguraDisponivel <= 0 || larguraTexto <= larguraDisponivel) return;
+
+  const fonteBase = Number.parseFloat(getComputedStyle(linha).fontSize);
+  linha.style.fontSize = `${fonteBase * larguraDisponivel / larguraTexto * 0.98}px`;
+}
+
+const areaLog = document.getElementById('log');
+const observadorLarguraLog = new ResizeObserver(() => {
+  areaLog.querySelectorAll('.ll:not(.ll-fatal)').forEach(ajustarLarguraLinhaLog);
+});
+observadorLarguraLog.observe(areaLog);
+
+function appendLog(msg, type, fatal = false) {
   const area = document.getElementById('log');
   // Medido antes de acrescentar a linha: depois dela o log sempre parece longe do fim.
   const noFim = area.scrollHeight - area.clientHeight - area.scrollTop <= MARGEM_FIM_DO_LOG;
   const now  = new Date().toLocaleTimeString(CONTRATO.idioma);
   // A origem e o arquivo do erro ficam no log em arquivo; na UI o erro aparece
   // como qualquer outro texto, sem a referencia tecnica.
+  const linhas = String(msg ?? '').split(/\r\n|\r|\n/);
   const texto = (type === 'e')
-    ? String(msg ?? '').split(/\r\n|\r|\n/).filter(linha =>
+    ? linhas.filter(linha =>
         !/^Origem: /.test(linha) && !/^Arquivo: .* linha \d+$/.test(linha)
-      ).join('\n')
-    : msg;
+      ).join(fatal ? '\n' : ' ')
+    : linhas.join(fatal ? '\n' : ' ');
   const el   = document.createElement('div');
-  el.className = 'll';
+  el.className = fatal ? 'll ll-fatal' : 'll';
   const safe = esc(texto).replace(/\r\n|\r|\n/g, '<br>');
   el.innerHTML = `<span class="lt">[${now}]</span><span class="l${type}">${safe}</span>`;
   area.appendChild(el);
+  ajustarLarguraLinhaLog(el);
   descartarLinhasAntigas(area);
   if (noFim) area.scrollTop = area.scrollHeight;
 }
