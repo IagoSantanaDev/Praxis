@@ -335,7 +335,7 @@ DesvincularContasDaRemessa(janela) {
         ; clique e a leitura da imagem; trazer para a frente de novo evita que a
         ; leitura falhe por foco em vez de por ausencia da imagem.
         TrazerAFrente(janela, Configuracao.TimeoutControle)
-        if !!AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
+        if AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
             , FFCV_REMESSA_IMG_AREA, 0)
             return cliques
 

@@ -31,7 +31,7 @@ ExecutarMacroRemessaProtocolo(parametros) {
     for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
         remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas))
 
-    return FormarResultadoRemessa(remessas, protocolos.Length)
+    return FormarResultadoRemessa(protocolos.Length)
 }
 
 ParametroRemessa(parametros, id) {
@@ -228,7 +228,7 @@ ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
 ; ItensDoRotulo e RemessaBarrada — moram em regras_ffcv.ahk. CategoriaDoLote
 ; usa os itens acumulados da execução e mora em base/execucao/resultados.ahk.
 
-FormarResultadoRemessa(remessas, quantidadeProtocolos) {
+FormarResultadoRemessa(quantidadeProtocolos) {
     return Map("categoria", CategoriaDoLote()
         , "resumo", TextoDaRemessa(Configuracao.TextoRemessaProtocoloResumoMacro
             , ["{quantidade}", quantidadeProtocolos]))
