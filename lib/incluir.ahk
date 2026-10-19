@@ -41,6 +41,7 @@
 #Include base\mv\ocr\ocr.ahk
 
 #Include base\execucao\registro.ahk
+#Include base\execucao\diario.ahk
 #Include base\execucao\resultados.ahk
 #Include base\execucao\parada.ahk
 

@@ -3,12 +3,52 @@ registro_execucao := Map(
     "caminho", "",
     "notificador", "",
     "iniciado", false,
-    "indisponivel", false
+    "indisponivel", false,
+    "contexto", []
 )
 
 DefinirNotificadorRegistro(funcao) {
     global registro_execucao
     registro_execucao["notificador"] := funcao
+}
+
+; Contexto de log: remessa e protocolo atuais. Empilhado, para que um grupo
+; (macro) defina o contexto e um laço de contas possa sobrescrever a coluna do
+; protocolo e restaurar ao sair, com try/finally. Valor ausente vira "—".
+DefinirContextoRegistro(remessa, protocolos) {
+    global registro_execucao
+
+    if (Type(remessa) != "String")
+        remessa := String(remessa)
+    if (Type(protocolos) != "String")
+        protocolos := String(protocolos)
+    if (remessa = "")
+        remessa := "—"
+    if (protocolos = "")
+        protocolos := "—"
+
+    registro_execucao["contexto"].Push(Map(
+        "remessa", remessa,
+        "protocolo", protocolos
+    ))
+}
+
+LimparContextoRegistro() {
+    global registro_execucao
+    if (registro_execucao["contexto"].Length > 0)
+        registro_execucao["contexto"].Pop()
+}
+
+ContextoRegistroAtivo() {
+    global registro_execucao
+    return registro_execucao["contexto"].Length > 0
+}
+
+ContextoRegistroAtual() {
+    global registro_execucao
+    if (registro_execucao["contexto"].Length = 0)
+        return Map("remessa", "—", "protocolo", "—")
+    return registro_execucao["contexto"][registro_execucao["contexto"].Length]
 }
 
 IniciarRegistro() {
@@ -25,6 +65,7 @@ IniciarRegistroNaPasta(raiz) {
     registro_execucao["caminho"] := ""
     registro_execucao["iniciado"] := false
     registro_execucao["indisponivel"] := false
+    registro_execucao["contexto"] := []
     id := MacroAtual()
     if !IdMacroValido(id)
         throw ValueError("Id de macro invalido para nome de arquivo", "IniciarRegistro", id)
@@ -92,8 +133,15 @@ Registrar(nivel, texto, notificarUI := true) {
     if !registro_execucao["iniciado"]
         return false
 
-    if !registro_execucao["indisponivel"]
-        EscreverLinhaRegistro(PrefixarHorarioLog(texto))
+    if !registro_execucao["indisponivel"] {
+        if ContextoRegistroAtivo() {
+            ctx := ContextoRegistroAtual()
+            linha := PrefixarHorarioLog(ctx["remessa"] " | " ctx["protocolo"] " | " texto)
+        } else {
+            linha := PrefixarHorarioLog(texto)
+        }
+        EscreverLinhaRegistro(linha)
+    }
 
     if (notificarUI && (nivel = Configuracao.NivelRegistroAviso || nivel = Configuracao.NivelRegistroErro)) {
         notificador := registro_execucao["notificador"]
@@ -147,6 +195,26 @@ CabecalhoRegistroMacro(manifesto) {
         return ""
 
     return registro["cabeçalho"]
+}
+
+; Le o identificador principal do grupo no manifesto. Devolve texto vazio quando
+; o manifesto nao traz um: quem chama decide o proprio padrao. O principal e o
+; valor que a UI usa para desenhar a linha fina entre grupos (ex.: "Remessa 12345").
+PrincipalRegistroMacro(manifesto) {
+    if !(manifesto is Map)
+        return ""
+
+    if !manifesto.Has("registro")
+        return ""
+    registro := manifesto["registro"]
+    if !(registro is Map) || !registro.Has("principal")
+        return ""
+
+    principal := registro["principal"]
+    if Type(principal) != "String" || principal = ""
+        return ""
+
+    return principal
 }
 
 LinhaResumoMacro(categoria, resumo) {
