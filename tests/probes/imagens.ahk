@@ -78,29 +78,29 @@ try {
         , [imagemConsulta], area, 3000)
         throw Error("ClicarEConferir nao aceitou a imagem que ja estava na tela")
 
-    ; O clique engolido: a primeira tentativa nao muda a tela e a segunda muda.
-    ; E o defeito que o retry existe para cobrir, e ele nao aparece em nenhuma
-    ; das funcoes de clique que a tela ja tem.
+    ; O clique NAO e repetido, e este e o contrato, nao um detalhe de
+    ; implementacao. Os passos que usam ClicarEConferir incluem SalvarRemessa,
+    ; CriarRemessaNova, ExcluirRemessaVazia e AvancarBloco, e repetir o clique
+    ; ali produz remessa duplicada, bloco pulado ou exclusao da remessa
+    ; seguinte. Com uma janela de verificacao de 1000 ms e um prazo de 1500 ms,
+    ; a versao que repetia clicava duas vezes; aqui tem de clicar uma so.
     janelaImagem.Show("w400 h100")
     janelaImagemId := "ahk_id " janelaImagem.Hwnd
-    probe_tentativas := 0
-    if !ClicarEConferir(janelaImagemId
-        , () => CliqueQueSoNaSegundaPega(controleImagemEngolido, janelaImagemId)
-        , [imagemConsulta], area, 3000)
-        throw Error("ClicarEConferir nao repetiu o clique ate a imagem aparecer")
-    if (probe_tentativas < 2)
-        throw Error("ClicarEConferir aceitou a imagem sem repetir o clique; tentativas=" probe_tentativas)
 
     ; A imagem nunca aparece: o passo para no prazo do chamador, e nao no prazo
-    ; de uma tentativa. Uma espera que respeitasse so a janela de 500 ms
+    ; de uma tentativa. Uma espera que respeitasse so a janela curta
     ; reprovaria aqui em um quarto de segundo.
     inicio := A_TickCount
-    if ClicarEConferir(janelaImagemId, () => TrazerAFrente(janelaImagemId, Configuracao.TimeoutControle)
+    probe_tentativas := 0
+    if ClicarEConferir(janelaImagemId, () => ContarTentativas(janelaImagemId)
         , [imagemSalvou], area, 1500)
         throw Error("ClicarEConferir aceitou imagem que nunca aparece")
     decorrido := A_TickCount - inicio
     if (decorrido < 1500)
         throw Error("ClicarEConferir parou antes do prazo do chamador: " decorrido " ms")
+    if (probe_tentativas != 1)
+        throw Error("ClicarEConferir clicou " probe_tentativas
+            " vez(es) sem confirmacao; o contrato e uma so")
 
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
 } catch Any as erro {
@@ -116,12 +116,12 @@ try {
 ; Primeira tentativa e o clique engolido: a imagem continua escondida. Da
 ; segunda em diante a tela muda, como quando o Forms processa o clique com
 ; atraso em vez de perder.
-CliqueQueSoNaSegundaPega(controle, janela) {
+; Contabiliza o clique e traz a janela para frente, como o ClicarBotao faz.
+ContarTentativas(janela) {
     global probe_tentativas
     probe_tentativas += 1
     TrazerAFrente(janela, Configuracao.TimeoutControle)
-    if (probe_tentativas >= 2)
-        controle.Visible := true
+    return true
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")

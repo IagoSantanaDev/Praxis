@@ -56,19 +56,30 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
     }
 }
 
-; Clica, espera a imagem, e re-clica enquanto ela não aparecer. O clique é a
-; parte que o MV engole em silêncio — o botão recebe, o Forms processa e nada
-; acontece na tela — e esperar o prazo inteiro só consome o tempo todo sem
-; tentar de novo. Cada tentativa abre uma janela de ImageSearch; se a imagem não
-; vier, o clique é repetido até o prazo, que é do chamador.
+; Clica uma vez e espera a imagem que confirma o efeito. O prazo é o do
+; chamador, e a espera por ela é `AguardarImagem`, que varre a região a cada
+; PollImagem até o fim do prazo.
 ;
 ; O clique vem como lambda porque existem três tipos dele — ClassNN, rótulo e
-; coordenada — e três funções quase iguais seriam duplicata real. O laço é o de
-; `RepetirAteConferir` (`esperas.ahk`), compartilhado com `AplicarEConferir`;
-; aqui só o que é desta tela: o que dispara e o que confirma.
+; coordenada — e três funções quase iguais seriam duplicata real.
+;
+; O clique **não é repetido**. A versão anterior reacionava o clique até 12 s
+; enquanto a imagem não aparecesse, e isso era perigoso justamente nos passos
+; que este helper atende: `SalvarRemessa`, `CriarRemessaNova`,
+; `ExcluirRemessaVazia`, `AvancarBloco` e o Salvar e o Excluir do Envio. Se o MV
+; demorasse mais que a janela de verificação, a mesma ação era disparada de
+; novo — remessa duplicada, bloco pulado, ou exclusão da remessa ou da conta
+; seguinte. Um clique que não pegou é um clique que não pegou: quem chama decide
+; o que fazer, e a tela da Baixa já faz essa separação por conta própria em
+; `SalvarBaixa`, que trata clique falho e imagem ausente como desfechos
+; diferentes e por isso não usa este helper.
+;
+; O retorno de `acionar` agora é respeitado: `ClicarBotao` devolve falso quando
+; a janela não veio para frente ou quando o `ControlClick` lançou, e esperar a
+; imagem depois de um clique que não saiu só consome o prazo inteiro.
 ClicarEConferir(janela, acionar, caminhos, area, prazoMs) {
-    return RepetirAteConferir(acionar
-        , () => AguardarImagem(janela, caminhos, area
-            , Configuracao.VerificacaoCliqueImagemMs)
-        , prazoMs)
+    VerificarParada()
+    if !acionar()
+        return false
+    return !!AguardarImagem(janela, caminhos, area, prazoMs)
 }

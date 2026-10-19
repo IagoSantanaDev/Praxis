@@ -6,19 +6,26 @@ LerTexto(janela, classNN) {
 }
 
 ; Aplica, confere relendo o estado do controle, e reaplica enquanto a leitura não
-; casar. O motivo é o mesmo do clique: o MV engole ControlSetText e
-; ControlSetChecked em silêncio, o comando chega, o Forms ignora e a tela não
-; muda; esperar o prazo inteiro só consome o tempo sem tentar de novo.
+; casar. O MV engole ControlSetText e ControlSetChecked em silêncio: o comando
+; chega, o Forms ignora e a tela não muda, e esperar o prazo inteiro só consome
+; o tempo sem tentar de novo.
+;
+; Aqui o reaplicar é seguro, ao contrário do clique: os dois comandos escrevem
+; o mesmo valor no mesmo controle, e aplicar duas vezes é o mesmo que aplicar
+; uma. `ClicarEConferir` não pode fazer o mesmo, e por isso ele não reaciona.
 ;
 ; Aplicar e conferir são lambdas porque existem dois comandos e dois estados
-; distintos. O laço é o de `RepetirAteConferir` (`esperas.ahk`), compartilhado
-; com `ClicarEConferir`; aqui só o que é desta base: a releitura com espera
-; curta, reconsultada a cada PollControle, e o prazo do chamador.
+; distintos.
 AplicarEConferir(acionar, conferir, prazoMs) {
-    return RepetirAteConferir(acionar
-        , () => Aguardar(conferir, Configuracao.VerificacaoControleMs
-            , Configuracao.PollControle)
-        , prazoMs)
+    inicio := A_TickCount
+    Loop {
+        VerificarParada()
+        acionar()
+        if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControle)
+            return true
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
+            return false
+    }
 }
 
 EscreverTexto(janela, classNN, texto) {
