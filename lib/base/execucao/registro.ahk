@@ -30,20 +30,24 @@ IniciarRegistroNaPasta(raiz) {
         throw ValueError("Id de macro invalido para nome de arquivo", "IniciarRegistro", id)
 
     versao := IsSet(praxis_versao) ? praxis_versao : ""
-    caminho := raiz "\" id ".txt"
+    pastaMacro := raiz "\" id
+    carimbo := FormatTime(, "yyyy-MM-dd_HH-mm-ss")
 
-    ; Retencao de auditoria: antes de sobrescrever o log atual, rotaciona
-    ; o arquivo existente para <id>_<timestamp>.txt e preserva os ultimos
-    ; RETENCAO_LOGS_POR_MACRO arquivos por macro. Assim cada execucao
-    ; continua tendo seu <id>.txt (contrato 1.5), mas o historico nao e
-    ; apagado. Falha de rotacao nao bloqueia a abertura do log novo.
-    RotacionarLogAnterior(raiz, id, caminho)
+    ; Cada execucao nasce com nome proprio. O arquivo atual nao e renomeado
+    ; nem sobrescrito; a poda ocorre depois da abertura bem-sucedida.
+    try {
+        DirCreate(pastaMacro)
+        MigrarLogsLegados(raiz, id, pastaMacro)
+    } catch {
+        ; A organizacao dos arquivos antigos nao pode impedir o log novo.
+    }
+    caminho := NovoCaminhoLog(pastaMacro, id, carimbo)
 
     registro_execucao["caminho"] := caminho
     registro_execucao["iniciado"] := true
 
     try {
-        DirCreate(raiz)
+        DirCreate(pastaMacro)
         arquivo := FileOpen(caminho, "w", Configuracao.CodificacaoUtf8)
         try {
             arquivo.WriteLine(versao)
@@ -51,6 +55,7 @@ IniciarRegistroNaPasta(raiz) {
         } finally {
             arquivo.Close()
         }
+        PodarLogsMacro(pastaMacro, id, caminho)
     } catch OSError as erro {
         IndisponibilizarRegistro(caminho, erro)
         return
@@ -300,51 +305,31 @@ IndisponibilizarRegistro(caminho, erro) {
         notificador(Configuracao.NivelRegistroAviso, mensagem)
 }
 
-; Rotação de auditoria: preserva o log anterior com timestamp e mantém apenas
-; os Configuracao.LimiteLogsRetidosPorMacro arquivos mais recentes por macro.
-; Nenhum erro aqui interrompe a abertura do log novo.
-
-RotacionarLogAnterior(raiz, id, caminhoAtual) {
-    try {
-        if !FileExist(caminhoAtual)
-            return
-
-        carimbo := FormatTime(FileGetTime(caminhoAtual, "M"), "yyyy-MM-dd_HH-mm-ss")
-        destino := raiz "\" id "_" carimbo ".txt"
-
-        ; O carimbo tem resolucao de segundo e duas execucoes caem no mesmo
-        ; segundo com frequencia; o FileMove abaixo sobrescreve o destino, e o
-        ; backup anterior sumia em vez de acumular. O sufixo numerico sobe ate
-        ; achar um nome livre, o que torna a rotacao unica sem depender de
-        ; A_TickCount (que tambem repete dentro da mesma milissegunda).
-        tentativa := 1
-        while FileExist(destino) {
-            destino := raiz "\" id "_" carimbo "_" Format("{:02}", tentativa) ".txt"
-            tentativa += 1
-        }
-
-        FileMove(caminhoAtual, destino, 1)
-    } catch {
-        ; Rotacao e melhor esforco: o log novo ainda abre com "w".
+NovoCaminhoLog(pastaMacro, id, carimbo) {
+    caminho := pastaMacro "\" id "_" carimbo ".txt"
+    tentativa := 1
+    while FileExist(caminho) {
+        caminho := pastaMacro "\" id "_" carimbo "_" Format("{:02}", tentativa) ".txt"
+        tentativa += 1
     }
+    return caminho
+}
 
-    ; Poda: mantem os mais recentes. O arquivo atual ja foi movido, entao
-    ; tudo que casa com <id>_*.txt e backup.
-    ;
-    ; A lista e refeita a cada volta em vez de ser mantida e encurtada: em
-    ; AutoHotkey v2.0.30 Array nao tem Sort, Remove, Insert nem SetLength
-    ; (medido), e a versao que dependia de Remove apagava um arquivo e engole
-    ; a excecao no catch, de modo que os backups cresciam um por execucao.
+; A poda so roda depois de criar o arquivo atual e nunca o remove.
+PodarLogsMacro(pastaMacro, id, caminhoAtual) {
     try {
-        while (ContarBackupsRotacionados(raiz, id) > Configuracao.LimiteLogsRetidosPorMacro - 1) {
+        SplitPath(caminhoAtual, &nomeAtual)
+        while (ContarLogsMacro(pastaMacro, id) > Configuracao.LimiteLogsRetidosPorMacro) {
             maisAntigo := ""
-            maisAntigoData := 0
-            Loop Files, raiz "\" id "_*.txt" {
-                data := FileGetTime(A_LoopFileFullPath, "M")
-                if (data = "" || (maisAntigo != "" && data >= maisAntigoData))
+            maisAntigoNome := ""
+            Loop Files, pastaMacro "\" id "_*.txt" {
+                if (A_LoopFileName = nomeAtual)
+                    continue
+                SplitPath(A_LoopFileFullPath, &nomeArquivo)
+                if (maisAntigo != "" && StrCompare(nomeArquivo, maisAntigoNome, true) >= 0)
                     continue
                 maisAntigo := A_LoopFileFullPath
-                maisAntigoData := data
+                maisAntigoNome := nomeArquivo
             }
             if (maisAntigo = "")
                 break
@@ -355,9 +340,34 @@ RotacionarLogAnterior(raiz, id, caminhoAtual) {
     }
 }
 
-ContarBackupsRotacionados(raiz, id) {
+ContarLogsMacro(pastaMacro, id) {
     total := 0
-    Loop Files, raiz "\" id "_*.txt"
+    Loop Files, pastaMacro "\" id "_*.txt"
         total += 1
     return total
+}
+
+; Versoes anteriores guardavam o arquivo atual e os backups diretamente em logs/.
+MigrarLogsLegados(raiz, id, pastaMacro) {
+    MigrarArquivoLogLegado(raiz "\" id ".txt", pastaMacro, id)
+    MigrarArquivoLogLegado(pastaMacro "\" id ".txt", pastaMacro, id)
+    arquivos := []
+    Loop Files, raiz "\" id "_*.txt"
+        arquivos.Push(A_LoopFileName)
+    for arquivo in arquivos
+        MigrarArquivoLogLegado(raiz "\" arquivo, pastaMacro, id, arquivo)
+}
+
+MigrarArquivoLogLegado(origem, pastaMacro, id, nomeDestino := "") {
+    if !FileExist(origem)
+        return
+    if (nomeDestino = "") {
+        carimbo := FormatTime(FileGetTime(origem, "M"), "yyyy-MM-dd_HH-mm-ss")
+        destino := NovoCaminhoLog(pastaMacro, id, carimbo)
+    } else {
+        destino := pastaMacro "\" nomeDestino
+        if FileExist(destino)
+            return
+    }
+    try FileMove(origem, destino)
 }
