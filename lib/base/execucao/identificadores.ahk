@@ -89,6 +89,30 @@ ListaDeRemessas(texto) {
     return ListaDeIdentificadores(texto, Configuracao.DigitosRemessaMin, ErroListaRemessas)
 }
 
+; Os dois formatadores de recusa moram juntos e nao viram um so. A forma do
+; switch e a mesma, mas os textos nao: o de remessa devolve o valor recusado na
+; mensagem e escreve com acento, o de protocolo nao devolve e nao usa acento.
+; Um formatador unico levaria tres textos por parametro para poupar seis linhas
+; e ainda assim teria de decidir, a cada chamada, se o valor recusado entra.
+;
+; Este vivia em `utilitarios.ahk`, que e modulo de texto e erro Win32, com um
+; unico consumidor — a `ListaDeRemessas` logo acima. Regra de dominio nao mora
+; em utilitario.
+ErroListaRemessas(tipo, valor, minimo) {
+    recebido := DescreverValorRecusado(valor)
+    switch tipo {
+        case "vazia":
+            mensagem := "Informe ao menos uma remessa (recebido: " recebido ")"
+        case "invalida":
+            mensagem := "Remessa deve conter somente dígitos e no mínimo " minimo " dígitos (recebido: " recebido ")"
+        case "duplicada":
+            mensagem := "A lista contém remessa repetida (recebido: " recebido ")"
+        default:
+            throw Error("Tipo de recusa desconhecido: " tipo, "ErroListaRemessas", tipo)
+    }
+    return ValueError(mensagem, "ListaDeRemessas", valor)
+}
+
 ErroListaProtocolos(tipo, valor, minimo) {
     switch tipo {
         case "vazia":

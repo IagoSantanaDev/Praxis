@@ -42,21 +42,6 @@ DescreverValorRecusado(valor) {
     return contexto["texto"]
 }
 
-ErroListaRemessas(tipo, valor, minimo) {
-    recebido := DescreverValorRecusado(valor)
-    switch tipo {
-        case "vazia":
-            mensagem := "Informe ao menos uma remessa (recebido: " recebido ")"
-        case "invalida":
-            mensagem := "Remessa deve conter somente dígitos e no mínimo " minimo " dígitos (recebido: " recebido ")"
-        case "duplicada":
-            mensagem := "A lista contém remessa repetida (recebido: " recebido ")"
-        default:
-            throw Error("Tipo de recusa desconhecido: " tipo, "ErroListaRemessas", tipo)
-    }
-    return ValueError(mensagem, "ListaDeRemessas", valor)
-}
-
 DescreverValorRecusadoInterno(valor, contexto, profundidade, limiteProfundidade, limiteTexto) {
     if (valor is Array) || (valor is Map) {
         identidade := ObjPtr(valor)
