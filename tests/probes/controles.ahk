@@ -89,8 +89,19 @@ try {
     if (A_TickCount - inicioPrazo < 600)
         throw Error("AplicarEConferir desistiu antes do prazo do chamador")
 
-    if !ClicarBotao(janela, classeBotao)
-        throw Error("ClicarBotao nao encontrou o botao sintetico")
+    atrasoControleProbeAnterior := SetControlDelay(7)
+    try {
+        if !ClicarBotao(janela, classeBotao)
+            throw Error("ClicarBotao nao encontrou o botao sintetico")
+        if (A_ControlDelay != 7)
+            throw Error("ClicarBotao nao restaurou SetControlDelay depois do clique")
+        if ClicarBotao(janela, "ButtonQueNaoExiste")
+            throw Error("ClicarBotao aceitou um controle inexistente")
+        if (A_ControlDelay != 7)
+            throw Error("ClicarBotao nao restaurou SetControlDelay depois de falha")
+    } finally {
+        SetControlDelay(atrasoControleProbeAnterior)
+    }
     if (probe_cliques != 1)
         throw Error("ClicarBotao nao acionou exatamente um evento Click")
     if (A_CoordModeMouse != "Screen")

@@ -18,11 +18,13 @@ janelaTeste := Gui("+ToolWindow", "Praxis Probe Imagens")
 imagemConsulta := ResolverCaminhoImagem([raiz "\assets\mv\mv_consulta.png"])
 imagemSalvou := ResolverCaminhoImagem([raiz "\assets\mv\mv_salvo.png"])
 controleImagem := janelaTeste.AddPicture("x20 y20", imagemConsulta)
-; Janela separada para o clique engolido: a imagem precisa ficar escondida e
-; aparecer depois, e a janela do AguardarImagem acima ja esta em uso.
+; Janela separada para os testes de confirmacao atrasada: a janela do
+; AguardarImagem acima ja esta em uso.
 janelaImagem := Gui("+ToolWindow", "Praxis Probe Clique Engolido")
 controleImagemEngolido := janelaImagem.AddPicture("x20 y20", imagemConsulta)
 controleImagemEngolido.Visible := false
+controleImagemAposCliqueIncerto := janelaImagem.AddPicture("x20 y50", imagemSalvou)
+controleImagemAposCliqueIncerto.Visible := false
 
 try {
     janelaTeste.Show("w400 h100")
@@ -104,6 +106,21 @@ try {
         throw Error("ClicarEConferir clicou " probe_tentativas
             " vez(es) sem confirmacao; o contrato e uma so")
 
+    ; Um resultado incerto do comando nao cancela a espera: a tela pode ter
+    ; aplicado a acao antes de ControlClick reportar falha.
+    probe_tentativas := 0
+    inicio := A_TickCount
+    if !ClicarEConferir(janelaImagemId
+        , () => AgendarImagemAposCliqueIncerto(janelaImagemId)
+        , [imagemSalvou], area, 1500)
+        throw Error("ClicarEConferir ignorou a imagem que apareceu apos retorno falso")
+    decorrido := A_TickCount - inicio
+    if (decorrido < 200)
+        throw Error("ClicarEConferir aceitou antes da imagem atrasada: " decorrido " ms")
+    if (probe_tentativas != 1)
+        throw Error("ClicarEConferir repetiu o comando incerto: " probe_tentativas)
+    controleImagemAposCliqueIncerto.Visible := false
+
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
@@ -115,15 +132,26 @@ try {
     janelaTeste.Destroy()
 }
 
-; Primeira tentativa e o clique engolido: a imagem continua escondida. Da
-; segunda em diante a tela muda, como quando o Forms processa o clique com
-; atraso em vez de perder.
-; Contabiliza o clique e traz a janela para frente, como o ClicarBotao faz.
+; O comando e contabilizado uma vez; sem a imagem, a espera deve chegar ao
+; prazo sem repetir um clique potencialmente destrutivo.
 ContarTentativas(janela) {
     global probe_tentativas
     probe_tentativas += 1
     TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     return true
+}
+
+AgendarImagemAposCliqueIncerto(janela) {
+    global probe_tentativas, controleImagemAposCliqueIncerto
+    probe_tentativas += 1
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
+    SetTimer(() => MostrarImagemAposCliqueIncerto(), -250)
+    return false
+}
+
+MostrarImagemAposCliqueIncerto() {
+    global controleImagemAposCliqueIncerto
+    controleImagemAposCliqueIncerto.Visible := true
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")

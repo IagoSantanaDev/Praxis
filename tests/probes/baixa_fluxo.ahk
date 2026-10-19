@@ -38,6 +38,10 @@ try {
     }
     if !entradaInvalidaCapturada
         throw Error("BaixarProtocolo aceitou protocolo curto")
+    assinaturaTexto := DescreverValorRecusado(Map("hwnd", 123, "classe", "Janela", "controles", 4))
+    if (Type(assinaturaTexto) != "String" || !InStr(assinaturaTexto, "hwnd=123")
+        || !InStr(assinaturaTexto, "classe=Janela") || !InStr(assinaturaTexto, "controles=4"))
+        throw Error("Assinatura de tela nao foi convertida em texto para o registro")
     if !IniciarExecucao("baixa_fluxo_probe")
         throw Error("Nao iniciou execucao para testar finalizacao")
     IniciarRegistroNaPasta(probe_raiz_log)
