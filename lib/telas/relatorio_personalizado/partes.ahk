@@ -35,6 +35,10 @@ SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
         LerTexto(modal, RELATORIO_CAMPO_ROTULO), rotuloRelatorio, "On") = 0
         , Configuracao.TimeoutControle, Configuracao.PollControle)
     if !atualizado {
+        ; `LerTexto` devolve "" quando a leitura falha, não só quando o campo
+        ; está vazio: neste ponto a mensagem pode dizer "lido: " sem que o
+        ; operador saiba que o texto não foi lido. É só diagnóstico — a
+        ; decisão já foi tomada na espera acima, e ela não depende deste valor.
         rotuloLido := LerTexto(modal, RELATORIO_CAMPO_ROTULO)
         throw ErroFatal("O item selecionado não foi atualizado para o relatório pedido no prazo. Esperado: "
             rotuloRelatorio "; lido: " rotuloLido, "SelecionarRelatorio")

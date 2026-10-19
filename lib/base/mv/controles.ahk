@@ -1,8 +1,25 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+; Devolve o texto do controle, e "" quando a leitura falha — controle fora da
+; tela, janela trocada, Forms em transição. Os dois casos viram a mesma coisa
+; aqui, e isso é deliberado para quem só quer comparar: as quatro chamadas de
+; `LerTexto` no projeto usam o retorno como desigualdade, onde texto vazio e
+; leitura falha dão a mesma resposta.
+;
+; Quem decide **"o campo esvaziou"** não pode usar esta: leia com `CampoVazio`,
+; que separa as duas coisas.
 LerTexto(janela, classNN) {
     try return ControlGetText(classNN, janela)
     catch
         return ""
+}
+
+; `true` só quando o controle foi lido e está vazio. `false` cobre os outros
+; dois casos — campo com texto, e leitura que falhou — e para quem só pergunta
+; "o campo esvaziou" os dois são a mesma resposta: ainda não esvaziou.
+CampoVazio(janela, classNN) {
+    try return ControlGetText(classNN, janela) = ""
+    catch
+        return false
 }
 
 ; Aplica, confere relendo o estado do controle, e reaplica enquanto a leitura não
@@ -81,6 +98,10 @@ EnviarTexto(janela, texto) {
 ; LerCampoPorClique (controles.ahk:212), que já foi medida no roteiro.
 ; `SendText` e não `Send`: nenhum caractere do texto vira tecla, e texto com
 ; {Enter}, ^ ou + é conteúdo, não comando.
+;
+; O retorno é consultado só por `AplicarEConferir` no chamador, e ele **não** usa
+; o valor: a porta de verdade é a releitura de `CampoComTexto`. `false` aqui
+; significa "não consegui colar desta vez", não "não colei".
 ColarTexto(janela, texto) {
     if !TrazerAFrente(janela, Configuracao.TimeoutControle)
         return false

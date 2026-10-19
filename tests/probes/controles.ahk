@@ -21,6 +21,7 @@ clipboardSalvo := ClipboardAll()
 modoMouseAnterior := CoordMode("Mouse", "Screen")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Controles")
 edicao := janelaTeste.AddEdit("x20 y20 w200 h24", "12345678")
+editVazio := janelaTeste.AddEdit("x20 y85 w200 h10")
 checkbox := janelaTeste.AddCheckbox("x20 y55", "Recebido")
 botao := janelaTeste.AddButton("x150 y55 w70 h24", "OK")
 botao.OnEvent("Click", RegistrarClique)
@@ -33,12 +34,27 @@ try {
     probe_execucao_iniciada := true
 
     classeEdit := ControlGetClassNN(edicao.Hwnd)
+    classeEditVazio := ControlGetClassNN(editVazio.Hwnd)
     classeCheckbox := ControlGetClassNN(checkbox.Hwnd)
     classeBotao := ControlGetClassNN(botao.Hwnd)
     if !EscreverTexto(janela, classeEdit, "87654321")
         throw Error("EscreverTexto nao confirmou o valor no Edit sintetico")
     if (LerTexto(janela, classeEdit) != "87654321")
         throw Error("LerTexto devolveu valor incorreto")
+
+    ; O sentinela de LerTexto: "" tanto para campo vazio quanto para leitura
+    ; que falhou. Quem só compara aceita isso; quem decide "o campo esvaziou"
+    ; precisa de CampoVazio, que separa os dois casos. Aqui o controle lido e
+    ; um campo vazio de verdade, e um ClassNN que nao existe e a leitura que
+    ; falha.
+    if !CampoVazio(janela, classeEditVazio)
+        throw Error("CampoVazio nao reconheceu o campo realmente vazio")
+    if CampoVazio(janela, classeEdit)
+        throw Error("CampoVazio declarou vazio um campo com texto")
+    if CampoVazio(janela, "EditQueNaoExiste")
+        throw Error("CampoVazio declarou vazio um controle que nao pode ser lido")
+    if (LerTexto(janela, "EditQueNaoExiste") != "")
+        throw Error("LerTexto deveria devolver o sentinela para controle inexistente")
 
     if (CheckboxHabilitado(janela, classeCheckbox) != 1 || LerCheckbox(janela, classeCheckbox) != 0)
         throw Error("Leitura inicial do checkbox sintetico incorreta")

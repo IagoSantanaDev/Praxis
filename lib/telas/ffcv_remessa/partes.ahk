@@ -251,8 +251,13 @@ AguardarDesfechoConta(janela, conta, campo) {
         }
 
         ; O campo esvaziar é a prova de aceitação antes de liberar a próxima
-        ; conta.
-        if (LerTexto(janela, campo) = "") {
+        ; conta. A leitura é CampoVazio e não LerTexto porque LerTexto devolve
+        ; "" tanto para campo vazio quanto para leitura que falhou, e aqui as
+        ; duas coisas precisam ser diferentes: uma leitura que falha viraria
+        ; aceitação da conta, e o macro reportaria a conta como inserida sem
+        ; prova. Com CampoVazio, leitura que falha cai no ramo de "ainda não
+        ; esvaziou" e a espera termina no prazo, com o ErroFatal nomeado.
+        if CampoVazio(janela, campo) {
             if (campoVazioDesde = 0)
                 campoVazioDesde := A_TickCount
             if (((A_TickCount - campoVazioDesde) & 0xFFFFFFFF) >= FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS)
