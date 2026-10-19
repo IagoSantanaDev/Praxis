@@ -39,30 +39,38 @@ DesativarAtalhoParada(callbackParada) {
 }
 
 ExecutarMacroAgendado(entrada, parametros, manifesto, callbackParada, callbackConclusao) {
-    retorno := ""
+    ; A thread da macro nao deve ser interrompida no meio de mutacoes de
+    ; estado (IniciarExecucao, AdicionarItem, EncerrarExecucao). Critical
+    ; fica ativo ate o fim, inclusive em caminho de erro.
+    Critical
     try {
-        try retorno := ExecutarMacro(entrada, parametros)
-        finally DesativarAtalhoParada(callbackParada)
-    } catch as erro {
-        retorno := Map(
-            "categoria", Configuracao.CategoriaErro,
-            "resumo", DescreverErro(erro, "Falha inesperada na execucao do macro")
-        )
-    }
+        retorno := ""
+        try {
+            try retorno := ExecutarMacro(entrada, parametros)
+            finally DesativarAtalhoParada(callbackParada)
+        } catch as erro {
+            retorno := Map(
+                "categoria", Configuracao.CategoriaErro,
+                "resumo", DescreverErro(erro, "Falha inesperada na execucao do macro")
+            )
+        }
 
-    try {
-        resultadoFinal := FinalizarMacro(retorno, manifesto)
-    } catch as erroFinalizacao {
-        RegistrarDetalheFinalizacao(DescreverErro(
-            erroFinalizacao,
-            "Falha ao finalizar o resultado do macro"
-        ))
-        resultadoFinal := Map(
-            "categoria", Configuracao.CategoriaErro,
-            "resumo", "Falha ao finalizar o resultado do macro",
-            "itens", NormalizarItensFinalizacao(ItensAcumulados())["itens"]
-        )
-    }
+        try {
+            resultadoFinal := FinalizarMacro(retorno, manifesto)
+        } catch as erroFinalizacao {
+            RegistrarDetalheFinalizacao(DescreverErro(
+                erroFinalizacao,
+                "Falha ao finalizar o resultado do macro"
+            ))
+            resultadoFinal := Map(
+                "categoria", Configuracao.CategoriaErro,
+                "resumo", "Falha ao finalizar o resultado do macro",
+                "itens", NormalizarItensFinalizacao(ItensAcumulados())["itens"]
+            )
+        }
 
-    callbackConclusao.Call(resultadoFinal)
+        callbackConclusao.Call(resultadoFinal)
+    } finally {
+        Critical "Off"
+    }
 }

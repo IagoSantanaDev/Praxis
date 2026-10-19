@@ -6,55 +6,67 @@
 ReceberMensagemPonteUI(sender, args) {
     global ponte_ui, ponte_ui_inicializando
 
-    ; Mensagem de outra origem e ignorada sem resposta e sem gravacao.
-    if (args.Source != "about:blank")
-        return
+    ; O callback do WebView2 nao deve ser interrompido no meio de mutacoes
+    ; de estado (MarcarParando, fim_pendente, etc.).
+    Critical
+    try {
+        ; Mensagem de outra origem e ignorada sem resposta e sem gravacao.
+        if (args.Source != "about:blank")
+            return
 
-    try
-        dados := JSON.parse(args.TryGetWebMessageAsString())
-    catch {
-        EnviarVarios([FormarRegistro(Configuracao.NivelRegistroErro, "Mensagem da interface em formato invalido")])
-        return
-    }
-
-    ; O mesmo handshake conclui a partida inicial e cada recarga. Responder
-    ; sempre reenvia apenas catalogo e estado; log e fim nao sao reproduzidos.
-    if (dados is Map) && dados.Has("tipo")
-        && (dados["tipo"] = Configuracao.MensagemInterfacePronta) {
-        ponte_ui["pronta"] := true
-        SetTimer(TimeoutRecargaPonteUI, 0)
-        SetTimer(TimeoutRecuperacaoPonteUI, 0)
-        if !ponte_ui_inicializando {
-            try {
-                ResponderInterfacePronta()
-                RevelarPonteUI()
-            } catch as erro {
-                FalharPonteUI("A interface recebeu o handshake, mas a resposta falhou: " erro.Message)
-            }
+        try
+            dados := JSON.parse(args.TryGetWebMessageAsString())
+        catch {
+            EnviarVarios([FormarRegistro(Configuracao.NivelRegistroErro, "Mensagem da interface em formato invalido")])
+            return
         }
-        return
+
+        ; O mesmo handshake conclui a partida inicial e cada recarga. Responder
+        ; sempre reenvia apenas catalogo e estado; log e fim nao sao reproduzidos.
+        if (dados is Map) && dados.Has("tipo")
+            && (dados["tipo"] = Configuracao.MensagemInterfacePronta) {
+            ponte_ui["pronta"] := true
+            SetTimer(TimeoutRecargaPonteUI, 0)
+            SetTimer(TimeoutRecuperacaoPonteUI, 0)
+            if !ponte_ui_inicializando {
+                try {
+                    ResponderInterfacePronta()
+                    RevelarPonteUI()
+                } catch as erro {
+                    FalharPonteUI("A interface recebeu o handshake, mas a resposta falhou: " erro.Message)
+                }
+            }
+            return
+        }
+
+        ; Antes do handshake so interface_pronta e aceita; qualquer outra coisa e
+        ; ignorada em silencio, sem alterar estado.
+        if !ponte_ui["pronta"]
+            return
+
+        resultado := ProcessarMensagemUI(dados, EstadoAtual(), ponte_ui["catalogo"])
+        EnviarVarios(AplicarAcaoMensagemUI(resultado))
+    } finally {
+        Critical "Off"
     }
-
-    ; Antes do handshake so interface_pronta e aceita; qualquer outra coisa e
-    ; ignorada em silencio, sem alterar estado.
-    if !ponte_ui["pronta"]
-        return
-
-    resultado := ProcessarMensagemUI(dados, EstadoAtual(), ponte_ui["catalogo"])
-    EnviarVarios(AplicarAcaoMensagemUI(resultado))
 }
 
 AtalhoPararMacro(*) {
     global ponte_ui
 
-    resultado := ProcessarMensagemUI(
-        Map("tipo", Configuracao.MensagemPararMacro),
-        EstadoAtual(),
-        ponte_ui["catalogo"]
-    )
-    respostas := AplicarAcaoMensagemUI(resultado)
-    if ponte_ui["core"]
-        EnviarVarios(respostas)
+    Critical
+    try {
+        resultado := ProcessarMensagemUI(
+            Map("tipo", Configuracao.MensagemPararMacro),
+            EstadoAtual(),
+            ponte_ui["catalogo"]
+        )
+        respostas := AplicarAcaoMensagemUI(resultado)
+        if ponte_ui["core"]
+            EnviarVarios(respostas)
+    } finally {
+        Critical "Off"
+    }
 }
 
 ; ─── Resposta ao handshake ────────────────────────────────────────────────
