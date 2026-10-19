@@ -7,6 +7,9 @@ ManifestoMacroFecharEGerarXml() {
         "categoria", "Faturamento",
         "descricao", "Fecha as remessas informadas no FFCV e gera o XML de cada uma, conforme os checkboxes.",
         "entrada", ExecutarMacroFecharEGerarXml,
+        "registro", Map(
+            "principal", "Remessa"
+        ),
         "parametros", [
             ParametroListaNumericaManifesto(
                 "remessas", "Remessas", Configuracao.DigitosRemessaMin, "remessa"),

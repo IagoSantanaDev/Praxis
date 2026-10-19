@@ -57,6 +57,9 @@ CatalogoParaUI(catalogo) {
         cabecalho := CabecalhoRegistroMacro(manifesto)
         if cabecalho != ""
             macroTela["cabecalho"] := cabecalho
+        principal := PrincipalRegistroMacro(manifesto)
+        if principal != ""
+            macroTela["principal"] := principal
         macros.Push(macroTela)
     }
     return macros

@@ -14,7 +14,8 @@ ManifestoMacroRemessaProtocolo() {
         "descricao", "Baixar as contas dos protocolos, montar a remessa no FFCV e, com data de entrega, fecha a remessa e gera o XML.",
         "entrada", ExecutarMacroRemessaProtocolo,
         "registro", Map(
-            "cabeçalho", "Remessa | Protocolo | Descrição"
+            "cabeçalho", "Remessa | Protocolo | Descrição",
+            "principal", "Remessa"
         ),
         "parametros", [
             ParametroListaNumericaManifesto(

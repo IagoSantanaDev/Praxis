@@ -25,6 +25,12 @@ ValidarManifestoMacro(manifesto) {
                 || InStr(cabecalho, "`n") || InStr(cabecalho, "`r"))
                 throw ValueError("Cabeçalho de registro deve ser texto nao vazio em uma linha", "ValidarManifestoMacro", id)
         }
+        if registro.Has("principal") {
+            principal := registro["principal"]
+            if (Type(principal) != "String" || Trim(principal) = ""
+                || InStr(principal, "`n") || InStr(principal, "`r"))
+                throw ValueError("Principal de registro deve ser texto nao vazio em uma linha", "ValidarManifestoMacro", id)
+        }
     }
     if !(manifesto["parametros"] is Array)
         throw ValueError("Manifesto deve conter lista de parametros", "ValidarManifestoMacro", id)

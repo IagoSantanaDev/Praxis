@@ -230,6 +230,15 @@ button, input, select { font: inherit; color: inherit; }
 .ll { margin-bottom: 2px; white-space: nowrap; }
 .ll-fatal { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ll-grupo { border-top: 1px solid var(--border); padding-top: var(--sp-2); margin-top: var(--sp-1); }
+.ll-grupo::before {
+  content: attr(data-grupo);
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .04em;
+  margin-bottom: var(--sp-1);
+}
 .l-marcador { color: var(--log-time); margin-bottom: 2px; }
 .lt { color: var(--log-time); margin-right: var(--sp-2); }
 .lk { color: var(--log-ok); }
@@ -1106,17 +1115,27 @@ function onFim(data) {
   // (mesma remessa ou protocolo) ficam juntos, e a severidade só decide a ordem
   // dentro do grupo. Grupos diferentes não se misturam, como o arquivo faz por
   // severidade global — a tela mantém o agrupamento visual.
+  // O principal é a primeira coluna do rótulo (antes do " | "); rótulo sem
+  // separador é o próprio principal. É ele que separa os grupos na tela, e não
+  // o rótulo inteiro: itens de contas diferentes da mesma remessa ficam juntos.
+  function principalDoRotulo(rotulo) {
+    const r = (rotulo ?? '').trim();
+    if (r === '') return '';
+    const partes = r.split(' | ');
+    return partes[0].trim();
+  }
   const itens = [];
   let grupoAtual = [];
-  let rotuloDoGrupo = null;
+  let principalDoGrupo = null;
   for (const item of itensBrutos) {
-    const r = item.rotulo ?? '';
-    if (r !== rotuloDoGrupo && grupoAtual.length > 0) {
+    const principal = principalDoRotulo(item.rotulo);
+    if (principal !== '' && principal !== '—' && principal !== principalDoGrupo
+        && grupoAtual.length > 0) {
       grupoAtual.sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel));
       itens.push(...grupoAtual);
       grupoAtual = [];
     }
-    rotuloDoGrupo = r;
+    if (principal !== '' && principal !== '—') principalDoGrupo = principal;
     grupoAtual.push(item);
   }
   if (grupoAtual.length > 0) {
@@ -1130,12 +1149,16 @@ function onFim(data) {
     // o operador enxerga onde uma remessa (ou protocolo) termina e a seguinte
     // começa. O elemento continua sendo `.ll`, então teto de linhas e contagem
     // do harness não mudam.
-    let rotuloAnterior = null;
+    const rotuloPrincipal = (current && typeof current.principal === 'string')
+      ? current.principal : '';
+    let principalAnterior = null;
     itens
       .forEach(i => {
         const rotulo = i.rotulo ?? '';
-        const ehNovoGrupo = rotulo !== rotuloAnterior;
-        rotuloAnterior = rotulo;
+        const principal = principalDoRotulo(rotulo);
+        const ehNovoGrupo = principal !== '' && principal !== '—'
+          && principal !== principalAnterior;
+        if (principal !== '' && principal !== '—') principalAnterior = principal;
         appendLog(
           i.rotulo ? `${i.rotulo} | ${i.mensagem ?? ''}` : (i.mensagem ?? ''),
           NIVEL_ITEM_LOG[i.nivel] ?? 'i'
@@ -1143,7 +1166,10 @@ function onFim(data) {
         if (ehNovoGrupo) {
           const area = document.getElementById('log');
           const ultimo = area.lastElementChild;
-          if (ultimo) ultimo.classList.add('ll-grupo');
+          if (ultimo) {
+            ultimo.classList.add('ll-grupo');
+            if (rotuloPrincipal) ultimo.dataset.grupo = `${rotuloPrincipal} ${principal}`;
+          }
         }
         if (!NIVEL_ITEM_LOG[i.nivel])
           appendLog(`Item com nível fora do contrato: "${i.nivel}"`, 'e');
