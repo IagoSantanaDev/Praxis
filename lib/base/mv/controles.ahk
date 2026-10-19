@@ -275,11 +275,16 @@ ClicarNaCelula(janela, x, y) {
 }
 
 CopiarTextoSelecionado(timeoutMs) {
-    A_Clipboard := ""
-    Send("^c")
-    if !ClipWait(timeoutMs / 1000)
-        return ""
-    return Trim(A_Clipboard)
+    original := A_Clipboard
+    try {
+        A_Clipboard := ""
+        Send("^c")
+        if !ClipWait(timeoutMs / 1000)
+            return ""
+        return Trim(A_Clipboard)
+    } finally {
+        A_Clipboard := original
+    }
 }
 
 LerCampoPorClique(janela, x, y, valida) {
