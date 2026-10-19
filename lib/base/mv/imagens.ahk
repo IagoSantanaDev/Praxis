@@ -58,7 +58,8 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 
 ; Clica uma vez e espera a imagem que confirma o efeito. O prazo é o do
 ; chamador, e a espera por ela é `AguardarImagem`, que varre a região a cada
-; PollImagem até o fim do prazo.
+; PollImagem até o fim do prazo. O retorno do clique não substitui a prova
+; visual: o comando pode reportar falha mesmo quando o MV já aplicou a ação.
 ;
 ; O clique vem como lambda porque existem três tipos dele — ClassNN, rótulo e
 ; coordenada — e três funções quase iguais seriam duplicata real.
@@ -69,14 +70,12 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; `ExcluirRemessaVazia`, `AvancarBloco` e o Salvar e o Excluir do Envio. Se o MV
 ; demorasse mais que a janela de verificação, a mesma ação era disparada de
 ; novo — remessa duplicada, bloco pulado, ou exclusão da remessa ou da conta
-; seguinte. Um clique que não pegou é um clique que não pegou: quem chama decide
-; o que fazer, e a tela da Baixa já faz essa separação por conta própria em
-; `SalvarBaixa`, que trata clique falho e imagem ausente como desfechos
-; diferentes e por isso não usa este helper.
+; seguinte. Se a imagem não aparecer no prazo, o helper devolve falso para o
+; chamador nomear a falha; não há novo clique.
 ;
-; O retorno de `acionar` agora é respeitado: `ClicarBotao` devolve falso quando
-; a janela não veio para frente ou quando o `ControlClick` lançou, e esperar a
-; imagem depois de um clique que não saiu só consome o prazo inteiro.
+; O clique nao e repetido, mas a imagem sempre e aguardada depois dele,
+; mesmo quando `acionar` devolve falso. O estado observado decide se a
+; transicao ocorreu; repetir o clique poderia duplicar uma acao destrutiva.
 ;
 ; `prazoMs` mudou de sentido quando o clique deixou de repetir, e é o ponto onde
 ; isso é fácil de ler errado. Antes ele era o **teto do laço**: cada volta
@@ -92,7 +91,6 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; `tests/checks/configuracao_orfa.py` impede que a próxima ocorra.
 ClicarEConferir(janela, acionar, caminhos, area, prazoMs) {
     VerificarParada()
-    if !acionar()
-        return false
+    acionar()
     return !!AguardarImagem(janela, caminhos, area, prazoMs)
 }

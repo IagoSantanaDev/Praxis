@@ -33,17 +33,17 @@ ConsultarProtocolo(janela, protocolo) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: consulta (F8) do protocolo " protocolo " confirmada pela imagem em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
-; Este passo nao usa ClicarEConferir de proposito: os dois desfechos nao sao
-; equivalentes aqui. Clique que nao pegou e fatal; imagem que nao veio no prazo
-; e gravacao incerta, que vira aviso e o lote continua. O helper junta os
-; dois em um so booleano, e perder essa distincao troca um aviso por uma parada.
+; A imagem sempre e aguardada, mesmo se o comando do clique reportar falha:
+; ela e a prova de que o salvamento ocorreu. Sem imagem, um clique confirmado
+; continua sendo gravacao incerta; sem imagem e sem clique, o passo e fatal.
 SalvarBaixa(janela, protocolo) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: acionando salvar (F10) do protocolo " protocolo ".")
-    if !ClicarBotao(janela, BAIXA_BOTAO_F10)
-        throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
+    clicou := ClicarBotao(janela, BAIXA_BOTAO_F10)
     resultado := AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], MV_AREA_FAIXA_STATUS
         , Configuracao.TimeoutTelaMs)
+    if !clicou && !resultado
+        throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: confirmacao visual de salvamento do protocolo " protocolo
         ": " (resultado ? "presente" : "ausente") " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado

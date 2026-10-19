@@ -123,8 +123,9 @@ ImagensErroConta() {
 ; O que cada recusa significa para quem consome o resultado: o texto que o
 ; operador le e o nivel do item que ela vira. Fica aqui, e nao no macro, porque o
 ; nivel nao e escolha de quem consome: um popup de erro exige acao em qualquer
-; macro que use esta tela. O texto e o nivel sao os das duas natures do popup —
-; erro exige acao, aviso so avisa — e os dois barram o fechamento da remessa.
+; macro que use esta tela. O texto e o nivel sao os das duas naturezas do popup —
+; erro exige acao, aviso so avisa — e o consumidor usa o nivel para decidir se
+; pode fechar a remessa.
 ; `campo_vazio` nao entra: o popup fecha e a conta e reenviada, e so vira erro
 ; fatal quando o reenvio estoura.
 RecusaDaConta(motivo) {

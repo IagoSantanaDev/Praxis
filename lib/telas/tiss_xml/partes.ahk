@@ -36,8 +36,7 @@ InformarRemessaTiss(janela, remessa) {
 ConsultarRemessa(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: consultando remessa.")
-    if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
-        throw ErroFatal("Não consegui executar a consulta (F8) da remessa.", "ConsultarRemessa")
+    ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
 
     if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")], AreaCliente(janela)
         , Configuracao.TimeoutTissXmlMs) = 0)
@@ -52,8 +51,7 @@ ConsultarRemessa(janela) {
 AbrirPainelXml(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: abrindo painel XML.")
-    if !ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
-        throw ErroFatal("Não consegui acionar &1 Faturamento na tela de XML.", "AbrirPainelXml")
+    ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
     if WinExist(MV_MODAL_MENSAGEM)
         throw ErroFatal("O MV abriu um popup inesperado depois de &1 Faturamento. Hwnd: "
             WinExist(MV_MODAL_MENSAGEM), "AbrirPainelXml")
@@ -73,6 +71,8 @@ AbrirPainelXml(janela) {
 GravarXml(janela, caminhoXml) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: gravando XML em " caminhoXml ".")
+    if !EnviarAtalho(janela, "{Tab}")
+        throw ErroFatal("Não consegui enviar Tab antes de informar o caminho do XML.", "GravarXml")
     if !EscreverTexto(janela, TISS_CAMPO_CAMINHO, caminhoXml)
         throw ErroFatal("Não consegui escrever o caminho do XML em " caminhoXml ".", "GravarXml")
     if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR)
@@ -150,8 +150,7 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
 ; virar erro nomeado em vez de espera infinita.
 VoltarDoPainelXml(janela) {
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: voltando do painel XML.")
-    if !ClicarBotao(janela, TISS_BOTAO_VOLTAR)
-        throw ErroFatal("Não consegui acionar Voltar no painel de XML.", "VoltarDoPainelXml")
+    ClicarBotao(janela, TISS_BOTAO_VOLTAR)
     imagem := CaminhoImagemTiss("painel_gerado")
     if !AguardarAusenciaEstavel(
         () => AguardarImagem(janela, [imagem], AreaCliente(janela), 0)

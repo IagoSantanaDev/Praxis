@@ -13,7 +13,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
             , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: modulo MOV DOC garantido. hwnd=" janela ".")
         assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
-        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: assinatura da tela antes: " assinaturaAntes ".")
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: assinatura da tela antes: " DescreverValorRecusado(assinaturaAntes) ".")
         AbrirTelaBaixa(janela)
         Registrar(Configuracao.NivelRegistroEtapa, "Baixa: tela de Baixa aberta para o protocolo " protocolo ".")
         ConsultarProtocolo(janela, protocolo)

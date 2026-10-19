@@ -99,8 +99,8 @@ SelecionarRemessaExistente(janela, remessa) {
 ; Remessa nova: F6, a data de hoje, três Tabs até o tipo, o tipo, F10.
 CriarRemessaNova(janela, tipo, campos) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
-        , [CaminhoImagemFfcvRemessa("dados_controles")]
-        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
+        , [CaminhoImagemFfcvRemessa("sinal")]
+        , FFCV_REMESSA_SINAL_IMG_AREA, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O formulário de remessa nova não abriu.", "CriarRemessaNova")
 
     hoje := FormatTime(, "dd/MM/yyyy")
@@ -179,8 +179,7 @@ TelaRemessaVoltou(janela, assinatura) {
 }
 
 AbrirPopupConta(janela) {
-    if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
-        throw ErroFatal("Não consegui acionar Inserir Conta no FFCV.", "AbrirPopupConta")
+    ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
     if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutTelaMs)
         throw ErroFatal("O popup Informações da Conta não apareceu.", "AbrirPopupConta")
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
@@ -207,7 +206,7 @@ ConfigurarPopupConta(janela, tipo) {
     ; Um Shift+Tab leva o foco do dropdown do tipo para o campo de conta. A
     ; coordenada (350,154) que fazia esse papel dependia do offset da grade e
     ; quebrava se o MV mudasse a posicao; o teclado nao depende de geometria.
-    if !EnviarAtalho(janela, "+{Tab}")
+    if !EnviarAtalho(janela, "{Tab 2x}")
         throw ErroFatal("Não consegui trazer o popup de conta para frente antes do Shift+Tab.", "ConfigurarPopupConta")
     if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
@@ -284,12 +283,10 @@ AguardarDesfechoConta(janela, conta, campo) {
     }
 }
 
-; O popup fecha quando os quatro controles somem. Ausencia no primeiro instante
-; e redraw, entao so conta depois de FFCV_REMESSA_AUSENCIA_POPUP_MS sem eles.
+; O popup fecha quando a imagem some. Ausencia no primeiro instante e redraw,
+; entao so conta depois de FFCV_REMESSA_AUSENCIA_POPUP_MS sem ela.
 FecharPopupConta(janela) {
-    if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
-        throw ErroFatal("Não consegui fechar o popup de conta com Retorna.", "FecharPopupConta")
-
+    ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
     if !AguardarAusenciaEstavel(() => PopupContaAberto(janela)
         , FFCV_REMESSA_AUSENCIA_POPUP_MS, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
@@ -360,8 +357,8 @@ VoltarAoBlocoDaRemessa(janela) {
 ; automatica e depende da rodada no MV.
 ExcluirRemessaVazia(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_EXCLUIR)
-        , [CaminhoImagemFfcvRemessa("remessa_excluida")]
-        , FFCV_REMESSA_EXCLUSAO_IMG_AREA, Configuracao.TimeoutTelaMs)
+        , [CaminhoImagemFfcvRemessa("sinal")]
+        , FFCV_REMESSA_SINAL_IMG_AREA, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A exclusão da remessa vazia não foi confirmada pela imagem esperada.",
             "ExcluirRemessaVazia")
     return true

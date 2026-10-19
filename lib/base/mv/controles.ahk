@@ -138,8 +138,13 @@ ClicarBotao(janela, classNN) {
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             return false
-        ControlClick(classNN, janela, , , 1, "NA")
-        Sleep(Configuracao.AssentamentoTeclaMs)
+        atrasoControleAnterior := SetControlDelay(-1)
+        try {
+            ControlClick(classNN, janela, , , 1, "NA")
+            Sleep(Configuracao.AssentamentoTeclaMs)
+        } finally {
+            SetControlDelay(atrasoControleAnterior)
+        }
     } catch ParadaSolicitada {
         throw
     } catch {
