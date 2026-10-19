@@ -253,13 +253,13 @@ Conferir(notificacoes_estado.Length = 2
 ; A escrita do log e conferida pelo nucleo, com raiz temporaria explicita:
 ; Configuracao.PastaLogs e propriedade estatica read-only (medido), e o probe
 ; nao sobrescreve destino de producao. O fluxo acima gravou em
-; Documentos\Praxis\logs\probe_ok.txt, apagado no relato.
+; Documentos\Praxis\logs\probe_ok\probe_ok_<timestamp>.txt, apagado no relato.
 IniciarExecucao("probe_ok")
 IniciarRegistroNaPasta(probe_pasta_trabalho "\logs")
 ProbeEntradaOk(Map())
 FinalizarMacro(Map("categoria", Configuracao.CategoriaOk, "resumo", "terminou bem"), catalogo["probe_ok"])
-Conferir(InStr(FileRead(probe_pasta_trabalho "\logs\probe_ok.txt", "UTF-8"), "Probe | item do probe") > 0,
-    "entrada sintetica deveria gravar item no log da raiz informada")
+Conferir(InStr(FileRead(CaminhoLogAtual(), "UTF-8"), "Probe | item do probe") > 0,
+    "entrada sintetica deveria gravar item no log timestampado do macro")
 EncerrarExecucao(Configuracao.EstadoOciosa)
 
 ; O estado ativo recusa pedido duplicado sem criar outra acao.
@@ -401,7 +401,7 @@ Conferir(InStr(mensagemErroDetalhado, "Origem: ProbeEntradaErroDetalhado")
     && InStr(mensagemErroDetalhado, "linha "),
     "resumo enviado a UI deveria preservar What, Extra, arquivo e linha")
 logErroDetalhado := ""
-try logErroDetalhado := FileRead(probe_pasta_trabalho "\logs\probe_erro_detalhado.txt", "UTF-8")
+try logErroDetalhado := FileRead(CaminhoLogAtual(), "UTF-8")
 Conferir(InStr(logErroDetalhado, "Origem: ProbeEntradaErroDetalhado")
     && InStr(logErroDetalhado, "Simbolo: simboloProbe")
     && InStr(logErroDetalhado, "Arquivo: ")
@@ -429,7 +429,7 @@ try {
 }
 Conferir(notificouSemLancar, "notificacao com core vazio nao deveria lancar")
 logCoreVazio := ""
-try logCoreVazio := FileRead(probe_pasta_trabalho "\logs\probe_core_vazio.txt", "UTF-8")
+try logCoreVazio := FileRead(CaminhoLogAtual(), "UTF-8")
 Conferir(InStr(logCoreVazio, "linha gravada durante a reconstrucao da UI")
     && InStr(logCoreVazio, "segunda linha gravada durante a reconstrucao da UI"),
     "arquivo de log deveria receber as linhas mesmo sem interface")
@@ -441,7 +441,7 @@ ponte_ui["core"] := ProbeCore()
 ponte_ui["pronta"] := true
 IniciarExecucao("probe_parada")
 MarcarParando()
-IniciarRegistro()
+IniciarRegistroNaPasta(probe_pasta_trabalho "\logs")
 probe_entrada_parada_iniciada := false
 ponte_ui["core"] := ProbeCore()
 ponte_ui["pronta"] := true
@@ -465,20 +465,19 @@ for mensagem in ponte_ui["core"].mensagens {
 }
 Conferir(fimParadaRecebido,
     "parada antes da entrada deveria enviar fim parado pela conclusao normal")
-logParadaInicio := FileRead(Configuracao.PastaLogs "\probe_parada.txt", "UTF-8")
+logParadaInicio := FileRead(CaminhoLogAtual(), "UTF-8")
 Conferir(InStr(logParadaInicio, "Execucao parada a pedido") > 0,
     "parada antes da entrada deveria gravar o resumo final no log")
 
 ; ─── Relato ───────────────────────────────────────────────────────────────
 
-; O fluxo exercita IniciarRegistro(), que grava em Documentos\Praxis\logs com
-; os ids deste probe; os arquivos sao apagados no fim. Configuracao.PastaLogs
-; e propriedade estatica read-only, e o probe nao sobrescreve destino de
-; producao.
+; O fluxo exercita IniciarRegistro(), que grava em Documentos\Praxis\logs\<id>
+; com os ids deste probe; as pastas sao apagadas no fim. Configuracao.PastaLogs
+; e propriedade estatica read-only, e os ids probe_* sao exclusivos deste teste.
 for probe_id in ["probe_ok", "probe_erro", "probe_parada"] {
-    caminhoProbe := Configuracao.PastaLogs "\" probe_id ".txt"
-    if FileExist(caminhoProbe)
-        FileDelete(caminhoProbe)
+    pastaProbe := Configuracao.PastaLogs "\" probe_id
+    if DirExist(pastaProbe)
+        DirDelete(pastaProbe, true)
 }
 
 if DirExist(probe_pasta_trabalho)

@@ -557,6 +557,27 @@
     ok('onRegistro: registro valido escreve a mensagem',
           novasLinhas(desdeBoa).some(t => t.includes('registro valido')),
       novasLinhas(desdeBoa).join(' | '));
+
+    const textoLongo = `Conta 13296083 recusada pela tela: ${'motivo '.repeat(30)}`;
+    const linhasLongas = ['e', 'w', 'i'].map(tipo => {
+      appendLog(textoLongo, tipo);
+      return document.getElementById('log').lastElementChild;
+    });
+    const fonteBase = Number.parseFloat(getComputedStyle(document.getElementById('log')).fontSize);
+    ok('log: erro, aviso e informativo longos cabem em uma linha',
+      linhasLongas.every(linha => linha.textContent.includes(textoLongo)
+        && linha.scrollWidth <= linha.clientWidth
+        && Number.parseFloat(getComputedStyle(linha).fontSize) < fonteBase
+        && getComputedStyle(linha).whiteSpace === 'nowrap'),
+      linhasLongas.map(linha =>
+        `scrollWidth=${linha.scrollWidth}, clientWidth=${linha.clientWidth}, fonte=${getComputedStyle(linha).fontSize}`
+      ).join(' | '));
+
+    appendLog('mensagem um\nmensagem dois', 'i');
+    const linhaNormal = document.getElementById('log').lastElementChild;
+    ok('log: quebra de linha em mensagem comum vira espaço',
+      !linhaNormal.innerHTML.includes('<br>')
+        && linhaNormal.textContent.includes('mensagem um mensagem dois'));
   }
 
   function verificarFim() {
@@ -593,6 +614,16 @@
     ok('onFim: categoria fora do contrato vira erro no log',
       novasLinhas(desdeCategoria).some(t => t.includes('Categoria fora do contrato')),
       novasLinhas(desdeCategoria).join(' | '));
+
+    alimenta({
+      tipo: CONTRATO.mensagens.fim,
+      categoria: CONTRATO.categorias_fim.erro,
+      resumo: 'Falha fatal\nDetalhe da falha',
+      itens: []
+    });
+    const linhaFatal = document.getElementById('log').lastElementChild;
+    ok('onFim: erro fatal preserva as linhas da mensagem',
+      linhaFatal.classList.contains('ll-fatal') && linhaFatal.innerHTML.includes('<br>'));
   }
 
   function verificarOrdemDeSeveridade() {
