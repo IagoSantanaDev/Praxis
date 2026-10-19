@@ -39,6 +39,9 @@ ENVIO_OCR_COMPLEMENTAR_X := 61
 ENVIO_OCR_COMPLEMENTAR_Y := 32
 ENVIO_OCR_COMPLEMENTAR_LARGURA := 325
 ENVIO_OCR_COMPLEMENTAR_ALTURA := 25
+; No popup medido em 2026-10-19, escala 2 perdeu um digito do protocolo;
+; escala 3 recuperou o numero, sem alterar a escala da leitura principal.
+ENVIO_OCR_ESCALA_COMPLEMENTAR := 3
 ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO := 128
 ; Leituras do popup de erro. Duas convivendo ja era a regra; a terceira
 ; arbitra quando as duas divergem. Motivo medido: a captura vem vazia em

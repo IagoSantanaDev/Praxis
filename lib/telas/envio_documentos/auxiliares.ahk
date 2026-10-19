@@ -151,21 +151,6 @@ ExtrairSetorRecebido(mensagem) {
     return ""
 }
 
-; Número da conta que aparece no texto do popup. O MV repete a conta na
-; mensagem ("para conta: 13273872"), e ela é a âncora independente: a conta
-; em processamento é conhecida, não lida. Retorna "" quando não há número de
-; conta (6+ dígitos) depois da palavra conta.
-ExtrairContaPopup(mensagem) {
-    texto := NormalizarParaCasarOcr(mensagem)
-    posicao := InStr(texto, "conta")
-    if !posicao
-        return ""
-    trecho := SubStr(texto, posicao)
-    if RegExMatch(trecho, "conta[^0-9]*(\d{6,})", &achado)
-        return achado[1]
-    return ""
-}
-
 ExtrairSetorRecebidoDaLinha(mensagem, linha) {
     if !MensagemIndicaDivergenciaSetor(mensagem)
         return ""

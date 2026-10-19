@@ -67,8 +67,10 @@ ClassificarModalEnvio(timeoutMs) {
     ; de novo, foca e estabiliza: é o mesmo das outras telas e nomeia as quatro
     ; causas, por isso a tela não escreve o próprio "recusou o foco". Se o
     ; popup sumir nesse intervalo, o componente diz que ele sumiu.
+    ; `timeoutMs` só limita a detecção rápida de popup; depois que apareceu,
+    ; a tela precisa do prazo completo para estabilizar.
     hwnd := EsperarTelaPronta(() => true, MV_MODAL_MENSAGEM
-        , Configuracao.EstabilidadeTelaMs, timeoutMs)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 
     ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
     ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
@@ -132,7 +134,8 @@ LerMensagemDeErro() {
             linhaComplementar := Trim(LerRegiaoOcr(hwnd
                 , ENVIO_OCR_COMPLEMENTAR_X, ENVIO_OCR_COMPLEMENTAR_Y
                 , ENVIO_OCR_COMPLEMENTAR_LARGURA, ENVIO_OCR_COMPLEMENTAR_ALTURA
-                , ENVIO_OCR_ESCALA, ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
+                , ENVIO_OCR_ESCALA_COMPLEMENTAR
+                , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
             Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar leitura " A_Index
                 " tempo=" ((A_TickCount - complementarInicio) & 0xFFFFFFFF) "ms texto=" linhaComplementar ".")
         }
