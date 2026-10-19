@@ -16,7 +16,7 @@ AbrirTelaBaixa(janela) {
     chegada := () => InStr(WinGetTitle(janela), BAIXA_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa estabilizada em " (A_TickCount - inicio) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa estabilizada em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
 }
 
 ConsultarProtocolo(janela, protocolo) {
@@ -30,7 +30,7 @@ ConsultarProtocolo(janela, protocolo) {
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
             " nem ver a consulta terminar em " (Configuracao.TimeoutTela / 1000) " s."
             , "ConsultarProtocolo")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: consulta (F8) do protocolo " protocolo " confirmada pela imagem em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: consulta (F8) do protocolo " protocolo " confirmada pela imagem em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; Este passo nao usa ClicarEConferir de proposito: os dois desfechos nao sao
@@ -45,7 +45,7 @@ SalvarBaixa(janela, protocolo) {
     resultado := AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], BAIXA_IMG_AREA
         , Configuracao.TimeoutTela)
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: confirmacao visual de salvamento do protocolo " protocolo
-        ": " (resultado ? "presente" : "ausente") " em " (A_TickCount - inicio) " ms.")
+        ": " (resultado ? "presente" : "ausente") " em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
 
@@ -53,7 +53,7 @@ SairDaBaixa(janela, assinaturaAntes) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: saindo da tela de Baixa.")
     FecharTelaDoMv(janela, BAIXA_BOTAO_SAIR, assinaturaAntes, "Baixa", "SairDaBaixa")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa fechada em " (A_TickCount - inicio) " ms e assinatura anterior restaurada.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa fechada em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms e assinatura anterior restaurada.")
 }
 
 FecharPopupFim() {

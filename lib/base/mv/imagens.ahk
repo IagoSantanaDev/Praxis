@@ -53,7 +53,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
                 if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
                     return indice
             }
-            if (A_TickCount - inicio >= timeoutMs)
+            if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
                 return 0
             Sleep(Configuracao.PollImagem)
         }
@@ -79,7 +79,7 @@ ClicarEConferir(janela, acionar, caminhos, area, prazoMs) {
         acionar()
         if AguardarImagem(janela, caminhos, area, Configuracao.VerificacaoCliqueImagemMs)
             return true
-        if (A_TickCount - inicio >= prazoMs)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
             return false
     }
 }

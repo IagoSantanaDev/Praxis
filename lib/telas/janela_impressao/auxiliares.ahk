@@ -26,7 +26,7 @@ AguardarJanelaAndamentoFechar(criterio, ausenciaEstavelMs) {
             inicioAusencia := 0
         } else if !inicioAusencia {
             inicioAusencia := A_TickCount
-        } else if (A_TickCount - inicioAusencia >= ausenciaEstavelMs) {
+        } else if (((A_TickCount - inicioAusencia) & 0xFFFFFFFF) >= ausenciaEstavelMs) {
             return true
         }
         Sleep(Configuracao.PollEspera)

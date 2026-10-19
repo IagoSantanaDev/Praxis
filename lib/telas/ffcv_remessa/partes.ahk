@@ -255,23 +255,23 @@ AguardarDesfechoConta(janela, conta, campo) {
         if (LerTexto(janela, campo) = "") {
             if (campoVazioDesde = 0)
                 campoVazioDesde := A_TickCount
-            if (A_TickCount - campoVazioDesde >= FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS)
+            if (((A_TickCount - campoVazioDesde) & 0xFFFFFFFF) >= FFCV_REMESSA_CONTA_CAMPO_VAZIO_MS)
                 return Map("status", "aceita", "conta", conta, "motivo", "")
         } else {
             campoVazioDesde := 0
         }
 
         if (PopupContaAberto(janela)
-            && (A_TickCount - inicio >= FFCV_REMESSA_CONTA_PRONTO_MIN_MS)) {
+            && (((A_TickCount - inicio) & 0xFFFFFFFF) >= FFCV_REMESSA_CONTA_PRONTO_MIN_MS)) {
             if (popupEstavelDesde = 0)
                 popupEstavelDesde := A_TickCount
-            if (A_TickCount - popupEstavelDesde >= FFCV_REMESSA_CONTA_ESTAVEL_MS)
+            if (((A_TickCount - popupEstavelDesde) & 0xFFFFFFFF) >= FFCV_REMESSA_CONTA_ESTAVEL_MS)
                 return Map("status", "aceita", "conta", conta, "motivo", "")
         } else {
             popupEstavelDesde := 0
         }
 
-        if (A_TickCount - inicio >= Configuracao.TimeoutControle)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutControle)
             throw ErroFatal("A conta " conta " ficou em estado incerto: nem popup de recusa nem campo vazio em "
                 Configuracao.TimeoutControle " ms.", "AguardarDesfechoConta")
 
@@ -294,11 +294,11 @@ FecharPopupConta(janela) {
         } else {
             if !ausenciaDesde
                 ausenciaDesde := A_TickCount
-            if (A_TickCount - ausenciaDesde >= FFCV_REMESSA_AUSENCIA_POPUP_MS)
+            if (((A_TickCount - ausenciaDesde) & 0xFFFFFFFF) >= FFCV_REMESSA_AUSENCIA_POPUP_MS)
                 return true
         }
 
-        if (A_TickCount - inicio >= Configuracao.TimeoutControle)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutControle)
             throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
         Sleep(Configuracao.PollEspera)
     }

@@ -10,8 +10,8 @@ ImprimirRelatorioAtendimentos() {
     janela := GarantirJanelaRelatorio(IMPRESSAO_JANELA_RELATORIO, IMPRESSAO_TITULO_RELATORIO)
     resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_RELATORIO)
     imprimir := resultado["confirmada"]
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de atendimentos concluido em " (A_TickCount - inicio) " ms. confirmado=" (imprimir ? "sim" : "nao") ".")
-    RegistrarFimFluxo("Impressao de Relatorio de Atendimentos", A_TickCount - inicio, "confirmado=" (imprimir ? "sim" : "nao"))
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de atendimentos concluido em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. confirmado=" (imprimir ? "sim" : "nao") ".")
+    RegistrarFimFluxo("Impressao de Relatorio de Atendimentos", ((A_TickCount - inicio) & 0xFFFFFFFF), "confirmado=" (imprimir ? "sim" : "nao"))
     return resultado
 }
 
@@ -41,7 +41,7 @@ ImprimirRelatorioAberto(janela, titulo) {
     AguardarJanelaAndamentoFechar(
         IMPRESSAO_JANELA_ANDAMENTO,
         Configuracao.AusenciaEstavelMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return Map("confirmada", true, "eventos", eventos)
 }
 
@@ -56,7 +56,7 @@ ImprimirRelatorioEnvio(quantidadeCopias := "") {
     DefinirQuantidadeCopias(janela, quantidadeCopias)
     resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_ENVIO)
     imprimir := resultado["confirmada"]
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de registro de envio concluido em " (A_TickCount - inicio) " ms.")
-    RegistrarFimFluxo("Impressao de Relatorio de Registro de Envio", A_TickCount - inicio, "confirmado=" (imprimir ? "sim" : "nao"))
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de registro de envio concluido em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    RegistrarFimFluxo("Impressao de Relatorio de Registro de Envio", ((A_TickCount - inicio) & 0xFFFFFFFF), "confirmado=" (imprimir ? "sim" : "nao"))
     return resultado
 }

@@ -9,7 +9,7 @@ Aguardar(condicao, timeoutMs, intervaloMs := 0) {
             return true
         ; Prazo por decorrido: A_TickCount zera em ~49,7 dias e a soma com o
         ; prazo viraria espera de zero, sem erro visivel.
-        if (A_TickCount - inicio >= timeoutMs)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
             return false
         Sleep(intervaloMs)
     }

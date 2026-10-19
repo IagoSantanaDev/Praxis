@@ -28,7 +28,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
         Registrar(Configuracao.NivelRegistroEtapa, "Baixa: finalizacao concluida para o protocolo " protocolo ".")
         SairDaBaixa(janela, assinaturaAntes)
         Registrar(Configuracao.NivelRegistroEtapa, "Baixa: tela de Baixa fechada para o protocolo " protocolo ".")
-        RegistrarFimFluxo("Baixa de Documentos", A_TickCount - inicio, "protocolo=" protocolo ", marcadas=" coleta["marcadas"] ", linhas=" coleta["linhas"].Length)
+        RegistrarFimFluxo("Baixa de Documentos", ((A_TickCount - inicio) & 0xFFFFFFFF), "protocolo=" protocolo ", marcadas=" coleta["marcadas"] ", linhas=" coleta["linhas"].Length)
         return Map("resultado", coleta["linhas"], "eventos", eventos)
     } finally {
         ; Restaurar o clipboard nao deve mascarar o erro original (inclusive

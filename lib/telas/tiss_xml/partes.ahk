@@ -14,7 +14,7 @@ AbrirTelaTiss(janela) {
     chegada := () => InStr(WinGetTitle(janela), TISS_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela TISS aberta em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela TISS aberta em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
 
@@ -25,7 +25,7 @@ InformarRemessaTiss(janela, remessa) {
         throw ErroFatal("Não consegui levar o foco ao campo da remessa.", "InformarRemessaTiss")
     if !EscreverTexto(janela, TISS_CAMPO_REMESSA, remessa)
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de XML.", "InformarRemessaTiss")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: remessa " remessa " informada em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: remessa " remessa " informada em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; A lista de valores do MV é a prova de que a consulta terminou: sem ela o
@@ -43,7 +43,7 @@ ConsultarRemessa(janela) {
         , Configuracao.TimeoutTissXmlMs) = 0)
         throw ErroFatal("A tela de XML não mostrou a lista de valores depois de consultar a remessa."
             , "ConsultarRemessa")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; "&1 Faturamento" abre a tela embarcada do XML. Qualquer modal aqui é erro
@@ -66,7 +66,7 @@ AbrirPainelXml(janela) {
             Configuracao.TimeoutTissXmlMs " ms.", "AbrirPainelXml")
     resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: painel XML aberto em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: painel XML aberto em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
 
@@ -77,7 +77,7 @@ GravarXml(janela, caminhoXml) {
         throw ErroFatal("Não consegui escrever o caminho do XML em " caminhoXml ".", "GravarXml")
     if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR)
         throw ErroFatal("Não consegui acionar Visualizar XML no painel.", "GravarXml")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar acionado em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar acionado em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; O popup é classificado pela imagem, não pelo texto nem pelo ClassNN: o
@@ -140,7 +140,7 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
     if !Aguardar(() => GravacaoAtualizada(caminhoXml, dataAnterior), Configuracao.TimeoutControle)
         throw ErroFatal("O MV confirmou o XML, mas o arquivo " caminhoXml " não foi gravado nesta rodada."
             , "ConfirmarGravacaoDoXml")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: gravacao confirmada em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: gravacao confirmada em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -161,13 +161,13 @@ VoltarDoPainelXml(janela) {
         if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) = 0) {
             if ausenciaDesde = 0
                 ausenciaDesde := A_TickCount
-            if (A_TickCount - ausenciaDesde >= Configuracao.AusenciaEstavelMs)
+            if (((A_TickCount - ausenciaDesde) & 0xFFFFFFFF) >= Configuracao.AusenciaEstavelMs)
                 return true
         } else {
             ; O painel voltou: a contagem de ausência recomeça.
             ausenciaDesde := 0
         }
-        if (A_TickCount - inicio >= Configuracao.TimeoutTela)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTela)
             throw ErroFatal("A tela de XML não voltou da tela embarcada depois do Voltar.", "VoltarDoPainelXml")
         Sleep(Configuracao.PollEspera)
     }

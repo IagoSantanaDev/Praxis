@@ -66,13 +66,13 @@ AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
         VerificarParada()
         atual := AssinaturaTela(janela, campos)
         if IsObject(ultima) && AssinaturasIguais(atual, ultima) {
-            if (A_TickCount - estavelDesde >= estavelMs)
+            if (((A_TickCount - estavelDesde) & 0xFFFFFFFF) >= estavelMs)
                 return true
         } else {
             estavelDesde := A_TickCount
         }
         ultima := atual
-        if (A_TickCount - inicio >= timeoutMs)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
             return false
         Sleep(Configuracao.PollEspera)
     }

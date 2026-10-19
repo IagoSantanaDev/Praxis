@@ -39,7 +39,7 @@ DesvincularRemessa(convenio, competencia, remessa) {
 
     ; Quem chamou ja conhece o numero da remessa, e a tela nao produz nenhum
     ; outro dado: o que ela devolve e ter chegado ao fim sem erro.
-    RegistrarFimFluxo("Desvincular Remessa FFCV", A_TickCount - inicio, "remessa=" remessa)
+    RegistrarFimFluxo("Desvincular Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" remessa)
     return true
 }
 
@@ -68,8 +68,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
 
     resultado["remessa"] := numeroRemessa
     resultado["eventos"] := impressao["eventos"]
-    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " (A_TickCount - inicio) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
-    RegistrarFimFluxo("Inserir Contas na Remessa FFCV", A_TickCount - inicio, "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
+    RegistrarFimFluxo("Inserir Contas na Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado
 }
 

@@ -10,7 +10,7 @@ GarantirJanelaRelatorio(criterio, titulo) {
     janela := "ahk_id " hwnd
     EsperarTelaPronta(() => WinExist(janela) != 0, janela
         , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: tela " titulo " garantida em " (A_TickCount - inicio) " ms. hwnd=" hwnd ".")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: tela " titulo " garantida em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. hwnd=" hwnd ".")
     return janela
 }
 
@@ -31,7 +31,7 @@ DescartarRelatoriosDeFundo() {
 AcionarImpressao(janela) {
     inicio := A_TickCount
     resultado := ClicarBotao(janela, IMPRESSAO_BOTAO_IMPRIMIR)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: botao Imprimir " (resultado ? "acionado" : "nao acionado") " em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: botao Imprimir " (resultado ? "acionado" : "nao acionado") " em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
 
@@ -45,7 +45,7 @@ EsperarJanelaAndamento(timeoutMs) {
     inicio := A_TickCount
     hwnd := 0
     Aguardar(() => (hwnd := WinExist(IMPRESSAO_JANELA_ANDAMENTO)) != 0, timeoutMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: espera da janela de andamento concluida em " (A_TickCount - inicio) " ms. hwnd=" hwnd ".")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: espera da janela de andamento concluida em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms. hwnd=" hwnd ".")
     return hwnd
 }
 
@@ -63,6 +63,6 @@ DefinirQuantidadeCopias(janela, quantidadeCopias) {
     if !EscreverTexto(janela, IMPRESSAO_CAMPO_COPIAS, quantidadeCopias)
         throw ErroFatal("Não consegui escrever " quantidadeCopias " em Quant. Cópias na tela "
             IMPRESSAO_TITULO_ENVIO ".", "DefinirQuantidadeCopias")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: quantidade de copias definida para " quantidadeCopias " em " (A_TickCount - inicio) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: quantidade de copias definida para " quantidadeCopias " em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }

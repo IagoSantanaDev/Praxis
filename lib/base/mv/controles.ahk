@@ -22,7 +22,7 @@ AplicarEConferir(acionar, conferir, prazoMs) {
         acionar()
         if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControle)
             return true
-        if (A_TickCount - inicio >= prazoMs)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
             return false
     }
 }

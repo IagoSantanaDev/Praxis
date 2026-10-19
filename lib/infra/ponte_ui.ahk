@@ -31,7 +31,7 @@ EsperarHandshakePonteUI() {
     ; A_TickCount zera em ~49,7 dias de máquina ligada.
     inicio := A_TickCount
     while !ponte_ui["pronta"] {
-        if (A_TickCount - inicio >= Configuracao.TimeoutHandshakeMs)
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutHandshakeMs)
             throw ErroFatal("A interface nao respondeu em "
                 Configuracao.TimeoutHandshakeMs / 1000 " segundos", "IniciarPonteUI")
         Sleep(Configuracao.IntervaloHandshakeMs)

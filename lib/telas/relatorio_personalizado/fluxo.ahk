@@ -24,7 +24,7 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
     ExecutarRelatorio(modal)
     SalvarRelatorioCsv(textoGerador, caminhoCsv)
     SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Relatorio: CSV gravado em " caminhoCsv " em " (A_TickCount - inicio) " ms.")
-    RegistrarFimFluxo("Relatorio Personalizado", A_TickCount - inicio, "arquivo=" caminhoCsv)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Relatorio: CSV gravado em " caminhoCsv " em " (((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    RegistrarFimFluxo("Relatorio Personalizado", ((A_TickCount - inicio) & 0xFFFFFFFF), "arquivo=" caminhoCsv)
     return caminhoCsv
 }
