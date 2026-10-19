@@ -10,7 +10,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
     clipboardSalvo := ClipboardAll()
     try {
         janela := GarantirModulo(MV_JANELA_MOVDOC, "MOV DOC"
-            , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: modulo MOV DOC garantido. hwnd=" janela ".")
         assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: assinatura da tela antes: " assinaturaAntes ".")

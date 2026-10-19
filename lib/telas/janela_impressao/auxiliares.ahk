@@ -12,7 +12,7 @@ EncerrarProcessoDaJanela(criterio) {
     if !pid
         return false
     ProcessClose(pid)
-    Aguardar(() => !ProcessExist(pid), Configuracao.TimeoutControle)
+    Aguardar(() => !ProcessExist(pid), Configuracao.TimeoutControleMs)
     return !ProcessExist(pid)
 }
 

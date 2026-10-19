@@ -16,7 +16,7 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
     TextoGeradorValido(textoGerador)
 
     ffcv := GarantirModulo(MV_JANELA_FFCV, "FFCV"
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     assinaturaAntes := AssinaturaTela(ffcv, ["hwnd", "classe", "titulo", "controles"])
     modalAnterior := WinExist(RELATORIO_JANELA_MODAL)
     modal := AbrirRelatorioPersonalizado(ffcv, modalAnterior)

@@ -18,7 +18,7 @@ CriarControllerPonteUI(caminhoWebViewLoader) {
     ; prazo unico do Anexo D.
     controller := WebView2.CreateControllerAsync(
         ponte_ui["host"].Hwnd, 0, dataDir, "", caminhoWebViewLoader
-    ).await(Configuracao.TimeoutControllerWebViewMs)
+    ).await(Configuracao.TimeoutControllerWebviewMs)
     if !(controller is WebView2.Controller)
         throw ErroFatal("O controller do WebView2 nao foi criado", "IniciarPonteUI")
     return controller

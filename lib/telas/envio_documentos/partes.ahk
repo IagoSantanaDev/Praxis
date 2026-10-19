@@ -13,7 +13,7 @@ AbrirTelaEnvio(janela) {
         throw ErroFatal("Não consegui trazer o MOV DOC para frente antes do Alt+mpe.", "AbrirTelaEnvio")
     chegada := () => InStr(WinGetTitle(janela), ENVIO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 }
 
 ; Setor Atual e Setor de Envio são o mesmo Edit1. A imagem é o que prova que o
@@ -23,7 +23,7 @@ InformarSetor(janela, setor, imagem) {
         throw ErroFatal("Não consegui preencher o setor " setor ".", "InformarSetor")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar o setor " setor " com Enter.", "InformarSetor")
-    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela) = 0)
+    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não confirmou o setor " setor ".", "InformarSetor")
 }
 
@@ -68,7 +68,7 @@ ClassificarModalEnvio(timeoutMs) {
     ; causas, por isso a tela não escreve o próprio "recusou o foco". Se o
     ; popup sumir nesse intervalo, o componente diz que ele sumiu.
     hwnd := EsperarTelaPronta(() => true, MV_MODAL_MENSAGEM
-        , Configuracao.EstabilidadeTela, timeoutMs)
+        , Configuracao.EstabilidadeTelaMs, timeoutMs)
 
     ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
     ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
@@ -78,7 +78,7 @@ ClassificarModalEnvio(timeoutMs) {
     ; o que não custa OCR.
     indice := AguardarImagem(janela
         , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
-        , area, Configuracao.TimeoutControle)
+        , area, Configuracao.TimeoutControleMs)
     if (indice = 1)
         return "aviso"
     if (indice = 2)
@@ -95,7 +95,7 @@ FecharModalEnvio() {
         return true
     if !ClicarBotao("ahk_id " hwnd, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do MV.", "FecharModalEnvio")
-    return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControle)
+    return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControleMs)
 }
 
 ; Só o popup de erro paga OCR. A segunda linha complementa uma divergência de
@@ -157,7 +157,7 @@ LerMensagemDeErro() {
 ; registro nasce com essa linha e o protocolo sai errado.
 ExcluirLinhaVazia(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
-        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
+        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui excluir a linha vazia da tela de envio nem ver a consulta voltar.", "ExcluirLinhaVazia")
 }
 
@@ -165,7 +165,7 @@ ExcluirLinhaVazia(janela) {
 ; registro; sem essa imagem, o protocolo poderia ser de uma execução anterior.
 SalvarEnvio(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
-        , [CaminhoImagemEnvio("campo_conta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
+        , [CaminhoImagemEnvio("campo_conta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar Salvar na tela de envio nem ver o campo de conta voltar.", "SalvarEnvio")
 }
 
@@ -196,7 +196,7 @@ FecharTelaEnvio(janela, assinaturaAntes) {
 ; título é o que garante que a próxima conta vá para o campo certo.
 RetomarTelaEnvio(janela) {
     return EsperarTelaPronta(() => InStr(WinGetTitle(janela), ENVIO_TITULO)
-        , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 }
 
 ReenviarContaAposRecuperacao(janela, conta) {
@@ -210,6 +210,6 @@ ReenviarContaAposRecuperacao(janela, conta) {
 IrParaCampoConta(janela, imagem) {
     if !EnviarAtalho(janela, "+{Tab}")
         throw ErroFatal("Não consegui levar o foco ao campo de conta.", "IrParaCampoConta")
-    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela) = 0)
+    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não mostrou o campo de conta.", "IrParaCampoConta")
 }

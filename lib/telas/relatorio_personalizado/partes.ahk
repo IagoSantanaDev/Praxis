@@ -13,7 +13,7 @@ AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
     hwnd := 0
     chegada := () => (hwnd := WinExist(RELATORIO_JANELA_MODAL)) != 0 && hwnd != modalAnterior
     return "ahk_id " EsperarTelaPronta(chegada, RELATORIO_JANELA_MODAL
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 }
 
 SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
@@ -33,7 +33,7 @@ SelecionarRelatorio(modal, quantidadeDowns, rotuloRelatorio) {
         throw ErroFatal("Não consegui trazer o modal Relatórios Personalizado para frente antes de escolher o relatório.", "SelecionarRelatorio")
     atualizado := Aguardar(() => StrCompare(
         LerTexto(modal, RELATORIO_CAMPO_ROTULO), rotuloRelatorio, "On") = 0
-        , Configuracao.TimeoutControle, Configuracao.PollControle)
+        , Configuracao.TimeoutControleMs, Configuracao.PollControleMs)
     if !atualizado {
         ; `LerTexto` devolve "" quando a leitura falha, não só quando o campo
         ; está vazio: neste ponto a mensagem pode dizer "lido: " sem que o
@@ -49,7 +49,7 @@ ExecutarRelatorio(modal) {
     if !ClicarBotao(modal, RELATORIO_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar Executar no modal Relatórios Personalizado.", "ExecutarRelatorio")
     EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_GERADOR) != 0
-        , RELATORIO_JANELA_GERADOR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , RELATORIO_JANELA_GERADOR, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 }
 
 SalvarRelatorioCsv(textoGerador, caminhoCsv) {
@@ -58,7 +58,7 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
     if !ClicarBotao(RELATORIO_JANELA_GERADOR, RELATORIO_BOTAO_GERAR)
         throw ErroFatal("Não consegui acionar Gerar Arquivo na tela do gerador.", "SalvarRelatorioCsv")
     EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_SALVAR) != 0
-        , RELATORIO_JANELA_SALVAR, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , RELATORIO_JANELA_SALVAR, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 
     ; Medido antes do Salvar: o Windows substitui o arquivo sem confirmar, e
     ; só a hora de escrita prova que o .csv é desta rodada.
@@ -69,10 +69,10 @@ SalvarRelatorioCsv(textoGerador, caminhoCsv) {
     if !ClicarBotao(RELATORIO_JANELA_SALVAR, RELATORIO_BOTAO_SALVAR)
         throw ErroFatal("Não consegui acionar Salvar na janela Salvar como.", "SalvarRelatorioCsv")
     EsperarTelaPronta(() => WinExist(RELATORIO_JANELA_CONCLUSAO) != 0
-        , RELATORIO_JANELA_CONCLUSAO, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , RELATORIO_JANELA_CONCLUSAO, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     if !ClicarBotao(RELATORIO_JANELA_CONCLUSAO, RELATORIO_BOTAO_OK)
         throw ErroFatal("Não consegui acionar OK na confirmação do EXECUTASQL.EXE.", "SalvarRelatorioCsv")
-    if !Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), Configuracao.TimeoutControle)
+    if !Aguardar(() => GravacaoAtualizada(caminhoCsv, dataAnterior), Configuracao.TimeoutControleMs)
         throw ErroFatal("O arquivo " caminhoCsv " não foi gravado.", "SalvarRelatorioCsv")
 }
 
@@ -89,11 +89,11 @@ SairDoRelatorioPersonalizado(modal, ffcv, assinaturaAntes) {
     ; Passo 16 do arquivo de fluxo: depois do OK o modal continua aberto, e o
     ; fluxo espera a tela pronta e estavel antes de acionar Sair.
     EsperarTelaPronta(() => WinExist(janela) != 0, janela
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     if !ClicarBotao(janela, RELATORIO_BOTAO_SAIR)
         throw ErroFatal("Não consegui acionar Sair no modal Relatórios Personalizado.", "SairDoRelatorioPersonalizado")
-    if !Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutTela)
+    if !Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutTelaMs)
         throw ErroFatal("O modal Relatórios Personalizado não fechou.", "SairDoRelatorioPersonalizado")
-    if !AguardarAssinatura(ffcv, assinaturaAntes, Configuracao.TimeoutTela)
+    if !AguardarAssinatura(ffcv, assinaturaAntes, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O FFCV não voltou ao estado anterior.", "SairDoRelatorioPersonalizado")
 }

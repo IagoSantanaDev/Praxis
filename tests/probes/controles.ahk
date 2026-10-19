@@ -77,7 +77,7 @@ try {
     if !AplicarEConferir(
         () => RegistrarTentativa()
         , () => TentativasChegaram(3)
-        , Configuracao.TimeoutControle)
+        , Configuracao.TimeoutControleMs)
         throw Error("AplicarEConferir desistiu sem reaplicar enquanto a releitura nao casava")
     if (probe_tentativas != 3)
         throw Error("AplicarEConferir aplicou " probe_tentativas " vezes depois de duas engolidas; esperava 3")
@@ -124,7 +124,7 @@ try {
     ; `AssentamentoTecla` custa 50, então dez atalhos na janela já ativa têm de
     ; sair perto de 500 ms. Com a reativação sempre, passam de 1500. Sem este
     ; teste a volta de `WinActivate` só apareceria como lentidão no roteiro.
-    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     inicioAtalhos := A_TickCount
     Loop 10
         EnviarAtalho(janela, "{Right}")
@@ -230,7 +230,7 @@ try {
     campoLinhas.Value := "l1`nl2`nl3`nl4`nl5`nl6`nl7`nl8`nl9`nl10"
     janelaLinhas.Show("w150 h190")
     janelaLinhasId := "ahk_id " janelaLinhas.Hwnd
-    TrazerAFrente(janelaLinhasId, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaLinhasId, Configuracao.TimeoutControleMs)
     campoLinhas.Focus()
     EnviarAtalho(janelaLinhasId, "{Ctrl down}{End}{Ctrl up}")
     EnviarAtalho(janelaLinhasId, "{Up 8}")
@@ -253,7 +253,7 @@ try {
     ; continua.
     comboOpcoes := janelaTeste.AddComboBox("x20 y130 w120", ["Alfa", "Beta"])
     janelaTeste.Show()
-    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     classeCombo := ControlGetClassNN(comboOpcoes.Hwnd)
     if !EscolherOpcaoCombo(janela, classeCombo, "Alfa")
         throw Error("EscolherOpcaoCombo nao escolheu uma opcao que o combo tem")
@@ -271,7 +271,7 @@ try {
     if (LerEscolhaCombo(janela, classeCombo) != "Alfa")
         throw Error("EscolherOpcaoCombo mexeu no combo ao recusar uma opcao inexistente")
     custoRecusa := A_TickCount - inicioRecusa
-    if (custoRecusa > Configuracao.TimeoutControle * 2)
+    if (custoRecusa > Configuracao.TimeoutControleMs * 2)
         throw Error("Recusar uma opcao inexistente custou " custoRecusa " ms; ha espera de confirmacao fora de EscolherOpcaoCombo")
 
     janelaParada := Gui("+ToolWindow", "Praxis Probe Parada Durante Clique")
@@ -300,7 +300,7 @@ try {
     ; assinatura que tinha antes da navegação.
     camposAssinatura := ["hwnd", "classe", "titulo", "controles"]
     cliquesAntes := probe_cliques
-    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     if !FecharTelaDoMv(janela, classeBotao, AssinaturaTela(janela, camposAssinatura)
         , "Tela do Probe", "PecaDoProbe")
         throw Error("FecharTelaDoMv nao confirmou o retorno da assinatura anterior")
@@ -325,12 +325,12 @@ try {
             throw Error("FecharTelaDoMv lancou com What incorreto: " erro.What)
         if !InStr(erro.Message, "Tela do Probe") || !InStr(erro.Message, "não voltou ao estado anterior")
             throw Error("FecharTelaDoMv nao nomeou a tela nem a falha de retorno: " erro.Message)
-        if !InStr(erro.Message, (Configuracao.TimeoutTela / 1000) "s")
+        if !InStr(erro.Message, (Configuracao.TimeoutTelaMs / 1000) "s")
             throw Error("FecharTelaDoMv nao traz o prazo na mensagem: " erro.Message)
     }
     if !retornoCapturado
         throw Error("FecharTelaDoMv aceitou uma janela que nao voltou a assinatura anterior")
-    if (A_TickCount - inicioRetorno < Configuracao.TimeoutTela)
+    if (A_TickCount - inicioRetorno < Configuracao.TimeoutTelaMs)
         throw Error("FecharTelaDoMv reprovou antes do prazo do chamador")
 
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")

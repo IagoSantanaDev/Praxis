@@ -19,7 +19,7 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
     eventos := []
     try {
         janela := GarantirModulo(MV_JANELA_MOVDOC, "MOV DOC"
-            , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
         assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
         AbrirTelaEnvio(janela)

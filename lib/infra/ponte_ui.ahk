@@ -34,7 +34,7 @@ EsperarHandshakePonteUI() {
         if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutHandshakeMs)
             throw ErroFatal("A interface nao respondeu em "
                 Configuracao.TimeoutHandshakeMs / 1000 " segundos", "IniciarPonteUI")
-        Sleep(Configuracao.IntervaloHandshakeMs)
+        Sleep(Configuracao.PollHandshakeMs)
     }
 }
 

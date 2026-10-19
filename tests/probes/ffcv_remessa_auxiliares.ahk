@@ -174,7 +174,7 @@ try {
     tela.AddPicture("", pastaImagemProbe "\erro_conta_ja_inclusa.png")
     tela.Show("w420 h220")
     telaPopup := "ahk_id " tela.Hwnd
-    TrazerAFrente(telaPopup, Configuracao.TimeoutControle)
+    TrazerAFrente(telaPopup, Configuracao.TimeoutControleMs)
     if (ClassificarErroConta(telaPopup) != "ja_inclusa")
         throw Error("A imagem exibida na janela sintetica nao foi classificada")
     tela.Destroy()
@@ -222,7 +222,7 @@ try {
     telaVazia.BackColor := "0xFFFFFF"
     telaVazia.Show("w420 h220")
     janelaVazia := "ahk_id " telaVazia.Hwnd
-    TrazerAFrente(janelaVazia, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaVazia, Configuracao.TimeoutControleMs)
     popupDesconhecido := false
     try {
         ClassificarErroConta(janelaVazia)

@@ -74,7 +74,7 @@ try {
     ; O ImageSearch exige a janela ativa, e o probe nao pode depender de foco
     ; herdado: o lambda traz a janela para frente, como o ClicarBotao faz.
     area := [0, 0, 399, 99]
-    if !ClicarEConferir(janela, () => TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !ClicarEConferir(janela, () => TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         , [imagemConsulta], area, 3000)
         throw Error("ClicarEConferir nao aceitou a imagem que ja estava na tela")
 
@@ -122,7 +122,7 @@ try {
 ContarTentativas(janela) {
     global probe_tentativas
     probe_tentativas += 1
-    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     return true
 }
 

@@ -13,7 +13,7 @@ AbrirTelaTiss(janela) {
         throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+lmm.", "AbrirTelaTiss")
     chegada := () => InStr(WinGetTitle(janela), TISS_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela TISS aberta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
@@ -65,7 +65,7 @@ AbrirPainelXml(janela) {
         throw ErroFatal("A tela de XML não confirmou a abertura do painel em "
             Configuracao.TimeoutTissXmlMs " ms.", "AbrirPainelXml")
     resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: painel XML aberto em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
@@ -95,11 +95,11 @@ ResultadoPopupXml(indice) {
 TratarPopupDoXml(janela) {
     inicio := A_TickCount
     hwnd := 0
-    if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTela)
+    if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O MV não abriu popup depois de Visualizar XML.", "TratarPopupDoXml")
     popup := "ahk_id " hwnd
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: popup do XML aberto. hwnd=" hwnd ".")
-    if !TrazerAFrente(popup, Configuracao.TimeoutControle)
+    if !TrazerAFrente(popup, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd
             , "TratarPopupDoXml")
 
@@ -108,7 +108,7 @@ TratarPopupDoXml(janela) {
     ; dois ícones, então a área é o Client inteiro do modal.
     resultado := ResultadoPopupXml(AguardarImagem(popup
         , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
-        , AreaCliente(popup), Configuracao.TimeoutTela))
+        , AreaCliente(popup), Configuracao.TimeoutTelaMs))
     if resultado = ""
         throw ErroFatal("O popup do MV apareceu sem nenhuma das imagens conhecidas de resultado do XML."
             " Hwnd: " hwnd, "TratarPopupDoXml")
@@ -117,9 +117,9 @@ TratarPopupDoXml(janela) {
         ; A resposta é Sim: o roteiro manda sobrescrever o .xml anterior.
         if !ClicarBotaoPorTexto(popup, TISS_ROTULO_SUBSTITUIR)
             throw ErroFatal("Não consegui responder Sim ao popup de substituição do XML.", "TratarPopupDoXml")
-        if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
+        if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
             throw ErroFatal("O popup de substituição do XML não fechou.", "TratarPopupDoXml")
-        if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTela)
+        if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTelaMs)
             throw ErroFatal("O MV não confirmou a gravação depois de sobrescrever o XML.", "TratarPopupDoXml")
         popup := "ahk_id " hwnd
     }
@@ -128,7 +128,7 @@ TratarPopupDoXml(janela) {
     ; porque abrir o arquivo é trabalho do macro consumidor, se ele quiser.
     if !ClicarBotaoPorTexto(popup, TISS_ROTULO_NAO_ABRIR)
         throw ErroFatal("Não consegui responder Não ao popup de sucesso do XML.", "TratarPopupDoXml")
-    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
+    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup de sucesso do XML não fechou.", "TratarPopupDoXml")
     return true
 }
@@ -137,7 +137,7 @@ TratarPopupDoXml(janela) {
 ; existe e é desta rodada.
 ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
     inicio := A_TickCount
-    if !Aguardar(() => GravacaoAtualizada(caminhoXml, dataAnterior), Configuracao.TimeoutControle)
+    if !Aguardar(() => GravacaoAtualizada(caminhoXml, dataAnterior), Configuracao.TimeoutControleMs)
         throw ErroFatal("O MV confirmou o XML, mas o arquivo " caminhoXml " não foi gravado nesta rodada."
             , "ConfirmarGravacaoDoXml")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: gravacao confirmada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
@@ -155,7 +155,7 @@ VoltarDoPainelXml(janela) {
     imagem := CaminhoImagemTiss("painel_gerado")
     if !AguardarAusenciaEstavel(
         () => AguardarImagem(janela, [imagem], AreaCliente(janela), 0)
-        , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTela)
+        , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A tela de XML não voltou da tela embarcada depois do Voltar.", "VoltarDoPainelXml")
     return true
 }

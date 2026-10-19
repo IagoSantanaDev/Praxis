@@ -155,7 +155,7 @@ ClassificarErroConta(modal) {
         chaves.Push(chave)
     }
 
-    indice := AguardarImagem(modal, caminhos, AreaCliente(modal), Configuracao.TimeoutControle)
+    indice := AguardarImagem(modal, caminhos, AreaCliente(modal), Configuracao.TimeoutControleMs)
     if (indice = 0)
         throw ErroFatal("O FFCV recusou a conta com um aviso que não é um dos cinco conhecidos: "
             chaves.Length " imagens verificadas.", "ClassificarErroConta")

@@ -53,7 +53,7 @@ try {
     if !ProcessExist(pidLento)
         throw Error("O processo sintetico deveria continuar vivo apos a janela fechar")
     ProcessClose(pidLento)
-    if !Aguardar(() => !ProcessExist(pidLento), Configuracao.TimeoutControle)
+    if !Aguardar(() => !ProcessExist(pidLento), Configuracao.TimeoutControleMs)
         throw Error("O processo sintetico nao encerrou apos ProcessClose")
 
     FileAppend("OK: impressao_auxiliares`n", probe_marcador, "UTF-8")

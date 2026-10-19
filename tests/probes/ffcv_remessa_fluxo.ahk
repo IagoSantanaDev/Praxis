@@ -146,7 +146,7 @@ try {
     tela.Show("w460 h700")
     botaoRetorna.OnEvent("Click", (*) => imagemPopup.Visible := false)
     janelaSintetica := "ahk_id " tela.Hwnd
-    TrazerAFrente(janelaSintetica, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaSintetica, Configuracao.TimeoutControleMs)
 
     if !PopupTemOsQuatroControles(janelaSintetica)
         throw Error("A tela sintetica nao tem os controles que o fluxo procura")
@@ -182,7 +182,7 @@ try {
     telaSemRegistros.AddButton(, "Desvincular Cta")
     telaSemRegistros.Show("w460 h700")
     janelaSemRegistros := "ahk_id " telaSemRegistros.Hwnd
-    TrazerAFrente(janelaSemRegistros, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaSemRegistros, Configuracao.TimeoutControleMs)
 
     cliques := DesvincularContasDaRemessa(janelaSemRegistros)
     if (cliques != 1)
@@ -198,7 +198,7 @@ try {
     ; faixa y643 da tela, e uma janela de 300 px nao tem essa regiao.
     telaComContas.Show("w460 h700")
     janelaComContas := "ahk_id " telaComContas.Hwnd
-    TrazerAFrente(janelaComContas, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaComContas, Configuracao.TimeoutControleMs)
 
     tetoRecusado := false
     try {

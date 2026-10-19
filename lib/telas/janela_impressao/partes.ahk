@@ -5,11 +5,11 @@
 GarantirJanelaRelatorio(criterio, titulo) {
     inicio := A_TickCount
     hwnd := 0
-    if !Aguardar(() => (hwnd := WinExist(criterio)) != 0, Configuracao.TimeoutTela)
-        throw ErroFatal("A tela " titulo " não apareceu em " Configuracao.TimeoutTela " ms.", "GarantirJanelaRelatorio")
+    if !Aguardar(() => (hwnd := WinExist(criterio)) != 0, Configuracao.TimeoutTelaMs)
+        throw ErroFatal("A tela " titulo " não apareceu em " Configuracao.TimeoutTelaMs " ms.", "GarantirJanelaRelatorio")
     janela := "ahk_id " hwnd
     EsperarTelaPronta(() => WinExist(janela) != 0, janela
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: tela " titulo " garantida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. hwnd=" hwnd ".")
     return janela
 }

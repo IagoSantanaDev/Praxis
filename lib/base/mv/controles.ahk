@@ -38,7 +38,7 @@ AplicarEConferir(acionar, conferir, prazoMs) {
     Loop {
         VerificarParada()
         acionar()
-        if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControle)
+        if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControleMs)
             return true
         if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
             return false
@@ -49,7 +49,7 @@ EscreverTexto(janela, classNN, texto) {
     return AplicarEConferir(
         () => TentarEscreverTexto(janela, classNN, texto)
         , () => StrCompare(LerTexto(janela, classNN), texto, "On") = 0
-        , Configuracao.TimeoutControle)
+        , Configuracao.TimeoutControleMs)
 }
 
 ; Um comando que lança é "não aplicou desta vez", não "não vai aplicar nunca":
@@ -68,10 +68,10 @@ TentarEscreverTexto(janela, classNN, texto) {
 ; e o Forms engole a tecla sem dar sinal nenhum. `TrazerAFrente` só reativa
 ; quando a janela não está na frente (`janelas.ahk:6`).
 EnviarAtalho(janela, atalho) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         return false
     Send(atalho)
-    Sleep(Configuracao.AssentamentoTecla)
+    Sleep(Configuracao.AssentamentoTeclaMs)
     return true
 }
 
@@ -89,7 +89,7 @@ EnviarTexto(janela, texto) {
     return AplicarEConferir(
         () => ColarTexto(janela, texto)
         , () => CampoComTexto(janela, texto)
-        , Configuracao.TimeoutControle)
+        , Configuracao.TimeoutControleMs)
 }
 
 ; `Home` + `Shift+End` seleciona a linha inteira e colar por cima substitui.
@@ -103,11 +103,11 @@ EnviarTexto(janela, texto) {
 ; o valor: a porta de verdade é a releitura de `CampoComTexto`. `false` aqui
 ; significa "não consegui colar desta vez", não "não colei".
 ColarTexto(janela, texto) {
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         return false
     Send("{Home}{Shift down}{End}{Shift up}")
     SendText(texto)
-    Sleep(Configuracao.AssentamentoTecla)
+    Sleep(Configuracao.AssentamentoTeclaMs)
     return true
 }
 
@@ -136,10 +136,10 @@ CampoComTexto(janela, texto) {
 
 ClicarBotao(janela, classNN) {
     try {
-        if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             return false
         ControlClick(classNN, janela, , , 1, "NA")
-        Sleep(Configuracao.AssentamentoTecla)
+        Sleep(Configuracao.AssentamentoTeclaMs)
     } catch ParadaSolicitada {
         throw
     } catch {
@@ -163,9 +163,9 @@ FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao) {
     if !ClicarBotao(janela, botao)
         throw ErroFatal(StrReplace(Configuracao.TextoMvFechamentoSaida, "{tela}", nomeTela)
             , nomeFuncao)
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTela)
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTelaMs)
         throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvFechamentoRetorno, "{tela}", nomeTela)
-            , "{timeout}", Configuracao.TimeoutTela / 1000), nomeFuncao)
+            , "{timeout}", Configuracao.TimeoutTelaMs / 1000), nomeFuncao)
     return true
 }
 
@@ -180,7 +180,7 @@ FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao) {
 ; chamador nomear a falha.
 ClicarBotaoPorTexto(janela, texto) {
     try {
-        if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+        if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             return false
         for hwnd in WinGetControlsHwnd(janela) {
             try {
@@ -189,7 +189,7 @@ ClicarBotaoPorTexto(janela, texto) {
                 if (StrCompare(StrReplace(ControlGetText(hwnd), "&"), StrReplace(texto, "&"), false) != 0)
                     continue
                 ControlClick(hwnd, , , , 1, "NA")
-                Sleep(Configuracao.AssentamentoTecla)
+                Sleep(Configuracao.AssentamentoTeclaMs)
                 return true
             } catch ParadaSolicitada {
                 throw
@@ -238,7 +238,7 @@ EscolherOpcaoCombo(janela, classNN, opcao) {
     return AplicarEConferir(
         () => TentarEscolherOpcaoCombo(janela, classNN, opcao)
         , () => StrCompare(LerEscolhaCombo(janela, classNN), opcao, "On") = 0
-        , Configuracao.TimeoutControle)
+        , Configuracao.TimeoutControleMs)
 }
 
 TentarEscolherOpcaoCombo(janela, classNN, opcao) {
@@ -264,7 +264,7 @@ MarcarCheckbox(janela, classNN, marcado) {
     return AplicarEConferir(
         () => TentarMarcarCheckbox(janela, classNN, marcado)
         , () => LerCheckbox(janela, classNN) = esperado
-        , Configuracao.TimeoutControle)
+        , Configuracao.TimeoutControleMs)
 }
 
 TentarMarcarCheckbox(janela, classNN, marcado) {
@@ -281,7 +281,7 @@ ClicarNaCelula(janela, x, y) {
     ; logo depois. Na grade sintética do probe
     ; `baixa_grade`: reativar a cada célula custava ~106 ms, oito vezes por
     ; bloco na grade da Baixa, sem ganho nenhum.
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         throw ErroFatal(Configuracao.TextoMvGradeAtivacao, "ClicarNaCelula")
 
     ; Calcula as coordenadas finais aplicando o offset
@@ -290,7 +290,7 @@ ClicarNaCelula(janela, x, y) {
 
     try {
         ControlClick("X" xFinal " Y" yFinal, janela, , , 1, "NA")
-        Sleep(Configuracao.AssentamentoTecla)
+        Sleep(Configuracao.AssentamentoTeclaMs)
     } catch Error as err {
         throw ErroFatal(StrReplace(Configuracao.TextoMvGradeClique, "{erro}", err.Message), "ClicarNaCelula")
     }
@@ -312,9 +312,9 @@ CopiarTextoSelecionado(timeoutMs) {
 LerCampoPorClique(janela, x, y, valida) {
     ClicarNaCelula(janela, x, y)
     Send("{Home}{Shift down}{End}{Shift up}")
-    valor := CopiarTextoSelecionado(Configuracao.BaixaClipboardPrimeiraLeitura)
+    valor := CopiarTextoSelecionado(Configuracao.BaixaClipboardPrimeiraLeituraMs)
     if valida(valor)
         return valor
-    valor := CopiarTextoSelecionado(Configuracao.BaixaClipboardSegundaLeitura)
+    valor := CopiarTextoSelecionado(Configuracao.BaixaClipboardSegundaLeituraMs)
     return valida(valor) ? valor : ""
 }

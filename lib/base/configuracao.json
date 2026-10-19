@@ -139,8 +139,8 @@
     },
     "tempos_ms": {
         "ausencia_estavel": 1000,
-        "handshake_ui": 60000,
-        "controller_webview": 60000,
+        "timeout_handshake": 60000,
+        "timeout_controller_webview": 60000,
         "poll_handshake": 20,
         "timeout_modal_envio": 200,
         "timeout_tiss_xml": 180000,

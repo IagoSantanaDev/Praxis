@@ -240,7 +240,7 @@ FinalizarBaixa(janela, protocolo, coleta, coletarContas, eventos) {
     if (marcadas > 0 && SalvarBaixa(janela, protocolo) = 0) {
         RegistrarEvento(eventos, "Baixa", "salvamento_nao_confirmado", Map(
             "protocolo", protocolo,
-            "timeoutSegundos", Configuracao.TimeoutTela / 1000))
+            "timeoutSegundos", Configuracao.TimeoutTelaMs / 1000))
     } else if (marcadas = 0) {
         RegistrarEvento(eventos, "Baixa", "sem_marca_nova", Map("protocolo", protocolo))
     }

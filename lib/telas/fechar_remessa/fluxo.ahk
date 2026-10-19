@@ -12,7 +12,7 @@ FecharRemessa(remessa, dataEntrega, dataVencimento) {
     ValidarFechamento(remessa, dataEntrega, dataVencimento)
 
     janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
-        , Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
     eventos := []

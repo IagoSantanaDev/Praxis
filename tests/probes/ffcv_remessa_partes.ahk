@@ -230,7 +230,7 @@ if (A_Args.Length && A_Args[1] = "live-popup-stability") {
         resultado .= "ORIGINAL_BARCODE=" barcodeOriginal "`nORIGINAL_TIPO=" tipoOriginal "`n"
 
         try {
-            if !TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
+            if !TrazerAFrente(janelaFfcv, Configuracao.TimeoutControleMs)
                 throw Error("Nao consegui ativar o FFCV antes da configuracao ao vivo")
             if !ConfigurarPopupConta(janelaFfcv, "ambulatorio")
                 throw Error("A configuracao de producao recusou o popup ao vivo")
@@ -256,7 +256,7 @@ if (A_Args.Length && A_Args[1] = "live-popup-stability") {
             }
             resultado .= "RESET_OBSERVADO=" resetObservado "`n"
         } finally {
-            restauracaoAtiva := TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
+            restauracaoAtiva := TrazerAFrente(janelaFfcv, Configuracao.TimeoutControleMs)
             barcodeRestaurado := restauracaoAtiva && EscolherOpcaoCombo(janelaFfcv
                 , FFCV_REMESSA_COMBO_BARCODE, barcodeOriginal)
             tipoRestaurado := restauracaoAtiva && EscolherOpcaoCombo(janelaFfcv
@@ -285,7 +285,7 @@ if (A_Args.Length && A_Args[1] = "live-popup-restore") {
         if !hwndFfcv
             throw Error("Janela FFCV nao encontrada")
         janelaFfcv := "ahk_id " hwndFfcv
-        if !TrazerAFrente(janelaFfcv, Configuracao.TimeoutControle)
+        if !TrazerAFrente(janelaFfcv, Configuracao.TimeoutControleMs)
             throw Error("Nao consegui ativar a janela FFCV")
         if !EscolherOpcaoCombo(janelaFfcv, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
             throw Error("Nao consegui selecionar DESLIGADO")
@@ -355,7 +355,7 @@ try {
     telaComPopup.Show("w420 h260")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
     janelasAbertas.Push(telaComPopup)
-    TrazerAFrente(janelaComPopup, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaComPopup, Configuracao.TimeoutControleMs)
 
     if !PopupTemOsQuatroControles(janelaComPopup)
         throw Error("Os quatro controles do popup nao foram reconhecidos")
@@ -373,7 +373,7 @@ try {
     telaComBotaoInserir.Show("w420 h260")
     janelaComBotaoInserir := "ahk_id " telaComBotaoInserir.Hwnd
     janelasAbertas.Push(telaComBotaoInserir)
-    TrazerAFrente(janelaComBotaoInserir, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaComBotaoInserir, Configuracao.TimeoutControleMs)
 
     ; Janela sem popup: e o mesmo que a ausencia estavel do FecharPopupConta
     ; mede.
@@ -382,7 +382,7 @@ try {
     telaVazia.Show("w420 h260")
     janelaVazia := "ahk_id " telaVazia.Hwnd
     janelasAbertas.Push(telaVazia)
-    TrazerAFrente(janelaVazia, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaVazia, Configuracao.TimeoutControleMs)
     if PopupContaAberto(janelaVazia)
         throw Error("Janela sem popup foi reconhecida como popup aberto")
 
@@ -425,7 +425,7 @@ try {
     telaDoRelatorio.Show("w420 h260")
     janelaDoRelatorio := "ahk_id " telaDoRelatorio.Hwnd
     janelasAbertas.Push(telaDoRelatorio)
-    TrazerAFrente(janelaDoRelatorio, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaDoRelatorio, Configuracao.TimeoutControleMs)
     if (WinGetControlsHwnd(janelaDoRelatorio).Length
         != WinGetControlsHwnd(janelaComBotaoInserir).Length)
         throw Error("O fixture do relatorio tem outra contagem de controles e nao isola o titulo")
@@ -477,7 +477,7 @@ try {
     telaSemPopupComCampo.Show("w420 h260")
     janelaSemPopupComCampo := "ahk_id " telaSemPopupComCampo.Hwnd
     janelasAbertas.Push(telaSemPopupComCampo)
-    TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControleMs)
     EscreverTexto(janelaSemPopupComCampo, "Edit1", "123456")
     if PopupContaAberto(janelaSemPopupComCampo)
         throw Error("Janela so com Edit foi reconhecida como popup aberto")
@@ -514,7 +514,7 @@ try {
     telaSemOpcao.Show("w420 h260")
     janelaSemOpcao := "ahk_id " telaSemOpcao.Hwnd
     janelasAbertas.Push(telaSemOpcao)
-    TrazerAFrente(janelaSemOpcao, Configuracao.TimeoutControle)
+    TrazerAFrente(janelaSemOpcao, Configuracao.TimeoutControleMs)
 
     comboSemOpcao := false
     try {
@@ -586,7 +586,7 @@ ProvarFechamentoPopupComControlesOcultos() {
         janelaPopup := "ahk_id " telaPopup.Hwnd
         botaoRetorna.OnEvent("Click", (*) => MarcarPopupFechadoProbe(janelaPopup, imagemPopup))
         telaPopup.Show("w420 h260")
-        TrazerAFrente(janelaPopup, Configuracao.TimeoutControle)
+        TrazerAFrente(janelaPopup, Configuracao.TimeoutControleMs)
 
         if !PopupContaAberto(janelaPopup)
             throw Error("Popup sintetico nao foi reconhecido como aberto")

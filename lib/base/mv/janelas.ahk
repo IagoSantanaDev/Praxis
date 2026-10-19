@@ -74,7 +74,7 @@ AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
         ultima := atual
         if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
             return false
-        Sleep(Configuracao.PollEspera)
+        Sleep(Configuracao.PollEsperaMs)
     }
 }
 
@@ -109,7 +109,7 @@ EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !hwnd
         throw ErroFatal(StrReplace(Configuracao.TextoMvTelaSumiu, "{tela}", janela), "EsperarTelaPronta")
     janelaPronta := "ahk_id " hwnd
-    if !TrazerAFrente(janelaPronta, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janelaPronta, Configuracao.TimeoutControleMs)
         throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
             , "{hwnd}", hwnd), "EsperarTelaPronta")
     if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)

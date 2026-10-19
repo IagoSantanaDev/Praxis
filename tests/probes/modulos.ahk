@@ -20,7 +20,7 @@ try {
     janelaTeste.Show("w240 h80")
     hwnd := janelaTeste.Hwnd
     janela := GarantirModulo("ahk_id " hwnd, "MOV DOC de teste"
-        , Configuracao.EstabilidadeTela, 1000)
+        , Configuracao.EstabilidadeTelaMs, 1000)
     if (WinGetID(janela) != hwnd || !WinActive(janela))
         throw Error("GarantirModulo nao devolveu/ativou a janela encontrada")
 

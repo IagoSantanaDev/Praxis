@@ -36,9 +36,9 @@ falhou := false
 try {
     janelaTeste.Show("w260 h100")
     janela := "ahk_id " janelaTeste.Hwnd
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         throw Error("A janela sintetica da Baixa nao foi ativada")
-    timeoutSegundos := Configuracao.TimeoutTela / 1000
+    timeoutSegundos := Configuracao.TimeoutTelaMs / 1000
     if !IniciarExecucao("baixa_partes_probe")
         throw Error("Nao iniciou execucao de probe")
     IniciarRegistroNaPasta(A_Temp "\Praxis")

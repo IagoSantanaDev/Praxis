@@ -53,7 +53,7 @@ try {
     if AssinaturasIguais(assinatura, assinaturaAlterada)
         throw Error("Assinaturas com titulo diferente foram consideradas iguais")
 
-    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTela, 1500)
+    if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, 1500)
         throw Error("Janela sintetica nao estabilizou")
     if !AguardarAssinatura(janela, assinatura, 500)
         throw Error("AguardarAssinatura recusou a assinatura atual")
@@ -61,12 +61,12 @@ try {
     if AguardarAssinatura(janela, assinaturaAlterada, 60)
         throw Error("AguardarAssinatura aceitou assinatura inexistente")
 
-    pronta := EsperarTelaPronta(() => true, janela, Configuracao.EstabilidadeTela, 1500)
+    pronta := EsperarTelaPronta(() => true, janela, Configuracao.EstabilidadeTelaMs, 1500)
     if (pronta != janelaTeste.Hwnd)
         throw Error("EsperarTelaPronta nao devolveu o hwnd da janela sintetica")
     nuncaChegaTentado := false
     try {
-        EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTela, 300)
+        EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTelaMs, 300)
     } catch ErroFatal as erro {
         nuncaChegaTentado := true
         if (erro.What != "EsperarTelaPronta" || !InStr(erro.Message, "não apareceu"))
@@ -77,7 +77,7 @@ try {
     sumiuTentado := false
     try {
         EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd
-            , Configuracao.EstabilidadeTela, 300)
+            , Configuracao.EstabilidadeTelaMs, 300)
     } catch ErroFatal as erro {
         sumiuTentado := true
         if (erro.What != "EsperarTelaPronta")

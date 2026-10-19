@@ -15,7 +15,7 @@ AbrirTelaBaixa(janela) {
     ; chegada é da tela, e o componente traz para frente e estabiliza.
     chegada := () => InStr(WinGetTitle(janela), BAIXA_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa estabilizada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
 }
 
@@ -26,9 +26,9 @@ ConsultarProtocolo(janela, protocolo) {
         throw ErroFatal("Não consegui preencher o protocolo " protocolo ".", "ConsultarProtocolo")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: protocolo " protocolo " preenchido no campo " BAIXA_CAMPO_PROTOCOLO ".")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, BAIXA_BOTAO_F8)
-        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTela)
+        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar a consulta (F8) do protocolo " protocolo
-            " nem ver a consulta terminar em " (Configuracao.TimeoutTela / 1000) " s."
+            " nem ver a consulta terminar em " (Configuracao.TimeoutTelaMs / 1000) " s."
             , "ConsultarProtocolo")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: consulta (F8) do protocolo " protocolo " confirmada pela imagem em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
@@ -43,7 +43,7 @@ SalvarBaixa(janela, protocolo) {
     if !ClicarBotao(janela, BAIXA_BOTAO_F10)
         throw ErroFatal("Não consegui acionar o salvar (F10) do protocolo " protocolo ".", "SalvarBaixa")
     resultado := AguardarImagem(janela, [CaminhoImagemBaixa("salvou")], MV_AREA_FAIXA_STATUS
-        , Configuracao.TimeoutTela)
+        , Configuracao.TimeoutTelaMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: confirmacao visual de salvamento do protocolo " protocolo
         ": " (resultado ? "presente" : "ausente") " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
@@ -58,7 +58,7 @@ SairDaBaixa(janela, assinaturaAntes) {
 
 FecharPopupFim() {
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: fechando popup de fim.")
-    if !FecharModal(Configuracao.TimeoutTela)
+    if !FecharModal(Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui fechar o popup de fim do protocolo.", "FecharPopupFim")
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: popup de fim fechado.")
     return true
@@ -97,7 +97,7 @@ AvancarGrid(janela) {
             return FecharPopupFim()
         Send("{Down}")
     }
-    Sleep(Configuracao.AssentamentoTecla)
+    Sleep(Configuracao.AssentamentoTeclaMs)
     VerificarParada()
     if ModalAberto()
         return FecharPopupFim()

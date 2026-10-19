@@ -26,7 +26,7 @@ ImprimirRelatorioAberto(janela, titulo) {
     cliqueConfirmado := AcionarImpressao(janela)
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: acionamento de Imprimir em " titulo ": " (cliqueConfirmado ? "confirmado" : "nao confirmado") ".")
 
-    hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTela)
+    hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTelaMs)
     andamentoApareceu := hwndAndamento != 0
     impressaoConfirmada := ConfirmarAcionamentoImpressao(
         cliqueConfirmado, andamentoApareceu, titulo)
@@ -34,7 +34,7 @@ ImprimirRelatorioAberto(janela, titulo) {
     if !impressaoConfirmada {
         RegistrarEvento(eventos, "Impressao", "impressao_andamento_ausente", Map(
             "relatorio", titulo,
-            "timeoutSegundos", Configuracao.TimeoutTela / 1000))
+            "timeoutSegundos", Configuracao.TimeoutTelaMs / 1000))
         return Map("confirmada", false, "eventos", eventos)
     }
 

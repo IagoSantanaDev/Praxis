@@ -49,7 +49,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
             }
             if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
                 return 0
-            Sleep(Configuracao.PollImagem)
+            Sleep(Configuracao.PollImagemMs)
         }
     } finally {
         CoordMode("Pixel", modoPixelAnterior)
@@ -83,7 +83,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; esperava `VerificacaoCliqueImagemMs` (1000 ms) pela imagem e só repetia o
 ; clique se ela não aparecesse, até somar `prazoMs`. Hoje ele é a **espera
 ; única** pela imagem depois do único clique. Os 13 chamadores passam
-; `Configuracao.TimeoutTela`, 12 s — então uma falha de confirmação custa 12 s,
+; `Configuracao.TimeoutTelaMs`, 12 s — então uma falha de confirmação custa 12 s,
 ; não 1 s. Isso é escolha, não resto: esperar mais não repete o clique, e a
 ; espera não repetida é o que elimina a duplicação. A chave
 ; `tempos_ms.verificacao_clique_imagem` foi removida do `configuracao.json`

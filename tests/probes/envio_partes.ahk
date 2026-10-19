@@ -54,7 +54,7 @@ try {
     inicioRetomada := A_TickCount
     ReenviarContaAposRecuperacao("ahk_id " janelaRetomada.Hwnd, "13283833")
     duracaoRetomada := A_TickCount - inicioRetomada
-    if (duracaoRetomada < Configuracao.EstabilidadeTela
+    if (duracaoRetomada < Configuracao.EstabilidadeTelaMs
         || LerTexto("ahk_id " janelaRetomada.Hwnd, "Edit1") != "13283833")
         throw Error("ReenviarContaAposRecuperacao nao esperou estabilidade e reenviou a conta")
     if (A_Args.Length && A_Args[1] = "--reenvio-only") {
@@ -80,7 +80,7 @@ try {
 
     ; Setor: preenche, e falha nomeada porque a imagem nao aparece na janela
     ; sintetica. O campo precisa ter ficado com o texto antes da falha.
-    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     setorCapturado := false
     try InformarSetor(janela, "356", imagemSetor)
     catch ErroFatal as erro {
@@ -120,7 +120,7 @@ try {
         falhas.Push("SelecionarTipo aceitou tipo fora do mapa")
 
     ; Foco no campo: falha nomeada porque a imagem nao aparece.
-    TrazerAFrente(janela, Configuracao.TimeoutControle)
+    TrazerAFrente(janela, Configuracao.TimeoutControleMs)
     campoCapturado := false
     try IrParaCampoConta(janela, imagemCampo)
     catch ErroFatal as erro {
@@ -156,7 +156,7 @@ try {
     ; contrato que a tela real garante.
     campoConta := janelaTeste.AddEdit("x10 y140 w180 h22", "")
     classeConta := ControlGetClassNN(campoConta.Hwnd)
-    if !TrazerAFrente(janela, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         falhas.Push("Nao consegui trazer a janela sintetica para frente")
     campoConta.Focus()
     EnviarConta(janela, "13023847")

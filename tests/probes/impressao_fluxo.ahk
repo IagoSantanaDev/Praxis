@@ -66,7 +66,7 @@ try {
     if (impressao["eventos"].Length != 1
         || impressao["eventos"][1]["tipo"] != "impressao_andamento_ausente"
         || impressao["eventos"][1]["relatorio"] != IMPRESSAO_TITULO_RELATORIO
-        || impressao["eventos"][1]["timeoutSegundos"] != Configuracao.TimeoutTela / 1000)
+        || impressao["eventos"][1]["timeoutSegundos"] != Configuracao.TimeoutTelaMs / 1000)
         throw Error("Andamento ausente nao devolveu o evento com relatorio e prazo")
 
     probe_relatorio_gui.Destroy()

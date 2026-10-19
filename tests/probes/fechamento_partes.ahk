@@ -172,7 +172,7 @@ try {
     telaComImagem.AddButton(, "Retorna")
     telaComImagem.Show("w400 h300")
     janelaComImagem := "ahk_id " telaComImagem.Hwnd
-    if !TrazerAFrente(janelaComImagem, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janelaComImagem, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela com a imagem")
     ; A repetição é do lado da janela de prova, não do fluxo: LogDeErroVisivel
     ; varre uma vez só (prazo zero), e uma varredura logo apos o Show() erra na
@@ -198,7 +198,7 @@ try {
     telaSemImagem.BackColor := "0xFFFFFF"
     telaSemImagem.Show("w400 h300")
     janelaSemImagem := "ahk_id " telaSemImagem.Hwnd
-    if !TrazerAFrente(janelaSemImagem, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janelaSemImagem, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela sem a imagem")
     inicio := A_TickCount
     if !AguardarConclusaoFechamento(janelaSemImagem)

@@ -14,7 +14,7 @@ AbrirTelaFechamento(janela) {
         throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+l e.", "AbrirTelaFechamento")
     chegada := () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+    resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento aberta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
@@ -85,7 +85,7 @@ FecharPopupFechamento(hwnd) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento lido. texto=" texto ".")
     if !ClicarBotao(popup, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do fechamento.", "FecharPopupFechamento")
-    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControle)
+    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do fechamento não fechou.", "FecharPopupFechamento")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento fechado.")
     return true

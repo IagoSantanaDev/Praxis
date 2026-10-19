@@ -45,7 +45,7 @@ try {
     ; Sem FFCV na maquina, a entrada para no modulo e nomeia o MV.
     moduloAusente := false
     try {
-        GarantirModulo(MV_JANELA_FFCV, "FFCV", Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        GarantirModulo(MV_JANELA_FFCV, "FFCV", Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     } catch ErroFatal as erro {
         moduloAusente := true
         if (erro.What != "GarantirModulo" || !InStr(erro.Message, "FFCV"))
@@ -94,7 +94,7 @@ try {
         telaComPainel.AddButton(, "B" A_Index)
     telaComPainel.Show("w420 h300")
     janelaComPainel := "ahk_id " telaComPainel.Hwnd
-    if !TrazerAFrente(janelaComPainel, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janelaComPainel, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela com a imagem do painel")
     if (AguardarImagem(janelaComPainel, [imagemPainel], AreaCliente(janelaComPainel), 0) = 0)
         throw Error("A imagem do painel exibida na janela sintetica nao foi encontrada")
@@ -110,7 +110,7 @@ try {
     telaComLista.AddPicture("", imagemLista)
     telaComLista.Show("w420 h300")
     janelaComLista := "ahk_id " telaComLista.Hwnd
-    if !TrazerAFrente(janelaComLista, Configuracao.TimeoutControle)
+    if !TrazerAFrente(janelaComLista, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela com a imagem da lista")
     if (AguardarImagem(janelaComLista, [CaminhoImagemTiss("lista_valores")]
         , AreaCliente(janelaComLista), 0) = 0)
@@ -126,7 +126,7 @@ try {
     tentativas := 0
     while (tentativas < 3 && !painelPresenteRecusado) {
         tentativas += 1
-        if !TrazerAFrente(janelaComPainel, Configuracao.TimeoutControle)
+        if !TrazerAFrente(janelaComPainel, Configuracao.TimeoutControleMs)
             throw Error("Nao consegui ativar a janela com a imagem do painel")
         try {
             VoltarDoPainelXml(janelaComPainel)
@@ -156,7 +156,7 @@ try {
     tentativas := 0
     while (tentativas < 3 && !concluiu) {
         tentativas += 1
-        if !TrazerAFrente(janelaSemPainel, Configuracao.TimeoutControle)
+        if !TrazerAFrente(janelaSemPainel, Configuracao.TimeoutControleMs)
             throw Error("Nao consegui ativar a janela sem o painel")
         inicio := A_TickCount
         try {

@@ -140,14 +140,14 @@ FecharRecusaDaConta() {
         return true
     if !ClicarBotao(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK da recusa de conta.", "FecharRecusaDaConta")
-    if !Aguardar(() => !ModalAberto(), Configuracao.TimeoutControle)
+    if !Aguardar(() => !ModalAberto(), Configuracao.TimeoutControleMs)
         throw ErroFatal("A recusa de conta não fechou.", "FecharRecusaDaConta")
     return true
 }
 
 ; Depois da recusa o popup de conta volta, e e ele que libera a proxima conta.
 AguardarPopupConta(janela) {
-    if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutControle)
+    if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup de conta não voltou depois da recusa.", "AguardarPopupConta")
     return true
 }
@@ -176,6 +176,6 @@ ImprimirRelatorioDaRemessa(janela, imprimir) {
 ; F10 e o fechamento precisam.
 VoltarParaTelaRemessa(janela, assinatura) {
     EsperarTelaPronta(() => TelaRemessaVoltou(janela, assinatura)
-        , janela, Configuracao.EstabilidadeTela, Configuracao.TimeoutTela)
+        , janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     return true
 }

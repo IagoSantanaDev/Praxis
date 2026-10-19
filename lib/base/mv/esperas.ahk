@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 Aguardar(condicao, timeoutMs, intervaloMs := 0) {
     if (intervaloMs = 0)
-        intervaloMs := Configuracao.PollEspera
+        intervaloMs := Configuracao.PollEsperaMs
     inicio := A_TickCount
     Loop {
         VerificarParada()
@@ -38,6 +38,6 @@ AguardarAusenciaEstavel(presente, estavelMs, timeoutMs := 0) {
         }
         if (timeoutMs && ((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
             return false
-        Sleep(Configuracao.PollEspera)
+        Sleep(Configuracao.PollEsperaMs)
     }
 }

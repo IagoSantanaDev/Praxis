@@ -60,6 +60,24 @@ function ConvertTo-AhkPropertySuffix {
     }) -join ''
 }
 
+# A unidade de um bloco de tempo mora no NOME do bloco, `tempos_ms`, e o
+# gerador a propaga para o nome da propriedade. Antes desta regra os dois
+# blocos divergiam: o de topo escrevia os nomes a mao e saia com `Ms`
+# (AusenciaEstavelMs, TimeoutHandshakeMs), enquanto `baixa.tempos_ms` passava
+# pelo gerador mecanico e saia sem (TimeoutTela, PollEspera). Com o sufixo
+# virando regra do bloco, nenhum dos dois pode perder a unidade de novo.
+# O preco, aceito em 2026-10-19: 179 call sites renomeados e nomes carregados
+# (PollEsperaMs, AssentamentoTeclaMs). O bloco `baixa.tempos_ms` casa por
+# `-like` porque o nome dele tem prefixo de tela.
+function Get-SufixoUnidade {
+    param([string]$Grupo)
+
+    if ($Grupo -like 'tempos_ms*') {
+        return 'Ms'
+    }
+    return ''
+}
+
 # As chaves listadas em baixa.prefixo_baixa mantem o prefixo Baixa; as demais
 # sao usadas fora do fluxo de baixa e recebem o nome cru. A lista fica no JSON
 # para o gerador nao decidir sozinho o que e do fluxo e o que e compartilhado.
@@ -152,13 +170,10 @@ $windowTitle = Require-String $configuration.janela.titulo 'janela.titulo'
 $backgroundColor = Require-String $configuration.janela.cor_fundo 'janela.cor_fundo'
 $stopHotkey = Require-String $configuration.teclas.parada_macro 'teclas.parada_macro'
 
-$handshakeTimeout = Require-PositiveInteger $configuration.tempos_ms.handshake_ui 'tempos_ms.handshake_ui'
-$absenceStableWindow = Require-PositiveInteger $configuration.tempos_ms.ausencia_estavel 'tempos_ms.ausencia_estavel'
-$controllerTimeout = Require-PositiveInteger $configuration.tempos_ms.controller_webview 'tempos_ms.controller_webview'
-$handshakePoll = Require-PositiveInteger $configuration.tempos_ms.poll_handshake 'tempos_ms.poll_handshake'
-$modalEnvioTimeout = Require-PositiveInteger $configuration.tempos_ms.timeout_modal_envio 'tempos_ms.timeout_modal_envio'
-$tissXmlTimeout = Require-PositiveInteger $configuration.tempos_ms.timeout_tiss_xml 'tempos_ms.timeout_tiss_xml'
-$controlWindow = Require-PositiveInteger $configuration.tempos_ms.verificacao_controle 'tempos_ms.verificacao_controle'
+$topTimes = [ordered]@{}
+foreach ($name in $configuration.tempos_ms.PSObject.Properties.Name) {
+    $topTimes[$name] = Require-PositiveInteger $configuration.tempos_ms.$name ("tempos_ms.$name")
+}
 $htmlLimit = Require-PositiveInteger $configuration.limites.html_webview_bytes 'limites.html_webview_bytes'
 $logLineLimit = Require-PositiveInteger $configuration.limites.linhas_log_ui 'limites.linhas_log_ui'
 $retainedLogsLimit = Require-PositiveInteger $configuration.limites.logs_retidos_por_macro 'limites.logs_retidos_por_macro'
@@ -216,7 +231,7 @@ foreach ($path in @(
 if ($minimumWindowWidth -gt $windowWidth) {
     throw 'Configuracao invalida: janela.largura_minima nao pode exceder janela.largura.'
 }
-if (($handshakeTimeout -lt $handshakePoll) -or ($controllerTimeout -le 0)) {
+if (($topTimes.timeout_handshake -lt $topTimes.poll_handshake) -or ($topTimes.timeout_controller_webview -le 0)) {
     throw 'Configuracao invalida: tempos de handshake/controller inconsistentes.'
 }
 if ((@($configuration.contrato.ordem_severidade).Count -ne @($configuration.contrato.niveis_item.PSObject.Properties).Count)) {
@@ -225,13 +240,6 @@ if ((@($configuration.contrato.ordem_severidade).Count -ne @($configuration.cont
 
 $ahkProperties = [ordered]@{
     ArquivoLogIntegridade = $integrityLogName
-    AusenciaEstavelMs = $absenceStableWindow
-    TimeoutHandshakeMs = $handshakeTimeout
-    TimeoutControllerWebViewMs = $controllerTimeout
-    IntervaloHandshakeMs = $handshakePoll
-    TimeoutModalEnvioMs = $modalEnvioTimeout
-    TimeoutTissXmlMs = $tissXmlTimeout
-    VerificacaoControleMs = $controlWindow
     LimiteHtmlWebViewBytes = $htmlLimit
     LimiteProfundidadeValorRecusado = $rejectedValueDepthLimit
     LimiteLogsRetidosPorMacro = $retainedLogsLimit
@@ -250,15 +258,17 @@ $ahkProperties = [ordered]@{
     EscalaOcr = $ocrScale
     CodificacaoUtf8 = $utf8Name
 }
+$sufixoMs = Get-SufixoUnidade 'tempos_ms'
+foreach ($name in $topTimes.Keys) {
+    $ahkProperties[(ConvertTo-AhkPropertySuffix $name) + $sufixoMs] = $topTimes[$name]
+}
 foreach ($name in $baixaTimes.Keys) {
     $prefixo = Get-PrefixoPropriedade $configuration 'tempos_ms' $name
-    $propertyName = $prefixo + (ConvertTo-AhkPropertySuffix $name)
-    $ahkProperties[$propertyName] = $baixaTimes[$name]
+    $ahkProperties[$prefixo + (ConvertTo-AhkPropertySuffix $name) + $sufixoMs] = $baixaTimes[$name]
 }
 foreach ($name in $baixaLimits.Keys) {
     $prefixo = Get-PrefixoPropriedade $configuration 'limites' $name
-    $propertyName = $prefixo + (ConvertTo-AhkPropertySuffix $name)
-    $ahkProperties[$propertyName] = $baixaLimits[$name]
+    $ahkProperties[$prefixo + (ConvertTo-AhkPropertySuffix $name)] = $baixaLimits[$name]
 }
 foreach ($grupo in $textosPorGrupo.Keys) {
     $prefixoTexto = 'Texto' + (ConvertTo-AhkPropertySuffix $grupo)
