@@ -77,6 +77,19 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; O retorno de `acionar` agora é respeitado: `ClicarBotao` devolve falso quando
 ; a janela não veio para frente ou quando o `ControlClick` lançou, e esperar a
 ; imagem depois de um clique que não saiu só consome o prazo inteiro.
+;
+; `prazoMs` mudou de sentido quando o clique deixou de repetir, e é o ponto onde
+; isso é fácil de ler errado. Antes ele era o **teto do laço**: cada volta
+; esperava `VerificacaoCliqueImagemMs` (1000 ms) pela imagem e só repetia o
+; clique se ela não aparecesse, até somar `prazoMs`. Hoje ele é a **espera
+; única** pela imagem depois do único clique. Os 13 chamadores passam
+; `Configuracao.TimeoutTela`, 12 s — então uma falha de confirmação custa 12 s,
+; não 1 s. Isso é escolha, não resto: esperar mais não repete o clique, e a
+; espera não repetida é o que elimina a duplicação. A chave
+; `tempos_ms.verificacao_clique_imagem` foi removida do `configuracao.json`
+; junto, porque ficara órfã — gerada, sem nenhum consumidor, com um teste
+; `configuracao.ahk` verde em cima provando um valor que não mudava nada.
+; `tests/checks/configuracao_orfa.py` impede que a próxima ocorra.
 ClicarEConferir(janela, acionar, caminhos, area, prazoMs) {
     VerificarParada()
     if !acionar()

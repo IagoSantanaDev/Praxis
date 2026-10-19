@@ -82,8 +82,10 @@ try {
     ; implementacao. Os passos que usam ClicarEConferir incluem SalvarRemessa,
     ; CriarRemessaNova, ExcluirRemessaVazia e AvancarBloco, e repetir o clique
     ; ali produz remessa duplicada, bloco pulado ou exclusao da remessa
-    ; seguinte. Com uma janela de verificacao de 1000 ms e um prazo de 1500 ms,
-    ; a versao que repetia clicava duas vezes; aqui tem de clicar uma so.
+    ; seguinte. A versao que repetia usava uma janela curta de verificacao por
+    ; tentativa dentro de um prazo maior; hoje nao ha janela, o prazo do
+    ; chamador e a espera unica pela imagem. Com prazo de 1500 ms, ela clicava
+    ; duas vezes; aqui tem de clicar uma so.
     janelaImagem.Show("w400 h100")
     janelaImagemId := "ahk_id " janelaImagem.Hwnd
 

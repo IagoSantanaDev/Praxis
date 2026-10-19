@@ -36,8 +36,6 @@ try {
         || imagens["baixa.salvou"][2] != "ImageSearch\mv_salvo.png"
         || Configuracao.TimeoutModalEnvioMs != 200)
         throw Error("Caminhos de imagem divergem dos layouts aprovados")
-    if (Configuracao.VerificacaoCliqueImagemMs != 1000)
-        throw Error("A janela de verificacao da imagem apos o clique divergem do valor aprovado")
     if (Configuracao.TextoImpressaoAndamentoNaoApareceu
         != "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido.")
         throw Error("Texto da impressao diverge do valor aprovado")

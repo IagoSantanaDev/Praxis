@@ -2,7 +2,6 @@
     "pastas": {
         "trabalho": "Praxis",
         "logs": "logs",
-        "temporarios": "Praxis",
         "xml": "XML"
     },
     "arquivos": {
@@ -143,10 +142,8 @@
         "handshake_ui": 60000,
         "controller_webview": 60000,
         "poll_handshake": 20,
-        "confirmacao_filho": 5000,
         "timeout_modal_envio": 200,
         "timeout_tiss_xml": 180000,
-        "verificacao_clique_imagem": 1000,
         "verificacao_controle": 500
     },
     "limites": {

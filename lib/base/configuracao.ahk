@@ -34,7 +34,6 @@ class Configuracao {
     )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
-    static PastaTemporarios => A_Temp "\" "Praxis"
     static PastaXml => Configuracao.PastaTrabalho "\" "XML"
     static PastaAplicacao => A_ScriptDir
     static CaminhoUi => Configuracao.PastaAplicacao "\" "lib\ui\index.html"
@@ -46,10 +45,8 @@ class Configuracao {
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebViewMs => 60000
     static IntervaloHandshakeMs => 20
-    static ConfirmacaoEncerramentoFilhoMs => 5000
     static TimeoutModalEnvioMs => 200
     static TimeoutTissXmlMs => 180000
-    static VerificacaoCliqueImagemMs => 1000
     static VerificacaoControleMs => 500
     static LimiteHtmlWebViewBytes => 2097152
     static LimiteProfundidadeValorRecusado => 8
