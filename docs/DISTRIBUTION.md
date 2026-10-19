@@ -27,6 +27,9 @@ ImageSearch/erro_conta_aberta.png
 ImageSearch/erro_conta_ja_inclusa.png
 ImageSearch/erro_conta_outra_remessa.png
 ImageSearch/erro_fora_do_filtro.png
+ImageSearch/fechamento_data_entrega.png
+ImageSearch/fechamento_data_vencimento.png
+ImageSearch/fechamento_lote_referencia.png
 ImageSearch/ffcv_campo_conta.png
 ImageSearch/ffcv_campo_tipo.png
 ImageSearch/ffcv_consulta_habilitada.png
@@ -34,13 +37,14 @@ ImageSearch/ffcv_consulta_sem_registros.png
 ImageSearch/ffcv_f10_sem_alteracao.png
 ImageSearch/ffcv_foco_grid.png
 ImageSearch/ffcv_popup_aberto.png
-ImageSearch/ffcv_remessa_excluida.png
+ImageSearch/ffcv_remessa_sinal.png
 ImageSearch/log_erro.png
 ImageSearch/mv_consulta.png
 ImageSearch/mv_modal_aviso.png
 ImageSearch/mv_modal_erro.png
 ImageSearch/mv_modal_info.png
 ImageSearch/mv_salvo.png
+ImageSearch/tiss_lista_valores.png
 ImageSearch/tiss_xml_gerado.png
 ImageSearch/xml_gerado_sucesso.png
 ImageSearch/xml_substituir.png
