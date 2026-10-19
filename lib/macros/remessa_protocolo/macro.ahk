@@ -170,9 +170,14 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
             , TextoDaRemessa(Configuracao.TextoRemessaContaInserida, ["{conta}", conta]))
     }
 
+    temRecusaQueExigeAcao := false
     for recusada in resultado["recusadas"] {
         recusa := RecusaDaConta(recusada["motivo"])
-        AdicionarItem(recusa["nivel"], rotulo
+        if (recusa["nivel"] = Configuracao.NivelItemExigeAcao)
+            temRecusaQueExigeAcao := true
+        rotuloConta := RotuloDaRemessa(numeroRemessa
+            , [ProtocoloDaConta(selecao["contas"], recusada["conta"])])
+        AdicionarItem(recusa["nivel"], rotuloConta
             , TextoDaRemessa(Configuracao.TextoRemessaContaRecusada
                 , ["{conta}", recusada["conta"]
                 , "{motivo}", recusa["texto"]]))
@@ -189,30 +194,44 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     ; diferenciam caixa, e `itensDaRemessa := ItensDaRemessa(...)` esconderia a
     ; propria funcao — o mesmo tropeço que GerarXmlTiss ja registra.
     itensDa := ItensDoRotulo(rotulo)
-    return ConcluirRemessa(numeroRemessa, grupo["protocolos"], datas, itensDa)
+    return ConcluirRemessa(numeroRemessa, grupo["protocolos"], datas, itensDa
+        , temRecusaQueExigeAcao)
 }
 
-; Fechar e gerar XML e o ultimo passo, e so acontece quando a remessa esta
-; limpa. Qualquer aviso ou conta que exige acao barra: o arquivo XML de uma
-; remessa com conta recusada desvia o rastreio do hospital, e o fechamento dela
-; entrega o conjunto incompleto.
+ProtocoloDaConta(contas, conta) {
+    for linha in contas {
+        if (linha["conta"] != conta)
+            continue
+        if !linha.Has("protocolo") || linha["protocolo"] = ""
+            throw ValueError("Conta recusada sem protocolo de origem"
+                , "ProtocoloDaConta", conta)
+        return linha["protocolo"]
+    }
+    throw ValueError("Protocolo de origem nao encontrado para conta recusada"
+        , "ProtocoloDaConta", conta)
+}
 
-ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa) {
+; A recusa que exige acao passa explicitamente pelo gate porque agora tem rotulo
+; proprio; um item apenas de aviso continua seguindo a politica de aviso.
+
+ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa, temRecusaQueExigeAcao) {
     if !datas["fechar"]
         return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
 
     rotulo := RotuloDaRemessa(numeroRemessa, protocolos)
-    if RemessaBarrada(itensDaRemessa) {
+    if (temRecusaQueExigeAcao || RemessaBarrada(itensDaRemessa)) {
         AdicionarItem(Configuracao.NivelItemAviso, rotulo
             , Configuracao.TextoRemessaPoupada)
         return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
     }
 
     fechamento := FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
-    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-        , TextoDaRemessa(Configuracao.TextoRemessaFechada
-            , ["{entrega}", datas["entrega"]
-            , "{vencimento}", datas["vencimento"]]))
+    jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], rotulo)
+    if !jaEstavaFechada
+        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaFechada
+                , ["{entrega}", datas["entrega"]
+                , "{vencimento}", datas["vencimento"]]))
     AdicionarItensDeImpressao(fechamento["eventos"])
 
     caminho := GerarXmlTiss(numeroRemessa)

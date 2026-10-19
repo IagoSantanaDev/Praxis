@@ -55,9 +55,19 @@ ValidarDatasDoMacro(entrega, vencimento) {
 
     entrega := Trim(entrega)
     vencimento := Trim(vencimento)
+    entrega := DataDoFormularioParaFechamento(entrega)
+    vencimento := DataDoFormularioParaFechamento(vencimento)
     ValidarDatasFechamento(entrega, vencimento)
 
     return Map("fechar", true, "entrega", entrega, "vencimento", vencimento)
+}
+
+; O input[type=date] da interface entrega AAAA-MM-DD; o campo Edit1 do MV
+; recebe dd/MM/aaaa. Chamadores fora da interface ainda podem usar dd/MM/aaaa.
+DataDoFormularioParaFechamento(data) {
+    if RegExMatch(data, "^\d{4}-\d{2}-\d{2}$")
+        return SubStr(data, 9, 2) "/" SubStr(data, 6, 2) "/" SubStr(data, 1, 4)
+    return data
 }
 
 ; ─── Itens, rotulo e categoria ─────────────────────────────────────────────

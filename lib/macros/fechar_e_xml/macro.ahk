@@ -25,13 +25,17 @@ ExecutarMacroFecharEGerarXml(parametros) {
         if (Type(dataVencimento) != "String") || (Trim(dataVencimento) = "")
             throw ValueError("A data de vencimento é obrigatória quando Fechar Remessa estiver ativo."
                 , "ExecutarMacroFecharEGerarXml", dataVencimento)
-        ValidarDatasFechamento(dataEntrega, dataVencimento)
+        datas := ValidarDatasDoMacro(dataEntrega, dataVencimento)
+        dataEntrega := datas["entrega"]
+        dataVencimento := datas["vencimento"]
 
         for remessa in remessas {
             fechamento := FecharRemessa(remessa, dataEntrega, dataVencimento)
-            AdicionarItem(Configuracao.NivelItemInformativo, remessa
-                , TextoDaRemessa(Configuracao.TextoRemessaFechada
-                    , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
+            jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], remessa)
+            if !jaEstavaFechada
+                AdicionarItem(Configuracao.NivelItemInformativo, remessa
+                    , TextoDaRemessa(Configuracao.TextoRemessaFechada
+                        , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
             AdicionarItensDeImpressao(fechamento["eventos"], remessa)
         }
     }
