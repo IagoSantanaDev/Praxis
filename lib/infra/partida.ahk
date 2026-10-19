@@ -7,16 +7,32 @@
 ; encerramento.ahk registra OnExit logo depois da integridade, antes de criar
 ; pasta, catalogo, janela ou qualquer outro recurso que exija limpeza.
 
+; Handle do mutex de instancia unica. Fica vivo enquanto o processo rodar;
+; ao encerrar, o Windows libera o mutex automaticamente.
+global praxis_mutex_instancia := 0
+
 IniciarPraxis() {
     if A_Args.Length {
         ProcessarArgumentosPartida()
         return
     }
 
-    ; Uma segunda instancia nao substitui a primeira no meio de um macro
-    ; (achado 8 da auditoria): avisar o operador e sair, em vez de
-    ; #SingleInstance Force, que trocava a instancia silenciosamente.
-    if WinExist("Praxis ahk_class AutoHotkeyGUI") {
+    ; Instancia unica por mutex nomeado, e nao por titulo de janela: a
+    ; checagem por WinExist so acontece depois que a janela existe, e duas
+    ; partidas simultaneas passavam antes desse ponto. O mutex e criado
+    ; antes de qualquer recurso, fechando a corrida.
+    ;
+    ; O last-error e zerado antes da chamada porque CreateMutexW bem-sucedido
+    ; nao o limpa: medido, uma chamada anterior que deixou ERROR_ALREADY_EXISTS
+    ; faz a guarda recusar uma partida limpa, e o operador ve "O Praxis ja esta
+    ; em execucao" sem haver instancia nenhuma.
+    DllCall("SetLastError", "UInt", 0, "Int")
+    praxis_mutex_instancia := DllCall("CreateMutexW", "Ptr", 0, "Int", 1
+        , "Str", "PraxisV3SingleInstance", "Ptr")
+    if (A_LastError = 183) { ; ERROR_ALREADY_EXISTS
+        if praxis_mutex_instancia
+            DllCall("CloseHandle", "Ptr", praxis_mutex_instancia)
+        praxis_mutex_instancia := 0
         MsgBox("O Praxis já está em execução.", "Praxis", "Icon!")
         ExitApp()
     }
