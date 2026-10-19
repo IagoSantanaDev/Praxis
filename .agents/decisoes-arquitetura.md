@@ -1680,6 +1680,29 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[você, decisão em 2026-10-18] `Registrar` com o registro inativo devolve `false` e não lança.** O probe `registro` afirmava `ValueError`; a decisão 1.13 ("o log em arquivo, quando indisponível, cala") e o código dizem `false`, e **nenhum dos 93 chamadores usa o retorno**. O probe passou a afirmar o retorno e a ausência da linha no arquivo.
 - **[você, decisão em 2026-10-18] O limite de backups por macro mora na configuração.** `Configuracao.LimiteLogsRetidosPorMacro`, de `limites.logs_retidos_por_macro`, coerente com 1.9 e com `AusenciaEstavelMs`. O `RETENCAO_LOGS_POR_MACRO := 5` no topo de `registro.ahk` saiu.
 
+## 1.92 Duplicidade da auditoria de 2026-10-18 — o que era real
+
+Cinco dos onze achados de duplicidade eram falso positivo: os três validadores de par de datas (um núcleo e dois chamadores, 1.68/1.75), `SoDigitosBaixa` (acrescenta `maximo`, que `DigitosValidos` não tem), os três pollings de 50 ms (unidades distintas com chaves distintas, decisão de 1.46), `TextoDaRemessa` (1.84) e as listas de include copiadas (X7). Os seis reais:
+
+- **[você, decisão em 2026-10-18] O laço de repetir até conferir é uma peça só, em `esperas.ahk`.** `RepetirAteConferir(acionar, conferir, prazoMs)` recebe a conferência como função sem argumento; `ClicarEConferir` (`imagens.ahk`) e `AplicarEConferir` (`controles.ahk`) ficam com três linhas cada e **nenhumBehavior muda** — o `laço` não carrega janela curta nem intervalo, porque quem sabe esperar e quanto reconsultar é cada chamador. Morar em `esperas.ahk` e não em `imagens.ahk` evita o custo inverso já recusado em 1.40: nenhuma probe precisou de include novo.
+- **[você, decisão em 2026-10-18] `ListaDeRemessas(texto)` é uma função de domínio, com o formato de `ListaDeProtocolos`.** O mínimo e o perfil de erro ficam em `identificadores.ahk`, e a função que só repassava os três argumentos saiu, junto com os três wrappers de macro de corpo byte-idêntico (`ValidarListaRemessasProtocolacao`, `ValidarListaRemessasUnir`, `ListaDeRemessasFecharEGerarXml`). A razão que a 1.62 deu para manter os wrappers — preservar mensagem diferente por macro — **caiu na 1.68**. `Error.What` continua `ListaDeRemessas`, então os probes que o prendem seguem válidos.
+- **[você, decisão em 2026-10-18] `JoinCaminhosImagem` saiu; a mensagem usa `JoinTextos(caminhos, " ou ")`.** **Correção de uma medição minha:** eu apresentei que a consolidação custaria 21 includes de probe. O script que counting filtrava os probes estava invertido e a contagem real é **zero** — todo probe que inclui `imagens.ahk` já inclui `utilitarios.ahk`. A consolidação saiu sem custo.
+- **[você, decisão em 2026-10-18] Os dois formatadores de recusa ficam juntos em `identificadores.ahk` e continuam dois.** `ErroListaRemessas` saiu de `utilitarios.ahk`, que é módulo de texto e erro Win32 e cujo único consumidor era `ListaDeRemessas` — regra de domínio não mora em utilitário. A **forma** duplicada do `switch` fica de propósito: os textos divergem de verdade (o de remessa devolve o valor recusado na mensagem e usa acento; o de protocolo não devolve e não usa), e um formatador único levaria três textos por parâmetro para poupar seis linhas e ainda teria de decidir, a cada chamada, se o valor entra.
+- **[você, decisão em 2026-10-18] A faixa de status é `MV_AREA_FAIXA_STATUS`, em `base/mv/constantes.ahk`.** `[0, 643, 378, 659]` estava em `BAIXA_IMG_AREA`, `FFCV_REMESSA_IMG_AREA` e `ENVIO_IMG_AREA`; as três saíram e as 28 referências foram renomeadas. **Não é alias**, contra a decisão 1.8: a constante é literal na base e quem usa depende dela, como já acontecia com `MV_CELULA_OFFSET_*`. O retângulo vem do código AHK aprovado como referência e continua **não medido** nesta máquina — e é por isso que `fechar_remessa` e `tiss_xml`, que não mediram a posição da imagem, continuam usando a área Client inteira em vez desta.
+- **[você, decisão em 2026-10-18] `AguardarAusenciaEstavel(presente, estavelMs, timeoutMs := 0)` em `esperas.ahk`.** Substitui os três laços escritos à mão: `VoltarDoPainelXml` (tiss), `FecharPopupConta` (FFCV) e `AguardarJanelaAndamentoFechar`, que saiu por ser repassa pura. `timeoutMs = 0` é sem prazo total, que é o caso da impressão, em que o botão Parar é a única saída. O quarto caso, `fechar_remessa`, **ficou**: não é laço próprio, e usa `Aguardar` com a ausência invertida (`Aguardar(algo-presente, AusenciaEstavelMs)`), que é a mesma regra escrita ao contrário.
+
+### Reprovações medidas ao longo desta rodada (todas com controle alternado)
+
+| probe | resultado | prova |
+|---|---|---|
+| `baixa_partes` |flake de foco | reprovou 3/3 com e **igual no `HEAD`**, e depois passou quando o ambiente ficou bom — é o ponto cego de janela sintética de 1.47 |
+| `ffcv_remessa_partes` | SEM_MARCADOR | idêntico com e sem mudança; flake registrado em 1.44/1.57 |
+| `ffcv_remessa_fluxo` | flake de foco | `What=AguardarImagem … deixou de estar ativa` |
+| `imagens` | vermelho consistente em `:92` | reprovou **com `VerificacaoCliqueImagemMs` = 500 e = 1000**, então não veio da mudança de configuração desta rodada; pré-existente em 1.78/1.83 |
+| `envio_constantes` | `Seletores da tela Envio divergem` | pré-existente, 1.53 |
+| `ffcv_remessa_constantes` | `Atalho divergem do valor validado na V2` | pré-existente, 1.53 |
+| `remessa_protocolo_regras` | `Item has no value` em `regras.ahk:128` | **mesma linha e mesma mensagem no `HEAD`**, por controle alternado; não está no registro como pendência |
+
 ## Anexo A — Teste de fumaça da rede
 
 Rodado numa máquina do setor, abrindo o `.exe` pelo atalho da rede. Resultado informado por você:
