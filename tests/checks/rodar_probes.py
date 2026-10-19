@@ -19,10 +19,11 @@ import time
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 PROBES = RAIZ / "tests" / "probes"
-TEMP_PRAXIS = pathlib.Path.home() / "AppData" / "Local" / "Temp" / "opencode" / ".." / ".." / ".." / "Temp" / "Praxis"
-# %TEMP% do Windows, onde os probes gravam o marcador.
+# %TEMP% do Windows, onde os probes gravam o marcador. Usa o diretorio
+# temporario do sistema em vez de caminho pessoal hardcoded.
 import os
-TEMP_PRAXIS = pathlib.Path(os.environ.get("TEMP", r"C:\Users\Administrator\AppData\Local\Temp")) / "Praxis"
+import tempfile
+TEMP_PRAXIS = pathlib.Path(os.environ.get("TEMP") or os.environ.get("TMP") or tempfile.gettempdir()) / "Praxis"
 
 AHK_CANDIDATOS = [
     str(RAIZ / "vendor" / "AutoHotkey64.exe"),
@@ -55,12 +56,12 @@ def rodar_probe(ahk: str, probe: pathlib.Path, prazo: int) -> tuple[str, str]:
         proc.kill()
         proc.wait()
         return "TIMEOUT", f"nao terminou em {prazo}s"
-    # marcador novo: arquivo que nao existia antes, ou o mais recente
+    # Marcador novo: arquivo que nao existia antes desta execucao. Sem
+    # marcador novo, o probe nao gravou resultado (ou travou) - nao cair em
+    # marcador antigo, que falsificaria o resultado.
     candidatos = [p for p in TEMP_PRAXIS.glob(f"{probe.stem}-*.txt") if p not in marcadores_antes]
     if not candidatos:
-        candidatos = list(TEMP_PRAXIS.glob(f"{probe.stem}-*.txt"))
-    if not candidatos:
-        return "SEM_MARCADOR", "probe nao gravou marcador (stderr? dialogo de #Warn?)"
+        return "SEM_MARCADOR", "probe nao gravou marcador novo (travou ou stderr/dialogo de #Warn?)"
     marcador = max(candidatos, key=lambda p: p.stat().st_mtime)
     texto = marcador.read_text(encoding="utf-8-sig", errors="replace").strip()
     primeira = texto.splitlines()[0] if texto else ""
