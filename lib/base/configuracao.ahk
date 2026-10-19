@@ -53,6 +53,7 @@ class Configuracao {
     static VerificacaoControleMs => 500
     static LimiteHtmlWebViewBytes => 2097152
     static LimiteProfundidadeValorRecusado => 8
+    static LimiteLogsRetidosPorMacro => 5
     static LimiteUnidadesUtf16ValorRecusado => 256
     static TituloJanela => "Praxis"
     static LarguraJanela => 920

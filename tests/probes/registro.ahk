@@ -3,6 +3,7 @@
 
 #Include ..\..\lib\base\configuracao.ahk
 #Include *i ..\..\build\generated\Praxis_Version.ahk
+#Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
@@ -97,6 +98,35 @@ try {
     if (RTrim(linhas[1], "`r") != probe_versao) || InStr(conteudo, probe_macro_id "`n" probe_macro_id)
         throw Error("Nova execucao nao substituiu arquivo anterior")
 
+    ; Retencao de auditoria: cada execucao rotaciona o <id>.txt anterior para
+    ; <id>_<carimbo>.txt e a poda deixa RETENCAO_LOGS_POR_MACRO - 1 backups.
+    ; O caso existe porque a primeira versao da poda usava Array.Sort e
+    ; Array.Remove, que nao existem no AutoHotkey v2.0.30 (medido): lancavam
+    ; dentro de um catch mudo, apagavam um arquivo por execucao e a retencao
+    ; nunca acontecia sem nenhum sinal. O que este caso prova e a contagem, nao
+    ; a ordem por data de modificacao — todos os arquivos caem no mesmo
+    ; segundo, entao o desempate por data fica sem prova offline.
+    Loop 9 {
+        IniciarRegistroNaPasta(probe_pasta)
+    }
+    ; Estouro de uma vez: e o que separa a poda que apaga ate o limite da que
+    ; apaga um e engole a excecao. Numa execucao por vez as duas dao a mesma
+    ; contagem, e o caso passaria com o defeito dentro — medido.
+    Loop 6
+        FileAppend("estouro", probe_pasta "\" probe_macro_id "_estouro-" A_Index ".txt", "UTF-8")
+    if (ContarArquivos(probe_pasta, probe_macro_id "_*.txt")
+        != (Configuracao.LimiteLogsRetidosPorMacro - 1) + 6)
+        throw Error("O preparo do estouro nao deixou os backups que deveria")
+    IniciarRegistroNaPasta(probe_pasta)
+    backups := ContarArquivos(probe_pasta, probe_macro_id "_*.txt")
+    if (backups != Configuracao.LimiteLogsRetidosPorMacro - 1)
+        throw Error("Poda deixou " backups " backup(s) e o limite e "
+            (Configuracao.LimiteLogsRetidosPorMacro - 1))
+    if !FileExist(caminho)
+        throw Error("Rotacao levou embora o log da execucao corrente")
+    if InStr(FileRead(caminho, "UTF-8"), probe_versao) = 0
+        throw Error("Log corrente nao tem a versao na primeira linha")
+
     probe_macro_id := "../fora"
     invalid_id_rejected := false
     try IniciarRegistroNaPasta(probe_pasta)
@@ -105,11 +135,13 @@ try {
     if !invalid_id_rejected
         throw Error("Id de macro invalido foi aceito")
 
-    inactive_log_rejected := false
-    try Registrar("detalhe", "nao deve gravar no arquivo anterior")
-    catch ValueError
-        inactive_log_rejected := true
-    if !inactive_log_rejected
+    ; Contrato vigente (decisao 1.13): o log em arquivo, quando nao esta ativo
+    ; ou indisponivel, cala. Registrar devolve false e nao lanca, e nenhum dos
+    ; 93 chamadores de Registrar usa o retorno. O probe afirma o retorno e a
+    ; ausencia da linha no arquivo, em vez de esperar uma excecao.
+    if (Registrar("detalhe", "nao deve gravar no arquivo anterior") !== false)
+        throw Error("Registro inativo devolveu valor diferente de false")
+    if InStr(FileRead(caminho, "UTF-8"), "nao deve gravar no arquivo anterior")
         throw Error("Registro anterior permaneceu ativo apos id invalido")
 
     invalid_level_rejected := false
@@ -230,6 +262,15 @@ ReceberRegistro(nivel, texto) {
 AdicionarItem(nivel, rotulo, mensagem) {
     global probe_itens
     probe_itens.Push(Map("nivel", nivel, "rotulo", rotulo, "mensagem", mensagem))
+}
+
+; AutoHotkey v2.0.30 nao tem Array de arquivos: `Loop Files` e a forma que
+; responde (medido). `for x in <padrao>` devolve "Value not enumerable".
+ContarArquivos(raiz, padrao) {
+    total := 0
+    Loop Files, raiz "\" padrao
+        total += 1
+    return total
 }
 
 RegistrarFalhaProbe(erro, *) {

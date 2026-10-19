@@ -31,6 +31,14 @@ IniciarRegistroNaPasta(raiz) {
 
     versao := IsSet(praxis_versao) ? praxis_versao : ""
     caminho := raiz "\" id ".txt"
+
+    ; Retencao de auditoria: antes de sobrescrever o log atual, rotaciona
+    ; o arquivo existente para <id>_<timestamp>.txt e preserva os ultimos
+    ; RETENCAO_LOGS_POR_MACRO arquivos por macro. Assim cada execucao
+    ; continua tendo seu <id>.txt (contrato 1.5), mas o historico nao e
+    ; apagado. Falha de rotacao nao bloqueia a abertura do log novo.
+    RotacionarLogAnterior(raiz, id, caminho)
+
     registro_execucao["caminho"] := caminho
     registro_execucao["iniciado"] := true
 
@@ -271,4 +279,66 @@ IndisponibilizarRegistro(caminho, erro) {
     notificador := registro_execucao["notificador"]
     if IsObject(notificador)
         notificador(Configuracao.NivelRegistroAviso, mensagem)
+}
+
+; Rotação de auditoria: preserva o log anterior com timestamp e mantém apenas
+; os Configuracao.LimiteLogsRetidosPorMacro arquivos mais recentes por macro.
+; Nenhum erro aqui interrompe a abertura do log novo.
+
+RotacionarLogAnterior(raiz, id, caminhoAtual) {
+    try {
+        if !FileExist(caminhoAtual)
+            return
+
+        carimbo := FormatTime(FileGetTime(caminhoAtual, "M"), "yyyy-MM-dd_HH-mm-ss")
+        destino := raiz "\" id "_" carimbo ".txt"
+
+        ; O carimbo tem resolucao de segundo e duas execucoes caem no mesmo
+        ; segundo com frequencia; o FileMove abaixo sobrescreve o destino, e o
+        ; backup anterior sumia em vez de acumular. O sufixo numerico sobe ate
+        ; achar um nome livre, o que torna a rotacao unica sem depender de
+        ; A_TickCount (que tambem repete dentro da mesma milissegunda).
+        tentativa := 1
+        while FileExist(destino) {
+            destino := raiz "\" id "_" carimbo "_" Format("{:02}", tentativa) ".txt"
+            tentativa += 1
+        }
+
+        FileMove(caminhoAtual, destino, 1)
+    } catch {
+        ; Rotacao e melhor esforco: o log novo ainda abre com "w".
+    }
+
+    ; Poda: mantem os mais recentes. O arquivo atual ja foi movido, entao
+    ; tudo que casa com <id>_*.txt e backup.
+    ;
+    ; A lista e refeita a cada volta em vez de ser mantida e encurtada: em
+    ; AutoHotkey v2.0.30 Array nao tem Sort, Remove, Insert nem SetLength
+    ; (medido), e a versao que dependia de Remove apagava um arquivo e engole
+    ; a excecao no catch, de modo que os backups cresciam um por execucao.
+    try {
+        while (ContarBackupsRotacionados(raiz, id) > Configuracao.LimiteLogsRetidosPorMacro - 1) {
+            maisAntigo := ""
+            maisAntigoData := 0
+            Loop Files, raiz "\" id "_*.txt" {
+                data := FileGetTime(A_LoopFileFullPath, "M")
+                if (data = "" || (maisAntigo != "" && data >= maisAntigoData))
+                    continue
+                maisAntigo := A_LoopFileFullPath
+                maisAntigoData := data
+            }
+            if (maisAntigo = "")
+                break
+            FileDelete(maisAntigo)
+        }
+    } catch {
+        ; Poda e melhor esforco.
+    }
+}
+
+ContarBackupsRotacionados(raiz, id) {
+    total := 0
+    Loop Files, raiz "\" id "_*.txt"
+        total += 1
+    return total
 }
