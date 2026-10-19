@@ -10,6 +10,7 @@
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
+#Include ..\..\lib\base\execucao\resultados.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
 
 #Include ..\..\lib\infra\validacao_catalogo.ahk
@@ -41,6 +42,27 @@ probe_estado_notificado := []
 try {
     ponte_ui["core"] := probe_core
     DefinirNotificadorEstado(NotificarEstadoProbe)
+
+    ; A traducao categoria -> estado final e o contrato que o dono da execucao
+    ; consome. Antes o aplicacao_ui passava a categoria direto, e isso so
+    ; funcionava porque "erro" e "parado" sao os mesmos literais nos dois
+    ; vocabularios. Aqui as quatro categorias sao afirmadas uma a uma, e uma
+    ; categoria fora do contrato tem de recusar com o nome dela.
+    if (EstadoFinalDaCategoria(Configuracao.CategoriaOk) != Configuracao.EstadoOciosa)
+        throw Error("Categoria ok nao virou estado ociosa")
+    if (EstadoFinalDaCategoria(Configuracao.CategoriaOkComAvisos) != Configuracao.EstadoOciosa)
+        throw Error("Categoria ok_com_avisos nao virou estado ociosa")
+    if (EstadoFinalDaCategoria(Configuracao.CategoriaErro) != Configuracao.EstadoErro)
+        throw Error("Categoria erro nao virou estado erro")
+    if (EstadoFinalDaCategoria(Configuracao.CategoriaParado) != Configuracao.EstadoParado)
+        throw Error("Categoria parado nao virou estado parado")
+    categoria_recusada := false
+    try EstadoFinalDaCategoria("categoria_que_nao_existe")
+    catch ValueError as erro
+        categoria_recusada := (erro.What = "EstadoFinalDaCategoria"
+            && erro.Extra = "categoria_que_nao_existe")
+    if !categoria_recusada
+        throw Error("Categoria fora do contrato nao foi recusada com o nome dela")
 
     PrepararExecucaoProbe("probe_ok", probe_pasta "\ok.txt", MacroRetornoProbe)
     AdicionarItem("informativo", "Conta 3", "informativo")

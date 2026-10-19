@@ -87,11 +87,8 @@ NotificarConclusaoMacroUI(resultadoFinal) {
     else
         ponte_ui["fim_pendente"] := mensagemFim
 
-    estadoFinal := resultadoFinal["categoria"]
-    if (estadoFinal = Configuracao.CategoriaOk || estadoFinal = Configuracao.CategoriaOkComAvisos)
-        estadoFinal := Configuracao.EstadoOciosa
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
-        EncerrarExecucao(estadoFinal)
+        EncerrarExecucao(EstadoFinalDaCategoria(resultadoFinal["categoria"]))
 
     try TrazerPonteUIParaFrente()
     catch as erro
