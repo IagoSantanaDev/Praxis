@@ -6,14 +6,8 @@ ResolverCaminhoImagem(caminhos) {
         if FileExist(caminho)
             return caminho
     }
-    throw ErroFatal("Imagem não encontrada: " JoinCaminhosImagem(caminhos), "ResolverCaminhoImagem")
-}
-
-JoinCaminhosImagem(caminhos) {
-    texto := ""
-    for caminho in caminhos
-        texto .= (texto = "" ? "" : " ou ") caminho
-    return texto
+    throw ErroFatal("Imagem não encontrada: " JoinTextos(caminhos, " ou ")
+        , "ResolverCaminhoImagem")
 }
 
 CaminhoImagemConfigurada(grupo, nome, mensagemDesconhecida, whatErro) {
