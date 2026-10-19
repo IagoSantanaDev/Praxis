@@ -37,7 +37,7 @@ O Praxis grava dois tipos de arquivo nessa pasta, com finalidades distintas:
 
 | Arquivo | Quando é criado | O que contém |
 |---|---|---|
-| `<id-do-macro>.txt` | No início de cada execução de macro, quando o macro é aceito. | Log da execução: versão, cabeçalho com id e data/hora, e uma linha por mensagem nos níveis `detalhe`, `etapa`, `aviso` e `erro`. Este é o arquivo que pode conter números de conta, protocolo ou remessa. |
+| `<id-do-macro>_<data-hora>[_NN].txt` dentro de `logs/<id-do-macro>/` | No início de cada execução de macro, quando o macro é aceito. | Cada execução cria um arquivo próprio com timestamp no nome; arquivos anteriores não são alterados. São mantidos os cinco logs mais recentes por macro. O conteúdo inclui versão, cabeçalho com id e data/hora, e uma linha por mensagem nos níveis `detalhe`, `etapa`, `aviso` e `erro`. Esses arquivos podem conter números de conta, protocolo ou remessa. |
 | `integridade.txt` | **Apenas** quando a verificação de integridade do pacote falha. Nunca é criado quando o Praxis está íntegro. | Hora (`HH:mm:ss`) e uma linha por arquivo com problema, no formato `<caminho relativo ao pacote> | <motivo>`, sendo o motivo `ausente`, `divergente` ou `ilegivel`. Quando divergente, traz os dois hashes SHA-256. |
 
 O `integridade.txt` **não contém dados de operação**: nenhum número de conta, protocolo, remessa
