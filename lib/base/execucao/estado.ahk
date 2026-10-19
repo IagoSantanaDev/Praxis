@@ -41,9 +41,11 @@ IniciarExecucao(id) {
     estado_execucao["estado"] := Configuracao.EstadoRodando
     ; O diario mora em outro modulo, incluido depois deste no carregamento.
     ; A chamada e dinamica para nao acusar nome nao resolvido no #Warn.
-    fnZerarDiario := IsFunc("ZerarDiario")
-    if fnZerarDiario
-        fnZerarDiario.Call()
+    nomeDiario := "ZerarDiario"
+    try
+        %nomeDiario%()
+    catch
+        ; Modulo de diario ausente: nao ha diario a zerar.
     NotificarMudancaEstado()
     return true
 }
