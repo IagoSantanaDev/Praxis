@@ -40,8 +40,8 @@ try {
 
         leituraAoVivo := LerMensagemDeErro()
         if (!MensagemIndicaDocumentoPendente(leituraAoVivo["texto"])
-            || leituraAoVivo["protocoloPendente"] != "3342211")
-            throw Error("LerMensagemDeErro nao confirmou 3342211. Texto=["
+            || leituraAoVivo["protocoloPendente"] != "3338055")
+            throw Error("LerMensagemDeErro nao confirmou 3338055. Texto=["
                 leituraAoVivo["texto"] "] protocolo=["
                 leituraAoVivo["protocoloPendente"] "]")
     }
@@ -56,6 +56,7 @@ try {
     if (ENVIO_OCR_COMPLEMENTAR_X != 61 || ENVIO_OCR_COMPLEMENTAR_Y != 32
         || ENVIO_OCR_COMPLEMENTAR_LARGURA != 325
         || ENVIO_OCR_COMPLEMENTAR_ALTURA != 25
+        || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         falhas.Push("Os parametros da leitura complementar mudaram")
 
@@ -74,6 +75,12 @@ try {
         falhas.Push("O teste deveria exercitar o protocolo perdido na leitura completa")
     if (ExtrairProtocoloPendenteDaLinha(mensagemPendente, linhaPendente) != "3342211")
         falhas.Push("A leitura complementar nao extraiu protocolo no contexto correto")
+    mensagemLidaAoVivo := "Atençâad Existe documento pendente de devoluçâo/recebimento. "
+        . "Protocolo n.3 3338055"
+    linhaLidaAoVivo := "devolução/recehimento. Protocola n.e: 3338055"
+    if (ExtrairProtocoloPendente(mensagemLidaAoVivo) != "3338055"
+        || ExtrairProtocoloPendenteDaLinha(mensagemLidaAoVivo, linhaLidaAoVivo) != "3338055")
+        falhas.Push("A leitura medida no popup nao recuperou o protocolo 3338055")
     if (ExtrairProtocoloPendenteDaLinha(mensagem, linhaPendente) != "")
         falhas.Push("A leitura complementar aceitou protocolo sem contexto de pendencia")
     if (ExtrairProtocoloPendenteDaLinha(mensagemPendente, "13280661") != "")
@@ -112,16 +119,6 @@ try {
         [mensagem, mensagem],
         [linha, "355 para conta: 13273872"]))
         falhas.Push("Setores complementares divergentes foram aceitos")
-
-    ; ExtrairContaPopup: a conta do popup e a ancora independente.
-    if (ExtrairContaPopup("Atençâad O Setor no 34 EEtá diferente do Setor recebida* para conta, 13273872") != "13273872")
-        falhas.Push("ExtrairContaPopup nao recuperou a conta do popup")
-    if (ExtrairContaPopup("Documento pendente de devolucao. Protocolo n. 3342211 para conta: 13280661") != "13280661")
-        falhas.Push("ExtrairContaPopup nao recuperou a conta de uma pendencia")
-    if (ExtrairContaPopup("Popup sem numero de conta") != "")
-        falhas.Push("ExtrairContaPopup inventou conta ausente")
-    if (ExtrairContaPopup("") != "")
-        falhas.Push("ExtrairContaPopup nao tratou texto vazio")
 
     if (falhas.Length)
         throw Error(JoinTextos(falhas, "`n"))

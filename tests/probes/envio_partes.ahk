@@ -148,6 +148,31 @@ try {
     ; aviso com reenvio mora no fluxo, onde a recusa vira item de aviso.
     if (ClassificarModalEnvio(200) != "")
         falhas.Push("ClassificarModalEnvio devolveu modal sem existir popup")
+
+    ; Encontrado o modal, a espera de estabilidade nao pode herdar o prazo curto
+    ; usado para decidir se houve popup. Sem as imagens de runtime no probe, o
+    ; passo deve avancar ate resolver a imagem, depois de estabilizar a janela.
+    modalOriginal := MV_MODAL_MENSAGEM
+    MV_MODAL_MENSAGEM := "Envio Modal Sintetico"
+    janelaModal := Gui("+ToolWindow", "Envio Modal Sintetico")
+    janelaModal.Show("w240 h80")
+    inicioModal := A_TickCount
+    modalEstavel := false
+    try ClassificarModalEnvio(200)
+    catch ErroFatal as erro {
+        modalEstavel := erro.What = "ResolverCaminhoImagem"
+        if !modalEstavel
+            falhas.Push("Modal sintetico parou antes de estabilizar: " erro.What " " erro.Message)
+    } finally {
+        MV_MODAL_MENSAGEM := modalOriginal
+        janelaModal.Destroy()
+    }
+    duracaoModal := A_TickCount - inicioModal
+    if !modalEstavel
+        falhas.Push("ClassificarModalEnvio nao chegou a classificar as imagens do modal sintetico")
+    if (duracaoModal < Configuracao.EstabilidadeTelaMs)
+        falhas.Push("ClassificarModalEnvio encerrou antes do tempo de estabilidade: " duracaoModal " ms")
+
     ; O campo de conta da tela real não existia no fixture: a conta entra por
     ; teclado depois que o foco chega nele, e quem faz isso no MV é
     ; IrParaCampoConta, que depende de imagem e não roda aqui. Sem um Edit para
