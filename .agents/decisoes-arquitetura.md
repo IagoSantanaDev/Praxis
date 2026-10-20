@@ -938,7 +938,9 @@ Nona tela e quarto macro, montados a partir de `Tela FFCV\Para fluxo de ffcv par
 ## 1.41 Campo de conta por teclado (2026-10-15)
 
 - **[você, decisão em 2026-10-15]** `ConfigurarPopupConta` troca `ClicarNaCelula(janela, 350, 154)` por `EnviarAtalho(janela, "+{Tab}")`, um Shift+Tab só. A coordenada dependia do offset de grid e quebrava se o MV mudasse de posição; o teclado não depende de geometria. Precedente: 1.27, a tela de impressão usa `Shift+Tab` para alcançar o campo que não vem com ClassNN.
-- **[não verificado]** Um Shift+Tab chega ao campo certo. A ordem de tabulação do Forms dentro do popup não foi medida, e o `EnviarTexto` que escreve a conta usa `ControlSetText` por ClassNN (`partes.ahk:243`), que não depende de foco — então a imagem `ffcv_campo_conta.png`, que é um rótulo estático, **não prova que o foco caiu no campo certo**. Prova offline possível: o probe `ffcv_remessa_partes` exercita `ConfigurarPopupConta` e continua verde, o que mostra só que o passo não quebrou. A prova do foco é a rodada no MV, e ela depende do popup real aberto.
+- **[você, decisão em 2026-10-20; revisa a decisão acima]** Após configurar os dropdowns, voltar ao clique `ClicarNaCelula(janela, 350, 154)` na região do campo de conta.
+- **[você, decisão em 2026-10-20]** Usar `ClicarEConferir` nos dois passos: abrir o popup com confirmação pela imagem `popup_aberto` e clicar na região do campo de conta com confirmação por `campo_conta`. Preservar a espera de estabilização depois que o popup abrir.
+- **[não verificado no MV]** O clique em `(350,154)` permanece uma coordenada da janela real. A imagem `ffcv_campo_conta.png` é um rótulo estático e não prova que o clique atingiu o campo; porém `EscreverTexto` usa `ControlSetText` por ClassNN, que não depende do foco. Os probes sintéticos exercitam a chamada e a confirmação da imagem, não validam a posição na tela real.
 
 ## 1.42 Onde o retry de clique cabe e onde não cabe (2026-10-15)
 

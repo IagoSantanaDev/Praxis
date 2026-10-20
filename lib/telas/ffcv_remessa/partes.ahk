@@ -182,8 +182,9 @@ TelaRemessaVoltou(janela, assinatura) {
 }
 
 AbrirPopupConta(janela) {
-    ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
-    if !Aguardar(() => PopupContaAberto(janela), Configuracao.TimeoutTelaMs)
+    if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
+        , [CaminhoImagemFfcvRemessa("popup_aberto")]
+        , AreaCliente(janela), Configuracao.TimeoutTelaMs)
         throw ErroFatal("O popup Informações da Conta não apareceu.", "AbrirPopupConta")
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup Informações da Conta não estabilizou.", "AbrirPopupConta")
@@ -206,14 +207,11 @@ ConfigurarPopupConta(janela, tipo) {
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
     Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
-    ; Um Shift+Tab leva o foco do dropdown do tipo para o campo de conta. A
-    ; coordenada (350,154) que fazia esse papel dependia do offset da grade e
-    ; quebrava se o MV mudasse a posicao; o teclado nao depende de geometria.
-    if !EnviarAtalho(janela, "{Tab 2x}")
-        throw ErroFatal("Não consegui trazer o popup de conta para frente antes do Shift+Tab.", "ConfigurarPopupConta")
-    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
+    ; Clique na região do campo de conta após configurar os dropdowns.
+    if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
+        , [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
-        throw ErroFatal("O campo de conta não apareceu depois do Shift+Tab.", "ConfigurarPopupConta")
+        throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
     return true
 }
 
