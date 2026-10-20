@@ -28,7 +28,7 @@ try {
     ; na primeira e o "Voltar" na embarcada.
     if (TISS_BOTAO_FATURAMENTO != "Button7"
         || TISS_BOTAO_VOLTAR != "Button7"
-        || TISS_BOTAO_VISUALIZAR != "Button4")
+        || TISS_ROTULO_VISUALIZAR_XML != "Visualizar XML")
         throw Error("Botoes da tela do XML divergem dos valores aprovados")
 
     if (TISS_ROTULO_SUBSTITUIR != "&Sim"

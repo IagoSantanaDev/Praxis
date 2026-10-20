@@ -45,27 +45,157 @@ ConsultarRemessa(janela) {
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
-; "&1 Faturamento" abre a tela embarcada do XML. Qualquer modal aqui é erro
-; inesperado: o MV pode abrir vários neste ponto e a reação de cada um ainda
-; não foi decidida. Até lá, nenhum modal é tratado e todos são fatais.
 AbrirPainelXml(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: abrindo painel XML.")
-    ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
-    if WinExist(MV_MODAL_MENSAGEM)
-        throw ErroFatal("O MV abriu um popup inesperado depois de &1 Faturamento. Hwnd: "
-            WinExist(MV_MODAL_MENSAGEM), "AbrirPainelXml")
+    if !ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
+        throw ErroFatal("Não consegui acionar &1 Faturamento.", "AbrirPainelXml")
 
-    ; O prazo é desta tela e não o do projeto: a tela embarcada pode levar de
-    ; alguns segundos a minutos.
-    if (AguardarImagem(janela, [CaminhoImagemTiss("painel_gerado")], AreaCliente(janela)
-        , Configuracao.TimeoutTissXmlMs) = 0)
-        throw ErroFatal("A tela de XML não confirmou a abertura do painel em "
-            Configuracao.TimeoutTissXmlMs " ms.", "AbrirPainelXml")
-    resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
-        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: painel XML aberto em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-    return resultado
+    imagens := [
+        CaminhoImagemTiss("tela_tiss"),
+        CaminhoImagemTiss("log_evento"),
+        CaminhoImagemTiss("painel_gerado")
+    ]
+    visualizarXmlClicado := false
+    Loop {
+        VerificarParada()
+        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
+        restante := Configuracao.TimeoutTelaMs - decorrido
+        if (restante <= 0)
+            throw ErroFatal("O MV não mostrou um estado conhecido após &1 Faturamento em "
+                Configuracao.TimeoutTelaMs " ms.", "AbrirPainelXml")
+
+        hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
+        if hwndPopup {
+            TratarPopupFaturamento(hwndPopup, inicio)
+            continue
+        }
+
+        if !TrazerAFrente(janela, restante)
+            throw ErroFatal("Não consegui trazer a tela TISS para frente após &1 Faturamento."
+                , "AbrirPainelXml")
+
+        if visualizarXmlClicado {
+            if (AguardarImagem(janela, [imagens[3]], AreaCliente(janela), 0) = 1) {
+                resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
+                    , Configuracao.EstabilidadeTelaMs, restante)
+                Registrar(Configuracao.NivelRegistroDetalhe
+                    , "TISS: XML gerado confirmado após Visualizar XML em "
+                    ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+                return resultado
+            }
+        } else {
+            indice := AguardarImagem(janela, imagens, AreaCliente(janela), 0)
+            estado := ResultadoTelaFaturamento(indice)
+            switch estado {
+                case "tela_tiss":
+                    if !AguardarImagemTissEstavel(janela, imagens[1], inicio)
+                        continue
+                    if WinExist(TISS_MODAL_FATURAMENTO)
+                        continue
+                    if !ClicarBotao(janela, TISS_BOTAO_FATURAMENTO)
+                        throw ErroFatal("Não consegui repetir o clique em &1 Faturamento."
+                            , "AbrirPainelXml")
+                    Registrar(Configuracao.NivelRegistroDetalhe
+                        , "TISS: tela permaneceu em TISS após os popups; Button7 acionado novamente.")
+                case "log_evento":
+                    if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR_LOG)
+                        throw ErroFatal("Não consegui acionar Visualizar XML no Log do Evento."
+                            , "AbrirPainelXml")
+                    visualizarXmlClicado := true
+                    Registrar(Configuracao.NivelRegistroDetalhe
+                        , "TISS: Visualizar XML acionado no Log do Evento.")
+                case "xml_gerado":
+                    resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
+                        , Configuracao.EstabilidadeTelaMs, restante)
+                    Registrar(Configuracao.NivelRegistroDetalhe
+                        , "TISS: painel XML aberto em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+                    return resultado
+            }
+        }
+
+        Sleep(Configuracao.PollImagemMs)
+    }
+}
+
+ResultadoTelaFaturamento(indice) {
+    switch indice {
+        case 1: return "tela_tiss"
+        case 2: return "log_evento"
+        case 3: return "xml_gerado"
+        default: return ""
+    }
+}
+
+TratarPopupFaturamento(hwnd, inicio) {
+    popup := "ahk_id " hwnd
+    restante := Configuracao.TimeoutTelaMs - ((A_TickCount - inicio) & 0xFFFFFFFF)
+    if (restante <= 0)
+        throw ErroFatal("O prazo para tratar mensagens após &1 Faturamento terminou."
+            , "TratarPopupFaturamento")
+    if !TrazerAFrente(popup, restante)
+        throw ErroFatal("Não consegui trazer a mensagem do MV para frente. Hwnd: " hwnd
+            , "TratarPopupFaturamento")
+    titulo := WinGetTitle(popup)
+    imagemRegerar := CaminhoImagemTiss("regerar_lotes")
+    indiceImagem := AguardarImagem(popup, [imagemRegerar], AreaCliente(popup), 0)
+    tipoPopup := ClassificarPopupFaturamento(titulo, indiceImagem)
+    if (tipoPopup = "mensagem") {
+        texto := LerTexto(popup, "Edit1")
+        if (Trim(texto) = "")
+            throw ErroFatal("A Mensagem ao Usuário do MV 2000 não expôs texto em Edit1. Hwnd: " hwnd
+                , "TratarPopupFaturamento")
+        Registrar(Configuracao.NivelRegistroDetalhe, "TISS: Mensagem ao Usuário do MV 2000: " texto)
+        if !ClicarBotao(popup, TISS_BOTAO_OK_FATURAMENTO)
+            throw ErroFatal("Não consegui fechar a Mensagem ao Usuário do MV 2000. Hwnd: " hwnd
+                , "TratarPopupFaturamento")
+    } else if (tipoPopup = "regerar") {
+        if !ClicarBotaoPorTexto(popup, TISS_ROTULO_SIM_REGERAR)
+            throw ErroFatal("Não consegui responder Sim à Mensagem ao Usuário. Hwnd: " hwnd
+                , "TratarPopupFaturamento")
+    } else {
+        if (tipoPopup = "imagem_desconhecida")
+            mensagem := "A Mensagem ao Usuário não corresponde à imagem para regerar lotes."
+        else
+            mensagem := "Popup desconhecido após &1 Faturamento. Título: " titulo
+        throw ErroFatal(mensagem " Hwnd: " hwnd, "TratarPopupFaturamento")
+    }
+
+    restante := Configuracao.TimeoutTelaMs - ((A_TickCount - inicio) & 0xFFFFFFFF)
+    if (restante <= 0 || !Aguardar(() => !WinExist(popup), restante))
+        throw ErroFatal("A mensagem do MV não fechou após a resposta. Hwnd: " hwnd
+            , "TratarPopupFaturamento")
+    return true
+}
+
+ResultadoPopupFaturamento(indice) {
+    return indice = 1 ? "regerar" : ""
+}
+
+ClassificarPopupFaturamento(titulo, indiceImagem) {
+    if InStr(titulo, "Mensagem ao Usuário do MV 2000")
+        return "mensagem"
+    if InStr(titulo, "Mensagem ao Usuário")
+        return ResultadoPopupFaturamento(indiceImagem) = "regerar" ? "regerar" : "imagem_desconhecida"
+    return ""
+}
+
+AguardarImagemTissEstavel(janela, imagem, inicio) {
+    inicioEstavel := 0
+    Loop {
+        VerificarParada()
+        if WinExist(TISS_MODAL_FATURAMENTO) || !WinActive(janela)
+            return false
+        if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 1)
+            return false
+        if !inicioEstavel
+            inicioEstavel := A_TickCount
+        if (((A_TickCount - inicioEstavel) & 0xFFFFFFFF) >= Configuracao.EstabilidadeTelaMs)
+            return true
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
+            return false
+        Sleep(Configuracao.PollImagemMs)
+    }
 }
 
 GravarXml(janela, caminhoXml) {
@@ -75,9 +205,9 @@ GravarXml(janela, caminhoXml) {
         throw ErroFatal("Não consegui enviar Tab antes de informar o caminho do XML.", "GravarXml")
     if !EscreverTexto(janela, TISS_CAMPO_CAMINHO, caminhoXml)
         throw ErroFatal("Não consegui escrever o caminho do XML em " caminhoXml ".", "GravarXml")
-    if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR)
+    if !ClicarBotaoPorTexto(janela, TISS_ROTULO_VISUALIZAR_XML)
         throw ErroFatal("Não consegui acionar Visualizar XML no painel.", "GravarXml")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar acionado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar XML acionado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; O popup é classificado pela imagem, não pelo texto nem pelo ClassNN: o

@@ -73,6 +73,18 @@
                 "distribuicao": "ImageSearch\\tiss_lista_valores.png",
                 "source": "assets\\tiss_xml\\tiss_lista_valores.png"
             },
+            "regerar_lotes": {
+                "distribuicao": "ImageSearch\\tiss_regerar_lotes.png",
+                "source": "assets\\tiss_xml\\tiss_regerar_lotes.png"
+            },
+            "tela_tiss": {
+                "distribuicao": "ImageSearch\\tela_tiss.png",
+                "source": "assets\\tiss_xml\\tela_tiss.png"
+            },
+            "log_evento": {
+                "distribuicao": "ImageSearch\\tiss_log_evento.png",
+                "source": "assets\\tiss_xml\\tiss_log_evento.png"
+            },
             "painel_gerado": {
                 "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
                 "source": "assets\\tiss_xml\\tiss_xml_gerado.png"

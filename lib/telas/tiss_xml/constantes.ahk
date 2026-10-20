@@ -5,6 +5,7 @@
 ; titulo da raiz. O fluxo trabalha com a janela do modulo, que e a que o MV
 ; reusa entre telas.
 TISS_TITULO := "Monitoração de Faturamento - TISS"
+TISS_MODAL_FATURAMENTO := "ahk_class ui60Modal_W32 ahk_exe ifrun60.EXE"
 ; O Alt fica pressionado durante o caminho inteiro: soltar entre as teclas pode
 ; impedir o mnemonico e a tela nao abrir, sem erro visivel.
 TISS_ATALHO := "{Alt down}lmm{Enter}{Alt up}"
@@ -24,10 +25,13 @@ TISS_TABS_CAMPO_REMESSA := 5
 TISS_BOTAO_FATURAMENTO := "Button7"
 TISS_BOTAO_VOLTAR := "Button7"
 TISS_CAMPO_CAMINHO := "Edit1"
-TISS_BOTAO_VISUALIZAR := "Button4"
+TISS_BOTAO_VISUALIZAR_LOG := "Button2"
+TISS_BOTAO_OK_FATURAMENTO := "Button2"
+TISS_ROTULO_VISUALIZAR_XML := "Visualizar XML"
 
 ; Rotulos do popup do MV, e nao ClassNN: o Window Spy do mesmo popup mostra
 ; Button1 e Button2 trocados entre si. O "&" do mnemonico e ignorado na
 ; comparacao, e a caixa tambem.
 TISS_ROTULO_SUBSTITUIR := "&Sim"
+TISS_ROTULO_SIM_REGERAR := "&Sim"
 TISS_ROTULO_NAO_ABRIR := "&Não"

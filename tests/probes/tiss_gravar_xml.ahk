@@ -31,7 +31,7 @@ try {
     tela.AddButton(, "B1")
     tela.AddButton(, "B2")
     tela.AddButton(, "B3")
-    botaoVisualizar := tela.AddButton(, "Visualizar")
+    botaoVisualizar := tela.AddButton(, TISS_ROTULO_VISUALIZAR_XML)
     botaoVisualizar.OnEvent("Click", MarcarVisualizacaoProbe)
     tela.Show("w400 h240")
     janela := "ahk_id " tela.Hwnd
