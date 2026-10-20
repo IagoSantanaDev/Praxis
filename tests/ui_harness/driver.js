@@ -725,10 +725,19 @@
     const grupos = Array.from(document.querySelectorAll('#log > div.ll-grupo'))
       .slice(-novas.filter(t => t.includes('Remessa ')).length);
     const titulos = grupos.map(grupo => grupo.dataset.grupo);
+    const fundoLog = getComputedStyle(document.getElementById('log')).backgroundColor;
     ok('separadoresDosItens: título aparece no texto extraído sem duplicar grupos',
       titulos.join('|') === 'Remessa 518330|Remessa 518331' &&
-      novas.some(t => t.includes('------ Remessa 518330 ------\n518330 | 3348025')) &&
-      novas.some(t => t.includes('------ Remessa 518331 ------\n518331 | 3348028')),
+      novas.some(t => t.includes('------ Remessa 518330 ------')) &&
+      novas.some(t => t.includes('------ Remessa 518331 ------')) &&
+      grupos.every(grupo =>
+        !grupo.querySelector('.lt') &&
+        getComputedStyle(grupo).color !== fundoLog &&
+        getComputedStyle(grupo).marginTop === '0px' &&
+        getComputedStyle(grupo).paddingTop === '0px' &&
+        getComputedStyle(grupo).marginBottom === '2px' &&
+        grupo.nextElementSibling?.textContent.includes(' | ')
+      ),
       `grupos=${titulos.join('|')} linhas=${novas.join(' | ')}`);
   }
 

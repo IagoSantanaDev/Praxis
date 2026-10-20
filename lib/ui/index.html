@@ -234,9 +234,12 @@ button, input, select { font: inherit; color: inherit; }
   display: block;
   font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--txt-invert-muted);
   letter-spacing: .04em;
-  margin-bottom: var(--sp-1);
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+  margin-bottom: 2px;
 }
 .l-marcador { color: var(--log-time); margin-bottom: 2px; }
 .lt { color: var(--log-time); margin-right: var(--sp-2); }
@@ -1165,14 +1168,15 @@ function onFim(data) {
           const area = document.getElementById('log');
           const ultimo = area.lastElementChild;
           if (ultimo) {
-            ultimo.classList.add('ll-grupo');
             if (rotuloPrincipal) {
               const rotuloGrupo = `${rotuloPrincipal} ${principal}`;
-              ultimo.dataset.grupo = rotuloGrupo;
-              const tituloGrupo = document.createElement('span');
-              tituloGrupo.className = 'll-grupo-titulo';
-              tituloGrupo.textContent = `------ ${rotuloGrupo} ------\n`;
-              ultimo.insertBefore(tituloGrupo, ultimo.children[1]);
+              const tituloGrupo = document.createElement('div');
+              tituloGrupo.className = 'll ll-grupo ll-grupo-titulo';
+              tituloGrupo.dataset.grupo = rotuloGrupo;
+              tituloGrupo.textContent = `------ ${rotuloGrupo} ------`;
+              area.insertBefore(tituloGrupo, ultimo);
+            } else {
+              ultimo.classList.add('ll-grupo');
             }
           }
         }
