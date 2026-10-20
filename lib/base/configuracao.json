@@ -210,7 +210,7 @@
         },
         "limites": {
             "blocos_grid": 50,
-            "blocos_repetidos_sem_contas": 5,
+            "blocos_repetidos_sem_contas": 25,
             "blocos_sem_novo_com_contas": 2,
             "digitos_protocolo_min": 7,
             "digitos_conta_min": 6,

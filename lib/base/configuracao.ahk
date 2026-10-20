@@ -78,7 +78,7 @@ class Configuracao {
     static BaixaClipboardPrimeiraLeituraMs => 100
     static BaixaClipboardSegundaLeituraMs => 200
     static BaixaBlocosGrid => 50
-    static BaixaBlocosRepetidosSemContas => 5
+    static BaixaBlocosRepetidosSemContas => 25
     static BaixaBlocosSemNovoComContas => 2
     static DigitosProtocoloMin => 7
     static DigitosContaMin => 6
