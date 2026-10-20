@@ -25,6 +25,7 @@ try {
         throw Error("Textos da Baixa divergem dos valores aprovados")
     if (Configuracao.TextoRemessaContaInserida != "Conta {conta} inserida na remessa."
         || Configuracao.TextoRemessaContaRecusada != "Conta {conta} recusada pela tela: {motivo}."
+        || Configuracao.TextoRemessaProtocoloDevolvidaConta != "Conta {conta} devolvida; não segue para remessa."
         || Configuracao.TextoRemessaPoupada != "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."
         || Configuracao.TextoRemessaFechada != "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
         || Configuracao.TextoRemessaXmlGerado != "XML gravado em {caminho}.")

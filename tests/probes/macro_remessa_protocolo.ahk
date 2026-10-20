@@ -408,11 +408,15 @@ try {
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
         , "a devolvida nao entra na remessa")
     itens := itensComRotulo("551 | 99887766")
-    ConferirIgual(itens.Length, 4, "devolvidas agora compartilham o rotulo da remessa: 4 itens")
+    ConferirIgual(itens.Length, 5, "cada devolvida gera uma linha no grupo da remessa")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
     ConferirIgual(itens[1]["mensagem"]
-        , "2 conta(s) devolvida(s) (95667788, 95667799); não seguem para remessa."
-        , "o aviso traz a quantidade e as contas, uma vez cada; o protocolo esta no rotulo")
+        , "Conta 95667788 devolvida; não segue para remessa."
+        , "a primeira conta devolvida tem uma linha individual")
+    ConferirIgual(itens[2]["nivel"], Configuracao.NivelItemAviso, "a segunda linha tambem e aviso")
+    ConferirIgual(itens[2]["mensagem"]
+        , "Conta 95667799 devolvida; não segue para remessa."
+        , "a conta repetida na grade nao duplica a linha")
     ConferirIgual(probe_fechamentos.Length, 1
         , "o aviso das devolvidas não impede o fechamento de outra remessa")
     ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")
@@ -461,7 +465,7 @@ try {
     itens := itensComRotulo("— | 99887766")
     ConferirIgual(itens.Length, 1, "so o aviso das devolvidas")
     ConferirIgual(itens[1]["mensagem"]
-        , "1 conta(s) devolvida(s) (55667788); não seguem para remessa."
+        , "Conta 55667788 devolvida; não segue para remessa."
         , "e o aviso das devolvidas")
 
     ; ─── Baixa sem confirmação de salvamento ────────────────────────────────
