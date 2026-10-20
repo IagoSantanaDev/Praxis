@@ -4,7 +4,7 @@
 
 ; O Alt fica pressionado durante as duas letras: soltá-lo entre elas pode
 ; impedir o mnemonico sem erro visivel.
-FFCV_REMESSA_ATALHO := "{Alt down}lm{Enter}{Alt up}"
+FFCV_REMESSA_ATALHO := "{Alt down}lm{Alt up}{Enter}"
 
 ; A tela nao tem titulo proprio, entao a chegada e por controle:
 ; "Button10 - &1 - Inserir Conta" so existe no menu da manutencao de remessa.
