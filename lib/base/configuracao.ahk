@@ -68,10 +68,10 @@ class Configuracao {
     static TimeoutModalEnvioMs => 200
     static TimeoutTissXmlMs => 180000
     static VerificacaoControleMs => 500
-    static TimeoutTelaMs => 30000
+    static TimeoutTelaMs => 60000
     static EstabilidadeTelaMs => 300
     static PollEsperaMs => 50
-    static TimeoutControleMs => 3000
+    static TimeoutControleMs => 30000
     static PollControleMs => 50
     static PollImagemMs => 50
     static AssentamentoTeclaMs => 50

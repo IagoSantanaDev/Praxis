@@ -198,10 +198,10 @@
             ]
         },
         "tempos_ms": {
-            "timeout_tela": 30000,
+            "timeout_tela": 60000,
             "estabilidade_tela": 300,
             "poll_espera": 50,
-            "timeout_controle": 3000,
+            "timeout_controle": 30000,
             "poll_controle": 50,
             "poll_imagem": 50,
             "assentamento_tecla": 50,
