@@ -25,6 +25,14 @@ probe_raiz_log := A_Temp "\Praxis\baixa-fluxo-log-" A_ScriptHwnd
 probe_notificacoes_ui := []
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
+; Assets da tela no layout de distribuicao: ClicarEConferir resolve o
+; caminho antes do clique, entao imagem ausente e instalacao quebrada.
+pastaImagemProbe := A_ScriptDir "\ImageSearch"
+DirCreate(pastaImagemProbe)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta.png"
+    , pastaImagemProbe "\mv_consulta.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_salvo.png"
+    , pastaImagemProbe "\mv_salvo.png", 1)
 
 try {
     clipboardAntes := ClipboardAll()
@@ -125,6 +133,10 @@ try {
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
 } finally {
+    ; A pasta sai primeiro: qualquer coisa que lance depois nao a deixa
+    ; dentro do repositorio.
+    if DirExist(pastaImagemProbe)
+        DirDelete(pastaImagemProbe, true)
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
         EncerrarExecucao(Configuracao.EstadoOciosa)
 }
