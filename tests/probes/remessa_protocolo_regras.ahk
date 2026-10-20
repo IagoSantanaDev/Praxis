@@ -139,8 +139,9 @@ try {
     ; com as linhas de todos na ordem digitada.
     porProtocolo := [
         Map("protocolo", "99887766", "linhas", [Linha("99887766", "1", "7788")
-            , Linha("99887766", "2", "7788")]),
-        Map("protocolo", "44556677", "linhas", [Linha("44556677", "3", "7788")])
+            , Linha("99887766", "2", "7788")], "devolvidas", [], "eventos", []),
+        Map("protocolo", "44556677", "linhas", [Linha("44556677", "3", "7788")]
+            , "devolvidas", [], "eventos", [])
     ]
     umAUm := GruposDeEnvio(porProtocolo, true)
     ConferirIgual(umAUm.Length, 2, "uma remessa por protocolo da um grupo por protocolo")
