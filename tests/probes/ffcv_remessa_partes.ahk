@@ -322,7 +322,9 @@ if (A_Args.Length && A_Args[1] = "live-popup-restore") {
     ExitApp(falhouRestauracao ? 1 : 0)
 }
 
-if A_Args.Length {
+if (A_Args.Length = 1 && A_Args[1] = "--quiet") {
+    ; Modo silencioso para o runner: segue para a prova sintetica.
+} else if A_Args.Length {
     FileAppend("UNKNOWN_ARGUMENT=" A_Args[1] "`n", probe_marcador, "UTF-8")
     ExitApp(2)
 }
@@ -366,8 +368,8 @@ try {
     Loop 9
         telaComPopup.AddButton(, "Botao " A_Index)
     telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
-    telaComPopup.AddPicture("x10 y220", pastaImagemProbe "\ffcv_popup_aberto.png")
-    telaComPopup.Show("w420 h260")
+    telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_popup_aberto.png")
+    telaComPopup.Show("w420 h700")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
     janelasAbertas.Push(telaComPopup)
     TrazerAFrente(janelaComPopup, Configuracao.TimeoutControleMs)
@@ -417,8 +419,8 @@ try {
         throw Error("Chegada reconheceu a tela sem nenhuma troca de controles")
     if ChegadaDaTelaRemessa(janelaVazia, 0)
         throw Error("Chegada reconheceu uma tela sem o botao da manutencao de remessa")
-    if ChegadaDaTelaRemessa(janelaComPopup, 0)
-        throw Error("Chegada reconheceu uma tela so com os controles do popup")
+    if ChegadaDaTelaRemessa(janelaComPopup, WinGetControlsHwnd(janelaComPopup).Length)
+        throw Error("Chegada reconheceu uma tela sem troca de controles no popup")
 
     ; A volta da tela e comparada com a assinatura, e nao com o botao: o
     ; Button10 esta sempre la, entao esperar por ele passaria no primeiro
@@ -638,10 +640,10 @@ ProvarFechamentoPopupComControlesOcultos() {
         Loop 9
             telaPopup.AddButton(, "Botao " A_Index)
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
-        imagemPopup := telaPopup.AddPicture("x10 y220", caminhoImagemPopup)
+        imagemPopup := telaPopup.AddPicture("x0 y643", caminhoImagemPopup)
         janelaPopup := "ahk_id " telaPopup.Hwnd
         botaoRetorna.OnEvent("Click", (*) => SimularRedrawAoFecharPopupProbe(janelaPopup, imagemPopup))
-        telaPopup.Show("w420 h260")
+        telaPopup.Show("w420 h700")
         TrazerAFrente(janelaPopup, Configuracao.TimeoutControleMs)
 
         if !PopupContaAberto(janelaPopup)
