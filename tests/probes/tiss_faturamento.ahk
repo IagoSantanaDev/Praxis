@@ -37,6 +37,7 @@ try {
     if (ResultadoPopupFaturamento(1) != "regerar"
         || ResultadoPopupFaturamento(0) != ""
         || ClassificarPopupFaturamento("Mensagem ao Usuário do MV 2000", 0) != "mensagem"
+        || ClassificarPopupFaturamento("Mensagem ao Usuário do Mv2000", 0) != "mensagem"
         || ClassificarPopupFaturamento("Mensagem ao Usuário", 1) != "regerar"
         || ClassificarPopupFaturamento("Mensagem ao Usuário", 0) != "imagem_desconhecida"
         || ClassificarPopupFaturamento("Outro popup", 1) != "")

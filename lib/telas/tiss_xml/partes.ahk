@@ -173,7 +173,7 @@ ResultadoPopupFaturamento(indice) {
 }
 
 ClassificarPopupFaturamento(titulo, indiceImagem) {
-    if InStr(titulo, "Mensagem ao Usuário do MV 2000")
+    if RegExMatch(titulo, "i)Mensagem ao Usuário do MV\s*2000")
         return "mensagem"
     if InStr(titulo, "Mensagem ao Usuário")
         return ResultadoPopupFaturamento(indiceImagem) = "regerar" ? "regerar" : "imagem_desconhecida"
