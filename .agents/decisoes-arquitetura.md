@@ -1435,6 +1435,15 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[código, medido em 2026-10-18] `remessa_protocolo/macro.ahk:57` descarta os eventos da baixa** — `linhas := BaixarProtocolo(protocolo)["resultado"]`. No modo com contas isso engole `salvamento_nao_confirmado` e `sem_marca_nova`. Consequência real: se o F10 foi acionado e a confirmação visual não veio, o macro monta a remessa com essas contas e **nenhum aviso chega à tela**; só a linha de arquivo. `sem_registros` não se perde, porque o macro cobre com `TextoRemessaProtocoloProtocoloSemContas`. **Decisão adiada**: o usuário pediu discuss flow a flow, começando pela Baixa.
 - **[código] `envio_documentos/fluxo.ahk:140,154` descarta o retorno inteiro**, e isso **é decisão do usuário** (1.32: os itens e avisos da baixa não aparecem na interface; os registros em arquivo são mantidos).
 
+## 1.92 Metadados e agrupamento dos resultados de remessa (2026-10-19)
+
+- **[código, correção verificada]** `RegistrarFato` agora completa fatos com o contexto ativo, sem substituir valores explícitos. Os eventos FFCV de desvinculação, salvamento, exclusão e criação carregam a remessa correspondente; `remessa_criada` só é registrado depois da leitura do número, sem inventar identificador quando a leitura falha.
+- **[código, correção verificada]** `unir_remessas` preserva a origem na segunda coluna para eventos das remessas de origem e usa remessa de destino + origens nos eventos do destino. `protocolacao_documentos` mantém a remessa associada ao `protocolo_salvo`. A `remessa_protocolo` estabelece contexto de remessa e protocolo ao inserir cada grupo.
+- **[código, correção verificada]** A UI captura o manifesto no início da execução para preservar cabeçalho e principal após recarga do catálogo. O separador do grupo é texto real no DOM (`------ <principal> <número> ------`), não conteúdo CSS invisível a extrações de texto. O agrupamento continua usando `principal` do manifesto; Protocolação permanece agrupada por Protocolo.
+- **[código, auditoria dos consumidores]** `baixa_documentos` já registra o protocolo explicitamente; `fechar_e_xml` consome os fatos FFCV corrigidos. Nenhuma outra perda equivalente foi encontrada nos consumidores compartilhados revisados.
+- **[código, correção verificada]** O teste de teto injeta `TETO_LINHAS + 50` linhas novas. Preencher até esse total contando o histórico existente não garantia descartar a linha mais antiga nem o primeiro item injetado.
+- **[código, validação]** Probes `registro`, `ffcv_remessa_fluxo`, `macro_unir_remessas`, `macro_remessa_protocolo` e `macro_protocolacao_documentos` passaram; `probe_includes.py` cobriu 63 probes; harness da UI passou com 103/103 asserções. **Não verificado:** rodada visual no MV/WebView2.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
