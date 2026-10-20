@@ -1444,6 +1444,11 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[código, correção verificada]** O teste de teto injeta `TETO_LINHAS + 50` linhas novas. Preencher até esse total contando o histórico existente não garantia descartar a linha mais antiga nem o primeiro item injetado.
 - **[código, validação]** Probes `registro`, `ffcv_remessa_fluxo`, `macro_unir_remessas`, `macro_remessa_protocolo` e `macro_protocolacao_documentos` passaram; `probe_includes.py` cobriu 63 probes; harness da UI passou com 103/103 asserções. **Não verificado:** rodada visual no MV/WebView2.
 
+## 1.93 Avisos de contas devolvidas em linhas individuais (2026-10-20)
+
+- **[você, decisão em 2026-10-20]** No `remessa_protocolo`, emitir um aviso por conta devolvida, com texto `Conta {conta} devolvida; não segue para remessa.`. Cada aviso mantém o rótulo do protocolo ou da remessa associado ao grupo. Se a grade repetir a mesma conta, ela aparece uma vez só. Esta decisão substitui a linha agregada `{quantidade} conta(s) devolvida(s) ({contas}); não seguem para remessa.` para os avisos da interface.
+- **[código, validação]** `macro_remessa_protocolo` passou com duas contas distintas e uma repetida; `probe_includes.py` cobriu 63 probes; `gerar-configuracao.ps1 -Check` passou. O probe geral `configuracao` continua reprovando por expectativa preexistente de `TimeoutTelaMs = 30000`, enquanto a configuração em `HEAD` define `60000`; isso não foi alterado neste passo.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
