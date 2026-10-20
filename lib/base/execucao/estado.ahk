@@ -39,13 +39,9 @@ IniciarExecucao(id) {
     estado_execucao["itens"] := []
     estado_execucao["macro_id"] := id
     estado_execucao["estado"] := Configuracao.EstadoRodando
-    ; O diario mora em outro modulo, incluido depois deste no carregamento.
-    ; A chamada e dinamica para nao acusar nome nao resolvido no #Warn.
-    nomeDiario := "ZerarDiario"
-    try
-        %nomeDiario%()
-    catch
-        ; Modulo de diario ausente: nao ha diario a zerar.
+    ; O diario e zerado quando o log e aberto (IniciarRegistro), que ocorre
+    ; logo apos este ponto em AplicarExecucaoMensagemUI. Assim evita-se a
+    ; chamada cruzada entre modulos incluidos em ordens diferentes.
     NotificarMudancaEstado()
     return true
 }

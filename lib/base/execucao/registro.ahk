@@ -4,7 +4,8 @@ registro_execucao := Map(
     "notificador", "",
     "iniciado", false,
     "indisponivel", false,
-    "contexto", []
+    "contexto", [],
+    "diario", []
 )
 
 DefinirNotificadorRegistro(funcao) {
@@ -66,6 +67,7 @@ IniciarRegistroNaPasta(raiz) {
     registro_execucao["iniciado"] := false
     registro_execucao["indisponivel"] := false
     registro_execucao["contexto"] := []
+    registro_execucao["diario"] := []
     id := MacroAtual()
     if !IdMacroValido(id)
         throw ValueError("Id de macro invalido para nome de arquivo", "IniciarRegistro", id)
@@ -383,6 +385,48 @@ NovoCaminhoLog(pastaMacro, id, carimbo) {
     return caminho
 }
 
+; ─── Diario de execucao ───────────────────────────────────────────────────
+; Fatos confirmados no MV durante o macro. O fluxo de tela registra o fato na
+; hora da acao (com o contexto de log ativo) e o diario guarda a lista. So no
+; erro fatal (ou na parada) o macro converte os fatos em itens da UI; no
+; caminho normal ficam os itens de hoje. Fluxo de tela nao fala com a UI.
+; O estado vive em registro_execucao["diario"], encapsulado neste arquivo, para
+; que nenhum consumidor precise tocar no Map.
+
+ZerarDiario() {
+    global registro_execucao
+    registro_execucao["diario"] := []
+}
+
+; Registra um fato confirmado. `dados` e um Map com os fatos (tipo, remessa,
+; protocolo, quantidade, ...). A linha de arquivo e gravada agora, com o
+; contexto ativo, para que o rastro nao se perca se um fatal ocorrer depois.
+RegistrarFato(tipo, dados := Map()) {
+    global registro_execucao
+
+    if !(dados is Map)
+        throw ValueError("Dados do fato devem ser um Map", "RegistrarFato", tipo)
+
+    evento := Map("tipo", tipo)
+    linha := "Diario: fato " tipo "."
+    for chave, valor in dados {
+        evento[chave] := valor
+        linha .= " " chave "=" valor
+    }
+    Registrar(Configuracao.NivelRegistroDetalhe, linha)
+    registro_execucao["diario"].Push(evento)
+}
+
+; Devolve copia independente dos fatos acumulados.
+FatosDoDiario() {
+    global registro_execucao
+    copia := []
+    for fato in registro_execucao["diario"]
+        copia.Push(fato.Clone())
+    return copia
+}
+
+; ─── Poda de logs antigos ──────────────────────────────────────────────────
 ; A poda so roda depois de criar o arquivo atual e nunca o remove.
 PodarLogsMacro(pastaMacro, id, caminhoAtual) {
     try {

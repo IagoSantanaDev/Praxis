@@ -21,7 +21,6 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
-#Include ..\..\lib\base\execucao\diario.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\mv\constantes.ahk
 #Include ..\..\lib\base\mv\esperas.ahk
