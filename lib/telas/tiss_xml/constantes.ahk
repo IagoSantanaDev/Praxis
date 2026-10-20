@@ -23,11 +23,10 @@ TISS_TABS_CAMPO_REMESSA := 5
 ; telas diferentes, medidos em janelas diferentes, portanto nao sao o mesmo
 ; controle por construcao.
 TISS_BOTAO_FATURAMENTO := "Button7"
-TISS_BOTAO_VOLTAR := "Button7"
 TISS_CAMPO_CAMINHO := "Edit1"
 TISS_BOTAO_VISUALIZAR_LOG := "Button2"
 TISS_BOTAO_OK_FATURAMENTO := "Button2"
-TISS_ROTULO_VISUALIZAR_XML := "Visualizar XML"
+TISS_ROTULO_VISUALIZAR_XML := "Salvar_XML"
 
 ; Rotulos do popup do MV, e nao ClassNN: o Window Spy do mesmo popup mostra
 ; Button1 e Button2 trocados entre si. O "&" do mnemonico e ignorado na

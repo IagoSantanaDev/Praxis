@@ -24,11 +24,8 @@ try {
         || TISS_BOTAO_FECHAR != "ui60Viewcore_W323")
         throw Error("Botoes da tela de consulta divergem dos valores aprovados")
 
-    ; Button7 aparece nas duas telas por medicao separada: e o "&1 Faturamento"
-    ; na primeira e o "Voltar" na embarcada.
     if (TISS_BOTAO_FATURAMENTO != "Button7"
-        || TISS_BOTAO_VOLTAR != "Button7"
-        || TISS_ROTULO_VISUALIZAR_XML != "Visualizar XML")
+        || TISS_ROTULO_VISUALIZAR_XML != "Salvar_XML")
         throw Error("Botoes da tela do XML divergem dos valores aprovados")
 
     if (TISS_ROTULO_SUBSTITUIR != "&Sim"

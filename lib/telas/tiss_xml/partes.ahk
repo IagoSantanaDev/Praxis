@@ -205,6 +205,8 @@ GravarXml(janela, caminhoXml) {
         throw ErroFatal("Não consegui enviar Tab antes de informar o caminho do XML.", "GravarXml")
     if !EscreverTexto(janela, TISS_CAMPO_CAMINHO, caminhoXml)
         throw ErroFatal("Não consegui escrever o caminho do XML em " caminhoXml ".", "GravarXml")
+    if !EnviarAtalho(janela, "{Enter}")
+        throw ErroFatal("Não consegui enviar Enter após informar o caminho do XML.", "GravarXml")
     if !ClicarBotaoPorTexto(janela, TISS_ROTULO_VISUALIZAR_XML)
         throw ErroFatal("Não consegui acionar Visualizar XML no painel.", "GravarXml")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar XML acionado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
@@ -280,7 +282,7 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
 ; virar erro nomeado em vez de espera infinita.
 VoltarDoPainelXml(janela) {
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: voltando do painel XML.")
-    ClicarBotao(janela, TISS_BOTAO_VOLTAR)
+    ClicarBotao(janela, TISS_BOTAO_FECHAR)
     imagem := CaminhoImagemTiss("painel_gerado")
     if !AguardarAusenciaEstavel(
         () => AguardarImagem(janela, [imagem], AreaCliente(janela), 0)
