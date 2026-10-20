@@ -87,7 +87,6 @@ class Configuracao {
     static DigitosConvenioMax => 4
     static TextoBaixaSemRegistros => "Nenhuma conta encontrada para o protocolo."
     static TextoBaixaF10NaoAcionado => "Nenhuma conta nova para marcar; F10 não acionado."
-    static TextoBaixaDevolvidasComContas => "{quantidade} conta(s) devolvida(s) ({contas}); não seguem para remessa."
     static TextoBaixaParadaAntecipada => "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas."
     static TextoBaixaContagensProtocolo => "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.)."
     static TextoBaixaConfirmacaoSalvamentoAusente => "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido."

@@ -221,7 +221,6 @@
         "textos": {
             "sem_registros": "Nenhuma conta encontrada para o protocolo.",
             "f10_nao_acionado": "Nenhuma conta nova para marcar; F10 não acionado.",
-            "devolvidas_com_contas": "{quantidade} conta(s) devolvida(s) ({contas}); não seguem para remessa.",
             "parada_antecipada": "Grid encerrada após {quantidade} blocos iguais sem marcas; confira se restam contas.",
             "contagens_protocolo": "Marcadas: {marcadas}; já recebidas: {recebidas} (aprox.); devolvidas: {devolvidas} (aprox.).",
             "confirmacao_salvamento_ausente": "Confirmação visual não observada em {timeout}s; o salvamento pode ter ocorrido.",
