@@ -27,8 +27,7 @@ try {
         || FFCV_REMESSA_BOTAO_NOTA_FISCAL != "Button5")
         throw Error("Botoes do menu divergem dos valores aprovados")
 
-    if (FFCV_REMESSA_TECLA_CONSULTA != "ui60Viewcore_W3223"
-        || FFCV_REMESSA_TECLA_CONSULTA != "ui60Viewcore_W3219"
+    if (FFCV_REMESSA_TECLA_CONSULTA != "ui60Viewcore_W3219"
         || FFCV_REMESSA_TECLA_EXECUTA != "ui60Viewcore_W3224"
         || FFCV_REMESSA_TECLA_PROXIMO_BLOCO != "ui60Viewcore_W3213"
         || FFCV_REMESSA_TECLA_BLOCO_ANTERIOR != "ui60Viewcore_W3214"
@@ -82,7 +81,7 @@ try {
         throw Error("Celula do numero da remessa diverge do valor aprovado")
 
 
-    if (FFCV_REMESSA_AUSENCIA_POPUP_MS != 1000
+    if (FFCV_REMESSA_AUSENCIA_POPUP_MS != 500
         || FFCV_REMESSA_REENVIO_CAMPO_VAZIO != 1)
         throw Error("Ausencia estavel e reenvio divergem dos valores aprovados")
 

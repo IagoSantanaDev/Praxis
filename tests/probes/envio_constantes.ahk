@@ -16,7 +16,7 @@ try {
         || ENVIO_COMBO_TIPO != "ComboBox5"
         || ENVIO_BOTAO_EXCLUIR != "ui60Viewcore_W3211"
         || ENVIO_BOTAO_SALVAR != "ui60Viewcore_W3215"
-        || ENVIO_BOTAO_FECHAR != "ui60Viewcore_W329"
+        || ENVIO_BOTAO_FECHAR != "ui60Viewcore_W323"
         || ENVIO_BOTAO_IMPRIMIR != "Button3")
         throw Error("Seletores da tela Envio divergem dos valores aprovados")
     if (ENVIO_OCR_X != 76 || ENVIO_OCR_Y != 20
