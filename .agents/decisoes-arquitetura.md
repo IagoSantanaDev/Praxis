@@ -1449,7 +1449,7 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 ## 1.93 Avisos de contas devolvidas em linhas individuais (2026-10-20)
 
 - **[você, decisão em 2026-10-20]** No `remessa_protocolo`, emitir um aviso por conta devolvida, com texto `Conta {conta} devolvida; não segue para remessa.`. Cada aviso mantém o rótulo do protocolo ou da remessa associado ao grupo. Se a grade repetir a mesma conta, ela aparece uma vez só. Esta decisão substitui a linha agregada `{quantidade} conta(s) devolvida(s) ({contas}); não seguem para remessa.` para os avisos da interface.
-- **[código, validação]** `macro_remessa_protocolo` passou com duas contas distintas e uma repetida; `probe_includes.py` cobriu 63 probes; `gerar-configuracao.ps1 -Check` passou. O probe geral `configuracao` continua reprovando por expectativa preexistente de `TimeoutTelaMs = 30000`, enquanto a configuração em `HEAD` define `60000`; isso não foi alterado neste passo.
+- **[código, validação]** `macro_remessa_protocolo` passou com duas contas distintas e uma repetida; `probe_includes.py` cobriu 63 probes; `gerar-configuracao.ps1 -Check` passou. O texto agregado antigo foi removido da configuração após confirmar que não tinha mais consumidores. O probe geral `configuracao` continua reprovando por expectativa preexistente de `TimeoutTelaMs = 30000`, enquanto a configuração em `HEAD` define `60000`; isso não foi alterado neste passo.
 
 ## 2. Fatos observados (não são decisões
 
