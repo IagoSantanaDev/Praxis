@@ -50,6 +50,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     global probe_insercoes
     numero := probe_insercoes.Length + 1
+    remessaCriada := "55" numero
     probe_insercoes.Push(Map(
         "convenio", convenio,
         "competencia", competencia,
@@ -57,8 +58,11 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
         "tipo", tipo,
         "contas", contas,
         "imprimir", imprimir,
-        "remessa_devolvida", "55" numero
+        "remessa_devolvida", remessaCriada
     ))
+    if (remessa = "")
+        RegistrarFato("remessa_criada", Map("remessa", remessaCriada))
+    RegistrarFato("remessa_salva", Map("remessa", remessaCriada))
     ; Contas iniciadas por 8 exigem acao; as iniciadas por 9 ja estao inclusas.
     aceitas := []
     recusadas := []
@@ -71,7 +75,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
             aceitas.Push(conta)
     }
     return Map("aceitas", aceitas, "recusadas", recusadas
-        , "remessa", "55" numero, "eventos", [])
+        , "remessa", remessaCriada, "eventos", [])
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
@@ -177,6 +181,24 @@ try {
     itens := itensComRotulo("551 | 99887766")
     ConferirIgual(itens.Length, 1, "so o resumo da remessa; a conta inserida foi para o arquivo")
     ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemInformativo, "o resumo e informativo")
+    fatos := FatosDoDiario()
+    ConferirIgual(fatos.Length, 2, "criação numerada e salvamento entram no diário uma vez")
+    ConferirIgual(fatos[1]["remessa"], "551", "fato de criação traz número da remessa")
+    ConferirIgual(fatos[1]["protocolo"], "99887766", "fato herda protocolo do grupo")
+    ConferirIgual(fatos[2]["remessa"], "551", "fato de salvamento traz número da remessa")
+    ConferirIgual(fatos[2]["protocolo"], "99887766", "fato de salvamento herda protocolo")
+    ConverterFatosDoDiarioRemessaProtocolo()
+    itemCriado := false
+    itemSalvo := false
+    for item in ItensAcumulados() {
+        if (item["rotulo"] != "551 | 99887766")
+            continue
+        if (item["mensagem"] = "Remessa criada.")
+            itemCriado := true
+        if (item["mensagem"] = "Remessa salva.")
+            itemSalvo := true
+    }
+    ConferirIgual(itemCriado && itemSalvo, true, "conversor mantém remessa e protocolo nas duas linhas")
     ; A conta inserida e linha de arquivo, e nao item: o probe tem de achar o
     ; texto no log para provar que ela nao sumiu do registro.
     conteudo := FileRead(CaminhoLogAtual())

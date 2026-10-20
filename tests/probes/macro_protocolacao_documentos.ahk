@@ -65,10 +65,12 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidad
         "copias", quantidadeCopias
     ))
     probe_protocolo += 1
+    protocolo := "PROT" probe_protocolo
+    RegistrarFato("protocolo_salvo", Map("protocolo", protocolo))
     ; A duble devolve o contrato novo sem evento: a composicao do item de
     ; impressao e provada em macro_fechar_e_xml, e aqui ela viria junto com as
     ; contagens de item que este probe mede.
-    return Map("resultado", "PROT" probe_protocolo, "eventos", [])
+    return Map("resultado", protocolo, "eventos", [])
 }
 
 try {
@@ -256,6 +258,7 @@ try {
     probe_relatorio_caminho := caminhoAmbulatorial
     if !IniciarExecucao("macro_protocolacao_probe")
         throw Error("Não iniciou execução para o macro")
+    ZerarDiario()
 
     ; Uma chamada só e um protocolo: as duas remessas informadas viram um envio.
     resultado := ExecutarMacroProtocolacaoDocumentos(Map(
@@ -288,6 +291,11 @@ try {
         || itens[1]["rotulo"] != "PROT1 | 519141, 518974"
         || itens[1]["mensagem"] != "Protocolo gerado com 4 conta(s).")
         throw Error("Registro do protocolo não trouxe protocolo, remessas e quantidade")
+    fatos := FatosDoDiario()
+    if (fatos.Length != 1
+        || fatos[1]["protocolo"] != "PROT1"
+        || fatos[1]["remessa"] != "519141, 518974")
+        throw Error("Protocolo salvo perdeu as remessas associadas no contexto")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
 
@@ -352,6 +360,7 @@ try {
     for tipoInterrupcao in ["fatal", "parada"] {
         if !IniciarExecucao("macro_protocolacao_probe")
             throw Error("Não iniciou execução para testar interrupção parcial")
+        ZerarDiario()
         probe_envios := []
         probe_protocolo := 0
         probe_envio_chamada := 0
@@ -380,10 +389,17 @@ try {
         if (probe_envios.Length != 1)
             throw Error("O probe não completou exatamente um envio antes da interrupção")
         itens := ItensAcumulados()
-        if (itens.Length != 1
+        protocoloSalvo := false
+        for item in itens {
+            if (item["rotulo"] = "PROT1 | 519141"
+                && item["mensagem"] = "Protocolo salvo.")
+                protocoloSalvo := true
+        }
+        if (itens.Length != 2
             || itens[1]["rotulo"] != "PROT1 | 519141"
-            || itens[1]["mensagem"] != "Protocolo gerado com 1 conta(s).")
-            throw Error("O fim perdeu o protocolo concluído antes da interrupção: " tipoInterrupcao)
+            || itens[1]["mensagem"] != "Protocolo gerado com 1 conta(s)."
+            || !protocoloSalvo)
+            throw Error("O fim perdeu remessa do protocolo salvo antes da interrupção: " tipoInterrupcao)
 
         EncerrarExecucao(
             tipoInterrupcao = "fatal" ? Configuracao.EstadoErro : Configuracao.EstadoParado

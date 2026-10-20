@@ -184,9 +184,16 @@ try {
     janelaSemRegistros := "ahk_id " telaSemRegistros.Hwnd
     TrazerAFrente(janelaSemRegistros, Configuracao.TimeoutControleMs)
 
-    cliques := DesvincularContasDaRemessa(janelaSemRegistros)
+    ZerarDiario()
+    cliques := DesvincularContasDaRemessa(janelaSemRegistros, "518974")
     if (cliques != 1)
         throw Error("A grade ja vazia nao encerrou o laco no primeiro clique: " cliques)
+    fatos := FatosDoDiario()
+    if (fatos.Length != 1
+        || fatos[1]["tipo"] != "contas_desvinculadas"
+        || fatos[1]["remessa"] != "518974"
+        || fatos[1]["quantidade"] != 1)
+        throw Error("Fato de desvinculacao perdeu remessa de origem")
     telaSemRegistros.Destroy()
 
     telaComContas := Gui("+ToolWindow", "Praxis Probe Desvincula Cheia")

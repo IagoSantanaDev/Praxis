@@ -43,7 +43,19 @@ try {
     ; Contexto de log: dentro do contexto, a linha recebe remessa | protocolo.
     DefinirContextoRegistro("12345", "3338055, 3338056")
     Registrar("detalhe", "acao com contexto")
+    ZerarDiario()
+    RegistrarFato("teste_contexto", Map("protocolo", "9999999", "quantidade", 2))
+    fatos := FatosDoDiario()
+    if (fatos.Length != 1
+        || fatos[1]["remessa"] != "12345"
+        || fatos[1]["protocolo"] != "9999999"
+        || fatos[1]["quantidade"] != 2)
+        throw Error("RegistrarFato nao herdou o contexto nem preservou dado explicito")
     LimparContextoRegistro()
+    RegistrarFato("teste_sem_contexto")
+    fatos := FatosDoDiario()
+    if (fatos.Length != 2 || fatos[2].Has("remessa") || fatos[2].Has("protocolo"))
+        throw Error("RegistrarFato inventou contexto depois de LimparContextoRegistro")
     Registrar("detalhe", "acao sem contexto")
 
     caminho := CaminhoLogAtual()

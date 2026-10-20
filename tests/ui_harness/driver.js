@@ -44,7 +44,8 @@
   ]);
   const EXEMPLO_COM_CABECALHO = {
     ...macro('exemplo_com_cabecalho', 'Com cabeçalho', []),
-    cabecalho: 'COLUNA A | COLUNA B'
+    cabecalho: 'COLUNA A | COLUNA B',
+    principal: 'Remessa'
   };
   const EXEMPLO_MANIFESTO_INVALIDO = macro('exemplo_manifesto_invalido', 'Manifesto inválido', [
     { id: 'setor', rotulo: 'Setor', tipo: CONTRATO.tipos_parametro.select, obrigatorio: true }
@@ -693,6 +694,42 @@
 
     ok('cabecalhoDosItens: o texto fixo da Baixa não aparece em nenhuma linha',
       !linhasLog().some(t => t.includes('PROTOCOLO OU REMESSA')));
+
+    alimenta(CATALOGO);
+    selectScript('exemplo_com_cabecalho');
+    runScript();
+    alimenta(CATALOGO);
+    const desdeRecarga = contaLog();
+    fim();
+    ok('cabecalhoDosItens: recarga do catálogo durante execução preserva cabeçalho',
+      novasLinhas(desdeRecarga).some(t => t.includes('COLUNA A | COLUNA B')),
+      novasLinhas(desdeRecarga).join(' | '));
+  }
+
+  function verificarSeparadoresTextuais() {
+    alimenta(CATALOGO);
+    selectScript('exemplo_com_cabecalho');
+    const desde = contaLog();
+    alimenta({
+      tipo: CONTRATO.mensagens.fim,
+      categoria: CONTRATO.categorias_fim.ok,
+      resumo: 'separadores textuais',
+      itens: [
+        { rotulo: '518330 | 3348025', mensagem: 'primeiro', nivel: CONTRATO.niveis_item.informativo },
+        { rotulo: '— | 3348026', mensagem: 'sem remessa', nivel: CONTRATO.niveis_item.informativo },
+        { rotulo: '518330 | 3348027', mensagem: 'mesma remessa', nivel: CONTRATO.niveis_item.informativo },
+        { rotulo: '518331 | 3348028', mensagem: 'outra remessa', nivel: CONTRATO.niveis_item.informativo }
+      ]
+    });
+    const novas = novasLinhas(desde);
+    const grupos = Array.from(document.querySelectorAll('#log > div.ll-grupo'))
+      .slice(-novas.filter(t => t.includes('Remessa ')).length);
+    const titulos = grupos.map(grupo => grupo.dataset.grupo);
+    ok('separadoresDosItens: título aparece no texto extraído sem duplicar grupos',
+      titulos.join('|') === 'Remessa 518330|Remessa 518331' &&
+      novas.some(t => t.includes('------ Remessa 518330 ------\n518330 | 3348025')) &&
+      novas.some(t => t.includes('------ Remessa 518331 ------\n518331 | 3348028')),
+      `grupos=${titulos.join('|')} linhas=${novas.join(' | ')}`);
   }
 
   // O teto de linhas da tela. Com o log acumulando entre execuções, os 2000
@@ -709,7 +746,7 @@
   function verificarTetoDeLinhas() {
     const area = document.getElementById('log');
     const linhaMaisAntiga = linhasLog()[0];
-    const aEncher = TETO_LINHAS + 50 - area.childElementCount;
+    const aEncher = TETO_LINHAS + 50;
     for (let i = 1; i <= aEncher; i++) appendLog(`enchimento ${i}`, 'i');
 
     const marcadores = area.querySelectorAll('.l-marcador');
@@ -767,6 +804,7 @@
         verificarFim();
         verificarOrdemDeSeveridade();
         verificarCabecalhoDosItens();
+        verificarSeparadoresTextuais();
         verificarTetoDeLinhas();
       } catch (erro) {
         resultado.passos.push({

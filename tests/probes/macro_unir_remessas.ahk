@@ -376,6 +376,26 @@ try {
     if (CategoriaDoLote() != Configuracao.CategoriaOkComAvisos)
         throw Error("A categoria nao leu os itens acumulados")
 
+    ; Na falha, eventos de origem precisam manter número e a remessa nova fica
+    ; na primeira coluna, com as origens associadas.
+    ReiniciarProbe()
+    ZerarDiario()
+    RegistrarFato("contas_desvinculadas", Map("remessa", "518974", "quantidade", 61))
+    RegistrarFato("remessa_excluida", Map("remessa", "518974"))
+    RegistrarFato("remessa_salva", Map("remessa", "518974"))
+    RegistrarFato("remessa_criada", Map("remessa", "778001"))
+    RegistrarFato("remessa_salva", Map("remessa", "778001"))
+    ConverterFatosDoDiarioUnirRemessas(["518974"])
+    itens := ItensAcumulados()
+    if (itens.Length != 5
+        || itens[1]["rotulo"] != "— | 518974"
+        || itens[1]["mensagem"] != "61 conta(s) desvinculada(s)."
+        || itens[2]["rotulo"] != "— | 518974"
+        || itens[3]["rotulo"] != "— | 518974"
+        || itens[4]["rotulo"] != "778001 | 518974"
+        || itens[5]["rotulo"] != "778001 | 518974")
+        throw Error("Conversor de fatos perdeu origem ou remessa atual")
+
     FileAppend("OK: macro_unir_remessas`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
