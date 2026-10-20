@@ -210,7 +210,10 @@ try {
 
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
         , "so o convenio predominante entra na remessa")
-    itens := itensComRotulo("551 | 99887766")
+    ; O aviso de convênio diferente agora usa o rotulo "-- | protocolo"; os
+    ; demais itens mantem o rotulo da remessa. Por isso a coleta e total, e nao
+    ; filtrada por um unico rotulo.
+    itens := ItensAcumulados()
     niveis := []
     for item in itens
         niveis.Push(item["nivel"])
@@ -239,7 +242,9 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    itens := itensComRotulo("551 | 99887766")
+    ; A recusa "ja inclusa" agora usa o rotulo "-- | protocolo", entao a coleta
+    ; e total, como no cenário de convênio diferente.
+    itens := ItensAcumulados()
     niveis := []
     for item in itens
         niveis.Push(item["nivel"])
@@ -339,7 +344,9 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    itensContaRecusada := itensComRotulo("551 | 99887766")
+    ; A conta recusada passou a usar o rotulo "-- | protocolo de origem", em vez
+    ; do rotulo do grupo. Os demais itens continuam no rotulo do grupo.
+    itensContaRecusada := itensComRotulo("— | 99887766")
     ConferirIgual(itensContaRecusada.Length, 1
         , "a conta recusada usa apenas o protocolo de origem no rotulo")
     ConferirIgual(itensContaRecusada[1]["nivel"], Configuracao.NivelItemExigeAcao
@@ -460,17 +467,19 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    itens := itensComRotulo("551 | 99887766")
+    ; O aviso de salvamento agora usa o rotulo "-- | protocolo", enquanto resumo,
+    ; fechamento e XML mantem o rotulo da remessa.
+    itensSalvamento := itensComRotulo("— | 99887766")
     salvamento := 0
-    for item in itens
+    for item in itensSalvamento
         if InStr(item["mensagem"], "Confirmação visual não observada")
             salvamento += 1
     ConferirIgual(salvamento, 1, "so o aviso de salvamento vira item de protocolo")
-    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
-    ConferirIgual(itens[1]["mensagem"], "Confirmação visual não observada em 12s; o salvamento pode ter ocorrido."
+    ConferirIgual(itensSalvamento[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
+    ConferirIgual(itensSalvamento[1]["mensagem"], "Confirmação visual não observada em 12s; o salvamento pode ter ocorrido."
         , "e o aviso de salvamento, com o prazo da configuracao")
-    ConferirIgual(itensComRotulo("551 | 99887766").Length, 4
-        , "a remessa leva salvamento, resumo, fechamento e XML; a conta inserida foi para o arquivo")
+    ConferirIgual(itensComRotulo("551 | 99887766").Length, 3
+        , "a remessa leva resumo, fechamento e XML; a conta inserida foi para o arquivo")
     ConferirIgual(probe_fechamentos.Length, 1
         , "o aviso do protocolo nao impede o fechamento da remessa")
     ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")

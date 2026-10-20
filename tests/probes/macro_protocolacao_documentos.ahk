@@ -310,7 +310,7 @@ try {
         throw Error("Os eventos do envio não deveriam virar item de resultado")
     ; A prova de que não sumiram e o arquivo: as três linhas de detalhe precisam
     ; estar lá, uma por conta, com o texto da configuração.
-    conteudo := FileRead(probe_raiz_eventos "\macro_protocolacao_eventos_probe.txt")
+    conteudo := FileRead(CaminhoLogAtual())
     for texto in [Configuracao.TextoEnvioContaAvisoRepetido
         , Configuracao.TextoEnvioDocumentoPendenteBaixado
         , Configuracao.TextoEnvioSetorDivergenteCorrigido] {
