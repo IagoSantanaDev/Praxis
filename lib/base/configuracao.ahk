@@ -125,6 +125,7 @@ class Configuracao {
     static TextoRemessaFechada => "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
     static TextoRemessaXmlGerado => "XML gravado em {caminho}."
     static TextoRemessaProtocoloContaConvenioDiferente => "Conta {conta} do convênio {convenio} não segue para a remessa."
+    static TextoRemessaProtocoloDevolvidaConta => "Conta {conta} devolvida; não segue para remessa."
     static TextoRemessaProtocoloResumoRemessa => "{quantidade} conta(s) do convênio {convenio}."
     static TextoRemessaProtocoloProtocoloSemContas => "Nenhuma conta a receber deste protocolo."
     static TextoRemessaProtocoloResumoMacro => "Remessa concluída para {quantidade} protocolo(s)."

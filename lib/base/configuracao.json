@@ -283,6 +283,7 @@
     "remessa_protocolo": {
         "textos": {
             "conta_convenio_diferente": "Conta {conta} do convênio {convenio} não segue para a remessa.",
+            "devolvida_conta": "Conta {conta} devolvida; não segue para remessa.",
             "resumo_remessa": "{quantidade} conta(s) do convênio {convenio}.",
             "protocolo_sem_contas": "Nenhuma conta a receber deste protocolo.",
             "resumo_macro": "Remessa concluída para {quantidade} protocolo(s)."

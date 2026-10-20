@@ -103,13 +103,12 @@ ColetarContasPorProtocolo(protocolos) {
     return porProtocolo
 }
 
-; Avisos do protocolo: devolvidas e salvamento nao confirmado. O rotulo e quem
-; chama que decide — com remessa, e o da remessa; sem, e "— | protocolo". O
-; texto de cada aviso nao muda; so o rotulo.
+; Avisos do protocolo: uma linha por conta devolvida e o aviso de salvamento
+; nao confirmado. O rotulo e quem chama que decide — com remessa, e o da
+; remessa; sem, e "— | protocolo".
 ComporAvisosDeProtocolo(rotulo, protocolo, devolvidas, eventos) {
-    if (devolvidas.Length)
-        AdicionarItem(Configuracao.NivelItemAviso, rotulo
-            , AvisoDasDevolvidas(protocolo, devolvidas))
+    for conta in devolvidas
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo, AvisoDaDevolvida(conta))
     for evento in eventos {
         if (evento["tipo"] = "salvamento_nao_confirmado")
             AdicionarItem(Configuracao.NivelItemAviso, "— | " protocolo
@@ -146,10 +145,9 @@ ContasDevolvidas(linhas) {
     return contas
 }
 
-AvisoDasDevolvidas(protocolo, devolvidas) {
-    return TextoDaRemessa(Configuracao.TextoBaixaDevolvidasComContas
-        , ["{quantidade}", devolvidas.Length
-        , "{contas}", JoinTextos(devolvidas, ", ")])
+AvisoDaDevolvida(conta) {
+    return TextoDaRemessa(Configuracao.TextoRemessaProtocoloDevolvidaConta
+        , ["{conta}", conta])
 }
 
 ; ─── Uma remessa ───────────────────────────────────────────────────────────
