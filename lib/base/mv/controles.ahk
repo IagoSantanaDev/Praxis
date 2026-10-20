@@ -181,21 +181,46 @@ FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao) {
 ; e como "SIM" nos dumps; a comparacao sem diferenciar caixa aceita as duas
 ; formas. StrCompare recebe false, e nao "On": medido em 2.0.30, "On" vale
 ; como verdadeiro e compara com caixa.
-; Devolve falso quando a janela nao esta ou nenhum botao tem o rotulo, para o
-; chamador nomear a falha.
+; Devolve falso quando a janela nao esta, o botao nao existe ou ele esta
+; desabilitado, para o chamador nomear a falha.
 ClicarBotaoPorTexto(janela, texto) {
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             return false
+        hwnd := HwndBotaoPorTexto(janela, texto)
+        if !hwnd || !ControlGetEnabled(hwnd, janela)
+            return false
+        ControlClick(hwnd, , , , 1, "NA")
+        Sleep(Configuracao.AssentamentoTeclaMs)
+        return true
+    } catch ParadaSolicitada {
+        throw
+    } catch {
+        return false
+    }
+}
+
+EstadoBotaoPorTexto(janela, texto) {
+    try {
+        hwnd := HwndBotaoPorTexto(janela, texto)
+        if !hwnd
+            return ""
+        return ControlGetEnabled(hwnd, janela) ? "habilitado" : "desabilitado"
+    } catch ParadaSolicitada {
+        throw
+    } catch {
+        return ""
+    }
+}
+
+HwndBotaoPorTexto(janela, texto) {
+    try {
         for hwnd in WinGetControlsHwnd(janela) {
             try {
                 if (SubStr(ControlGetClassNN(hwnd), 1, 6) != "Button")
                     continue
-                if (StrCompare(StrReplace(ControlGetText(hwnd), "&"), StrReplace(texto, "&"), false) != 0)
-                    continue
-                ControlClick(hwnd, , , , 1, "NA")
-                Sleep(Configuracao.AssentamentoTeclaMs)
-                return true
+                if (StrCompare(StrReplace(ControlGetText(hwnd), "&"), StrReplace(texto, "&"), false) = 0)
+                    return hwnd
             } catch ParadaSolicitada {
                 throw
             } catch {
@@ -205,10 +230,9 @@ ClicarBotaoPorTexto(janela, texto) {
     } catch ParadaSolicitada {
         throw
     } catch {
-        return false
+        return 0
     }
-
-    return false
+    return 0
 }
 
 CheckboxHabilitado(janela, classNN) {

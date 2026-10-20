@@ -180,8 +180,15 @@ AbrirAtendimentos(janela) {
             , "Fechamento: remessa já fechada; Atendimentos da Remessa indisponível.")
         return false
     }
-    if !ClicarBotaoPorTexto(janela, FECHAMENTO_ROTULO_ATENDIMENTOS)
+    if !ClicarBotaoPorTexto(janela, FECHAMENTO_ROTULO_ATENDIMENTOS) {
+        estadoBotao := EstadoBotaoAtendimentosEstavel(janela)
+        if (estadoBotao = "desabilitado") {
+            Registrar(Configuracao.NivelRegistroDetalhe
+                , "Fechamento: remessa já fechada; Atendimentos da Remessa indisponível.")
+            return false
+        }
         throw ErroFatal("Não consegui abrir Atendimentos da Remessa.", "AbrirAtendimentos")
+    }
     if !Aguardar(() => WinExist(IMPRESSAO_JANELA_RELATORIO) || WinExist(MV_MODAL_FECHAMENTO)
         , Configuracao.TimeoutTelaMs)
         throw ErroFatal("Atendimentos da Remessa não abriu o relatório de impressão.", "AbrirAtendimentos")
@@ -192,9 +199,7 @@ AbrirAtendimentos(janela) {
 }
 
 EstadoBotaoAtendimentos(janela) {
-    try return ControlGetEnabled(FECHAMENTO_BOTAO_ATENDIMENTOS, janela) ? "habilitado" : "desabilitado"
-    catch
-        return ""
+    return EstadoBotaoPorTexto(janela, FECHAMENTO_ROTULO_ATENDIMENTOS)
 }
 
 EstadoBotaoAtendimentosEstavel(janela) {
