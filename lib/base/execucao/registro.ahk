@@ -398,9 +398,9 @@ ZerarDiario() {
     registro_execucao["diario"] := []
 }
 
-; Registra um fato confirmado. `dados` e um Map com os fatos (tipo, remessa,
-; protocolo, quantidade, ...). A linha de arquivo e gravada agora, com o
-; contexto ativo, para que o rastro nao se perca se um fatal ocorrer depois.
+; Registra um fato confirmado. O contexto ativo completa os identificadores
+; ausentes; dados explicitos nao vazios prevalecem. A linha fica no arquivo e
+; o fato no diario para que o rastro sobreviva a um fatal posterior.
 RegistrarFato(tipo, dados := Map()) {
     global registro_execucao
 
@@ -408,9 +408,20 @@ RegistrarFato(tipo, dados := Map()) {
         throw ValueError("Dados do fato devem ser um Map", "RegistrarFato", tipo)
 
     evento := Map("tipo", tipo)
+    if ContextoRegistroAtivo() {
+        contexto := ContextoRegistroAtual()
+        for chave, valor in contexto
+            evento[chave] := valor
+    }
     linha := "Diario: fato " tipo "."
     for chave, valor in dados {
+        if (Type(valor) = "String" && valor = "" && evento.Has(chave))
+            continue
         evento[chave] := valor
+    }
+    for chave, valor in evento {
+        if (chave = "tipo")
+            continue
         linha .= " " chave "=" valor
     }
     Registrar(Configuracao.NivelRegistroDetalhe, linha)

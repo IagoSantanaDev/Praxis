@@ -90,8 +90,9 @@ ParametroProtocolacao(parametros, id) {
 EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
     envios := []
     for grupo in grupos {
-        envio := EnviarContasDocumentos(
-            grupo["contas"], setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+        envio := EnviarContasComContextoDeRemessas(
+            grupo["contas"], [grupo["remessa"]], setorAtual, setorEnvio
+            , tipo, imprimir, quantidadeCopias)
         registro := Map(
             "remessas", [grupo["remessa"]],
             "protocolo", envio["resultado"],
@@ -103,6 +104,16 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
         AdicionarItensDeImpressao(envio["eventos"], envio["resultado"])
     }
     return envios
+}
+
+EnviarContasComContextoDeRemessas(contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+    DefinirContextoRegistro(JoinTextos(remessas, ", "), "")
+    try {
+        return EnviarContasDocumentos(
+            contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+    } finally {
+        LimparContextoRegistro()
+    }
 }
 
 RegistrarEnvioProtocolacao(envio) {
@@ -148,7 +159,8 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
 
     if !contas.Length
         return []
-    envio := EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+    envio := EnviarContasComContextoDeRemessas(
+        contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
     registro := Map(
         "remessas", remessas,
         "protocolo", envio["resultado"],

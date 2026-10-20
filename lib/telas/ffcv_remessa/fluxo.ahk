@@ -31,10 +31,10 @@ DesvincularRemessa(convenio, competencia, remessa) {
     AvancarBloco(janela)
     SelecionarRemessaExistente(janela, remessa)
 
-    DesvincularContasDaRemessa(janela)
+    DesvincularContasDaRemessa(janela, remessa)
     VoltarAoBlocoDaRemessa(janela)
-    ExcluirRemessaVazia(janela)
-    SalvarRemessa(janela)
+    ExcluirRemessaVazia(janela, remessa)
+    SalvarRemessa(janela, remessa)
     FecharTelaRemessa(janela, assinaturaAntes)
 
     ; Quem chamou ja conhece o numero da remessa, e a tela nao produz nenhum
@@ -55,11 +55,14 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
 
     assinaturaTelaRemessa := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
     resultado := InserirContas(janela, contas, campos["conta"], tipo)
-    RegistrarFato("conta_inserida", Map("quantidade", resultado["aceitas"].Length))
+    RegistrarFato("conta_inserida", Map(
+        "remessa", numeroRemessa,
+        "quantidade", resultado["aceitas"].Length
+    ))
 
     FecharPopupConta(janela)
     VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
-    SalvarRemessa(janela)
+    SalvarRemessa(janela, numeroRemessa)
 
     impressao := ImprimirRelatorioDaRemessa(janela, imprimir)
     if imprimir

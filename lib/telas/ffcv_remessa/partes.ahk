@@ -122,7 +122,6 @@ CriarRemessaNova(janela, tipo, campos) {
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui salvar a remessa nova nem ver o cabeçalho dela.", "CriarRemessaNova")
     Registrar(Configuracao.NivelRegistroDetalhe, "Remessa criada.")
-    RegistrarFato("remessa_criada", Map())
     return true
 }
 
@@ -300,14 +299,14 @@ FecharPopupConta(janela) {
 ; F10 grava. As duas imagens aceitas são o cabeçalho da remessa e a linha de
 ; totais da conta; o roteiro aceita qualquer uma das duas
 ; (Para fluxo de ffcv.txt:178).
-SalvarRemessa(janela) {
+SalvarRemessa(janela, remessa := "") {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_SALVAR), [
             CaminhoImagemFfcvRemessa("remessa_criada"),
             CaminhoImagemFfcvRemessa("conta_inserida")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O F10 não confirmou a gravação da remessa.", "SalvarRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Remessa salva.")
-    RegistrarFato("remessa_salva", Map())
+    RegistrarFato("remessa_salva", Map("remessa", remessa))
     return true
 }
 
@@ -319,7 +318,7 @@ SalvarRemessa(janela) {
 ; (Para fluxo de ffcv para desvincular.txt:97). Aqui o laco para quando a grade
 ; fica sem registro, e o numero do roteiro vira o limite do erro: 100 cliques
 ; sem esvaziar a grade nao e uma remessa grande, e o MV recusando.
-DesvincularContasDaRemessa(janela) {
+DesvincularContasDaRemessa(janela, remessa := "") {
     cliques := 0
     Loop {
         if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_DESVINCULAR)
@@ -333,7 +332,10 @@ DesvincularContasDaRemessa(janela) {
         if AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
             , MV_AREA_FAIXA_STATUS, 0) {
             Registrar(Configuracao.NivelRegistroDetalhe, cliques " conta(s) desvinculada(s).")
-            RegistrarFato("contas_desvinculadas", Map("quantidade", cliques))
+            RegistrarFato("contas_desvinculadas", Map(
+                "remessa", remessa,
+                "quantidade", cliques
+            ))
             return cliques
         }
 
@@ -364,14 +366,14 @@ VoltarAoBlocoDaRemessa(janela) {
 ; .txt:102), que passaria no primeiro instante sem provar nada. O que sobra e
 ; esperar a tela estabilizar depois do clique; a exclusao em si fica sem prova
 ; automatica e depende da rodada no MV.
-ExcluirRemessaVazia(janela) {
+ExcluirRemessaVazia(janela, remessa := "") {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_EXCLUIR)
         , [CaminhoImagemFfcvRemessa("sinal")]
         , FFCV_REMESSA_SINAL_IMG_AREA, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A exclusão da remessa vazia não foi confirmada pela imagem esperada.",
             "ExcluirRemessaVazia")
     Registrar(Configuracao.NivelRegistroDetalhe, "Remessa excluída.")
-    RegistrarFato("remessa_excluida", Map())
+    RegistrarFato("remessa_excluida", Map("remessa", remessa))
     return true
 }
 

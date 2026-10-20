@@ -166,8 +166,13 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
     for linha in selecao["contas"]
         contas.Push(linha["conta"])
 
-    resultado := InserirContasNaRemessa(selecao["convenio"], competencia, remessa
-        , tipo, contas, imprimir)
+    DefinirContextoRegistro(remessa, JoinTextos(grupo["protocolos"], ", "))
+    try {
+        resultado := InserirContasNaRemessa(selecao["convenio"], competencia, remessa
+            , tipo, contas, imprimir)
+    } finally {
+        LimparContextoRegistro()
+    }
 
     numeroRemessa := resultado["remessa"]
     rotulo := RotuloDaRemessa(numeroRemessa, grupo["protocolos"])

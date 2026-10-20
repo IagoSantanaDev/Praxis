@@ -52,38 +52,56 @@ ExecutarMacroUnirRemessas(parametros) {
         resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true)
         return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
     } catch {
-        ConverterFatosDoDiarioUnirRemessas()
+        ConverterFatosDoDiarioUnirRemessas(remessas)
         throw
     }
 }
 
-ConverterFatosDoDiarioUnirRemessas() {
+ConverterFatosDoDiarioUnirRemessas(remessas) {
+    origens := JoinTextos(remessas, ", ")
     for fato in FatosDoDiario() {
         tipo := fato["tipo"]
-        remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
-        origem := (fato.Has("origem") && fato["origem"] != "") ? fato["origem"] : remessa
+        remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : ""
         switch tipo {
             case "remessa_criada":
-                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem, "Remessa criada.")
+                if (remessa != "")
+                    AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " origens, "Remessa criada.")
             case "conta_inserida":
                 quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
-                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem
-                    , quantidade " conta(s) inserida(s) até a falha.")
+                if (remessa != "")
+                    AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " origens
+                        , quantidade " conta(s) inserida(s) até a falha.")
             case "remessa_salva":
-                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem, "Remessa salva.")
+                if (remessa != "") {
+                    rotulo := remessa " | " origens
+                    if RemessaDeOrigemUnir(remessa, remessas)
+                        rotulo := "— | " remessa
+                    AdicionarItem(Configuracao.NivelItemInformativo, rotulo, "Remessa salva.")
+                }
             case "contas_desvinculadas":
                 quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
-                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem
-                    , quantidade " conta(s) desvinculada(s).")
+                if (remessa != "")
+                    AdicionarItem(Configuracao.NivelItemInformativo, "— | " remessa
+                        , quantidade " conta(s) desvinculada(s).")
             case "remessa_excluida":
-                AdicionarItem(Configuracao.NivelItemInformativo, "— | " origem, "Remessa excluída.")
+                if (remessa != "")
+                    AdicionarItem(Configuracao.NivelItemInformativo, "— | " remessa, "Remessa excluída.")
             case "protocolo_salvo":
                 protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
-                AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | " remessa, "Protocolo salvo.")
+                AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | "
+                    (remessa != "" ? remessa : "—"), "Protocolo salvo.")
             default:
                 continue
         }
     }
+}
+
+RemessaDeOrigemUnir(remessa, origens) {
+    for origem in origens {
+        if (remessa = origem)
+            return true
+    }
+    return false
 }
 
 ParametroUnir(parametros, id) {

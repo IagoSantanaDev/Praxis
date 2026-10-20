@@ -230,8 +230,7 @@ button, input, select { font: inherit; color: inherit; }
 .ll { margin-bottom: 2px; white-space: nowrap; }
 .ll-fatal { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ll-grupo { border-top: 1px solid var(--border); padding-top: var(--sp-2); margin-top: var(--sp-1); }
-.ll-grupo::before {
-  content: attr(data-grupo);
+.ll-grupo-titulo {
   display: block;
   font-size: 11px;
   font-weight: 600;
@@ -342,7 +341,7 @@ button, input, select { font: inherit; color: inherit; }
 </div>
 
 <script>
-let macros = [], current = null, running = false, versaoAtual = '';
+let macros = [], current = null, macroEmExecucao = null, running = false, versaoAtual = '';
 
 // CONFIGURACAO:INICIO
 const CONTRATO = Object.freeze({
@@ -993,6 +992,7 @@ function campoObrigatorio(p) {
 function runScript() {  if (!podeExecutar()) return;
   const parametros = collectParams();
   if (!parametros) return;
+  macroEmExecucao = current;
   setRunning(true);
   marcarInicioDaExecucao(current.id);
   ahk.send({ tipo: CONTRATO.mensagens.executar_macro, macro_id: current.id, parametros });
@@ -1089,18 +1089,18 @@ function problemaNoItemDoFim(item, posicao) {
 // `setRunning(false)` vem primeiro: um defeito de contrato no meio do desenho
 // deixava a tela travada em execução, sem sinal.
 // Cabeçalho da lista de itens: o que o manifesto do macro traz, ou o mesmo padrão
-// do arquivo de log (`<id> | <rótulo da categoria>`, registro.ahk). O macro em
-// execução é o selecionado, porque a lista fica bloqueada enquanto roda. Depois
-// de uma recarga no meio da execução não há macro selecionado, não há id para o
-// padrão, e a linha de cabeçalho não é escrita.
+// do arquivo de log (`<id> | <rótulo da categoria>`, registro.ahk). A referência
+// capturada no início da execução sobrevive a um catálogo recarregado no meio.
 function cabecalhoDosItens(cat) {
-  if (!current) return null;
-  const proprio = current.cabecalho;
+  const macro = macroEmExecucao ?? current;
+  if (!macro) return null;
+  const proprio = macro.cabecalho;
   if (typeof proprio === 'string' && proprio.trim() !== '') return proprio;
-  return `${current.id} | ${cat.rotulo}`;
+  return `${macro.id} | ${cat.rotulo}`;
 }
 
 function onFim(data) {
+  const macro = macroEmExecucao ?? current;
   setRunning(false);
   const cat = CATEGORIAS_FIM[data.categoria]
     ?? { rotulo: `Categoria fora do contrato: "${data.categoria}"`, nivelLog: 'e' };
@@ -1145,12 +1145,10 @@ function onFim(data) {
   if (itens.length > 0) {
     const cabecalho = cabecalhoDosItens(cat);
     if (cabecalho) appendLog(cabecalho, 'i');
-    // Linha fina acima do primeiro item de cada grupo: quando o rótulo muda,
-    // o operador enxerga onde uma remessa (ou protocolo) termina e a seguinte
-    // começa. O elemento continua sendo `.ll`, então teto de linhas e contagem
-    // do harness não mudam.
-    const rotuloPrincipal = (current && typeof current.principal === 'string')
-      ? current.principal : '';
+    // Título textual do primeiro item de cada grupo: além da linha visual, ele
+    // também aparece em extrações de texto da UI. O elemento continua `.ll`.
+    const rotuloPrincipal = (macro && typeof macro.principal === 'string')
+      ? macro.principal : '';
     let principalAnterior = null;
     itens
       .forEach(i => {
@@ -1168,13 +1166,21 @@ function onFim(data) {
           const ultimo = area.lastElementChild;
           if (ultimo) {
             ultimo.classList.add('ll-grupo');
-            if (rotuloPrincipal) ultimo.dataset.grupo = `${rotuloPrincipal} ${principal}`;
+            if (rotuloPrincipal) {
+              const rotuloGrupo = `${rotuloPrincipal} ${principal}`;
+              ultimo.dataset.grupo = rotuloGrupo;
+              const tituloGrupo = document.createElement('span');
+              tituloGrupo.className = 'll-grupo-titulo';
+              tituloGrupo.textContent = `------ ${rotuloGrupo} ------\n`;
+              ultimo.insertBefore(tituloGrupo, ultimo.children[1]);
+            }
           }
         }
         if (!NIVEL_ITEM_LOG[i.nivel])
           appendLog(`Item com nível fora do contrato: "${i.nivel}"`, 'e');
       });
   }
+  macroEmExecucao = null;
 }
 
 function setRunning(val) {
