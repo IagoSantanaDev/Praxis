@@ -2058,3 +2058,15 @@ Soma: 4 + 16 + 26 (7 da tela e 19 do popup de contas) + 4 + 1 + 6 + 13 + 3 + 5 =
 - **[código]** A interface agrupa os itens do resultado pelo principal do rótulo, e os macros informam o rótulo que determina a remessa e o protocolo. A ordenação por remessa precisa reunir os itens de todas as fases antes de desenhar os separadores.
 - **[código, validação mecânica]** Passaram `macro_remessa_protocolo`, que verifica rótulos de avisos de convênio diferente, recusa, devolvidas e impressão nas fases de inserção/fechamento, e `tests/ui_harness/rodar.py` (103 asserções), que verifica grupo único por remessa e problemas de protocolo antes dos separadores.
 - **[pendente]** Não houve rodada visual no MV.
+
+## 2.07 Frente A - foco e espera de imagem (2026-10-21)
+
+Implementada a recuperacao de foco em AguardarImagem: janela sumida devolve 0, janela fora da frente e trazida de volta e a procura continua, foco recusado e fatal com o texto existente. EsperarTelaPronta passou a limitar o foco ao prazo do chamador. Modais e popups de fechamento, TISS e recusa do FFCV passaram a esperar tela pronta antes de agir. Nenhuma chave nova de configuracao foi criada.
+
+## 2.08 Frente C - janela de fora (2026-10-21)
+
+Implementado EsperarTelaVoltar, com ausencia estavel da janela de fora e espera da tela do fluxo. Fechamento, Envio e FFCV passaram a usa-lo com o criterio da impressao como parametro. Texto novo mv.textos.janela_de_fora_nao_fechou.
+
+## 2.09 Frente B - itens do TISS (2026-10-21)
+
+Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamento devolve o tipo e AbrirPainelXml acumula regerar_lotes. AdicionarResultadoXmlTiss compoe erro (exige_acao), regerar (aviso) ou sucesso (informativo), incluindo dois itens quando ambos ocorrem. Os conversores de fatal dos tres macros preservam os dois fatos.
