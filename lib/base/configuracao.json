@@ -175,6 +175,7 @@
         "html_webview_bytes": 2097152,
         "linhas_log_ui": 2000,
         "logs_retidos_por_macro": 5,
+        "relatorios_unir_remessas_retidos": 5,
         "profundidade_valor_recusado": 8,
         "unidades_utf16_valor_recusado": 256
     },

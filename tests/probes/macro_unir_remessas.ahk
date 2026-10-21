@@ -288,6 +288,9 @@ try {
     EsperarValueError(() => ValidarConvenioDoFormulario("ABC", "internamento")
         , "exige o número do convênio")
 
+    ; ─── Retencao de CSVs de Unir Remessas ──────────────────────────────────
+    TestarPodarRelatoriosUnirRemessas()
+
     ; ─── A orquestracao ────────────────────────────────────────────────────
     ; Caminho feliz ambulatorial: relatorio, duas desvinculacoes na ordem
     ; digitada, uma insercao so com todas as contas, e — sem datas — nada de
@@ -456,4 +459,53 @@ RegistrarFalhaProbe(erro, *) {
         detalhe .= " " erro
     FileAppend("FAIL: macro_unir_remessas`n" detalhe "`n", probe_marcador, "UTF-8")
     ExitApp(1)
+}
+
+TestarPodarRelatoriosUnirRemessas() {
+    pasta := A_Temp "\Praxis\retencao-unir-remessas-" A_ScriptHwnd
+    DirCreate(pasta)
+    Loop 7 {
+        caminho := pasta "\unir_remessas_" A_Index ".csv"
+        FileAppend("csv " A_Index, caminho, "UTF-8")
+        FileSetTime("202601010000" Format("{:02}", A_Index), caminho, "M")
+    }
+    caminhoMaiusculo := pasta "\UNIR_REMESSAS_8.CSV"
+    FileAppend("csv 8", caminhoMaiusculo, "UTF-8")
+    FileSetTime("20260101000008", caminhoMaiusculo, "M")
+    FileAppend("csv externo", pasta "\relatorio_externo.csv", "UTF-8")
+    FileAppend("texto externo", pasta "\unir_remessas_backup.txt", "UTF-8")
+
+    caminhoAtual := pasta "\unir_remessas_1.csv"
+    PodarRelatoriosUnirRemessas(
+        caminhoAtual, Configuracao.LimiteRelatoriosUnirRemessasRetidos)
+
+    if (ContarCsvsUnirRemessas(pasta) != 5)
+        throw Error("A retencao nao deixou exatamente cinco CSVs de Unir Remessas")
+    if !FileExist(caminhoAtual)
+        throw Error("A retencao removeu o CSV gerado na rodada atual")
+    if FileExist(pasta "\unir_remessas_2.csv")
+        throw Error("A retencao nao removeu o CSV mais antigo elegivel")
+    if FileExist(pasta "\unir_remessas_3.csv")
+        throw Error("A retencao nao removeu o segundo CSV mais antigo elegivel")
+    if FileExist(pasta "\unir_remessas_4.csv")
+        throw Error("A retencao nao removeu o terceiro CSV mais antigo elegivel")
+    Loop 3 {
+        caminho := pasta "\unir_remessas_" (A_Index + 4) ".csv"
+        if !FileExist(caminho)
+            throw Error("A retencao removeu um CSV mais recente: " caminho)
+    }
+    if !FileExist(caminhoMaiusculo)
+        throw Error("A retencao nao reconheceu nome CSV iniciado pelo prefixo sem diferenciar caixa")
+    if !FileExist(pasta "\relatorio_externo.csv")
+        throw Error("A retencao removeu CSV sem o prefixo unir_remessas")
+    if !FileExist(pasta "\unir_remessas_backup.txt")
+        throw Error("A retencao incluiu arquivo que nao e CSV")
+    if !ArquivoEhCsvUnirRemessas("unir_remessas_extra.csv", "csv")
+        throw Error("A retencao recusou arquivo CSV com o prefixo")
+    if !ArquivoEhCsvUnirRemessas("UNIR_REMESSAS_extra.CSV", "CSV")
+        throw Error("A retencao diferenciou caixa no prefixo ou na extensao")
+    if ArquivoEhCsvUnirRemessas("relatorio_unir_remessas.csv", "csv")
+        throw Error("A retencao aceitou prefixo que nao inicia o nome")
+
+    DirDelete(pasta, true)
 }

@@ -51,6 +51,7 @@ class Configuracao {
     static LimiteHtmlWebViewBytes => 2097152
     static LimiteProfundidadeValorRecusado => 8
     static LimiteLogsRetidosPorMacro => 5
+    static LimiteRelatoriosUnirRemessasRetidos => 5
     static LimiteUnidadesUtf16ValorRecusado => 256
     static TituloJanela => "Praxis"
     static LarguraJanela => 920

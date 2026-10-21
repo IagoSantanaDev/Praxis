@@ -23,6 +23,8 @@ try {
         throw Error("Configuracao.PastaTrabalho nao resolve para a pasta de trabalho sob Documentos")
     if (Configuracao.PastaPlanilhas != Configuracao.PastaTrabalho "\Planilhas")
         throw Error("Configuracao.PastaPlanilhas nao resolve para Planilhas sob a pasta de trabalho")
+    if (Configuracao.LimiteRelatoriosUnirRemessasRetidos != 5)
+        throw Error("O limite de relatorios retidos de Unir Remessas diverge do valor aprovado")
     if (Configuracao.AusenciaEstavelMs != 1000)
         throw Error("A duracao comum de ausencia estavel diverge do valor aprovado")
     if (Configuracao.TimeoutTelaMs != timeoutTelaAprovado

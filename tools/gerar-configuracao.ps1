@@ -179,6 +179,7 @@ foreach ($name in $configuration.tempos_ms.PSObject.Properties.Name) {
 $htmlLimit = Require-PositiveInteger $configuration.limites.html_webview_bytes 'limites.html_webview_bytes'
 $logLineLimit = Require-PositiveInteger $configuration.limites.linhas_log_ui 'limites.linhas_log_ui'
 $retainedLogsLimit = Require-PositiveInteger $configuration.limites.logs_retidos_por_macro 'limites.logs_retidos_por_macro'
+$retainedUnirRemessasReportsLimit = Require-PositiveInteger $configuration.limites.relatorios_unir_remessas_retidos 'limites.relatorios_unir_remessas_retidos'
 $rejectedValueDepthLimit = Require-PositiveInteger $configuration.limites.profundidade_valor_recusado 'limites.profundidade_valor_recusado'
 $rejectedValueTextLimit = Require-PositiveInteger $configuration.limites.unidades_utf16_valor_recusado 'limites.unidades_utf16_valor_recusado'
 $truncationMarkerLength = '[truncado]'.Length
@@ -245,6 +246,7 @@ $ahkProperties = [ordered]@{
     LimiteHtmlWebViewBytes = $htmlLimit
     LimiteProfundidadeValorRecusado = $rejectedValueDepthLimit
     LimiteLogsRetidosPorMacro = $retainedLogsLimit
+    LimiteRelatoriosUnirRemessasRetidos = $retainedUnirRemessasReportsLimit
     LimiteUnidadesUtf16ValorRecusado = $rejectedValueTextLimit
     TituloJanela = $windowTitle
     LarguraJanela = $windowWidth

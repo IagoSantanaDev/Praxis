@@ -74,6 +74,8 @@ ExecutarMacroUnirRemessas(parametros) {
 
             relatorio := LerLinhasCsv(caminhoCsv)
             contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+            PodarRelatoriosUnirRemessas(
+                caminhoCsv, Configuracao.LimiteRelatoriosUnirRemessasRetidos)
             convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
             contas := ContasOrdenadas(contasPorRemessa, remessas)
 
@@ -104,6 +106,65 @@ ExecutarMacroUnirRemessas(parametros) {
     } catch {
         ConverterFatosDoDiarioUnirRemessas(remessas)
         throw
+    }
+}
+
+ArquivoEhCsvUnirRemessas(nome, extensao) {
+    prefixo := "unir_remessas"
+    return (StrCompare(extensao, "csv", false) = 0
+        && StrCompare(SubStr(nome, 1, StrLen(prefixo)), prefixo, false) = 0)
+}
+
+ContarCsvsUnirRemessas(pasta) {
+    if !DirExist(pasta)
+        throw Error("A pasta dos relatórios de Unir Remessas não existe: " pasta)
+    total := 0
+    Loop Files, pasta "\*.csv" {
+        if ArquivoEhCsvUnirRemessas(A_LoopFileName, A_LoopFileExt)
+            total += 1
+    }
+    return total
+}
+
+PodarRelatoriosUnirRemessas(caminhoCsv, limite) {
+    if (Type(limite) != "Integer" || limite < 1)
+        throw ValueError("Limite de relatórios de Unir Remessas inválido")
+    if !FileExist(caminhoCsv)
+        throw Error("O CSV verificado de Unir Remessas não existe: " caminhoCsv)
+
+    SplitPath(caminhoCsv, &nomeAtual, &pasta, &extensao)
+    if !ArquivoEhCsvUnirRemessas(nomeAtual, extensao)
+        throw ValueError("O CSV atual não segue o prefixo de Unir Remessas: " caminhoCsv)
+
+    while (ContarCsvsUnirRemessas(pasta) > limite) {
+        maisAntigo := ""
+        maisAntigoData := ""
+        maisAntigoNome := ""
+        Loop Files, pasta "\*.csv" {
+            if !ArquivoEhCsvUnirRemessas(A_LoopFileName, A_LoopFileExt)
+                continue
+            if (StrCompare(A_LoopFileName, nomeAtual, false) = 0)
+                continue
+
+            dataModificacao := A_LoopFileTimeModified
+            if (dataModificacao = "")
+                throw Error("Não foi possível ler a data de modificação: " A_LoopFileFullPath)
+            compararData := StrCompare(dataModificacao, maisAntigoData, true)
+            if (maisAntigo != "" && (compararData > 0
+                || (compararData = 0
+                    && StrCompare(A_LoopFileName, maisAntigoNome, true) >= 0)))
+                continue
+
+            maisAntigo := A_LoopFileFullPath
+            maisAntigoData := dataModificacao
+            maisAntigoNome := A_LoopFileName
+        }
+        if (maisAntigo = "")
+            throw Error("Não foi possível selecionar um CSV antigo para retenção em " pasta)
+
+        FileDelete(maisAntigo)
+        if FileExist(maisAntigo)
+            throw Error("Não foi possível remover o CSV antigo de Unir Remessas: " maisAntigo)
     }
 }
 
