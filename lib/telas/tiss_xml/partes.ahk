@@ -138,7 +138,10 @@ TratarPopupFaturamento(hwnd, inicio) {
     if (restante <= 0)
         throw ErroFatal("O prazo para tratar mensagens após &1 Faturamento terminou."
             , "TratarPopupFaturamento")
-    if !TrazerAFrente(popup, restante)
+    ; O popup precisa aparecer, receber foco e estabilizar antes da leitura:
+    ; a varredura unica da imagem nao acha um popup que acabou de aparecer.
+    if !EsperarTelaPronta(() => WinExist(popup), popup
+            , Configuracao.EstabilidadeTelaMs, restante)
         throw ErroFatal("Não consegui trazer a mensagem do MV para frente. Hwnd: " hwnd
             , "TratarPopupFaturamento")
     titulo := WinGetTitle(popup)
@@ -236,7 +239,10 @@ TratarPopupDoXml(janela) {
         throw ErroFatal("O MV não abriu popup depois de Visualizar XML.", "TratarPopupDoXml")
     popup := "ahk_id " hwnd
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: popup do XML aberto. hwnd=" hwnd ".")
-    if !TrazerAFrente(popup, Configuracao.TimeoutControleMs)
+    ; O popup precisa aparecer, receber foco e estabilizar antes da leitura:
+    ; a varredura unica da imagem nao acha um popup que acabou de aparecer.
+    if !EsperarTelaPronta(() => WinExist(popup), popup
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do MV apareceu, mas o Windows recusou o foco. Hwnd: " hwnd
             , "TratarPopupDoXml")
 
