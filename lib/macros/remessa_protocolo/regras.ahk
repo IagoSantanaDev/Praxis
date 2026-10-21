@@ -131,3 +131,20 @@ GruposDeEnvio(porProtocolo, umaPorProtocolo) {
     return grupos
 }
 
+; ─── Política de fechamento da tela ─────────────────────────────────────────
+; Fecha sempre com "um protocolo = uma remessa"; sem o checkbox, fecha só sem
+; recusa que exige ação e com datas. A conta com exige ação barra o fechamento
+; porque o operador precisa conferir a tela.
+DeveFecharTelaDaRemessa(umaPorProtocolo, datas, resultado) {
+    if umaPorProtocolo
+        return true
+    if !datas["fechar"]
+        return false
+    for recusada in resultado["recusadas"] {
+        recusa := RecusaDaConta(recusada["motivo"])
+        if (recusa["nivel"] = Configuracao.NivelItemExigeAcao)
+            return false
+    }
+    return true
+}
+

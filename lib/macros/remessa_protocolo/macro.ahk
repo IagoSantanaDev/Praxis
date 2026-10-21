@@ -30,7 +30,7 @@ ExecutarMacroRemessaProtocolo(parametros) {
         porProtocolo := ColetarContasPorProtocolo(protocolos)
         remessas := []
         for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
-            remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas))
+            remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocolo))
 
         return FormarResultadoRemessa(protocolos.Length)
     } catch {
@@ -155,7 +155,7 @@ AvisoDaDevolvida(conta) {
 ; O numero da remessa e o primeiro rotulo das linhas: enquanto ele nao existe,
 ; nenhum item desta remessa pode ser escrito.
 
-MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
+MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocolo := false) {
     selecao := ContasDaRemessa(grupo["linhas"])
     if !selecao["contas"].Length
         return Map("protocolos", grupo["protocolos"], "fechada", false, "itens", 0)
@@ -166,8 +166,10 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas) {
 
     DefinirContextoRegistro(remessa, JoinTextos(grupo["protocolos"], ", "))
     try {
+        podeFechar := (resultado) => DeveFecharTelaDaRemessa(
+            umaPorProtocolo, datas, resultado)
         resultado := InserirContasNaRemessa(selecao["convenio"], competencia, remessa
-            , tipo, contas, imprimir)
+            , tipo, contas, imprimir, podeFechar)
     } finally {
         LimparContextoRegistro()
     }
