@@ -47,7 +47,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
     return Map("resultado", linhas, "eventos", eventos)
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
     global probe_insercoes
     numero := probe_insercoes.Length + 1
     remessaCriada := "55" numero
@@ -74,8 +74,12 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
         else
             aceitas.Push(conta)
     }
-    return Map("aceitas", aceitas, "recusadas", recusadas
+    resultado := Map("aceitas", aceitas, "recusadas", recusadas
         , "remessa", remessaCriada, "eventos", [])
+    ; O probe nao fecha a tela; o que interessa e que a politica foi recebida.
+    if IsObject(podeFechar)
+        podeFechar(resultado)
+    return resultado
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
