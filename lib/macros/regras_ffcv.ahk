@@ -124,3 +124,18 @@ TextoDaRemessa(texto, pares) {
     }
     return texto
 }
+
+AdicionarResultadoXmlTiss(remessa, rotulo, caminho) {
+    for fato in FatosDoDiario() {
+        if (fato["tipo"] = "tiss_log_erro"
+            && fato.Has("remessa") && fato["remessa"] = remessa) {
+            AdicionarItem(Configuracao.NivelItemAviso, rotulo
+                , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv
+                    , ["{caminho}", caminho]))
+            return
+        }
+    }
+
+    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+        , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
+}

@@ -43,10 +43,13 @@ try {
         || ClassificarPopupFaturamento("Outro popup", 1) != "")
         throw Error("Popup TISS classificado incorretamente")
 
-    if (ResultadoTelaFaturamento(1) != "tela_tiss"
-        || ResultadoTelaFaturamento(2) != "log_evento"
-        || ResultadoTelaFaturamento(3) != "xml_gerado"
-        || ResultadoTelaFaturamento(4) != "")
+    resultadoLogEvento := ResultadoTelaFaturamento(2)
+    if (ResultadoTelaFaturamento(1)["estado"] != "tela_tiss"
+        || resultadoLogEvento["estado"] != "log_evento"
+        || !resultadoLogEvento["erro_mv"]
+        || ResultadoTelaFaturamento(3)["estado"] != "xml_gerado"
+        || ResultadoTelaFaturamento(4)["estado"] != ""
+        || ResultadoTelaFaturamento(4)["erro_mv"])
         throw Error("Estado após Button7 classificado incorretamente")
 
     if (TISS_MODAL_FATURAMENTO != "ahk_class ui60Modal_W32 ahk_exe ifrun60.EXE"

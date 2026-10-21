@@ -58,6 +58,7 @@ AbrirPainelXml(janela) {
         CaminhoImagemTiss("painel_gerado")
     ]
     visualizarXmlClicado := false
+    erroMv := false
     Loop {
         VerificarParada()
         decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
@@ -83,11 +84,12 @@ AbrirPainelXml(janela) {
                 Registrar(Configuracao.NivelRegistroDetalhe
                     , "TISS: XML gerado confirmado após Visualizar XML em "
                     ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-                return resultado
+                return Map("janela", resultado, "erro_mv", erroMv)
             }
         } else {
             indice := AguardarImagem(janela, imagens, AreaCliente(janela), 0)
-            estado := ResultadoTelaFaturamento(indice)
+            resultadoTela := ResultadoTelaFaturamento(indice)
+            estado := resultadoTela["estado"]
             switch estado {
                 case "tela_tiss":
                     if !AguardarImagemTissEstavel(janela, imagens[1], inicio)
@@ -100,6 +102,8 @@ AbrirPainelXml(janela) {
                     Registrar(Configuracao.NivelRegistroDetalhe
                         , "TISS: tela permaneceu em TISS após os popups; Button7 acionado novamente.")
                 case "log_evento":
+                    if resultadoTela["erro_mv"]
+                        erroMv := true
                     if !ClicarBotao(janela, TISS_BOTAO_VISUALIZAR_LOG)
                         throw ErroFatal("Não consegui acionar Visualizar XML no Log do Evento."
                             , "AbrirPainelXml")
@@ -111,7 +115,7 @@ AbrirPainelXml(janela) {
                         , Configuracao.EstabilidadeTelaMs, restante)
                     Registrar(Configuracao.NivelRegistroDetalhe
                         , "TISS: painel XML aberto em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-                    return resultado
+                    return Map("janela", resultado, "erro_mv", erroMv)
             }
         }
 
@@ -121,10 +125,10 @@ AbrirPainelXml(janela) {
 
 ResultadoTelaFaturamento(indice) {
     switch indice {
-        case 1: return "tela_tiss"
-        case 2: return "log_evento"
-        case 3: return "xml_gerado"
-        default: return ""
+        case 1: return Map("estado", "tela_tiss", "erro_mv", false)
+        case 2: return Map("estado", "log_evento", "erro_mv", true)
+        case 3: return Map("estado", "xml_gerado", "erro_mv", false)
+        default: return Map("estado", "", "erro_mv", false)
     }
 }
 

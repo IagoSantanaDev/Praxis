@@ -268,8 +268,7 @@ ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa, temRecusaQueEx
     AdicionarItensDeImpressao(fechamento["eventos"])
 
     caminho := GerarXmlTiss(numeroRemessa)
-    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-        , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
+    AdicionarResultadoXmlTiss(numeroRemessa, rotulo, caminho)
 
     return Map("protocolos", protocolos, "fechada", true, "itens", itensDaRemessa.Length)
 }

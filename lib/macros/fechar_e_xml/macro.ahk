@@ -44,8 +44,7 @@ ExecutarMacroFecharEGerarXml(parametros) {
         if gerar {
             for remessa in remessas {
                 caminho := GerarXmlTiss(remessa)
-                AdicionarItem(Configuracao.NivelItemInformativo, remessa
-                    , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
+                AdicionarResultadoXmlTiss(remessa, remessa, caminho)
             }
         }
 

@@ -257,8 +257,7 @@ ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
         AdicionarItensDeImpressao(fechamento["eventos"], rotulo)
 
         caminho := GerarXmlTiss(numeroRemessa)
-        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
+        AdicionarResultadoXmlTiss(numeroRemessa, rotulo, caminho)
     } else if datas["fechar"] {
         AdicionarItem(Configuracao.NivelItemAviso, rotulo
             , Configuracao.TextoRemessaPoupada)

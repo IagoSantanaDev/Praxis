@@ -288,7 +288,8 @@
             "poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
             "ja_fechada_antes_da_tentativa": "Remessa já estava fechada; relatório de atendimentos não foi aberto.",
             "fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
-            "xml_gerado": "XML gravado em {caminho}."
+            "xml_gerado": "XML gravado em {caminho}.",
+            "xml_erro_mv": "Erro no MV; XML salvo em {caminho}."
         }
     },
     "remessa_protocolo": {

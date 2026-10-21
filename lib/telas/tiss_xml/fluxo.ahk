@@ -26,7 +26,8 @@ GerarXmlTiss(remessa) {
     AbrirTelaTiss(janela)
     InformarRemessaTiss(janela, remessa)
     ConsultarRemessa(janela)
-    painel := AbrirPainelXml(janela)
+    resultadoPainel := AbrirPainelXml(janela)
+    painel := resultadoPainel["janela"]
 
     ; Medido antes de o MV gravar: o Windows substitui o arquivo sem perguntar, e
     ; só a hora de escrita separa o .xml desta rodada do que sobrou da anterior.
@@ -34,6 +35,8 @@ GerarXmlTiss(remessa) {
     GravarXml(painel, caminho)
     TratarPopupDoXml(painel)
     ConfirmarGravacaoDoXml(caminho, dataAnterior)
+    if resultadoPainel["erro_mv"]
+        RegistrarFato("tiss_log_erro", Map("remessa", remessa))
     VoltarDoPainelXml(painel)
     SairDaTelaTiss(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. caminho=" caminho ".")
