@@ -59,6 +59,7 @@ AbrirPainelXml(janela) {
     ]
     visualizarXmlClicado := false
     erroMv := false
+    regerarLotes := []
     Loop {
         VerificarParada()
         decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
@@ -69,7 +70,9 @@ AbrirPainelXml(janela) {
 
         hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
         if hwndPopup {
-            TratarPopupFaturamento(hwndPopup, inicio)
+            tipoPopup := TratarPopupFaturamento(hwndPopup, inicio)
+            if (tipoPopup = "regerar")
+                regerarLotes.Push(true)
             continue
         }
 
@@ -84,7 +87,7 @@ AbrirPainelXml(janela) {
                 Registrar(Configuracao.NivelRegistroDetalhe
                     , "TISS: XML gerado confirmado após Visualizar XML em "
                     ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-                return Map("janela", resultado, "erro_mv", erroMv)
+                return Map("janela", resultado, "erro_mv", erroMv, "regerar_lotes", regerarLotes)
             }
         } else {
             indice := AguardarImagem(janela, imagens, AreaCliente(janela), 0)
@@ -115,7 +118,7 @@ AbrirPainelXml(janela) {
                         , Configuracao.EstabilidadeTelaMs, restante)
                     Registrar(Configuracao.NivelRegistroDetalhe
                         , "TISS: painel XML aberto em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-                    return Map("janela", resultado, "erro_mv", erroMv)
+                    return Map("janela", resultado, "erro_mv", erroMv, "regerar_lotes", regerarLotes)
             }
         }
 
@@ -173,9 +176,9 @@ TratarPopupFaturamento(hwnd, inicio) {
     if (restante <= 0 || !Aguardar(() => !WinExist(popup), restante))
         throw ErroFatal("A mensagem do MV não fechou após a resposta. Hwnd: " hwnd
             , "TratarPopupFaturamento")
-    return true
+    return tipoPopup
 }
-
+ 
 ResultadoPopupFaturamento(indice) {
     return indice = 1 ? "regerar" : ""
 }
