@@ -19,7 +19,7 @@ ManifestoMacroUnirRemessas() {
         ),
         "parametros", [
             Map(
-                "id", "remessas", "mesma_linha", true,
+                "id", "remessas",
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Remessas de origem",
                 "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
@@ -72,7 +72,10 @@ ManifestoMacroUnirRemessas() {
     )
 }
 
-; O par de datas leva `mesma_linha` nos **dois** campos: a tela so monta a
+; "Remessas de origem" nao leva `mesma_linha`: o campo fica sozinho na linha,
+; sem dividir a linha com "Tipo de conta".
+;
+; Os pares de datas levam `mesma_linha` nos **dois** campos: a tela so monta a
 ; linha de duas colunas quando encontra dois seguidos marcados, e um par com a
 ; chave so de um lado renderiza os dois em linhas separadas.
 ;

@@ -86,7 +86,8 @@ ConferirParametrosCompartilhados() {
         "tipo", Configuracao.TipoParametroNumeros,
         "rotulo", "Remessas de origem",
         "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
-        "obrigatorio", true
+        "obrigatorio", true,
+        "desligado_quando", ["usar_arquivo"]
     )
     dataEntregaExigeVencimento := Map(
         "id", "data_entrega",
