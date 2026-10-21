@@ -36,7 +36,8 @@ class Configuracao {
         "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
         "ffcv_remessa.sinal", ["assets\ffcv_remessa\ffcv_remessa_sinal.png", "ImageSearch\ffcv_remessa_sinal.png"],
         "ffcv_remessa.campo_conta", ["assets\ffcv_remessa\ffcv_campo_conta.png", "ImageSearch\ffcv_campo_conta.png"],
-        "ffcv_remessa.popup_aberto", ["assets\ffcv_remessa\ffcv_popup_aberto.png", "ImageSearch\ffcv_popup_aberto.png"]
+        "ffcv_remessa.popup_aberto", ["assets\ffcv_remessa\ffcv_popup_aberto.png", "ImageSearch\ffcv_popup_aberto.png"],
+        "ffcv_remessa.dropdown_tipo", ["assets\ffcv_remessa\ffcv_dropdown_tipo.png", "ImageSearch\ffcv_dropdown_tipo.png"]
     )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"

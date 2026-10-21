@@ -34,6 +34,7 @@ ImageSearch/ffcv_campo_conta.png
 ImageSearch/ffcv_campo_tipo.png
 ImageSearch/ffcv_consulta_habilitada.png
 ImageSearch/ffcv_consulta_sem_registros.png
+ImageSearch/ffcv_dropdown_tipo.png
 ImageSearch/ffcv_f10_sem_alteracao.png
 ImageSearch/ffcv_foco_grid.png
 ImageSearch/ffcv_popup_aberto.png
@@ -60,11 +61,11 @@ distintas: a primeira pertence ao Fechamento de Remessa e a segunda ao TISS.
 docs/
 ```
 
-São **32 arquivos** de imagem em `ImageSearch/`, de **34 referências** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram em vários commits e o documento nunca acompanhou.
+São **33 arquivos** de imagem em `ImageSearch/`, de **35 referências** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram em vários commits e o documento nunca acompanhou.
 
 A versão tem **fonte única**: o parâmetro `-Version` do build. Dele saem as três saídas, sempre com o mesmo valor — o recurso do executável, o artefato embutido `praxis_versao` (que cobre o modo source, onde não há `.exe` para ler) e o `Praxis-build-manifest.json`. Não há `VERSION.txt` no pacote: era uma quarta cópia do mesmo número, sem nenhum consumidor no código.
 
-`WebView2Loader-x64.dll` e as imagens usadas pelos fluxos ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. **Não há `assets/baixa_documentos/`**: as imagens da tela de Baixa e as do Envio saem de `assets/mv/` e `assets/envio_documentos/`, as da tela de FFCV Remessa de `assets/ffcv_remessa/` (13 arquivos, a maior parte), as do TISS XML de `assets/tiss_xml/` e a do fechamento de `assets/fechar_remessa/`. As de `assets/mv/` servem a qualquer tela que reconheça esses estados — o registro salvo e os ícones de aviso, info e erro do modal. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
+`WebView2Loader-x64.dll` e as imagens usadas pelos fluxos ficam ao lado do executável, dentro de `WebView2Loader/` e `ImageSearch/`, e são cobertas pela verificação de integridade. **Não há `assets/baixa_documentos/`**: as imagens da tela de Baixa e as do Envio saem de `assets/mv/` e `assets/envio_documentos/`, as da tela de FFCV Remessa de `assets/ffcv_remessa/` (14 arquivos, a maior parte), as do TISS XML de `assets/tiss_xml/` e a do fechamento de `assets/fechar_remessa/`. As de `assets/mv/` servem a qualquer tela que reconheça esses estados — o registro salvo e os ícones de aviso, info e erro do modal. A interface HTML é embutida no `.exe` como Base64 UTF-8 e não tem entrada própria no manifesto de integridade, porque não existe em disco.
 
 O Base64 embutido é emitido em **várias linhas concatenadas**, e não em um literal único. O motivo é um defeito medido deste build do compilador: um literal com mais de **65.521 caracteres na mesma linha** é aceito com código de saída `0`, mas não é embutido, e o executável falha ao carregar com `Missing """`. O mesmo artefato carrega normalmente em modo source, então o defeito é do compilador e não do artefato gerado. Ver a seção "Defeito conhecido do compilador" em `docs/THIRD_PARTY_NOTICES.md`.
 
@@ -100,7 +101,7 @@ O build executa esse check e falha se encontrar conteúdo desatualizado.
 
 O `Praxis-build-manifest.json` é gerado e traz, além da lista de arquivos com SHA-256, o bloco `build` com `bitness`, e a versão e o SHA-256 do compilador, do *base* do AutoHotkey e da dependência externa de runtime. A versão do compilador é lida do próprio binário, nunca escrita à mão; `docs/THIRD_PARTY_NOTICES.md` é o documento narrativo e guarda o hash de conferência.
 
-**Cobertura atual da integridade (2026-10-20):** o manifesto embutido no executável verifica os **39 arquivos estáticos** que o build monta no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as 32 imagens em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
+**Cobertura atual da integridade (2026-10-21):** o manifesto embutido no executável verifica os **40 arquivos estáticos** que o build monta no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as 33 imagens em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
 
 A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. Consequência prática: esses dois sidecars continuam sem proteção de runtime, e o `Praxis-build-manifest.json` deve ser tratado como registro de build — inclusive para conferência manual — e não como arquivo protegido.
 
@@ -142,9 +143,9 @@ precisa para executar. A verificação é feita pelo próprio `Praxis.exe`, com 
 outra coisa na partida: com o Praxis servido pela rede, um arquivo alterado é risco real, e se a
 integridade falhar nada mais roda.
 
-Na implementação atual, o manifesto embutido confere os 39 arquivos estáticos descritos na
+Na implementação atual, o manifesto embutido confere os 40 arquivos estáticos descritos na
 seção 2: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`,
-`WebView2Loader\WebView2Loader-x64.dll` e as 32 imagens em `ImageSearch\`. O executável e `Praxis-build-manifest.json` não são
+`WebView2Loader\WebView2Loader-x64.dll` e as 33 imagens em `ImageSearch\`. O executável e `Praxis-build-manifest.json` não são
 conferidos em runtime; os arquivos acrescentados depois da geração do pacote também ficam fora da
 allowlist.
 
