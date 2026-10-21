@@ -429,14 +429,38 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoVazio)
         , "ligado_quando do parametro deve ser texto nao vazio")
 
+    ; Campo desligado por relacao e legal na definicao: com o campo indicado
+    ; preenchido, a tela desliga o dependente e o macro sabe ignorar o valor.
+    ; Quem recusa o valor vazio e a regra do pedido, conferida abaixo.
     manifestoDesligadoObrigatorio := CriarManifestoProbe()
     manifestoDesligadoObrigatorio["parametros"] := [
         Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"),
         Map("id", "copias", "rotulo", "Copias", "obrigatorio", true, "tipo", "numeros"
             , "desligado_quando", ["entrega"])
     ]
-    EsperarValueError(() => ValidarManifestoMacro(manifestoDesligadoObrigatorio)
-        , "parametro obrigatorio nao pode depender de outro campo")
+    ValidarManifestoMacro(manifestoDesligadoObrigatorio)
+    ; "entrega" preenchida desliga "copias": o valor vazio de "copias" nao pode
+    ; ser exigido.
+    if !ValidarParametrosMacro(manifestoDesligadoObrigatorio
+        , Map("entrega", "2026-10-01", "copias", ""))
+        throw Error("Campo desligado por relacao foi exigido no pedido")
+    ; Sem "entrega", o campo fica habilitado e segue obrigatorio.
+    EsperarValueError(() => ValidarParametrosMacro(manifestoDesligadoObrigatorio
+        , Map("entrega", "", "copias", "")), "campo obrigatorio ausente")
+
+    ; O caso do unir_remessas: "remessas de origem" e obrigatorio e some
+    ; quando o operador marca "usar arquivo de contas ja gerado".
+    manifestoDesligadoPorCheckbox := CriarManifestoProbe()
+    manifestoDesligadoPorCheckbox["parametros"] := [
+        Map("id", "usar_arquivo", "rotulo", "Usar arquivo", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "remessas", "rotulo", "Remessas de origem", "obrigatorio", true, "tipo", "numeros"
+            , "desligado_quando", ["usar_arquivo"])
+    ]
+    if !ValidarParametrosMacro(manifestoDesligadoPorCheckbox
+        , Map("usar_arquivo", "true", "remessas", ""))
+        throw Error("Remessas vazias com o arquivo marcado foram recusadas")
+    EsperarValueError(() => ValidarParametrosMacro(manifestoDesligadoPorCheckbox
+        , Map("usar_arquivo", "false", "remessas", "")), "campo obrigatorio ausente")
 
     if (probe_entrada_chamadas != 0)
         throw Error("Validacao do catalogo executou entrada de macro")

@@ -262,10 +262,37 @@ ValidarParametrosMacro(manifesto, parametros) {
     }
 
     for id, definicao in definicoes {
-        if definicao["obrigatorio"] && (!parametros.Has(id) || Trim(parametros[id]) = "")
-            throw ValueError("Parametro obrigatorio ausente ou vazio", "ValidarParametrosMacro", id)
+        if !definicao["obrigatorio"]
+            continue
+        if parametros.Has(id) && Trim(parametros[id]) != ""
+            continue
+        ; Campo desligado por relacao nao e obrigatorio neste pedido: a tela
+        ; limpou o valor e o macro sabe ignorar. Quem exige o valor e a regra
+        ; do pedido, aqui.
+        if CampoDesligadoNoPedido(definicoes, parametros, definicao)
+            continue
+        throw ValueError("Parametro obrigatorio ausente ou vazio", "ValidarParametrosMacro", id)
     }
     return true
+}
+
+; O campo foi desligado pela tela neste pedido quando algum dos campos apontados
+; por `desligado_quando` esta preenchido. A tela usa a mesma regra: checkbox
+; marcado conta, os outros so com texto. O valor do campo desligado chega
+; vazio, e por isso ele nao pode ser exigido.
+CampoDesligadoNoPedido(definicoes, parametros, definicao) {
+    if !definicao.Has("desligado_quando")
+        return false
+    for dependente in definicao["desligado_quando"] {
+        if !definicoes.Has(dependente) || !parametros.Has(dependente)
+            continue
+        if definicoes[dependente]["tipo"] = Configuracao.TipoParametroCheckbox {
+            if (parametros[dependente] = "true")
+                return true
+        } else if Trim(parametros[dependente]) != ""
+            return true
+    }
+    return false
 }
 
 ValidarValorParametro(definicao, valor) {
