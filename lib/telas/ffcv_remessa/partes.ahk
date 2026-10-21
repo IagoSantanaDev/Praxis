@@ -158,6 +158,14 @@ PopupContaAberto(janela) {
         , AreaCliente(janela), 0) != 0
 }
 
+; A imagem popup_aberto permanece visivel enquanto a recusa esta sobreposta;
+; depois de fechar a recusa, a tela continua pronta para a proxima conta.
+RestaurarFocoRemessaFFCV(janela) {
+    EsperarTelaPronta(() => TelaRemessaPresente(janela), janela
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
+    return true
+}
+
 ; O ClassNN do menu também muda com o popup; o rótulo identifica a tela nos
 ; dois estados sem depender do índice atribuído pelo MV.
 TelaRemessaPresente(janela) {
@@ -206,12 +214,16 @@ ConfigurarPopupConta(janela, tipo) {
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
-    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
-    ; Clique na região do campo de conta após configurar os dropdowns.
-    if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
-        , [CaminhoImagemFfcvRemessa("campo_conta")]
-        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
-        throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
+    ; O primeiro clique pode nao focar a celula; repetir somente essa acao de foco
+    ; se a imagem de prontidao nao aparecer nos primeiros 200 ms.
+    caminhoCampoConta := CaminhoImagemFfcvRemessa("campo_conta")
+    ClicarNaCelula(janela, 350, 154)
+    if !AguardarImagem(janela, [caminhoCampoConta], MV_AREA_FAIXA_STATUS, Configuracao.EstabilidadeTelaMs) {
+        ClicarNaCelula(janela, 350, 154)
+        if !AguardarImagem(janela, [caminhoCampoConta]
+            , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
+            throw ErroFatal("O campo de conta não apareceu depois do segundo clique.", "ConfigurarPopupConta")
+    }
     return true
 }
 
@@ -266,7 +278,10 @@ AguardarDesfechoConta(janela, conta, campo) {
             campoVazioDesde := 0
         }
 
-        if (PopupContaAberto(janela)
+        ; A recusa pode tirar o foco do FFCV antes de o Forms ficar
+        ; enumeravel. Nesse intervalo, nao chamar AguardarImagem: ela exige
+        ; que a janela alvo esteja ativa. O proximo ciclo verifica o modal.
+        if (WinActive(janela) && PopupContaAberto(janela)
             && (((A_TickCount - inicio) & 0xFFFFFFFF) >= FFCV_REMESSA_CONTA_PRONTO_MIN_MS)) {
             if (popupEstavelDesde = 0)
                 popupEstavelDesde := A_TickCount
