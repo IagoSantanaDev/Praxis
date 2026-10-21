@@ -214,16 +214,11 @@ ConfigurarPopupConta(janela, tipo) {
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
-    ; O primeiro clique pode nao focar a celula; repetir somente essa acao de foco
-    ; se a imagem de prontidao nao aparecer nos primeiros 200 ms.
-    caminhoCampoConta := CaminhoImagemFfcvRemessa("campo_conta")
-    ClicarNaCelula(janela, 350, 154)
-    if !AguardarImagem(janela, [caminhoCampoConta], MV_AREA_FAIXA_STATUS, Configuracao.EstabilidadeTelaMs) {
-        ClicarNaCelula(janela, 350, 154)
-        if !AguardarImagem(janela, [caminhoCampoConta]
-            , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
-            throw ErroFatal("O campo de conta não apareceu depois do segundo clique.", "ConfigurarPopupConta")
-    }
+    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
+    if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
+        , [CaminhoImagemFfcvRemessa("campo_conta")]
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
+        throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
     return true
 }
 
