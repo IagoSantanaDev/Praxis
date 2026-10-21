@@ -214,7 +214,10 @@ ConfigurarPopupConta(janela, tipo) {
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
-    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dropdown_tipo")]
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutControleMs)
+        throw ErroFatal("A imagem do dropdown de tipo não apareceu depois da seleção."
+            , "ConfigurarPopupConta")
     if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
         , [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)

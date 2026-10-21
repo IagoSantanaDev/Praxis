@@ -78,12 +78,15 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
     pastaImagemProbe := A_ScriptDir "\ImageSearch"
     caminhoImagemCampoConta := pastaImagemProbe "\ffcv_campo_conta.png"
     caminhoImagemPopup := pastaImagemProbe "\ffcv_popup_aberto.png"
+    caminhoImagemDropdownTipo := pastaImagemProbe "\ffcv_dropdown_tipo.png"
     try {
         DirCreate(pastaImagemProbe)
         FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
             , caminhoImagemCampoConta, 1)
         FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
             , caminhoImagemPopup, 1)
+        FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_dropdown_tipo.png"
+            , caminhoImagemDropdownTipo, 1)
 
         telaPopup := Gui("+ToolWindow", "Praxis Probe Popup sem opcoes")
         telaPopup.Add("Edit")
@@ -94,8 +97,9 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
         Loop 9
             telaPopup.AddButton(, "Botao " A_Index)
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
+        imagemDropdownTipo := telaPopup.AddPicture("x0 y643 Hidden", caminhoImagemDropdownTipo)
         telaPopup.AddPicture("x10 y600", caminhoImagemPopup)
-        telaPopup.AddPicture("x0 y643", caminhoImagemCampoConta)
+        imagemCampoConta := telaPopup.AddPicture("x0 y643 Hidden", caminhoImagemCampoConta)
         telaPopup.Show("w420 h680")
         janelaPopup := "ahk_id " telaPopup.Hwnd
 
@@ -104,11 +108,14 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
 
         comboTipo.Add(["Ambulatorial", "Hospitalar"])
         comboBarcode.Add(["DESLIGADO", "3 OF 9 BARCODE", "EAN13"])
-        inicioConfiguracao := A_TickCount
+        AgendarTimerPopupProbe(
+            () => MostrarImagemDropdownTipoProbe(imagemDropdownTipo), -700)
+        AgendarTimerPopupProbe(
+            () => MostrarImagemCampoContaProbe(imagemDropdownTipo, imagemCampoConta), -1100)
         if !ConfigurarPopupConta(janelaPopup, "ambulatorio")
             throw Error("Nao foi possivel configurar os dropdowns do popup sintetico")
-        if (A_TickCount - inicioConfiguracao < FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
-            throw Error("O assentamento apos configurar o dropdown ficou abaixo do limite")
+        if !imagemDropdownTipo.Visible
+            throw Error("A imagem do dropdown nao apareceu durante a espera")
         if (LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE) != "3 OF 9 BARCODE"
             || LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_TIPO) != "Ambulatorial")
             throw Error("As escolhas do popup sintetico nao foram confirmadas")
@@ -129,8 +136,20 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             FileDelete(caminhoImagemCampoConta)
         if FileExist(caminhoImagemPopup)
             FileDelete(caminhoImagemPopup)
+        if FileExist(caminhoImagemDropdownTipo)
+            FileDelete(caminhoImagemDropdownTipo)
+        CancelarTimersPopupProbe()
     }
     ExitApp(falhouPopupControles ? 1 : 0)
+}
+
+MostrarImagemDropdownTipoProbe(imagem) {
+    imagem.Visible := true
+}
+
+MostrarImagemCampoContaProbe(imagemDropdownTipo, imagemCampoConta) {
+    imagemDropdownTipo.Visible := false
+    imagemCampoConta.Visible := true
 }
 
 if (A_Args.Length && A_Args[1] = "live-popup-snapshot") {

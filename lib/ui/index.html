@@ -1114,13 +1114,9 @@ function onFim(data) {
 
   const itensBrutos = (Array.isArray(data.itens) ? data.itens : [])
     .filter((item, posicao) => problemaNoItemDoFim(item, posicao) === null);
-  // Ordena por severidade, mas só dentro de cada grupo: itens com o mesmo rótulo
-  // (mesma remessa ou protocolo) ficam juntos, e a severidade só decide a ordem
-  // dentro do grupo. Grupos diferentes não se misturam, como o arquivo faz por
-  // severidade global — a tela mantém o agrupamento visual.
-  // O principal é a primeira coluna do rótulo (antes do " | "); rótulo sem
-  // separador é o próprio principal. É ele que separa os grupos na tela, e não
-  // o rótulo inteiro: itens de contas diferentes da mesma remessa ficam juntos.
+  // Agrupa pelo principal do rótulo, mesmo quando os itens foram produzidos em
+  // fases diferentes. Problemas sem remessa ficam primeiro; a severidade ordena
+  // os itens dentro de cada grupo.
   function principalDoRotulo(rotulo) {
     const r = (rotulo ?? '').trim();
     if (r === '') return '';
@@ -1128,22 +1124,22 @@ function onFim(data) {
     return partes[0].trim();
   }
   const itens = [];
-  let grupoAtual = [];
-  let principalDoGrupo = null;
+  const itensSemGrupo = [];
+  const gruposPorPrincipal = new Map();
   for (const item of itensBrutos) {
     const principal = principalDoRotulo(item.rotulo);
-    if (principal !== '' && principal !== '—' && principal !== principalDoGrupo
-        && grupoAtual.length > 0) {
-      grupoAtual.sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel));
-      itens.push(...grupoAtual);
-      grupoAtual = [];
+    if (principal === '' || principal === '—') {
+      itensSemGrupo.push(item);
+      continue;
     }
-    if (principal !== '' && principal !== '—') principalDoGrupo = principal;
-    grupoAtual.push(item);
+    if (!gruposPorPrincipal.has(principal)) gruposPorPrincipal.set(principal, []);
+    gruposPorPrincipal.get(principal).push(item);
   }
-  if (grupoAtual.length > 0) {
-    grupoAtual.sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel));
-    itens.push(...grupoAtual);
+  const ordenarPorSeveridade = grupo =>
+    grupo.sort((a, b) => pesoSeveridade(a.nivel) - pesoSeveridade(b.nivel));
+  itens.push(...ordenarPorSeveridade(itensSemGrupo));
+  for (const grupo of gruposPorPrincipal.values()) {
+    itens.push(...ordenarPorSeveridade(grupo));
   }
   if (itens.length > 0) {
     const cabecalho = cabecalhoDosItens(cat);

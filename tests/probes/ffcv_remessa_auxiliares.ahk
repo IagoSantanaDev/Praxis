@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova os auxiliares da tela de manutencao de remessa: resolucao das catorze
+; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezesseis
 ; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta e
 ; o significado dos cinco popups de erro.
 ;
@@ -58,7 +58,8 @@ imagensFfcv := Map(
     "ffcv_consulta_sem_registros", "ffcv_remessa\ffcv_consulta_sem_registros.png",
     "ffcv_remessa_sinal", "ffcv_remessa\ffcv_remessa_sinal.png",
     "ffcv_campo_conta", "ffcv_remessa\ffcv_campo_conta.png",
-    "ffcv_popup_aberto", "ffcv_remessa\ffcv_popup_aberto.png")
+    "ffcv_popup_aberto", "ffcv_remessa\ffcv_popup_aberto.png",
+    "ffcv_dropdown_tipo", "ffcv_remessa\ffcv_dropdown_tipo.png")
 for _, origem in imagensFfcv {
     FileCopy(A_ScriptDir "\..\..\assets\" origem
         , pastaImagemProbe "\" NomeDoAsset(origem), 1)
@@ -75,7 +76,8 @@ try {
         "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
-        "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto"
+        "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto",
+        "dropdown_tipo"
     ]
     for chaveImagem in chavesImagem {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))

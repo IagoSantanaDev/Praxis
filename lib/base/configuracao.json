@@ -53,8 +53,8 @@
         },
         "imagens_fechamento": {
             "log_erro": {
-                "distribuicao": "ImageSearch\\mv_log_erro.png",
-                "source": "assets\\mv\\mv_log_erro.png"
+                "distribuicao": "ImageSearch\\log_erro.png",
+                "source": "assets\\fechar_remessa\\log_erro.png"
             },
             "data_entrega": {
                 "distribuicao": "ImageSearch\\fechamento_data_entrega.png",
@@ -83,8 +83,8 @@
                 "source": "assets\\tiss_xml\\tela_tiss.png"
             },
             "log_evento": {
-                "distribuicao": "ImageSearch\\mv_log_erro.png",
-                "source": "assets\\mv\\mv_log_erro.png"
+                "distribuicao": "ImageSearch\\tiss_log_evento.png",
+                "source": "assets\\tiss_xml\\tiss_log_evento.png"
             },
             "painel_gerado": {
                 "distribuicao": "ImageSearch\\tiss_xml_gerado.png",
@@ -159,6 +159,10 @@
             "popup_aberto": {
                 "distribuicao": "ImageSearch\\ffcv_popup_aberto.png",
                 "source": "assets\\ffcv_remessa\\ffcv_popup_aberto.png"
+            },
+            "dropdown_tipo": {
+                "distribuicao": "ImageSearch\\ffcv_dropdown_tipo.png",
+                "source": "assets\\ffcv_remessa\\ffcv_dropdown_tipo.png"
             }
         }
     },

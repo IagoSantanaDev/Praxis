@@ -33,6 +33,8 @@ DirCreate(A_Temp "\Praxis")
 probe_baixadas := Map()
 probe_insercoes := []
 probe_fechamentos := []
+probe_eventos_impressao_insercao := []
+probe_eventos_impressao_fechamento := []
 probe_xmls := []
 probe_ordem := []
 probe_raiz_log := A_Temp "\Praxis\macro-remessa-log-" A_ScriptHwnd
@@ -51,7 +53,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     , podeFechar := "", suprimirImpressao := "") {
-    global probe_insercoes, probe_ordem
+    global probe_insercoes, probe_ordem, probe_eventos_impressao_insercao
     numero := probe_insercoes.Length + 1
     remessaCriada := "55" numero
     probe_ordem.Push("montar:" remessaCriada)
@@ -79,7 +81,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
             aceitas.Push(conta)
     }
     resultado := Map("aceitas", aceitas, "recusadas", recusadas
-        , "remessa", remessaCriada, "eventos", [])
+        , "remessa", remessaCriada, "eventos", probe_eventos_impressao_insercao.Clone())
     probe_insercoes[probe_insercoes.Length]["suprimir_impressao"] :=
         IsObject(suprimirImpressao) && suprimirImpressao(resultado)
     ; O probe nao fecha a tela; o que interessa e que a politica foi recebida.
@@ -89,11 +91,12 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
-    global probe_fechamentos, probe_ordem
+    global probe_fechamentos, probe_ordem, probe_eventos_impressao_fechamento
     probe_ordem.Push("fechar:" remessa)
     probe_fechamentos.Push(Map("remessa", remessa
         , "entrega", dataEntrega, "vencimento", dataVencimento))
-    return Map("remessa", remessa, "eventos", [])
+    return Map("remessa", remessa
+        , "eventos", probe_eventos_impressao_fechamento.Clone())
 }
 
 GerarXmlTiss(remessa) {
@@ -141,6 +144,7 @@ obterTexto(valor) {
 PrepararColeta(coleta) {
     global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls, probe_ordem
     global probe_eventos_baixa, probe_raiz_log
+    global probe_eventos_impressao_insercao, probe_eventos_impressao_fechamento
     if (EstadoAtual() = Configuracao.EstadoRodando)
         EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("macro_remessa_protocolo")
@@ -153,6 +157,8 @@ PrepararColeta(coleta) {
     probe_eventos_baixa := Map()
     probe_insercoes := []
     probe_fechamentos := []
+    probe_eventos_impressao_insercao := []
+    probe_eventos_impressao_fechamento := []
     probe_xmls := []
     probe_ordem := []
 }
@@ -244,10 +250,11 @@ try {
 
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
         , "so o convenio predominante entra na remessa")
-    ; O aviso de convênio diferente agora usa o rotulo "-- | protocolo"; os
-    ; demais itens mantem o rotulo da remessa. Por isso a coleta e total, e nao
-    ; filtrada por um unico rotulo.
+    ; O aviso de convênio diferente fica sob a remessa que foi criada, com o
+    ; protocolo de origem preservado no segundo campo.
     itens := ItensAcumulados()
+    if (itens[1]["rotulo"] != "551 | 99887766")
+        throw Error("O aviso de convenio diferente ficou fora da remessa")
     niveis := []
     for item in itens
         niveis.Push(item["nivel"])
@@ -275,8 +282,7 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    ; A recusa "ja inclusa" agora usa o rotulo "-- | protocolo", entao a coleta
-    ; e total, como no cenário de convênio diferente.
+    ; A recusa "ja inclusa" fica no grupo da remessa, como o aviso de convenio.
     itens := ItensAcumulados()
     niveis := []
     for item in itens
@@ -292,6 +298,12 @@ try {
 
     ; ─── Data sem pendencia: fecha e gera xml ────────────────────────────────
     PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
+    probe_eventos_impressao_insercao := [
+        Map("tipo", "impressao_andamento_ausente", "timeoutSegundos", 12)
+    ]
+    probe_eventos_impressao_fechamento := [
+        Map("tipo", "impressao_andamento_ausente", "timeoutSegundos", 15)
+    ]
 
     ExecutarMacroRemessaProtocolo(Map(
         "protocolos", "99887766",
@@ -310,6 +322,17 @@ try {
     ConferirIgual(probe_fechamentos[1]["entrega"], "01/02/2026", "a entrega chega ao fechamento")
     ConferirIgual(probe_fechamentos[1]["vencimento"], "10/02/2026", "o vencimento chega ao fechamento")
     ConferirIgual(probe_xmls, ["551"], "o xml sai depois do fechamento, para a remessa fechada")
+    itensImpressao := itensComRotulo("551 | 99887766")
+    impressaoInsercaoNoGrupo := false
+    impressaoFechamentoNoGrupo := false
+    for item in itensImpressao {
+        if InStr(item["mensagem"], "12")
+            impressaoInsercaoNoGrupo := true
+        if InStr(item["mensagem"], "15")
+            impressaoFechamentoNoGrupo := true
+    }
+    ConferirIgual(impressaoInsercaoNoGrupo && impressaoFechamentoNoGrupo, true
+        , "avisos das duas impressoes mantem o rotulo da remessa")
 
     ; ─── Uma por protocolo: criação, fechamento e XML em fases ──────────────
     ; Primeiro monta as duas remessas, depois fecha ambas e so entao gera os XMLs.
@@ -431,11 +454,11 @@ try {
         "uma_por_protocolo", "false"
     ))
 
-    ; A conta recusada passou a usar o rotulo "-- | protocolo de origem", em vez
-    ; do rotulo do grupo. Os demais itens continuam no rotulo do grupo.
-    itensContaRecusada := itensComRotulo("— | 99887766")
+    ; A conta recusada mantém o protocolo de origem, mas fica sob o grupo da
+    ; remessa correspondente.
+    itensContaRecusada := itensComRotulo("551 | 99887766")
     ConferirIgual(itensContaRecusada.Length, 1
-        , "a conta recusada usa apenas o protocolo de origem no rotulo")
+        , "a recusa fica sob o rotulo da remessa")
     ConferirIgual(itensContaRecusada[1]["nivel"], Configuracao.NivelItemExigeAcao
         , "a recusa exige acao")
     ConferirIgual(InStr(itensContaRecusada[1]["mensagem"], "85667788") > 0, true
@@ -443,7 +466,7 @@ try {
     ConferirIgual(itensComRotulo("551 | 44556677").Length, 0
         , "o outro protocolo nao recebe o rotulo da conta recusada")
     ConferirIgual(itensComRotulo("551 | 99887766, 44556677").Length, 2
-        , "resumo e remessa poupada continuam no rotulo do grupo")
+        , "resumo e remessa poupada continuam no rotulo geral do grupo")
     ConferirIgual(probe_fechamentos.Length, 0
         , "a recusa continua bloqueando o fechamento apesar do rotulo individual")
     ConferirIgual(probe_insercoes[1]["suprimir_impressao"], false
@@ -452,9 +475,8 @@ try {
         , "a recusa continua bloqueando o XML apesar do rotulo individual")
 
     ; ─── Devolvida avisa e não entra ─────────────────────────────────────────
-    ; A devolvida não vai para a remessa, mas não some: aviso por protocolo com a
-    ; quantidade e os números. Junto de contas que seguem, o aviso não impede o
-    ; fechamento — ele não pertence a nenhuma remessa.
+    ; A devolvida não entra na remessa, mas seu aviso fica no grupo da remessa
+    ; que recebeu as outras contas do protocolo.
     PrepararColeta(Map("99887766", [
         Linha("99887766", "55667788", "7788"),
         Linha("99887766", "95667788", "7788", 1),

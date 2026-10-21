@@ -716,20 +716,29 @@
       resumo: 'separadores textuais',
       itens: [
         { rotulo: '518330 | 3348025', mensagem: 'primeiro', nivel: CONTRATO.niveis_item.informativo },
-        { rotulo: '— | 3348026', mensagem: 'sem remessa', nivel: CONTRATO.niveis_item.informativo },
+        { rotulo: '— | 3348026', mensagem: 'problema do protocolo', nivel: CONTRATO.niveis_item.aviso },
         { rotulo: '518330 | 3348027', mensagem: 'mesma remessa', nivel: CONTRATO.niveis_item.informativo },
-        { rotulo: '518331 | 3348028', mensagem: 'outra remessa', nivel: CONTRATO.niveis_item.informativo }
+        { rotulo: '518331 | 3348028', mensagem: 'outra remessa', nivel: CONTRATO.niveis_item.informativo },
+        { rotulo: '518330 | 3348029', mensagem: 'recusa na mesma remessa', nivel: CONTRATO.niveis_item.exige_acao }
       ]
     });
     const novas = novasLinhas(desde);
-    const grupos = Array.from(document.querySelectorAll('#log > div.ll-grupo'))
-      .slice(-novas.filter(t => t.includes('Remessa ')).length);
+    const grupos = Array.from(document.querySelectorAll('#log > div.ll-grupo-titulo'))
+      .filter(grupo => novas.includes(grupo.textContent));
     const titulos = grupos.map(grupo => grupo.dataset.grupo);
+    const posSeparador = novas.findIndex(t => t.includes('------ Remessa 518330 ------'));
+    const posOutroSeparador = novas.findIndex(t => t.includes('------ Remessa 518331 ------'));
     const fundoLog = getComputedStyle(document.getElementById('log')).backgroundColor;
-    ok('separadoresDosItens: título aparece no texto extraído sem duplicar grupos',
+    ok('separadoresDosItens: itens de uma remessa ficam juntos e problemas de protocolo ficam no topo',
       titulos.join('|') === 'Remessa 518330|Remessa 518331' &&
+      novas.filter(t => t.includes('------ Remessa 518330 ------')).length === 1 &&
       novas.some(t => t.includes('------ Remessa 518330 ------')) &&
       novas.some(t => t.includes('------ Remessa 518331 ------')) &&
+      novas.findIndex(t => t.includes('problema do protocolo')) < posSeparador &&
+      novas.findIndex(t => t.includes('recusa na mesma remessa')) > posSeparador &&
+      novas.findIndex(t => t.includes('primeiro')) > posSeparador &&
+      novas.findIndex(t => t.includes('mesma remessa')) < posOutroSeparador &&
+      posOutroSeparador > posSeparador &&
       grupos.every(grupo =>
         !grupo.querySelector('.lt') &&
         getComputedStyle(grupo).color !== fundoLog &&

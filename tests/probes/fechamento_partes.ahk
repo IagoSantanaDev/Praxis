@@ -29,9 +29,9 @@ OnError(GravarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
-imagemProbe := pastaImagemProbe "\mv_log_erro.png"
+imagemProbe := pastaImagemProbe "\log_erro.png"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\mv\mv_log_erro.png", imagemProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\fechar_remessa\log_erro.png", imagemProbe, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_aviso.png", pastaImagemProbe "\mv_modal_aviso.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_info.png", pastaImagemProbe "\mv_modal_info.png", 1)
 telaAusente := "ahk_id 999999"

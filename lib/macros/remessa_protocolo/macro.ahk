@@ -76,12 +76,12 @@ ParametroRemessa(parametros, id) {
 ; A baixa e por protocolo e nao devolve nada: quem decide o que fazer com cada
 ; linha e este arquivo.
 ;
-; A devolvida nao vai para a remessa — ela ja voltou do atendimento — mas nao
-; some: vira aviso por protocolo, com o mesmo texto que a Baixa ja tinha escrito
-; para este caso e que estava sem consumidor. Devolvida que trava o
-; protocolo inteiro nao gera remessa vazia nem item generico: o aviso das
-; devolvidas ja diz o que houve, e um segundo aviso "nenhuma conta a receber"
-; seria a mesma noticia duas vezes.
+; A devolvida nao entra na remessa — ela ja voltou do atendimento — mas nao
+; some: vira aviso do protocolo de origem. Se o protocolo formar uma remessa,
+; o aviso fica no grupo dela; sem remessa, fica no topo como problema isolado.
+; Devolvida que trava o protocolo inteiro nao gera remessa vazia nem item
+; generico: o aviso ja diz o que houve, e "nenhuma conta a receber" repetiria a
+; mesma noticia.
 
 ColetarContasPorProtocolo(protocolos) {
     porProtocolo := []
@@ -184,7 +184,9 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
     ; Avisos do protocolo, agora com o numero da remessa no rotulo: quem tem
     ; remessa nao fica orfao na tela.
     for info in grupo["protocolosInfo"]
-        ComporAvisosDeProtocolo(rotulo, info["protocolo"], info["devolvidas"], info["eventos"])
+        ComporAvisosDeProtocolo(
+            RotuloDaRemessa(numeroRemessa, [info["protocolo"]])
+            , info["protocolo"], info["devolvidas"], info["eventos"])
 
     ; As contas de outro convenio sao ditas antes das inseridas: sao as que o
     ; operador precisa ver primeiro para saber por que a quantidade da remessa
@@ -193,7 +195,8 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
     ; num argumento so; a forma por parametro nao e exigencia do StrReplace,
     ; que aceita propriedade e encadeamento, medido em 2.0.30.
     for linha in selecao["fora"] {
-        AdicionarItem(Configuracao.NivelItemAviso, "— | " linha["protocolo"]
+        AdicionarItem(Configuracao.NivelItemAviso
+            , RotuloDaRemessa(numeroRemessa, [linha["protocolo"]])
             , TextoDaRemessa(Configuracao.TextoRemessaProtocoloContaConvenioDiferente
                 , ["{conta}", linha["conta"]
                 , "{convenio}", linha["convenio"]]))
@@ -213,7 +216,8 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
         recusa := RecusaDaConta(recusada["motivo"])
         if (recusa["nivel"] = Configuracao.NivelItemExigeAcao)
             temRecusaQueExigeAcao := true
-        rotuloConta := "— | " ProtocoloDaConta(selecao["contas"], recusada["conta"])
+        rotuloConta := RotuloDaRemessa(numeroRemessa
+            , [ProtocoloDaConta(selecao["contas"], recusada["conta"])])
         AdicionarItem(recusa["nivel"], rotuloConta
             , TextoDaRemessa(Configuracao.TextoRemessaContaRecusada
                 , ["{conta}", recusada["conta"]
@@ -280,7 +284,7 @@ FecharRemessasElegiveis(remessas, datas) {
                 , TextoDaRemessa(Configuracao.TextoRemessaFechada
                     , ["{entrega}", datas["entrega"]
                     , "{vencimento}", datas["vencimento"]]))
-        AdicionarItensDeImpressao(fechamento["eventos"])
+        AdicionarItensDeImpressao(fechamento["eventos"], remessa["rotulo"])
         remessa["fechada"] := true
     }
 }

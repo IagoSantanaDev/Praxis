@@ -947,6 +947,7 @@ Nona tela e quarto macro, montados a partir de `Tela FFCV\Para fluxo de ffcv par
 - **[você, decisão em 2026-10-15]** `ConfigurarPopupConta` troca `ClicarNaCelula(janela, 350, 154)` por `EnviarAtalho(janela, "+{Tab}")`, um Shift+Tab só. A coordenada dependia do offset de grid e quebrava se o MV mudasse de posição; o teclado não depende de geometria. Precedente: 1.27, a tela de impressão usa `Shift+Tab` para alcançar o campo que não vem com ClassNN.
 - **[você, decisão em 2026-10-20; revisa a decisão acima]** Após configurar os dropdowns, voltar ao clique `ClicarNaCelula(janela, 350, 154)` na região do campo de conta.
 - **[você, decisão em 2026-10-20]** Usar `ClicarEConferir` nos dois passos: abrir o popup com confirmação pela imagem `popup_aberto` e clicar na região do campo de conta com confirmação por `campo_conta`. Preservar a espera de estabilização depois que o popup abrir.
+- **[você, decisão em 2026-10-21]** Após selecionar as duas opções dos dropdowns, substituir o `Sleep` por uma espera pela imagem `ffcv_dropdown_tipo.png` no cliente da janela, usando `AguardarImagem`.
 - **[não verificado no MV]** O clique em `(350,154)` permanece uma coordenada da janela real. A imagem `ffcv_campo_conta.png` é um rótulo estático e não prova que o clique atingiu o campo; porém `EscreverTexto` usa `ControlSetText` por ClassNN, que não depende do foco. Os probes sintéticos exercitam a chamada e a confirmação da imagem, não validam a posição na tela real.
 
 ## 1.42 Onde o retry de clique cabe e onde não cabe (2026-10-15)
@@ -2043,3 +2044,17 @@ Soma: 4 + 16 + 26 (7 da tela e 19 do popup de contas) + 4 + 1 + 6 + 13 + 3 + 5 =
 - **[você, decisão nesta continuação]** Com “Um protocolo = uma remessa” e datas, baixar os protocolos individualmente, criar cada remessa individualmente, fechar individualmente as remessas sem `exige_acao` e, depois de concluir os fechamentos, gerar individualmente os XMLs das remessas fechadas. Uma remessa com `exige_acao` ainda é criada, mas não fecha nem gera XML.
 - **[código]** A orquestração mantém os resultados de montagem, executa o fechamento como uma fase após a criação de todas as remessas e gera XMLs numa fase posterior. Sem datas, as fases de fechamento e XML não fazem trabalho.
 - **[validação]** Os probes foram ignorados a pedido do usuário; a mudança não foi validada mecanicamente nem em rodada visual no MV.
+
+## 2.05 Manter imagens de log distintas entre fechamento e TISS (2026-10-21)
+
+- **[você, decisão nesta continuação]** Reverter o compartilhamento do asset: a imagem de log do Fechamento de Remessa e a imagem de log do TISS são diferentes e o compartilhamento afeta o fluxo. Cada tela mantém seu próprio asset.
+- **[código]** O registro anterior da seção 1.98 documenta a decisão de compartilhar; esta decisão a supersede. Os caminhos separados voltam a ser `assets/fechar_remessa/log_erro.png` e `assets/tiss_xml/tiss_log_evento.png`, com destinos correspondentes em `ImageSearch/`.
+- **[código, validação mecânica]** `gerar-configuracao.ps1 -Check`, probes `fechamento_auxiliares`, `fechamento_botao_desabilitado`, `tiss_auxiliares` e `tiss_faturamento`, inventário de imagens (32 destinos) e `probe_includes.py` (65 probes) passaram. `fechamento_partes` falhou no fixture sintético em `AbrirAtendimentos` (linha 150); o histórico já registra instabilidade desse fixture em outro ponto. A falha não ocorreu na busca dos assets, mas o probe não prova o fechamento no MV.
+- **[pendente]** Não houve rodada visual no MV.
+
+## 2.06 Agrupar registros da mesma remessa na interface (2026-10-21)
+
+- **[você, decisão nesta continuação]** Problemas associados a uma remessa (recusas de contas, devolvidas e impressão) devem aparecer sob o grupo dessa remessa. Problemas do protocolo sem remessa ficam no topo, fora dos separadores. Várias informações da mesma remessa devem permanecer agrupadas, mesmo quando produzidas em fases distintas.
+- **[código]** A interface agrupa os itens do resultado pelo principal do rótulo, e os macros informam o rótulo que determina a remessa e o protocolo. A ordenação por remessa precisa reunir os itens de todas as fases antes de desenhar os separadores.
+- **[código, validação mecânica]** Passaram `macro_remessa_protocolo`, que verifica rótulos de avisos de convênio diferente, recusa, devolvidas e impressão nas fases de inserção/fechamento, e `tests/ui_harness/rodar.py` (103 asserções), que verifica grupo único por remessa e problemas de protocolo antes dos separadores.
+- **[pendente]** Não houve rodada visual no MV.

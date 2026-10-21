@@ -89,15 +89,14 @@ try {
     ; que aborta quando um asset obrigatorio falta.
     esperadoImagens := Map(
         "lista_valores", ["tiss_lista_valores.png", "tiss_lista_valores.png"],
-        "log_evento", ["mv_log_erro.png", "mv_log_erro.png", "assets\mv"],
+        "log_evento", ["tiss_log_evento.png", "tiss_log_evento.png"],
         "painel_gerado", ["tiss_xml_gerado.png", "tiss_xml_gerado.png"],
         "substituir", ["xml_substituir.png", "xml_substituir.png"],
         "gerado_sucesso", ["xml_gerado_sucesso.png", "xml_gerado_sucesso.png"])
     caminhosImagem := Configuracao.CaminhosImagem
     for tipo, dados in esperadoImagens {
         caminhos := caminhosImagem["tiss_xml." tipo]
-        pastaFonte := (dados.Length > 2) ? dados[3] : "assets\tiss_xml"
-        if (caminhos[1] != pastaFonte "\" dados[1]
+        if (caminhos[1] != "assets\tiss_xml\" dados[1]
             || caminhos[2] != "ImageSearch\" dados[2])
             throw Error("Caminhos da imagem " tipo " fora do esperado")
     }
