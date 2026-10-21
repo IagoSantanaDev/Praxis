@@ -39,9 +39,13 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
                     , Configuracao.TextoEnvioRemessaSemContas)
         }
 
-        envios := umaRemessaUmProtocolo
-            ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
-            : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+        ; Politica de fechamento da tela de Envio: com "uma remessa = um protocolo"
+    ; a tela fecha; sem o checkbox, ela fica aberta para conferencia.
+    podeFechar := umaRemessaUmProtocolo ? "" : ((r) => false)
+
+    envios := umaRemessaUmProtocolo
+            ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)
+            : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)
 
         return FormarResultadoProtocolacaoDocumentos(envios)
     } catch {
@@ -87,12 +91,12 @@ ParametroProtocolacao(parametros, id) {
 }
 
 ; Uma chamada por remessa, na ordem digitada, e um protocolo por remessa.
-EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar := "") {
     envios := []
     for grupo in grupos {
         envio := EnviarContasComContextoDeRemessas(
             grupo["contas"], [grupo["remessa"]], setorAtual, setorEnvio
-            , tipo, imprimir, quantidadeCopias)
+            , tipo, imprimir, quantidadeCopias, podeFechar)
         registro := Map(
             "remessas", [grupo["remessa"]],
             "protocolo", envio["resultado"],
@@ -106,11 +110,11 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
     return envios
 }
 
-EnviarContasComContextoDeRemessas(contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+EnviarContasComContextoDeRemessas(contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar := "") {
     DefinirContextoRegistro(JoinTextos(remessas, ", "), "")
     try {
         return EnviarContasDocumentos(
-            contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+            contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)
     } finally {
         LimparContextoRegistro()
     }
@@ -147,7 +151,7 @@ AdicionarItensDeEnvio(eventos) {
 
 ; Sem o checkbox marcado, todas as remessas informadas vao em uma chamada so e
 ; saem em um protocolo so.
-EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar := "") {
     contas := []
     remessas := []
     for grupo in grupos {
@@ -160,7 +164,7 @@ EnviarTudoJunto(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias
     if !contas.Length
         return []
     envio := EnviarContasComContextoDeRemessas(
-        contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias)
+        contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)
     registro := Map(
         "remessas", remessas,
         "protocolo", envio["resultado"],
