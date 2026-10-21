@@ -157,6 +157,11 @@ InserirContaComReenvio(janela, conta, campo) {
 FecharRecusaDaConta() {
     if !ModalAberto()
         return true
+    ; O modal da recusa precisa aparecer, receber foco e estabilizar antes do
+    ; OK: clicar assim que WinExist acha a janela pode mandar o clique contra
+    ; um popup que ainda nao pintou.
+    EsperarTelaPronta(() => ModalAberto(), MV_MODAL_FORMS
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
     if !ClicarBotao(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK da recusa de conta.", "FecharRecusaDaConta")
     if !Aguardar(() => !ModalAberto(), Configuracao.TimeoutControleMs)
