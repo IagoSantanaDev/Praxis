@@ -7,16 +7,23 @@
 ; o rotulo do tipo vira a chave que a tela entende, e como a coleta da baixa se
 ; separa por convenio. O probe nao abre MV: ele mede as regras puras.
 ;
-; A tabela das recusas da tela nao esta aqui: ela e da tela, em
-; ffcv_remessa/auxiliares.ahk, e quem a prova e o probe da tela.
+; A tabela das recusas e da tela, em ffcv_remessa/auxiliares.ahk, e quem a
+; prova e o probe da tela; as regras do macro a consultam, entao o auxiliar
+; entra aqui como include.
 
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\estado.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\base\mv\constantes.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
+#Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
 #Include ..\..\lib\macros\regras_ffcv.ahk
 #Include ..\..\lib\macros\remessa_protocolo\regras.ahk
 
