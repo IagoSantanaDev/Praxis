@@ -45,6 +45,7 @@ probe_fechamentos := []
 probe_xmls := []
 probe_csv := ""
 probe_caminhoCsv := A_Temp "\Praxis\unir_remessas-" A_ScriptHwnd ".csv"
+probe_fecha_tela := "nao_chamado"
 
 GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nomeArquivo) {
     global probe_relatorios, probe_csv, probe_caminhoCsv
@@ -67,8 +68,8 @@ DesvincularRemessa(convenio, competencia, remessa) {
     return true
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
-    global probe_insercoes
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
+    global probe_insercoes, probe_fecha_tela
     probe_insercoes.Push(Map(
         "convenio", convenio,
         "competencia", competencia,
@@ -89,7 +90,11 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
         else
             aceitas.Push(conta)
     }
-    return Map("aceitas", aceitas, "recusadas", recusadas, "remessa", "778001", "eventos", [])
+    resultado := Map("aceitas", aceitas, "recusadas", recusadas, "remessa", "778001", "eventos", [])
+    ; Quem decide se a tela fecha e o macro que chamou: o duble anota a resposta
+    ; da politica, que e o que o probe confere.
+    probe_fecha_tela := (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
+    return resultado
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
@@ -142,13 +147,14 @@ DefinirRelatorioProbe(linhas) {
 
 ReiniciarProbe() {
     global probe_relatorios, probe_desvinculacoes, probe_insercoes
-    global probe_fechamentos, probe_xmls
+    global probe_fechamentos, probe_xmls, probe_fecha_tela
     global estado_execucao
     probe_relatorios := []
     probe_desvinculacoes := []
     probe_insercoes := []
     probe_fechamentos := []
     probe_xmls := []
+    probe_fecha_tela := "nao_chamado"
     estado_execucao["itens"] := []
 }
 
@@ -316,6 +322,9 @@ try {
 
     if (probe_fechamentos.Length || probe_xmls.Length)
         throw Error("Fechou ou gerou XML sem data de entrega")
+    ; Sem data de entrega a tela da Manutencao fica aberta para conferencia.
+    if (probe_fecha_tela !== false)
+        throw Error("Sem data de entrega a tela deveria ficar aberta")
 
     ; ─── Com datas, e a remessa barrada ────────────────────────────────────
     ; Uma conta recusada vira item exige_acao/aviso e barra o fechamento: XML
@@ -330,6 +339,9 @@ try {
 
     if (probe_fechamentos.Length || probe_xmls.Length)
         throw Error("Remessa com conta recusada foi fechada e gerou XML")
+    ; A recusa que exige acao segura a tela: o operador precisa conferir.
+    if (probe_fecha_tela !== false)
+        throw Error("Remessa barrada não deveria fechar a tela")
     itens := ItensAcumulados()
     if (itens.Length != 3)
         throw Error("A remessa barrada nao registrou os itens esperados: " itens.Length)
@@ -347,6 +359,9 @@ try {
         throw Error("Sem recusa, deveria fechar e gerar XML uma vez")
     if (probe_fechamentos[1]["remessa"] != "778001")
         throw Error("Fechou outra remessa que nao a de destino")
+    ; Remessa limpa e com datas: a tela fecha.
+    if (probe_fecha_tela !== true)
+        throw Error("Remessa limpa com datas deveria fechar a tela")
 
     ; ─── Internamento exige o convenio do formulario ───────────────────────
     ReiniciarProbe()

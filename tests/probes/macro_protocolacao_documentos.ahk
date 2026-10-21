@@ -31,6 +31,7 @@ probe_envios := []
 probe_protocolo := 0
 probe_envio_chamada := 0
 probe_envio_interrupcao := ""
+probe_fecha_tela := "nao_chamado"
 
 GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nomeArquivo) {
     global probe_relatorio_caminho, probe_relatorio_chamadas
@@ -43,8 +44,9 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
     return probe_relatorio_caminho
 }
 
-EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias) {
+EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar := "") {
     global probe_envios, probe_protocolo, probe_envio_chamada, probe_envio_interrupcao
+    global probe_fecha_tela
     probe_envio_chamada += 1
     if (probe_envio_chamada = 2) {
         if (probe_envio_interrupcao = "fatal")
@@ -70,7 +72,11 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir, quantidad
     ; A duble devolve o contrato novo sem evento: a composicao do item de
     ; impressao e provada em macro_fechar_e_xml, e aqui ela viria junto com as
     ; contagens de item que este probe mede.
-    return Map("resultado", protocolo, "eventos", [])
+    resultado := Map("resultado", protocolo, "eventos", [])
+    ; Quem decide se a tela de Envio fecha e o macro que chamou: o duble anota
+    ; a resposta da politica, que e o que o probe confere.
+    probe_fecha_tela := (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
+    return resultado
 }
 
 try {
@@ -284,6 +290,10 @@ try {
         || probe_envios[1]["imprimir"] != true
         || probe_envios[1]["copias"] != "1")
         throw Error("A chamada do envio não recebeu os parâmetros do macro")
+    ; Sem "uma remessa = um protocolo" a tela de Envio fica aberta para
+    ; conferencia.
+    if (probe_fecha_tela !== false)
+        throw Error("Sem o checkbox a tela de Envio deveria ficar aberta")
     if (resultado["resumo"] != "Envio concluído: 1 protocolo gerado com 4 conta(s).")
         throw Error("Resumo singular divergiu: " resultado["resumo"])
     itens := ItensAcumulados()
@@ -345,6 +355,9 @@ try {
         throw Error("Uma remessa = um protocolo não virou uma chamada por remessa")
     if (probe_envios[1]["imprimir"] != false || probe_envios[1]["copias"] != "")
         throw Error("Checkbox desmarcado não zerou a impressão nem as cópias")
+    ; Com "uma remessa = um protocolo" a tela de Envio fecha.
+    if (probe_fecha_tela !== true)
+        throw Error("Com o checkbox a tela de Envio deveria fechar")
     if (resultado["resumo"] != "Envio concluído: 2 protocolos gerados com 4 conta(s).")
         throw Error("Resumo plural divergiu: " resultado["resumo"])
     itens := ItensAcumulados()
