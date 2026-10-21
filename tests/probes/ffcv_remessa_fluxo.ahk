@@ -43,6 +43,7 @@ pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemProbe := pastaImagemProbe "\ffcv_consulta_sem_registros.png"
 imagemPopupProbe := pastaImagemProbe "\ffcv_popup_aberto.png"
 imagemCampoContaProbe := pastaImagemProbe "\ffcv_campo_conta.png"
+imagemDropdownTipoProbe := pastaImagemProbe "\ffcv_dropdown_tipo.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
     , imagemProbe, 1)
@@ -50,6 +51,8 @@ FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
     , imagemPopupProbe, 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
     , imagemCampoContaProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_dropdown_tipo.png"
+    , imagemDropdownTipoProbe, 1)
 
 janelaSintetica := ""
 falhou := false
@@ -146,10 +149,13 @@ try {
     ; O popup e reconhecido pela imagem. Retorna precisa esconder a imagem, senao
     ; FecharPopupConta espera uma ausencia que nunca chega.
     imagemPopup := tela.AddPicture("x10 y260", imagemPopupProbe)
-    ; `ffcv_campo_conta` e procurada na faixa MV_AREA_FAIXA_STATUS, que e a
-    ; barra de status do MV em y643. O fixture precisa ter essa altura para que
-    ; a imagem caia dentro da area.
-    tela.AddPicture("x200 y643", imagemCampoContaProbe)
+    ; `ffcv_campo_conta` e `ffcv_dropdown_tipo` sao procuradas na faixa
+    ; MV_AREA_FAIXA_STATUS, que e a barra de status do MV em y643. O fixture
+    ; precisa ter essa altura para que as imagens caiam dentro da area. As
+    ; duas ficam lado a lado, sem se sobrepor: a do dropdown tem 235 px de
+    ; largura, a do campo 120, e a faixa vai ate x378.
+    tela.AddPicture("x0 y643", imagemDropdownTipoProbe)
+    tela.AddPicture("x240 y643", imagemCampoContaProbe)
     tela.Show("w460 h700")
     botaoRetorna.OnEvent("Click", (*) => imagemPopup.Visible := false)
     janelaSintetica := "ahk_id " tela.Hwnd

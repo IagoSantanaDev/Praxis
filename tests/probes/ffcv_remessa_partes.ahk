@@ -370,6 +370,8 @@ FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
     , pastaImagemProbe "\ffcv_popup_aberto.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
     , pastaImagemProbe "\ffcv_campo_conta.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_dropdown_tipo.png"
+    , pastaImagemProbe "\ffcv_dropdown_tipo.png", 1)
 
 janelasAbertas := []
 falhou := false
@@ -406,7 +408,13 @@ try {
     Loop 9
         telaComPopup.AddButton(, "Botao " A_Index)
     telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
-    telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_popup_aberto.png")
+    ; A imagem do popup fica fora da faixa de status: a do dropdown e a do
+    ; campo de conta sao procuradas la (MV_AREA_FAIXA_STATUS), e as tres nao
+    ; podem se sobrepor. As duas da faixa ficam lado a lado: 235 px e 120 px,
+    ; numa faixa que vai ate x378.
+    telaComPopup.AddPicture("x10 y600", pastaImagemProbe "\ffcv_popup_aberto.png")
+    telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_dropdown_tipo.png")
+    telaComPopup.AddPicture("x240 y643", pastaImagemProbe "\ffcv_campo_conta.png")
     telaComPopup.Show("w420 h700")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
     janelasAbertas.Push(janelaComPopup)

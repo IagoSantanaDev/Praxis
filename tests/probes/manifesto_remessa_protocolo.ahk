@@ -34,7 +34,10 @@ BaixarProtocolo(protocolo, coletarContas := true) {
     return Map("resultado", [], "eventos", [])
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
+; A assinatura acompanha a da tela: a politica de supressao da impressao
+; entrou com a impressao duplicada (decisao 2.00).
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
+    , podeFechar := "", suprimirImpressao := "") {
     return Map("aceitas", contas, "recusadas", [], "remessa", "551", "eventos", [])
 }
 
