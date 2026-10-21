@@ -77,8 +77,10 @@ ConfirmarEntrega(janela) {
 TextoPopupFechamento(popup) {
     if !WinExist(popup)
         throw ErroFatal("O popup do fechamento não está mais na tela.", "TextoPopupFechamento")
-    if !TrazerAFrente(popup, Configuracao.TimeoutControleMs)
-        throw ErroFatal("Não consegui trazer o popup do fechamento para frente.", "TextoPopupFechamento")
+    ; O popup precisa aparecer, receber foco e estabilizar antes da leitura:
+    ; a imagem de varredura unica nao acha um popup que acabou de aparecer.
+    EsperarTelaPronta(() => WinExist(popup), popup
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
     area := AreaCliente(popup)
     aviso := [CaminhoImagemMv("modal_aviso")]
     info := [CaminhoImagemMv("modal_info")]
