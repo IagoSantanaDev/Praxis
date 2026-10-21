@@ -125,6 +125,9 @@ def main() -> int:
         return 2
 
     prazo = 120
+    # Probes que esperam prazo longo por desenho (varredura de imagem em janela
+    # sintetica). O runner nao pode mascarar TIMEOUT deles com o prazo global.
+    prazos_por_probe = {"controles": 300, "envio_partes": 300, "fechamento_partes": 300}
     filtro = None
     args = sys.argv[1:]
     i = 0
@@ -148,7 +151,8 @@ def main() -> int:
 
     resultados = []
     for probe in probes:
-        status, detalhe = rodar_probe(ahk, probe, prazo)
+        prazo_probe = prazos_por_probe.get(probe.stem, prazo)
+        status, detalhe = rodar_probe(ahk, probe, prazo_probe)
         resultados.append((probe.name, status, detalhe))
         print(f"{status}: {probe.name}")
         if status not in ("OK", "PULADO", "SKIP"):

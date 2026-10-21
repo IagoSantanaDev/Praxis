@@ -36,7 +36,8 @@ InformarRemessaTiss(janela, remessa) {
 ConsultarRemessa(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: consultando remessa.")
-    ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
+    if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
+        throw ErroFatal("Não consegui acionar a consulta da remessa.", "ConsultarRemessa")
 
     if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")], AreaCliente(janela)
         , Configuracao.TimeoutTissXmlMs) = 0)
@@ -282,7 +283,8 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
 ; virar erro nomeado em vez de espera infinita.
 VoltarDoPainelXml(janela) {
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: voltando do painel XML.")
-    ClicarBotao(janela, TISS_BOTAO_FECHAR)
+    if !ClicarBotao(janela, TISS_BOTAO_FECHAR)
+        throw ErroFatal("Não consegui acionar o Voltar do painel XML.", "VoltarDoPainelXml")
     imagem := CaminhoImagemTiss("painel_gerado")
     if !AguardarAusenciaEstavel(
         () => AguardarImagem(janela, [imagem], AreaCliente(janela), 0)

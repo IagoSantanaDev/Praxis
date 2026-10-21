@@ -661,8 +661,8 @@ ProvarFechamentoPopupComControlesOcultos() {
             throw Error("Manutencao nao foi reconhecida depois do fechamento do popup")
     } finally {
         telaPopup.Destroy()
-        if FileExist(caminhoImagemPopup)
-            FileDelete(caminhoImagemPopup)
+        ; A sub-prova nao apaga o asset compartilhado: o corpo principal o usa
+        ; em seguida. A limpeza fica com o finally do corpo principal.
     }
     return true
 }

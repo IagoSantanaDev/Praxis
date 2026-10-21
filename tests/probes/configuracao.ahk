@@ -12,7 +12,8 @@ try {
         throw Error("Configuracao.PastaTrabalho nao resolve para a pasta de trabalho sob Documentos")
     if (Configuracao.AusenciaEstavelMs != 1000)
         throw Error("A duracao comum de ausencia estavel diverge do valor aprovado")
-    if (Configuracao.TimeoutTelaMs != 30000 || Configuracao.EstabilidadeTelaMs != 300
+    ; Valores aprovados (D-1, 2026-10-20): timeout_tela = 60000, timeout_controle = 30000.
+    if (Configuracao.TimeoutTelaMs != 60000 || Configuracao.EstabilidadeTelaMs != 300
         || Configuracao.TimeoutTissXmlMs != 180000
         || Configuracao.BaixaBlocosGrid != 50 || Configuracao.DigitosProtocoloMin != 7
         || Configuracao.DigitosContaMin != 6 || Configuracao.DigitosConvenioMin != 2

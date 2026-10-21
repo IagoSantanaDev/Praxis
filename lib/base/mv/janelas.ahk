@@ -29,6 +29,8 @@ TrazerAFrente(janela, timeoutMs) {
 ; client, entao so a medida entra: com CoordMode Pixel Client o ImageSearch
 ; espera o canto do client, e passar a posicao da janela desloca a regiao.
 AreaCliente(janela) {
+    if !WinExist(janela)
+        throw ErroFatal("A janela nao esta disponivel para calcular a area cliente", "AreaCliente")
     WinGetClientPos(&xTela, &yTela, &largura, &altura, janela)
     return [0, 0, largura, altura]
 }

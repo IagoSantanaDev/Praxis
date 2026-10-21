@@ -138,6 +138,7 @@ ClicarBotao(janela, classNN) {
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             return false
+        VerificarParada()
         atrasoControleAnterior := SetControlDelay(-1)
         try {
             ControlClick(classNN, janela, , , 1, "NA")

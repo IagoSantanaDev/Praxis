@@ -287,7 +287,8 @@ AguardarDesfechoConta(janela, conta, campo) {
 ; O popup fecha quando a imagem some. Ausencia no primeiro instante e redraw,
 ; entao so conta depois de FFCV_REMESSA_AUSENCIA_POPUP_MS sem ela.
 FecharPopupConta(janela) {
-    ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
+    if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
+        throw ErroFatal("Não consegui acionar o Retorna do popup de conta.", "FecharPopupConta")
     if !AguardarAusenciaEstavel(() => PopupContaAberto(janela)
         , FFCV_REMESSA_AUSENCIA_POPUP_MS, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
