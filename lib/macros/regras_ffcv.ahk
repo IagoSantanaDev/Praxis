@@ -126,16 +126,26 @@ TextoDaRemessa(texto, pares) {
 }
 
 AdicionarResultadoXmlTiss(remessa, rotulo, caminho) {
+    temErro := false
+    temRegerar := false
     for fato in FatosDoDiario() {
         if (fato["tipo"] = "tiss_log_erro"
-            && fato.Has("remessa") && fato["remessa"] = remessa) {
-            AdicionarItem(Configuracao.NivelItemAviso, rotulo
-                , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv
-                    , ["{caminho}", caminho]))
-            return
-        }
+            && fato.Has("remessa") && fato["remessa"] = remessa)
+            temErro := true
+        if (fato["tipo"] = "tiss_regerar_lotes"
+            && fato.Has("remessa") && fato["remessa"] = remessa)
+            temRegerar := true
     }
 
-    AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-        , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
+    if temErro
+        AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv
+                , ["{caminho}", caminho]))
+    if temRegerar
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado
+                , ["{caminho}", caminho]))
+    if (!temErro && !temRegerar)
+        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
 }
