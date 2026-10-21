@@ -8,6 +8,8 @@ FecharModal(timeoutMs) {
     global MV_MODAL_BOTAO_OK, MV_MODAL_FORMS
     if !ModalAberto()
         return true
+    EsperarTelaPronta(() => ModalAberto(), MV_MODAL_FORMS
+        , Configuracao.EstabilidadeTelaMs, timeoutMs)
     if !ClicarBotao(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
         return false
     return Aguardar(() => !ModalAberto(), timeoutMs)

@@ -30,12 +30,12 @@ try {
     if !ModalAberto()
         throw Error("ModalAberto nao encontrou janela sintetica")
     MV_MODAL_BOTAO_OK := "Button99"
-    if FecharModal(50)
+    if FecharModal(400)
         throw Error("FecharModal deveria falhar quando Button1 esta ausente")
     if !ModalAberto()
         throw Error("Falha de clique deveria deixar modal aberto")
     MV_MODAL_BOTAO_OK := "Button1"
-    if !FecharModal(500)
+    if !FecharModal(800)
         throw Error("FecharModal nao fechou modal por Button1")
     if ModalAberto()
         throw Error("Modal permaneceu aberto depois do clique")
