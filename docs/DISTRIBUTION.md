@@ -38,7 +38,7 @@ ImageSearch/ffcv_f10_sem_alteracao.png
 ImageSearch/ffcv_foco_grid.png
 ImageSearch/ffcv_popup_aberto.png
 ImageSearch/ffcv_remessa_sinal.png
-ImageSearch/log_erro.png
+ImageSearch/mv_log_erro.png
 ImageSearch/mv_consulta.png
 ImageSearch/mv_modal_aviso.png
 ImageSearch/mv_modal_erro.png
@@ -46,11 +46,16 @@ ImageSearch/mv_modal_info.png
 ImageSearch/mv_salvo.png
 ImageSearch/tela_tiss.png
 ImageSearch/tiss_lista_valores.png
-ImageSearch/tiss_log_evento.png
 ImageSearch/tiss_regerar_lotes.png
 ImageSearch/tiss_xml_gerado.png
 ImageSearch/xml_gerado_sucesso.png
 ImageSearch/xml_substituir.png
+```
+
+`ImageSearch/mv_log_erro.png` e a mesma imagem usada pelos fluxos de
+Fechamento de Remessa e TISS.
+
+```
 docs/
 ```
 
