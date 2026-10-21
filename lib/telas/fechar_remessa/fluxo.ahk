@@ -45,6 +45,11 @@ FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, evento
         RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
     }
 
+    ; A impressão abre uma janela separada; esperar a tela de fechamento voltar
+    ; para a frente evita enviar o fechamento para a janela errada.
+    EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
+        , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     FecharTelaFechamento(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
     return true

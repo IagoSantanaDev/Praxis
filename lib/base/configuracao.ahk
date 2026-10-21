@@ -108,6 +108,7 @@ class Configuracao {
     static TextoMvTelaFocoRecusado => "A tela {tela} apareceu, mas o Windows recusou o foco. Hwnd: {hwnd}"
     static TextoMvTelaNaoEstabilizou => "A tela {tela} apareceu, mas não estabilizou em {estavel} ms. Hwnd: {hwnd}"
     static TextoMvModuloFechado => "O {modulo} não está aberto. Abra e autentique o {modulo} manualmente no MV2000i antes de iniciar."
+    static TextoMvJanelaDeForaNaoFechou => "A janela {janela} não fechou depois de ficar na frente da tela."
     static TextoImpressaoAndamentoNaoApareceu => "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido."
     static TextoImpressaoRotuloItem => "Impressão"
     static TextoEnvioContaAvisoRepetido => "A tela de envio continuou avisando depois do reenvio; a conta não entrou."

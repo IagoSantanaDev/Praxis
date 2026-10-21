@@ -257,7 +257,8 @@
             "tela_sumiu": "A tela {tela} sumiu antes de ficar pronta.",
             "tela_foco_recusado": "A tela {tela} apareceu, mas o Windows recusou o foco. Hwnd: {hwnd}",
             "tela_nao_estabilizou": "A tela {tela} apareceu, mas não estabilizou em {estavel} ms. Hwnd: {hwnd}",
-            "modulo_fechado": "O {modulo} não está aberto. Abra e autentique o {modulo} manualmente no MV2000i antes de iniciar."
+            "modulo_fechado": "O {modulo} não está aberto. Abra e autentique o {modulo} manualmente no MV2000i antes de iniciar.",
+            "janela_de_fora_nao_fechou": "A janela {janela} não fechou depois de ficar na frente da tela."
         }
     },
     "impressao": {

@@ -119,3 +119,26 @@ EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
             , "{tela}", janela), "{estavel}", estavelMs), "{hwnd}", hwnd), "EsperarTelaPronta")
     return hwnd
 }
+
+; Espera uma janela que está na frente da tela do fluxo sair e, só então,
+; espera a tela do fluxo voltar a ficar pronta. O critério da janela de fora
+; é parâmetro porque quem chama conhece a impressão; a parte não consulta
+; constantes de outra tela, para não ganhar include novo nem diálogo na carga.
+EsperarTelaVoltar(janela, criterioDeFora, chegou
+    , estavelMs := Configuracao.EstabilidadeTelaMs
+    , timeoutMs := Configuracao.TimeoutTelaMs) {
+    if (criterioDeFora != "") {
+        if !AguardarAusenciaEstavel(() => WinExist(criterioDeFora)
+            , Configuracao.AusenciaEstavelMs, timeoutMs) {
+            titulo := criterioDeFora
+            try {
+                titulo := WinGetTitle(criterioDeFora)
+            } catch {
+                ; Sem título legível: o próprio critério identifica a janela.
+            }
+            throw ErroFatal(StrReplace(Configuracao.TextoMvJanelaDeForaNaoFechou
+                , "{janela}", titulo), "EsperarTelaVoltar")
+        }
+    }
+    return EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs)
+}
