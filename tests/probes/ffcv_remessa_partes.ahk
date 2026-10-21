@@ -2,8 +2,7 @@
 #SingleInstance Force
 
 ; Prova as partes da tela de manutencao de remessa com janelas sinteticas. O
-; MV nao esta aberto nesta maquina, entao o que depende dele fica sem prova e
-; este arquivo diz o que sobrou.
+; que depende do MV real fica sem prova e este arquivo diz o que sobrou.
 ;
 ; As imagens precisam estar visiveis para o ImageSearch acha-las: o probe copia
 ; os assets reais para o lado dele pelo nome de distribuicao e apaga no fim.
@@ -26,6 +25,8 @@
 #Include ..\..\lib\telas\ffcv_remessa\partes.ahk
 
 probe_marcador := A_Temp "\Praxis\ffcv_remessa_partes-" A_ScriptHwnd ".txt"
+probe_etapa := "inicio"
+timersPopupProbe := []
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
@@ -47,8 +48,21 @@ if (A_Args.Length && A_Args[1] = "popup-waits-synthetic") {
 
 SimularRedrawAoFecharPopupProbe(janela, imagemPopup) {
     MarcarPopupFechadoProbe(janela, imagemPopup)
-    SetTimer(() => ReexibirImagemPopupProbe(imagemPopup), -100)
-    SetTimer(() => OcultarImagemPopupProbe(imagemPopup), -250)
+    AgendarTimerPopupProbe(() => ReexibirImagemPopupProbe(imagemPopup), -100)
+    AgendarTimerPopupProbe(() => OcultarImagemPopupProbe(imagemPopup), -250)
+}
+
+AgendarTimerPopupProbe(callback, prazo) {
+    global timersPopupProbe
+    timersPopupProbe.Push(callback)
+    SetTimer(callback, prazo)
+}
+
+CancelarTimersPopupProbe() {
+    global timersPopupProbe
+    for callback in timersPopupProbe
+        SetTimer(callback, 0)
+    timersPopupProbe := []
 }
 
 ReexibirImagemPopupProbe(imagemPopup) {
@@ -345,27 +359,30 @@ try {
     if !IniciarExecucao("ffcv_remessa_partes")
         throw Error("Nao iniciou execucao de probe")
 
-    ; Sem FFCV na maquina, a entrada para no modulo e nomeia a causa.
-    semModulo := false
-    try {
-        GarantirJanelaRemessa(&assinaturaAusente)
-    } catch ErroFatal as erro {
-        semModulo := true
-        if !InStr(erro.Message, "não está aberto")
-            throw Error("FFCV ausente nao nomeou a causa: " erro.Message)
+    ; A recusa por modulo ausente so e deterministica quando o MV nao esta aberto.
+    if !WinExist(MV_JANELA_FFCV) {
+        semModulo := false
+        try {
+            GarantirJanelaRemessa(&assinaturaAusente)
+        } catch ErroFatal as erro {
+            semModulo := true
+            if !InStr(erro.Message, "não está aberto")
+                throw Error("FFCV ausente nao nomeou a causa: " erro.Message)
+        }
+        if !semModulo
+            throw Error("GarantirJanelaRemessa aceitou uma maquina sem FFCV")
     }
-    if !semModulo
-        throw Error("GarantirJanelaRemessa aceitou uma maquina sem FFCV")
 
     ; Popup aberto: a imagem do popup e o que a tela reconhece, e o botao
     ; Inserir Conta muda de Button10 para Button12 (que e o que TelaRemessaPresente
     ; usa para reconhecer a manutencao de remessa nos dois estados).
-    telaComPopup := Gui("+ToolWindow +AlwaysOnTop", "Praxis Probe Popup Conta")
+    telaComPopup := Gui("+ToolWindow", "Praxis Probe Popup Conta")
     telaComPopup.BackColor := "0xFFFFFF"
     telaComPopup.Add("Edit")
     telaComPopup.AddComboBox().Add(["Ambulatorial", "Hospitalar"])
     telaComPopup.AddComboBox().Add(["DESLIGADO", "3 OF 9 BARCODE"])
-    telaComPopup.AddButton(, "Retorna")
+    botaoRetornaPopup := telaComPopup.AddButton(, "Retorna")
+    botaoRetornaPopup.OnEvent("Click", (*) => 0)
     telaComPopup.AddButton(, "Confirma")
     Loop 9
         telaComPopup.AddButton(, "Botao " A_Index)
@@ -373,16 +390,35 @@ try {
     telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_popup_aberto.png")
     telaComPopup.Show("w420 h700")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
-    janelasAbertas.Push(telaComPopup)
-    TrazerAFrente(janelaComPopup, Configuracao.TimeoutControleMs)
+    janelasAbertas.Push(janelaComPopup)
+    if !TrazerAFrente(janelaComPopup, Configuracao.TimeoutControleMs)
+        throw Error("Nao foi possivel ativar a janela sintetica do popup")
 
     if !PopupTemOsQuatroControles(janelaComPopup)
         throw Error("Os quatro controles do popup nao foram reconhecidos")
-    if !Aguardar(() => PopupContaAberto(janelaComPopup), 2000)
+    probe_etapa := "validar-popup-inicial"
+    if !PopupContaAberto(janelaComPopup)
         throw Error("Popup aberto sem a imagem nao foi reconhecido")
     if !TelaRemessaPresente(janelaComPopup)
         throw Error("Manutencao nao foi reconhecida com popup aberto")
 
+    ; A recusa e um modal sobre o popup, cuja imagem continua visivel. Depois
+    ; de fechar o modal, basta recuperar o foco para a proxima conta.
+    telaEmPrimeiroPlano := Gui("+ToolWindow", "Praxis Probe Outra Janela")
+    telaEmPrimeiroPlano.Show("w240 h120")
+    janelaEmPrimeiroPlano := "ahk_id " telaEmPrimeiroPlano.Hwnd
+    janelasAbertas.Push(janelaEmPrimeiroPlano)
+    if !TrazerAFrente(janelaEmPrimeiroPlano, Configuracao.TimeoutControleMs)
+        throw Error("Nao foi possivel ativar a janela concorrente sintetica")
+    if WinActive(janelaComPopup)
+        throw Error("A janela concorrente nao tomou o foco do popup")
+    probe_etapa := "recuperar-foco"
+    if !RestaurarFocoRemessaFFCV(janelaComPopup) || !WinActive(janelaComPopup)
+        throw Error("RestaurarFocoRemessaFFCV nao restaurou o foco do FFCV")
+    if !PopupContaAberto(janelaComPopup)
+        throw Error("A imagem persistente do popup deixou de ser reconhecida apos restaurar o foco")
+
+    probe_etapa := "validar-fechamento-do-popup"
     ; Popup fechado: o botao Inserir Conta fica em Button10.
     telaComBotaoInserir := Gui("+ToolWindow", "Praxis Probe Botao Inserir")
     telaComBotaoInserir.BackColor := "0xFFFFFF"
@@ -391,7 +427,7 @@ try {
     telaComBotaoInserir.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
     telaComBotaoInserir.Show("w420 h260")
     janelaComBotaoInserir := "ahk_id " telaComBotaoInserir.Hwnd
-    janelasAbertas.Push(telaComBotaoInserir)
+    janelasAbertas.Push(janelaComBotaoInserir)
     TrazerAFrente(janelaComBotaoInserir, Configuracao.TimeoutControleMs)
 
     ; Janela sem popup: e o mesmo que a ausencia estavel do FecharPopupConta
@@ -400,7 +436,7 @@ try {
     telaVazia.BackColor := "0xFFFFFF"
     telaVazia.Show("w420 h260")
     janelaVazia := "ahk_id " telaVazia.Hwnd
-    janelasAbertas.Push(telaVazia)
+    janelasAbertas.Push(janelaVazia)
     TrazerAFrente(janelaVazia, Configuracao.TimeoutControleMs)
     TrazerAFrente(janelaVazia, Configuracao.TimeoutControleMs)
     popupAbertoVazio := false
@@ -448,7 +484,7 @@ try {
     telaDoRelatorio.AddButton(, "Inserir Conta")
     telaDoRelatorio.Show("w420 h260")
     janelaDoRelatorio := "ahk_id " telaDoRelatorio.Hwnd
-    janelasAbertas.Push(telaDoRelatorio)
+    janelasAbertas.Push(janelaDoRelatorio)
     TrazerAFrente(janelaDoRelatorio, Configuracao.TimeoutControleMs)
     if (WinGetControlsHwnd(janelaDoRelatorio).Length
         != WinGetControlsHwnd(janelaComBotaoInserir).Length)
@@ -462,7 +498,10 @@ try {
     popupPreso := false
     try {
         FecharPopupConta(janelaComPopup)
-    } catch ErroFatal {
+    } catch ErroFatal as erro {
+        if (erro.What != "FecharPopupConta"
+            || erro.Message != "O popup de conta continuou aberto depois de Retorna.")
+            throw erro
         popupPreso := true
     }
     if !popupPreso
@@ -471,6 +510,8 @@ try {
     ProvarFechamentoPopupComControlesOcultos()
 
     ; Desfecho aceito pelo campo vazio: e a prova de que o MV aceitou a conta.
+    if !TrazerAFrente(janelaComPopup, Configuracao.TimeoutControleMs)
+        throw Error("Nao foi possivel reativar o popup sintetico para testar o desfecho")
     inicio := A_TickCount
     desfecho := AguardarDesfechoConta(janelaComPopup, "123456", "Edit1")
     decorrido := A_TickCount - inicio
@@ -500,7 +541,7 @@ try {
     telaSemPopupComCampo.Add("Edit")
     telaSemPopupComCampo.Show("w420 h260")
     janelaSemPopupComCampo := "ahk_id " telaSemPopupComCampo.Hwnd
-    janelasAbertas.Push(telaSemPopupComCampo)
+    janelasAbertas.Push(janelaSemPopupComCampo)
     TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControleMs)
     EscreverTexto(janelaSemPopupComCampo, "Edit1", "123456")
     TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControleMs)
@@ -549,7 +590,7 @@ try {
     telaSemOpcao.AddButton(, "Confirma")
     telaSemOpcao.Show("w420 h260")
     janelaSemOpcao := "ahk_id " telaSemOpcao.Hwnd
-    janelasAbertas.Push(telaSemOpcao)
+    janelasAbertas.Push(janelaSemOpcao)
     TrazerAFrente(janelaSemOpcao, Configuracao.TimeoutControleMs)
 
     comboSemOpcao := false
@@ -578,9 +619,10 @@ try {
     falhou := true
     RegistrarFalhaProbe(erro)
 } finally {
-    for tela in janelasAbertas {
-        if WinExist("ahk_id " tela.Hwnd)
-            try WinClose("ahk_id " tela.Hwnd)
+    CancelarTimersPopupProbe()
+    for janela in janelasAbertas {
+        if WinExist(janela)
+            try WinClose(janela)
     }
     ; A pasta dos assets inteira, recursiva: apagar os PNG por nome deixava a
     ; pasta vazia dentro do repositório, e a lista de nomes quebra a cada
@@ -593,14 +635,15 @@ try {
 ExitApp(falhou ? 1 : 0)
 
 RegistrarFalhaProbe(erro, *) {
-    global probe_marcador
+    global probe_marcador, probe_etapa
     DirCreate(A_Temp "\Praxis")
     detalhe := Type(erro)
     if (erro is Error)
         detalhe := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
     else if !IsObject(erro)
         detalle .= " " erro
-    FileAppend("FAIL: ffcv_remessa_partes`n" detalhe "`n", probe_marcador, "UTF-8")
+    FileAppend("FAIL: ffcv_remessa_partes`nETAPA=" probe_etapa "`n" detalhe "`n"
+        , probe_marcador, "UTF-8")
 }
 
 ProvarAberturaPopupComImagemAtrasada() {
@@ -629,6 +672,7 @@ ProvarAberturaPopupComImagemAtrasada() {
         if !PopupContaAberto(janelaPopup)
             throw Error("O popup nao foi reconhecido depois da imagem aparecer")
     } finally {
+        CancelarTimersPopupProbe()
         telaPopup.Destroy()
         if FileExist(caminhoImagemPopup)
             FileDelete(caminhoImagemPopup)
@@ -637,7 +681,7 @@ ProvarAberturaPopupComImagemAtrasada() {
 }
 
 AgendarAberturaPopupProbe(imagemPopup) {
-    SetTimer(() => MostrarPopupProbe(imagemPopup), -250)
+    AgendarTimerPopupProbe(() => MostrarPopupProbe(imagemPopup), -250)
 }
 
 MostrarPopupProbe(imagemPopup) {
@@ -680,6 +724,7 @@ ProvarFechamentoPopupComControlesOcultos() {
         if !TelaRemessaPresente(janelaPopup)
             throw Error("Manutencao nao foi reconhecida depois do fechamento do popup")
     } finally {
+        CancelarTimersPopupProbe()
         telaPopup.Destroy()
         ; A sub-prova nao apaga o asset compartilhado: o corpo principal o usa
         ; em seguida. A limpeza fica com o finally do corpo principal.
