@@ -111,7 +111,7 @@ EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !hwnd
         throw ErroFatal(StrReplace(Configuracao.TextoMvTelaSumiu, "{tela}", janela), "EsperarTelaPronta")
     janelaPronta := "ahk_id " hwnd
-    if !TrazerAFrente(janelaPronta, Configuracao.TimeoutTelaMs)
+    if !TrazerAFrente(janelaPronta, timeoutMs)
         throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
             , "{hwnd}", hwnd), "EsperarTelaPronta")
     if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
