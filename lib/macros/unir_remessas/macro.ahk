@@ -203,6 +203,16 @@ ConverterFatosDoDiarioUnirRemessas(remessas) {
                 protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
                 AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | "
                     (remessa != "" ? remessa : "—"), "Protocolo salvo.")
+            case "tiss_log_erro":
+                caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
+                if (remessa != "")
+                    AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " origens
+                        , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
+            case "tiss_regerar_lotes":
+                caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
+                if (remessa != "")
+                    AdicionarItem(Configuracao.NivelItemAviso, remessa " | " origens
+                        , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
             default:
                 continue
         }

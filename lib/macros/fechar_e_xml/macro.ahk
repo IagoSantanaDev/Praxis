@@ -82,6 +82,14 @@ ConverterFatosDoDiarioFecharEXml() {
             case "baixa_salva":
                 protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
                 AdicionarItem(Configuracao.NivelItemInformativo, protocolo, "Baixa salva.")
+            case "tiss_log_erro":
+                caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
+                AdicionarItem(Configuracao.NivelItemExigeAcao, remessa
+                    , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
+            case "tiss_regerar_lotes":
+                caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
+                AdicionarItem(Configuracao.NivelItemAviso, remessa
+                    , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
             default:
                 continue
         }
