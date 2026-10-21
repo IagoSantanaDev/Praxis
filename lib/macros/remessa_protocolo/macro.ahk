@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-; Macro de remessa por protocolo: da baixa nos protocolos informados, separa as
-; contas por convenio, monta a remessa no FFCV e, havendo data de entrega, fecha
-; a remessa e gera o XML. Nenhum passo opcional e nenhuma tela e chamada por este
-; arquivo: quem casa janela, coordenada e tecla e a camada de telas.
+; Macro de remessa por protocolo: baixa os protocolos, monta cada remessa e,
+; havendo datas, fecha todas as remessas elegiveis antes de gerar seus XMLs.
+; Nenhum passo opcional e nenhuma tela e chamada por este arquivo: quem casa
+; janela, coordenada e tecla e a camada de telas.
 
 ExecutarMacroRemessaProtocolo(parametros) {
     ConfirmarTiposConhecidosPelaTela()
@@ -31,6 +31,9 @@ ExecutarMacroRemessaProtocolo(parametros) {
         remessas := []
         for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
             remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocolo))
+
+        FecharRemessasElegiveis(remessas, datas)
+        GerarXmlsDasRemessasFechadas(remessas)
 
         return FormarResultadoRemessa(protocolos.Length)
     } catch {
@@ -228,8 +231,15 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
     ; diferenciam caixa, e `itensDaRemessa := ItensDaRemessa(...)` esconderia a
     ; propria funcao — o mesmo tropeço que GerarXmlTiss ja registra.
     itensDa := ItensDoRotulo(rotulo)
-    return ConcluirRemessa(numeroRemessa, grupo["protocolos"], datas, itensDa
-        , temRecusaQueExigeAcao)
+    return Map(
+        "remessa", numeroRemessa,
+        "protocolos", grupo["protocolos"],
+        "rotulo", rotulo,
+        "itens", itensDa.Length,
+        "itens_da_remessa", itensDa,
+        "tem_recusa_que_exige_acao", temRecusaQueExigeAcao,
+        "fechada", false
+    )
 }
 
 ProtocoloDaConta(contas, conta) {
@@ -245,33 +255,43 @@ ProtocoloDaConta(contas, conta) {
         , "ProtocoloDaConta", conta)
 }
 
-; A recusa que exige acao passa explicitamente pelo gate porque agora tem rotulo
-; proprio; um item apenas de aviso continua seguindo a politica de aviso.
+; Todas as remessas sao montadas antes de qualquer fechamento. A recusa que
+; exige acao passa explicitamente pelo gate porque agora tem rotulo proprio; um
+; item apenas de aviso continua seguindo a politica de aviso.
 
-ConcluirRemessa(numeroRemessa, protocolos, datas, itensDaRemessa, temRecusaQueExigeAcao) {
+FecharRemessasElegiveis(remessas, datas) {
     if !datas["fechar"]
-        return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
+        return
 
-    rotulo := RotuloDaRemessa(numeroRemessa, protocolos)
-    if (temRecusaQueExigeAcao || RemessaBarrada(itensDaRemessa)) {
-        AdicionarItem(Configuracao.NivelItemAviso, rotulo
-            , Configuracao.TextoRemessaPoupada)
-        return Map("protocolos", protocolos, "fechada", false, "itens", itensDaRemessa.Length)
+    for remessa in remessas {
+        if (remessa["remessa"] = "")
+            continue
+        if (remessa["tem_recusa_que_exige_acao"]
+            || RemessaBarrada(remessa["itens_da_remessa"])) {
+            AdicionarItem(Configuracao.NivelItemAviso, remessa["rotulo"]
+                , Configuracao.TextoRemessaPoupada)
+            continue
+        }
+
+        fechamento := FecharRemessa(remessa["remessa"], datas["entrega"], datas["vencimento"])
+        jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], remessa["rotulo"])
+        if !jaEstavaFechada
+            AdicionarItem(Configuracao.NivelItemInformativo, remessa["rotulo"]
+                , TextoDaRemessa(Configuracao.TextoRemessaFechada
+                    , ["{entrega}", datas["entrega"]
+                    , "{vencimento}", datas["vencimento"]]))
+        AdicionarItensDeImpressao(fechamento["eventos"])
+        remessa["fechada"] := true
     }
+}
 
-    fechamento := FecharRemessa(numeroRemessa, datas["entrega"], datas["vencimento"])
-    jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], rotulo)
-    if !jaEstavaFechada
-        AdicionarItem(Configuracao.NivelItemInformativo, rotulo
-            , TextoDaRemessa(Configuracao.TextoRemessaFechada
-                , ["{entrega}", datas["entrega"]
-                , "{vencimento}", datas["vencimento"]]))
-    AdicionarItensDeImpressao(fechamento["eventos"])
-
-    caminho := GerarXmlTiss(numeroRemessa)
-    AdicionarResultadoXmlTiss(numeroRemessa, rotulo, caminho)
-
-    return Map("protocolos", protocolos, "fechada", true, "itens", itensDaRemessa.Length)
+GerarXmlsDasRemessasFechadas(remessas) {
+    for remessa in remessas {
+        if !remessa["fechada"]
+            continue
+        caminho := GerarXmlTiss(remessa["remessa"])
+        AdicionarResultadoXmlTiss(remessa["remessa"], remessa["rotulo"], caminho)
+    }
 }
 
 ; ─── Como o resultado e lido ───────────────────────────────────────────────

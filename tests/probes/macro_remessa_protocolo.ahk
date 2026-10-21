@@ -34,6 +34,7 @@ probe_baixadas := Map()
 probe_insercoes := []
 probe_fechamentos := []
 probe_xmls := []
+probe_ordem := []
 probe_raiz_log := A_Temp "\Praxis\macro-remessa-log-" A_ScriptHwnd
 
 ; A baixa devolve o que a rodada montou. `probe_baixadas` mapeia protocolo para
@@ -41,7 +42,8 @@ probe_raiz_log := A_Temp "\Praxis\macro-remessa-log-" A_ScriptHwnd
 ; `probe_eventos_baixa` mapeia protocolo para os eventos devolvidos; sem ele a
 ; duble responde lista vazia, que e o caso comum.
 BaixarProtocolo(protocolo, coletarContas := true) {
-    global probe_baixadas, probe_eventos_baixa
+    global probe_baixadas, probe_eventos_baixa, probe_ordem
+    probe_ordem.Push("baixa:" protocolo)
     linhas := probe_baixadas.Has(protocolo) ? probe_baixadas[protocolo].Clone() : []
     eventos := probe_eventos_baixa.Has(protocolo) ? probe_eventos_baixa[protocolo].Clone() : []
     return Map("resultado", linhas, "eventos", eventos)
@@ -49,9 +51,10 @@ BaixarProtocolo(protocolo, coletarContas := true) {
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     , podeFechar := "", suprimirImpressao := "") {
-    global probe_insercoes
+    global probe_insercoes, probe_ordem
     numero := probe_insercoes.Length + 1
     remessaCriada := "55" numero
+    probe_ordem.Push("montar:" remessaCriada)
     probe_insercoes.Push(Map(
         "convenio", convenio,
         "competencia", competencia,
@@ -86,14 +89,16 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
 }
 
 FecharRemessa(remessa, dataEntrega, dataVencimento) {
-    global probe_fechamentos
+    global probe_fechamentos, probe_ordem
+    probe_ordem.Push("fechar:" remessa)
     probe_fechamentos.Push(Map("remessa", remessa
         , "entrega", dataEntrega, "vencimento", dataVencimento))
     return Map("remessa", remessa, "eventos", [])
 }
 
 GerarXmlTiss(remessa) {
-    global probe_xmls
+    global probe_xmls, probe_ordem
+    probe_ordem.Push("xml:" remessa)
     probe_xmls.Push(remessa)
     return probeXmlRaiz "\" remessa ".xml"
 }
@@ -134,7 +139,7 @@ obterTexto(valor) {
 ; ficariam no fim do proximo. E o duplo da baixa precisa de uma variavel global
 ; de verdade — atribuir direto aqui criaria uma local que a sombrearia.
 PrepararColeta(coleta) {
-    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls
+    global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls, probe_ordem
     global probe_eventos_baixa, probe_raiz_log
     if (EstadoAtual() = Configuracao.EstadoRodando)
         EncerrarExecucao(Configuracao.EstadoOciosa)
@@ -149,6 +154,7 @@ PrepararColeta(coleta) {
     probe_insercoes := []
     probe_fechamentos := []
     probe_xmls := []
+    probe_ordem := []
 }
 
 itensComRotulo(rotulo) {
@@ -304,6 +310,54 @@ try {
     ConferirIgual(probe_fechamentos[1]["entrega"], "01/02/2026", "a entrega chega ao fechamento")
     ConferirIgual(probe_fechamentos[1]["vencimento"], "10/02/2026", "o vencimento chega ao fechamento")
     ConferirIgual(probe_xmls, ["551"], "o xml sai depois do fechamento, para a remessa fechada")
+
+    ; ─── Uma por protocolo: criação, fechamento e XML em fases ──────────────
+    ; Primeiro monta as duas remessas, depois fecha ambas e so entao gera os XMLs.
+    PrepararColeta(Map(
+        "99887766", [Linha("99887766", "55667788", "7788")],
+        "44556677", [Linha("44556677", "55667800", "7788")]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766,44556677",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "true"
+    ))
+
+    ConferirIgual(probe_ordem, [
+        "baixa:99887766", "baixa:44556677",
+        "montar:551", "montar:552",
+        "fechar:551", "fechar:552",
+        "xml:551", "xml:552"
+    ], "baixa, criacao de todas, fechamento de todas e XMLs por fases")
+
+    ; Uma recusa que exige acao poupa apenas a remessa do protocolo recusado.
+    PrepararColeta(Map(
+        "99887766", [Linha("99887766", "85667788", "7788")],
+        "44556677", [Linha("44556677", "55667800", "7788")]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766,44556677",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "true"
+    ))
+
+    ConferirIgual(probe_ordem, [
+        "baixa:99887766", "baixa:44556677",
+        "montar:551", "montar:552",
+        "fechar:552", "xml:552"
+    ], "as duas remessas sao criadas; a recusada nao fecha nem gera XML")
 
     ; ─── Um protocolo = uma remessa ─────────────────────────────────────────
     ; Com o checkbox a tela cria remessa nova e sem competencia, mesmo com o

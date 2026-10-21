@@ -2037,3 +2037,9 @@ Soma: 4 + 16 + 26 (7 da tela e 19 do popup de contas) + 4 + 1 + 6 + 13 + 3 + 5 =
 - **[evidência local]** O log de 2026-10-21 mostra 10 blocos de quatro estados e total 40 para o protocolo 3348585, e 14 blocos de quatro e total 56 para 3348592. Em ambos, `marcadas=0` e `devolvidas=0`. O log não registra a identidade das linhas no modo sem coleta, portanto não prova se o estado excedente veio de linha repetida ou de linha sem conta.
 - **[conclusão]** A divergência está dentro da aproximação já registrada; a linha específica excedente não foi identificada e não houve mudança de código, conforme a decisão de manter esse comportamento. Não declarar os valores como contagem exata.
 - **[pendente]** A investigação usou os registros existentes; não houve nova rodada no MV.
+
+## 2.04 Processar remessas por protocolo em fases (2026-10-21)
+
+- **[você, decisão nesta continuação]** Com “Um protocolo = uma remessa” e datas, baixar os protocolos individualmente, criar cada remessa individualmente, fechar individualmente as remessas sem `exige_acao` e, depois de concluir os fechamentos, gerar individualmente os XMLs das remessas fechadas. Uma remessa com `exige_acao` ainda é criada, mas não fecha nem gera XML.
+- **[código]** A orquestração mantém os resultados de montagem, executa o fechamento como uma fase após a criação de todas as remessas e gera XMLs numa fase posterior. Sem datas, as fases de fechamento e XML não fazem trabalho.
+- **[validação]** Os probes foram ignorados a pedido do usuário; a mudança não foi validada mecanicamente nem em rodada visual no MV.
