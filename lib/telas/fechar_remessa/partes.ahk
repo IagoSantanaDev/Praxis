@@ -98,7 +98,7 @@ FecharPopupFechamento(hwnd) {
     popup := "ahk_id " hwnd
     texto := TextoPopupFechamento(popup)
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup do fechamento classificado. tipo=" texto ".")
-    if !ClicarBotao(popup, MV_MODAL_BOTAO_OK)
+    if !ClicarBotaoPorTexto(popup, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do fechamento.", "FecharPopupFechamento")
     if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do fechamento não fechou.", "FecharPopupFechamento")

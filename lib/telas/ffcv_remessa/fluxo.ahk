@@ -162,7 +162,7 @@ FecharRecusaDaConta() {
     ; um popup que ainda nao pintou.
     EsperarTelaPronta(() => ModalAberto(), MV_MODAL_FORMS
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
-    if !ClicarBotao(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
+    if !ClicarBotaoPorTexto(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK da recusa de conta.", "FecharRecusaDaConta")
     if !Aguardar(() => !ModalAberto(), Configuracao.TimeoutControleMs)
         throw ErroFatal("A recusa de conta não fechou.", "FecharRecusaDaConta")

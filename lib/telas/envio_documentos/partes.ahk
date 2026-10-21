@@ -95,7 +95,7 @@ FecharModalEnvio() {
     hwnd := WinExist(MV_MODAL_MENSAGEM)
     if !hwnd
         return true
-    if !ClicarBotao("ahk_id " hwnd, MV_MODAL_BOTAO_OK)
+    if !ClicarBotaoPorTexto("ahk_id " hwnd, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do MV.", "FecharModalEnvio")
     return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControleMs)
 }
