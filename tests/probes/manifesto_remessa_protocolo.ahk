@@ -34,7 +34,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
     return Map("resultado", [], "eventos", [])
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
     return Map("aceitas", contas, "recusadas", [], "remessa", "551", "eventos", [])
 }
 
@@ -223,8 +223,25 @@ try {
         , "exige_quando do parametro deve ser lista nao vazia de ids")
     EsperarValueError(() => ValidarManifestoMacro(Alterar("remessa", "desligado_quando", "uma_por_protocolo"))
         , "desligado_quando do parametro deve ser lista nao vazia de ids")
-    EsperarValueError(() => ValidarManifestoMacro(Obrigatorio("remessa"))
-        , "parametro obrigatorio nao pode depender de outro campo")
+
+    ; ─── Campo desligado por relacao pode ser obrigatorio ───────────────────
+    ; Na definicao e legal: com o campo indicado preenchido, a tela desliga o
+    ; dependente e o macro sabe ignorar o valor. Quem recusa o valor vazio e a
+    ; regra do pedido, nao a do manifesto.
+    manifestoObrigatorio := Obrigatorio("remessa")
+    ValidarManifestoMacro(manifestoObrigatorio)
+    if !ValidarParametrosMacro(manifestoObrigatorio, Map(
+        "protocolos", "518974",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "uma_por_protocolo", "true"))
+        throw Error("Campo desligado por relacao foi exigido no pedido")
+    EsperarValueError(() => ValidarParametrosMacro(manifestoObrigatorio, Map(
+        "protocolos", "518974",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "uma_por_protocolo", "false"))
+        , "parametro obrigatorio ausente ou vazio")
 
     FileAppend("OK: manifesto_remessa_protocolo`n", probe_marcador, "UTF-8")
 } catch Any as erro {
