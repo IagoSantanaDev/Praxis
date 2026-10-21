@@ -188,6 +188,7 @@ ClicarBotaoPorTexto(janela, texto) {
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             return false
+        VerificarParada()
         hwnd := HwndBotaoPorTexto(janela, texto)
         if !hwnd || !ControlGetEnabled(hwnd, janela)
             return false
@@ -313,6 +314,7 @@ ClicarNaCelula(janela, x, y) {
     ; bloco na grade da Baixa, sem ganho nenhum.
     if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
         throw ErroFatal(Configuracao.TextoMvGradeAtivacao, "ClicarNaCelula")
+    VerificarParada()
 
     ; Calcula as coordenadas finais aplicando o offset
     xFinal := x + MV_CELULA_OFFSET_X
