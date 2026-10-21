@@ -2027,3 +2027,11 @@ Soma: 4 + 16 + 26 (7 da tela e 19 do popup de contas) + 4 + 1 + 6 + 13 + 3 + 5 =
 - **[aprendizado da validação]** O probe mostrou que comparar o caminho enumerado com o caminho retornado pelo gerador não protegeu o arquivo atual de forma confiável. Como a enumeração já está restrita à pasta do CSV, a guarda compara o nome-base sem diferenciar caixa; o probe cobre o arquivo atual e nomes em caixa alta.
 - **[código, validação mecânica no commit `01cac10`]** Passaram `gerar-configuracao.ps1 -Check`, `probe_includes.py` (65 probes), probes `configuracao` e `macro_unir_remessas`, build `9.9.9-prova-retencao` e `distribution\Praxis.exe --integrity-check` (exit 0).
 - **[pendente]** Não houve rodada no MV nem foi fornecido roteiro visual para conferir a criação e retenção dos CSVs.
+
+## 2.03 Manter contagens aproximadas no modo sem coleta (2026-10-21)
+
+- **[você, decisão nesta continuação]** Manter o modo sem coleta de contas e seus totais aproximados; não adicionar leitura de identificador de conta nem deduplicação para corrigir os dois exemplos.
+- **[código]** `LerEstadosBloco` lê os estados dos checkboxes sem identificar a conta (`lib/telas/baixa_documentos/auxiliares.ahk:31-54`). `ProcessarBlocoSemContas` soma recebidas e devolvidas por estado em cada bloco (`auxiliares.ahk:169-199`), e `PercorrerGrid` lê mais um bloco quando `AvancarGrid` fecha o popup de fim (`auxiliares.ahk:221-222`; `lib/telas/baixa_documentos/partes.ahk:69-103`).
+- **[evidência local]** O log de 2026-10-21 mostra 10 blocos de quatro estados e total 40 para o protocolo 3348585, e 14 blocos de quatro e total 56 para 3348592. Em ambos, `marcadas=0` e `devolvidas=0`. O log não registra a identidade das linhas no modo sem coleta, portanto não prova se o estado excedente veio de linha repetida ou de linha sem conta.
+- **[conclusão]** A divergência está dentro da aproximação já registrada; a linha específica excedente não foi identificada e não houve mudança de código, conforme a decisão de manter esse comportamento. Não declarar os valores como contagem exata.
+- **[pendente]** A investigação usou os registros existentes; não houve nova rodada no MV.
