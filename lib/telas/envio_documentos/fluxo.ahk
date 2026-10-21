@@ -10,7 +10,7 @@
 ; As duas são a reação do próprio MV ao que esta tela fez, e as duas telas
 ; existem. A correção de setor não é uma terceira: ela chama este mesmo fluxo.
 
-EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "") {
+EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "", podeFechar := "") {
     inicio := A_TickCount
     RegistrarInicioFluxo("Envio de Documentos", "contas=" contas.Length ", tipo=" tipo ", imprimir=" (imprimir ? "sim" : "nao") ", copias=" (quantidadeCopias = "" ? "<vazio>" : quantidadeCopias))
     ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo)
@@ -46,10 +46,17 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
             RetomarTelaEnvio(janela)
         }
 
-        FecharTelaEnvio(janela, assinaturaAntes)
+        resultado := Map("resultado", protocolo, "eventos", eventos)
+
+        ; Quem decide se a tela fecha e o macro que chamou (politica podeFechar).
+        ; Default = fecha sempre. A auto-chamada de correcao de setor (mais
+        ; abaixo) nao passa politica e fecha como hoje.
+        if (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
+            FecharTelaEnvio(janela, assinaturaAntes)
+
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: protocolo gerado " protocolo " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
         RegistrarFimFluxo("Envio de Documentos", ((A_TickCount - inicio) & 0xFFFFFFFF), "protocolo=" protocolo)
-        return Map("resultado", protocolo, "eventos", eventos)
+        return resultado
     } finally {
         ; Restaurar o clipboard nao deve mascarar o erro original (inclusive
         ; ParadaSolicitada): se o Windows/rdpclip segurar o clipboard, registrar

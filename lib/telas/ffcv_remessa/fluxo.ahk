@@ -43,7 +43,7 @@ DesvincularRemessa(convenio, competencia, remessa) {
     return true
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
     inicio := A_TickCount
     RegistrarInicioFluxo("Inserir Contas na Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" (remessa = "" ? "<nova>" : remessa) ", tipo=" tipo ", contas=" contas.Length ", imprimir=" (imprimir ? "sim" : "nao"))
     ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
@@ -68,10 +68,15 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir) {
     if imprimir
         VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
 
-    FecharTelaRemessa(janela, assinaturaAnterior)
-
     resultado["remessa"] := numeroRemessa
     resultado["eventos"] := impressao["eventos"]
+
+    ; Quem decide se a tela fecha e o macro que chamou (politica podeFechar).
+    ; Default = fecha sempre, para nao mudar o comportamento dos chamadores
+    ; existentes. Quando a politica devolver falso, a tela fica aberta com o
+    ; estado que o operador precisa conferir.
+    if (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
+        FecharTelaRemessa(janela, assinaturaAnterior)
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
     RegistrarFimFluxo("Inserir Contas na Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado
