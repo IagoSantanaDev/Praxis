@@ -47,7 +47,8 @@ BaixarProtocolo(protocolo, coletarContas := true) {
     return Map("resultado", linhas, "eventos", eventos)
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
+    , podeFechar := "", suprimirImpressao := "") {
     global probe_insercoes
     numero := probe_insercoes.Length + 1
     remessaCriada := "55" numero
@@ -76,6 +77,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, p
     }
     resultado := Map("aceitas", aceitas, "recusadas", recusadas
         , "remessa", remessaCriada, "eventos", [])
+    probe_insercoes[probe_insercoes.Length]["suprimir_impressao"] :=
+        IsObject(suprimirImpressao) && suprimirImpressao(resultado)
     ; O probe nao fecha a tela; o que interessa e que a politica foi recebida.
     if IsObject(podeFechar)
         podeFechar(resultado)
@@ -251,9 +254,8 @@ try {
     ConferirIgual(resultado["categoria"], Configuracao.CategoriaOkComAvisos
         , "com exige acao a categoria nao e ok")
 
-    ; ─── Só aviso tambem barra ───────────────────────────────────────────────
-; A conta recusada como "ja inclusa" e aviso, nao exige acao. E aviso sozinha
-; ainda impede o fechamento: a remessa sai incompleta do mesmo jeito.
+    ; ─── Só aviso não bloqueia ───────────────────────────────────────────────
+    ; "Ja inclusa" e aviso, nao exige acao e nao bloqueia o fechamento.
     PrepararColeta(Map("99887766", [Linha("99887766", "95667788", "7788")]))
 
     ExecutarMacroRemessaProtocolo(Map(
@@ -279,6 +281,8 @@ try {
         , "recusa de aviso nao bloqueia mais: convênio (aviso), resumo, fechada, XML")
     ConferirIgual(probe_fechamentos.Length, 1, "a remessa fecha")
     ConferirIgual(probe_xmls.Length, 1, "e o XML gera")
+    ConferirIgual(probe_insercoes[1]["suprimir_impressao"], true
+        , "recusa que e so aviso nao impede a supressao da impressao duplicada")
 
     ; ─── Data sem pendencia: fecha e gera xml ────────────────────────────────
     PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
@@ -295,6 +299,8 @@ try {
     ))
 
     ConferirIgual(probe_fechamentos.Length, 1, "remessa limpa fecha")
+    ConferirIgual(probe_insercoes[1]["suprimir_impressao"], true
+        , "com datas e sem recusa que exige acao, a impressao do FFCV sera suprimida")
     ConferirIgual(probe_fechamentos[1]["entrega"], "01/02/2026", "a entrega chega ao fechamento")
     ConferirIgual(probe_fechamentos[1]["vencimento"], "10/02/2026", "o vencimento chega ao fechamento")
     ConferirIgual(probe_xmls, ["551"], "o xml sai depois do fechamento, para a remessa fechada")
@@ -321,6 +327,8 @@ try {
     ConferirIgual(probe_insercoes.Length, 2, "uma remessa por protocolo sao duas chamadas")
     ConferirIgual(probe_insercoes[1]["remessa"], "", "remessa nova ignora a remessa informada")
     ConferirIgual(probe_insercoes[1]["competencia"], "", "sem competencia no modo um por um")
+    ConferirIgual(probe_insercoes[1]["suprimir_impressao"], false
+        , "sem datas, o checkbox de impressao continua valendo")
     ConferirIgual(itensComRotulo("551 | 99887766").Length, 1, "uma remessa por protocolo: so o resumo, a conta inserida foi para o arquivo")
     ConferirIgual(itensComRotulo("552 | 44556677").Length, 1, "a segunda tambem")
 
@@ -384,6 +392,8 @@ try {
         , "resumo e remessa poupada continuam no rotulo do grupo")
     ConferirIgual(probe_fechamentos.Length, 0
         , "a recusa continua bloqueando o fechamento apesar do rotulo individual")
+    ConferirIgual(probe_insercoes[1]["suprimir_impressao"], false
+        , "com recusa que exige acao, a impressao do FFCV e preservada")
     ConferirIgual(probe_xmls.Length, 0
         , "a recusa continua bloqueando o XML apesar do rotulo individual")
 

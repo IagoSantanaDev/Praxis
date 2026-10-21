@@ -68,7 +68,8 @@ DesvincularRemessa(convenio, competencia, remessa) {
     return true
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
+    , podeFechar := "", suprimirImpressao := "") {
     global probe_insercoes, probe_fecha_tela
     probe_insercoes.Push(Map(
         "convenio", convenio,
@@ -91,6 +92,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, p
             aceitas.Push(conta)
     }
     resultado := Map("aceitas", aceitas, "recusadas", recusadas, "remessa", "778001", "eventos", [])
+    probe_insercoes[probe_insercoes.Length]["suprimir_impressao"] :=
+        IsObject(suprimirImpressao) && suprimirImpressao(resultado)
     ; Quem decide se a tela fecha e o macro que chamou: o duble anota a resposta
     ; da politica, que e o que o probe confere.
     probe_fecha_tela := (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
@@ -326,6 +329,8 @@ try {
 
     if (probe_fechamentos.Length || probe_xmls.Length)
         throw Error("Fechou ou gerou XML sem data de entrega")
+    if probe_insercoes[1]["suprimir_impressao"]
+        throw Error("Sem data de entrega, a impressao original nao deveria ser suprimida")
     ; Sem data de entrega a tela da Manutencao fica aberta para conferencia.
     if (probe_fecha_tela !== false)
         throw Error("Sem data de entrega a tela deveria ficar aberta")
@@ -346,6 +351,8 @@ try {
     ; A recusa que exige acao segura a tela: o operador precisa conferir.
     if (probe_fecha_tela !== false)
         throw Error("Remessa barrada não deveria fechar a tela")
+    if probe_insercoes[1]["suprimir_impressao"]
+        throw Error("Com recusa que exige acao, a impressao do FFCV deve ser preservada")
     itens := ItensAcumulados()
     if (itens.Length != 3)
         throw Error("A remessa barrada nao registrou os itens esperados: " itens.Length)
@@ -366,6 +373,8 @@ try {
     ; Remessa limpa e com datas: a tela fecha.
     if (probe_fecha_tela !== true)
         throw Error("Remessa limpa com datas deveria fechar a tela")
+    if !probe_insercoes[1]["suprimir_impressao"]
+        throw Error("Com datas e sem recusa que exige acao, a impressao do FFCV deveria ser suprimida")
 
     ; ─── Internamento exige o convenio do formulario ───────────────────────
     ReiniciarProbe()

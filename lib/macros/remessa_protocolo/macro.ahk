@@ -168,8 +168,9 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
     try {
         podeFechar := (resultado) => DeveFecharTelaDaRemessa(
             umaPorProtocolo, datas, resultado)
+        suprimirImpressao := (resultado) => FechamentoComDatasPermitido(datas, resultado)
         resultado := InserirContasNaRemessa(selecao["convenio"], competencia, remessa
-            , tipo, contas, imprimir, podeFechar)
+            , tipo, contas, imprimir, podeFechar, suprimirImpressao)
     } finally {
         LimparContextoRegistro()
     }

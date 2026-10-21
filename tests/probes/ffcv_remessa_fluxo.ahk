@@ -58,6 +58,13 @@ try {
     if !IniciarExecucao("ffcv_remessa_fluxo")
         throw Error("Nao iniciou execucao de probe")
 
+    resultadoImpressao := Map()
+    if (DeveImprimirRelatorioDaRemessa(false, "", resultadoImpressao)
+        || !DeveImprimirRelatorioDaRemessa(true, "", resultadoImpressao)
+        || DeveImprimirRelatorioDaRemessa(true, (resultado) => true, resultadoImpressao)
+        || !DeveImprimirRelatorioDaRemessa(true, (resultado) => false, resultadoImpressao))
+        throw Error("A supressao condicional da impressao da remessa divergiu")
+
     ; Entrada invalida para antes do MV: nem chega a procurar o FFCV.
     entradaRecusada := false
     try {

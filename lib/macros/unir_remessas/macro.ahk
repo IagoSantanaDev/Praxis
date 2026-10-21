@@ -91,7 +91,9 @@ ExecutarMacroUnirRemessas(parametros) {
         ; Politica de fechamento da tela de Manutencao: fecha quando ha datas e
         ; nenhuma recusa que exige acao; caso contrario fica aberta para conferencia.
         podeFechar := (resultado) => DeveFecharTelaDaUniao(datas, resultado)
-        resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true, podeFechar)
+        suprimirImpressao := (resultado) => DeveFecharTelaDaUniao(datas, resultado)
+        resultado := InserirContasNaRemessa(convenio, "", remessaDestino
+            , tipoConta, contas, true, podeFechar, suprimirImpressao)
         return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
     } catch {
         ConverterFatosDoDiarioUnirRemessas(remessas)

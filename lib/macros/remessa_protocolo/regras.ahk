@@ -138,6 +138,10 @@ GruposDeEnvio(porProtocolo, umaPorProtocolo) {
 DeveFecharTelaDaRemessa(umaPorProtocolo, datas, resultado) {
     if umaPorProtocolo
         return true
+    return FechamentoComDatasPermitido(datas, resultado)
+}
+
+FechamentoComDatasPermitido(datas, resultado) {
     if !datas["fechar"]
         return false
     for recusada in resultado["recusadas"] {
@@ -147,4 +151,3 @@ DeveFecharTelaDaRemessa(umaPorProtocolo, datas, resultado) {
     }
     return true
 }
-

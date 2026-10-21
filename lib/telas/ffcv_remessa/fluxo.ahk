@@ -43,7 +43,8 @@ DesvincularRemessa(convenio, competencia, remessa) {
     return true
 }
 
-InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, podeFechar := "") {
+InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
+    , podeFechar := "", suprimirImpressao := "") {
     inicio := A_TickCount
     RegistrarInicioFluxo("Inserir Contas na Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" (remessa = "" ? "<nova>" : remessa) ", tipo=" tipo ", contas=" contas.Length ", imprimir=" (imprimir ? "sim" : "nao"))
     ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
@@ -64,13 +65,14 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, p
     VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
     SalvarRemessa(janela, numeroRemessa)
 
-    impressao := ImprimirRelatorioDaRemessa(janela, imprimir)
-    if imprimir
+    ; O macro pode deixar a impressao para o fluxo de fechamento seguinte.
+    deveImprimir := DeveImprimirRelatorioDaRemessa(imprimir, suprimirImpressao, resultado)
+    impressao := ImprimirRelatorioDaRemessa(janela, deveImprimir)
+    if deveImprimir
         VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
 
     resultado["remessa"] := numeroRemessa
     resultado["eventos"] := impressao["eventos"]
-
     ; Quem decide se a tela fecha e o macro que chamou (politica podeFechar).
     ; Default = fecha sempre, para nao mudar o comportamento dos chamadores
     ; existentes. Quando a politica devolver falso, a tela fica aberta com o
@@ -80,6 +82,12 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir, p
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
     RegistrarFimFluxo("Inserir Contas na Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado
+}
+
+DeveImprimirRelatorioDaRemessa(imprimir, suprimirImpressao, resultado) {
+    if !imprimir
+        return false
+    return !(IsObject(suprimirImpressao) && suprimirImpressao(resultado))
 }
 
 ; Dois caminhos, uma saida: o numero da remessa. Quando o macro mandou o numero,
