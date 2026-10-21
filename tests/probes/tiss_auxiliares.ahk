@@ -12,6 +12,8 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\base\execucao\parada.ahk
+#Include ..\..\lib\base\mv\esperas.ahk
+#Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\telas\tiss_xml\constantes.ahk
 #Include ..\..\lib\telas\tiss_xml\auxiliares.ahk

@@ -121,6 +121,54 @@ try {
         throw Error("ClicarEConferir repetiu o comando incerto: " probe_tentativas)
     controleImagemAposCliqueIncerto.Visible := false
 
+    ; ─── Recuperacao de foco, janela sumida e foco recusado ───────────────
+    ; A imagem e procurada na area client da janela **ativa**: uma tela que
+    ; saiu da frente nao tem imagem a procurar. Antes disso a espera era
+    ; lida como "sem foco" e lancava, matando o lote por foco — foi o que
+    ; fechou o `baixa_fluxo`, que esperava a falha de `SalvarBaixa` e recebia
+    ; a de `AguardarImagem`.
+    janelaRival := Gui("+ToolWindow", "Praxis Probe Rival")
+    janelaRival.Show("w200 h100")
+    WinActivate("ahk_id " janelaRival.Hwnd)
+    Sleep(100)
+    if WinActive(janela)
+        throw Error("A janela rival nao ficou na frente; o caso de foco nao mede nada")
+    if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99], 1000) != 1)
+        throw Error("AguardarImagem nao recuperou o foco da janela que saiu da frente")
+    janelaRival.Destroy()
+
+    ; A janela sumiu nao e falta de foco: devolve 0, como quando a imagem nao
+    ; aparece no prazo, e quem chama nomeia a falha.
+    janelaSumida := Gui("+ToolWindow", "Praxis Probe Sumida")
+    janelaSumida.Show("w200 h100")
+    idSumida := "ahk_id " janelaSumida.Hwnd
+    janelaSumida.Destroy()
+    if (AguardarImagem(idSumida, [imagemConsulta], [0, 0, 399, 99], 1000) != 0)
+        throw Error("AguardarImagem nao devolveu 0 para uma janela que sumiu")
+
+    ; O foco recusado **depois** da tentativa de recuperar e fatal, com o
+    ; texto que o projeto ja usava. Um HWND de controle serve de caso: ele
+    ; existe (WinExist acha) e nao pode ser ativado, porque ativar exige
+    ; janela de nivel superior.
+    janelaRecusa := Gui("+ToolWindow", "Praxis Probe Recusa")
+    controleRecusa := janelaRecusa.AddPicture("x20 y20", imagemConsulta)
+    janelaRecusa.Show("w400 h100")
+    idRecusa := "ahk_id " controleRecusa.Hwnd
+    WinActivate(janela)
+    Sleep(100)
+    erroSemFoco := false
+    try AguardarImagem(idRecusa, [imagemConsulta], [0, 0, 399, 99], 1000)
+    catch ErroFatal as erro {
+        erroSemFoco := true
+        if (erro.What != "AguardarImagem")
+            throw Error("A falha por foco recusado nao identificou AguardarImagem: " erro.What)
+        if (erro.Message != Configuracao.TextoMvImagemEsperaSemFoco)
+            throw Error("A falha por foco recusado nao trouxe o texto esperado: " erro.Message)
+    }
+    if !erroSemFoco
+        throw Error("AguardarImagem aceitou uma janela que nao pode receber o foco")
+    janelaRecusa.Destroy()
+
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

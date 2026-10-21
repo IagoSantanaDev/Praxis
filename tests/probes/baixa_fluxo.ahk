@@ -113,7 +113,9 @@ try {
     FinalizarBaixa("janela sintetica", "1234567", coletaAninhada, false, eventosAninhados)
     if (ItensAcumulados().Length != 0 || probe_notificacoes_ui.Length != 0)
         throw Error("Fluxo de tela emitiu item ou aviso para a interface")
-    caminhoLogAninhado := probe_raiz_log "\baixa_fluxo_aninhado_probe.txt"
+    ; O log novo por execução mora em uma subpasta do macro, com carimbo de
+    ; tempo no nome; o caminho vem do próprio registro.
+    caminhoLogAninhado := CaminhoLogAtual()
     conteudoAninhado := FileRead(caminhoLogAninhado)
     linhaDevolvidas := ""
     for linha in StrSplit(conteudoAninhado, "`n")

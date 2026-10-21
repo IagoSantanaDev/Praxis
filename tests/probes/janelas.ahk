@@ -86,6 +86,30 @@ try {
     if !sumiuTentado
         throw Error("EsperarTelaPronta aceitou janela que nao existe")
 
+    ; O foco recusado e fatal, e o prazo do foco e o do chamador: uma janela
+    ; que nao pode ser ativada tem de ser dada como recusada no prazo que o
+    ; chamador passou, e nao no prazo fixo do componente.
+    ; Um HWND de controle serve de caso: ele existe (WinExist acha) e nao pode
+    ; ser ativado, porque ativar exige janela de nivel superior.
+    janelaSemFoco := Gui("+ToolWindow", "Praxis Probe Janela Sem Foco")
+    controleSemFoco := janelaSemFoco.AddText(, "controle")
+    janelaSemFoco.Show("w240 h80")
+    idSemFoco := "ahk_id " controleSemFoco.Hwnd
+    inicioFoco := A_TickCount
+    focoRecusado := false
+    try EsperarTelaPronta(() => true, idSemFoco, Configuracao.EstabilidadeTelaMs, 300)
+    catch ErroFatal as erro {
+        focoRecusado := true
+        if (erro.What != "EsperarTelaPronta" || !InStr(erro.Message, "recusou o foco"))
+            throw Error("Foco recusado nao nomeou a causa: " erro.Message)
+    }
+    if !focoRecusado
+        throw Error("EsperarTelaPronta aceitou uma janela que nao pode receber o foco")
+    decorridoFoco := (A_TickCount - inicioFoco) & 0xFFFFFFFF
+    if (decorridoFoco > 5000)
+        throw Error("O foco recusado demorou " decorridoFoco " ms; o prazo do foco e o do chamador")
+    janelaSemFoco.Destroy()
+
     FileAppend("OK: janelas`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

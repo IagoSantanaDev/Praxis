@@ -30,6 +30,22 @@ CaminhoImagemMv(tipo) {
         , "Imagem do MV desconhecida", "CaminhoImagemMv")
 }
 
+; A imagem e procurada na area client da janela **ativa**: uma tela que saiu
+; da frente nao tem imagem a procurar. Antes, essa situacao era lida como
+; "sem foco" e matava o lote — e era o que acontecia: um `Save` que o MV
+; aplicou pode ter dado certo, e o lote morria por foco (probe
+; `baixa_fluxo`, que esperava a falha de `SalvarBaixa` e recebia a de
+; `AguardarImagem`).
+;
+; Tres desfechos, e quem chama nomeia cada um:
+; - a janela sumiu: devolve 0, como quando a imagem nao aparece no prazo;
+; - a janela saiu da frente: traz de volta e continua a procura;
+; - o foco foi recusado depois da tentativa de recuperar: fatal, com o texto
+;   que o projeto ja usava.
+;
+; O prazo da recuperacao e o de estabilidade da tela (300 ms), e nao um tempo
+; novo: recuperar o foco leva cerca de 106 ms, e um MV carregado pode
+; demorar mais — ai o foco recusado vira fatal, que e o desfecho honesto.
 AguardarImagem(janela, caminhos, area, timeoutMs) {
     for caminho in caminhos {
         if !FileExist(caminho)
@@ -41,7 +57,9 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
         inicio := A_TickCount
         Loop {
             VerificarParada()
-            if !WinActive(janela)
+            if !WinExist(janela)
+                return 0
+            if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.EstabilidadeTelaMs)
                 throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
             for indice, caminho in caminhos {
                 if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
