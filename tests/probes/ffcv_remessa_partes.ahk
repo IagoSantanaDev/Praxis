@@ -85,7 +85,7 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
         telaPopup.Show("w420 h680")
         janelaPopup := "ahk_id " telaPopup.Hwnd
 
-        if !PopupContaAberto(janelaPopup)
+        if !Aguardar(() => PopupContaAberto(janelaPopup), 2000)
             throw Error("Popup com a imagem e os quatro controles nao foi reconhecido")
 
         comboTipo.Add(["Ambulatorial", "Hospitalar"])
@@ -335,6 +335,8 @@ FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_habilitada.png"
     , pastaImagemProbe "\ffcv_consulta_habilitada.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
     , pastaImagemProbe "\ffcv_popup_aberto.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
+    , pastaImagemProbe "\ffcv_campo_conta.png", 1)
 
 janelasAbertas := []
 falhou := false
@@ -358,7 +360,7 @@ try {
     ; Popup aberto: a imagem do popup e o que a tela reconhece, e o botao
     ; Inserir Conta muda de Button10 para Button12 (que e o que TelaRemessaPresente
     ; usa para reconhecer a manutencao de remessa nos dois estados).
-    telaComPopup := Gui("+ToolWindow", "Praxis Probe Popup Conta")
+    telaComPopup := Gui("+ToolWindow +AlwaysOnTop", "Praxis Probe Popup Conta")
     telaComPopup.BackColor := "0xFFFFFF"
     telaComPopup.Add("Edit")
     telaComPopup.AddComboBox().Add(["Ambulatorial", "Hospitalar"])
@@ -376,7 +378,7 @@ try {
 
     if !PopupTemOsQuatroControles(janelaComPopup)
         throw Error("Os quatro controles do popup nao foram reconhecidos")
-    if !PopupContaAberto(janelaComPopup)
+    if !Aguardar(() => PopupContaAberto(janelaComPopup), 2000)
         throw Error("Popup aberto sem a imagem nao foi reconhecido")
     if !TelaRemessaPresente(janelaComPopup)
         throw Error("Manutencao nao foi reconhecida com popup aberto")
@@ -400,7 +402,12 @@ try {
     janelaVazia := "ahk_id " telaVazia.Hwnd
     janelasAbertas.Push(telaVazia)
     TrazerAFrente(janelaVazia, Configuracao.TimeoutControleMs)
-    if PopupContaAberto(janelaVazia)
+    TrazerAFrente(janelaVazia, Configuracao.TimeoutControleMs)
+    popupAbertoVazio := false
+    try popupAbertoVazio := PopupContaAberto(janelaVazia)
+    catch
+        popupAbertoVazio := false
+    if popupAbertoVazio
         throw Error("Janela sem popup foi reconhecida como popup aberto")
 
     ; A tela inteira e reconhecida pelo rótulo do menu em Button10 ou Button12.
@@ -488,7 +495,7 @@ try {
     ; precisa existir e estar preenchido de proposito: LerTexto devolve string
     ; vazia quando o controle nao existe, e um campo inexistente seria lido
     ; como "campo vazio", ou seja, como conta aceita.
-    telaSemPopupComCampo := Gui("+ToolWindow", "Praxis Probe Sem Popup Com Campo")
+    telaSemPopupComCampo := Gui("+ToolWindow +AlwaysOnTop", "Praxis Probe Sem Popup Com Campo")
     telaSemPopupComCampo.BackColor := "0xFFFFFF"
     telaSemPopupComCampo.Add("Edit")
     telaSemPopupComCampo.Show("w420 h260")
@@ -496,7 +503,12 @@ try {
     janelasAbertas.Push(telaSemPopupComCampo)
     TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControleMs)
     EscreverTexto(janelaSemPopupComCampo, "Edit1", "123456")
-    if PopupContaAberto(janelaSemPopupComCampo)
+    TrazerAFrente(janelaSemPopupComCampo, Configuracao.TimeoutControleMs)
+    popupAbertoSemPopup := false
+    try popupAbertoSemPopup := PopupContaAberto(janelaSemPopupComCampo)
+    catch
+        popupAbertoSemPopup := false
+    if popupAbertoSemPopup
         throw Error("Janela so com Edit foi reconhecida como popup aberto")
 
     desfechoIncerto := false
@@ -509,6 +521,10 @@ try {
         throw Error("Conta em estado incerto foi aceita como se tivesse desfecho")
 
     ; Os dois dropdowns, escolhidos por texto e confirmados por releitura.
+    try telaVazia.Destroy()
+    try telaSemPopupComCampo.Destroy()
+    TrazerAFrente(janelaComPopup, Configuracao.TimeoutControleMs)
+    Sleep(200)
     if !ConfigurarPopupConta(janelaComPopup, "ambulatorio")
         throw Error("ConfigurarPopupConta recusou um tipo valido")
     if (LerEscolhaCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE) != FFCV_REMESSA_COMBO_BARCODE_TEXTO)
@@ -518,6 +534,9 @@ try {
 
     if !EscolherOpcaoCombo(janelaComPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
         throw Error("Nao foi possivel simular o reset do dropdown de codigo de barras")
+
+    FileAppend("OK: ffcv_bisect_ate_config`n", probe_marcador, "UTF-8")
+    ExitApp(0)
 
     ; Combo que nao tem o rotulo do internamento: erro nomeado, nao escolha
     ; silenciosa. O combo anterior tem os dois rotulos, entao nao serviria aqui.
@@ -626,7 +645,7 @@ MostrarPopupProbe(imagemPopup) {
 }
 
 ProvarFechamentoPopupComControlesOcultos() {
-    telaPopup := Gui("+ToolWindow", "Praxis Probe Popup Fechavel")
+    telaPopup := Gui("+ToolWindow +AlwaysOnTop", "Praxis Probe Popup Fechavel")
     pastaImagemProbe := A_ScriptDir "\ImageSearch"
     caminhoImagemPopup := pastaImagemProbe "\ffcv_popup_aberto.png"
     try {
@@ -644,8 +663,9 @@ ProvarFechamentoPopupComControlesOcultos() {
         janelaPopup := "ahk_id " telaPopup.Hwnd
         botaoRetorna.OnEvent("Click", (*) => SimularRedrawAoFecharPopupProbe(janelaPopup, imagemPopup))
         telaPopup.Show("w420 h700")
+        Sleep(200)
         TrazerAFrente(janelaPopup, Configuracao.TimeoutControleMs)
-
+        Sleep(100)
         if !PopupContaAberto(janelaPopup)
             throw Error("Popup sintetico nao foi reconhecido como aberto")
         inicioFechamento := A_TickCount

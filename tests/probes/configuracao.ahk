@@ -7,17 +7,31 @@ probe_marcador := A_Temp "\Praxis\configuracao-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
+; Valores aprovados (D-1, 2026-10-20; commit f184916):
+timeoutTelaAprovado := 60000
+timeoutControleAprovado := 30000
+estabilidadeTelaAprovada := 300
+timeoutTissXmlAprovado := 180000
+baixaBlocosGridAprovado := 50
+digitosProtocoloMinAprovado := 7
+digitosContaMinAprovado := 6
+digitosConvenioMinAprovado := 2
+digitosConvenioMaxAprovado := 4
+
 try {
     if (Configuracao.PastaTrabalho != A_MyDocuments "\" "Praxis")
         throw Error("Configuracao.PastaTrabalho nao resolve para a pasta de trabalho sob Documentos")
     if (Configuracao.AusenciaEstavelMs != 1000)
         throw Error("A duracao comum de ausencia estavel diverge do valor aprovado")
-    ; Valores aprovados (D-1, 2026-10-20): timeout_tela = 60000, timeout_controle = 30000.
-    if (Configuracao.TimeoutTelaMs != 60000 || Configuracao.EstabilidadeTelaMs != 300
-        || Configuracao.TimeoutTissXmlMs != 180000
-        || Configuracao.BaixaBlocosGrid != 50 || Configuracao.DigitosProtocoloMin != 7
-        || Configuracao.DigitosContaMin != 6 || Configuracao.DigitosConvenioMin != 2
-        || Configuracao.DigitosConvenioMax != 4)
+    if (Configuracao.TimeoutTelaMs != timeoutTelaAprovado
+        || Configuracao.TimeoutControleMs != timeoutControleAprovado
+        || Configuracao.EstabilidadeTelaMs != estabilidadeTelaAprovada
+        || Configuracao.TimeoutTissXmlMs != timeoutTissXmlAprovado
+        || Configuracao.BaixaBlocosGrid != baixaBlocosGridAprovado
+        || Configuracao.DigitosProtocoloMin != digitosProtocoloMinAprovado
+        || Configuracao.DigitosContaMin != digitosContaMinAprovado
+        || Configuracao.DigitosConvenioMin != digitosConvenioMinAprovado
+        || Configuracao.DigitosConvenioMax != digitosConvenioMaxAprovado)
         throw Error("Configuracao da Baixa diverge dos valores aprovados")
     if (Configuracao.TextoBaixaResumoMacro != "Baixa concluída para {quantidade} protocolo(s)."
         || Configuracao.TextoBaixaF10NaoAcionado != "Nenhuma conta nova para marcar; F10 não acionado."

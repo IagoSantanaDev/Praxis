@@ -1456,6 +1456,13 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[você, decisão em 2026-10-20]** No `remessa_protocolo`, emitir um aviso por conta devolvida, com texto `Conta {conta} devolvida; não segue para remessa.`. Cada aviso mantém o rótulo do protocolo ou da remessa associado ao grupo. Se a grade repetir a mesma conta, ela aparece uma vez só. Esta decisão substitui a linha agregada `{quantidade} conta(s) devolvida(s) ({contas}); não seguem para remessa.` para os avisos da interface.
 - **[código, validação]** `macro_remessa_protocolo` passou com duas contas distintas e uma repetida; `probe_includes.py` cobriu 63 probes; `gerar-configuracao.ps1 -Check` passou. O texto agregado antigo foi removido da configuração após confirmar que não tinha mais consumidores. O probe geral `configuracao` continua reprovando por expectativa preexistente de `TimeoutTelaMs = 30000`, enquanto a configuração em `HEAD` define `60000`; isso não foi alterado neste passo.
 
+### 1.96 Auditoria de 2026-10-20 — prazo de tela e controle
+
+- **[você, decisão em 2026-10-20]** Manter `timeout_tela = 60000` e `timeout_controle = 30000`; o valor original de 30000/3000 para `timeout_tela`/`timeout_controle` não volta. A mudança veio de `f184916` e, por esta decisão, passa a ser registrada.
+- **[você, decisão em 2026-10-20]** O gate `configuracao` espera `TimeoutTelaMs = 60000` e `TimeoutControleMs = 30000`; valores aprovados ficam num bloco único rotulado no topo de `tests/probes/configuracao.ahk`, uma linha por valor, com o commit que aprovou ao lado. O probe continua vermelho quando o valor mudar.
+- **[código, medido em 2026-10-20]** `f184916` alterou `timeout_tela` de 30000 para 60000 e `timeout_controle` de 3000 para 30000, sem entrada no registro. Efeito medido: `controles` 27 s → 156 s; `envio_partes` → 182 s; `fechamento_partes` → 155 s. Os três passam a estourar o watchdog de 120 s e o runner reporta `TIMEOUT` sem diagnóstico.
+- **[código, consequência aceita]** Com `timeout_controle = 30000` e janela de verificação de 500 ms, `AplicarEConferir` (`lib/base/mv/controles.ahk:36`) reaplica a escrita até ~60 vezes antes de desistir, contra ~6 antes. Idempotente, mas são ~60 `ControlSetText` no Forms do MV por conta. Registrado como observação, não defeito; a retry foi decisão do usuário (1.47).
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
