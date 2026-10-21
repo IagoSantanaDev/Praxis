@@ -101,6 +101,13 @@ ExecutarMacroUnirRemessas(parametros) {
 
 ConverterFatosDoDiarioUnirRemessas(remessas) {
     origens := JoinTextos(remessas, ", ")
+    remessasSalvas := Map()
+    for fato in FatosDoDiario() {
+        if (fato["tipo"] = "remessa_salva"
+            && fato.Has("remessa") && fato["remessa"] != "")
+            remessasSalvas[fato["remessa"]] := true
+    }
+
     for fato in FatosDoDiario() {
         tipo := fato["tipo"]
         remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : ""
@@ -113,20 +120,15 @@ ConverterFatosDoDiarioUnirRemessas(remessas) {
                 if (remessa != "")
                     AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " origens
                         , quantidade " conta(s) inserida(s) até a falha.")
-            case "remessa_salva":
-                if (remessa != "") {
-                    rotulo := remessa " | " origens
-                    if RemessaDeOrigemUnir(remessa, remessas)
-                        rotulo := "— | " remessa
-                    AdicionarItem(Configuracao.NivelItemInformativo, rotulo, "Remessa salva.")
-                }
             case "contas_desvinculadas":
                 quantidade := fato.Has("quantidade") ? fato["quantidade"] : 0
                 if (remessa != "")
                     AdicionarItem(Configuracao.NivelItemInformativo, "— | " remessa
                         , quantidade " conta(s) desvinculada(s).")
             case "remessa_excluida":
-                if (remessa != "")
+                if (remessa != ""
+                    && RemessaDeOrigemUnir(remessa, remessas)
+                    && remessasSalvas.Has(remessa))
                     AdicionarItem(Configuracao.NivelItemInformativo, "— | " remessa, "Remessa excluída.")
             case "protocolo_salvo":
                 protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
