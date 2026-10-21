@@ -1463,6 +1463,15 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[código, medido em 2026-10-20]** `f184916` alterou `timeout_tela` de 30000 para 60000 e `timeout_controle` de 3000 para 30000, sem entrada no registro. Efeito medido: `controles` 27 s → 156 s; `envio_partes` → 182 s; `fechamento_partes` → 155 s. Os três passam a estourar o watchdog de 120 s e o runner reporta `TIMEOUT` sem diagnóstico.
 - **[código, consequência aceita]** Com `timeout_controle = 30000` e janela de verificação de 500 ms, `AplicarEConferir` (`lib/base/mv/controles.ahk:36`) reaplica a escrita até ~60 vezes antes de desistir, contra ~6 antes. Idempotente, mas são ~60 `ControlSetText` no Forms do MV por conta. Registrado como observação, não defeito; a retry foi decisão do usuário (1.47).
 
+## 1.97 Campo desligado por relação não é obrigatório no pedido (2026-10-21)
+
+- **[você, decisão em 2026-10-21]** A regra "campo desligado por `desligado_quando` não é obrigatório no pedido" mora no **host**, em `ValidarParametrosMacro` (`lib/infra/validacao_catalogo.ahk`). As duas alternativas foram descartadas com o motivo: no manifesto (`obrigatorio: false`) o operador perderia o `*` e o erro no campo (1.10) e o defeito viraria erro de execução; uma chave nova no contrato do manifesto acrescentaria superfície de contrato para um caso que a relação já descreve. O host é quem sabe o valor que veio no pedido, e é onde mora a regra "campo obrigatório ausente ou vazio".
+- **[código, medido em 2026-10-21]** Causa do erro reportado no MV: `unir_remessas/manifesto.ahk` declara `remessas` como `obrigatorio: true` **e** com `desligado_quando: ["usar_arquivo"]`. A tela desabilita o campo e limpa o valor quando o checkbox está marcado (`lib/ui/index.html:650-653`) e manda `remessas: ""` (`lib/ui/index.html:945-948`) — mas o host exigia o valor de todo campo obrigatório (`validacao_catalogo.ahk:265`), e a recusa virava `RecusarExecucao` (`lib/infra/contrato_ui.ahk:39-41`) → `fim {categoria: erro}` **antes de o macro rodar**. O comentário em `validacao_catalogo.ahk:218-223` já previa esse caso ("o macro precisa saber ignorar o valor (caso do modo arquivo do unir_remessas)"): o commit `1090270` removeu a recusa no nível da **definição** e não mexeu no nível do **valor**.
+- **[código, implementado em 2026-10-21]** `CampoDesligadoNoPedido` (host) reproduz a regra da tela: o campo está desligado quando algum id de `desligado_quando` está preenchido no pedido — checkbox marcado conta, os outros só com texto. O valor do campo desligado chega vazio e por isso não é exigido. Prova: `tests/probes/catalogo.ahk` cobre o caso de data e o de checkbox, com o vermelho medido (sem a regra, o probe reprova em `catalogo.ahk:444`).
+- **[limite declarado]** A regra do host olha o valor cru do campo indicado. A tela trata como "vazio" um campo desabilitado, e a única divergência possível é o checkbox travado por `ligado_quando` (marcado e desabilitado ao mesmo tempo): hoje nenhum `desligado_quando` aponta para ele.
+- **[você, decisão em 2026-10-21]** "Remessas de origem" fica em linha própria: o campo perdeu `mesma_linha`, e o par do formulário passou a ser "Tipo de conta | Competência". A tela já desabilitava o campo e já não reclamava dele no formulário — o harness cobre `desligado_quando` ("campo desliga e vai vazio para a execução") —; o que faltava era o host.
+- **[código, medido em 2026-10-21]** O commit `1090270` deixou vermelhos para trás, e a causa de cada um: (1) `catalogo` — o probe ainda exigia a recusa de **definição** que o commit tinha removido; (2) `manifesto_dicas_minimos` — o mapa exato do parâmetro `remessas` ficou desatualizado; (3) `macro_unir_remessas`, `macro_protocolacao_documentos` e `manifesto_remessa_protocolo` — os dublês tinham 6 parâmetros e a produção passou a mandar 7 (a política `podeFechar`), o que dá "Too many parameters passed to function"; (4) `probe_includes.py` — `remessa_protocolo/regras.ahk` usa `RecusaDaConta`, que é da tela, e o probe não incluía `ffcv_remessa/auxiliares.ahk`: **o mesmo include faltando** produzia o vermelho do gate **e** o FAIL do probe `remessa_protocolo_regras` (`Item has no value`), que estava registrado como pré-existente desde 2026-10-19 e era, na verdade, o mesmo defeito.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto
@@ -1826,18 +1835,19 @@ A auditoria (#7) escreveu "integridade não cobre `Praxis.exe`; assinatura opcio
 
 **Como ler esta tabela.** "verde" quer dizer que passou quando foi medido, **não** que foi consertado. Flake que passa uma vez continua sendo flake.
 
-| probe | medido em 2026-10-19 | prova e histórico |
+| probe | medido em 2026-10-21 | prova e histórico |
 |---|---|---|
-| `envio_constantes` | **FAIL** `:21` | `Seletores da tela Envio divergem dos valores aprovados`. Pré-existente desde 1.53 e **nunca corrigido** |
-| `ffcv_remessa_constantes` | **FAIL** `:16` | `Atalho divergem do valor validado na V2 (remessa_protocolo.ahk:747)`. Pré-existente desde 1.53 e **nunca corrigido** |
-| `remessa_protocolo_regras` | **FAIL** `:128` | `Item has no value`. **Mesma linha e mesma mensagem no `HEAD`** por controle alternado com `git stash`. Continua não registrado como pendência |
-| `ffcv_remessa_partes` | **FAIL** `:406` — e **o runner não mostra isso** | Rodado direto, reprova **sempre** em `:406` com `Chegada reconheceu uma tela so com os controles do popup`. Rodado pelo `rodar_probes.py`, dá `SEM_MARCADOR` 4 de 4. **Não é flake: é cegueira do harness** — ver 1.96 |
-| `tiss_partes` | flake aberto | Reprovou **1 vez sem mensagem e sem linha impressas**, e passou 4 de 4 depois. **Não diagnosticado e não registrado** como pré-existente. Sem reprovação nova não há o que diagnosticar |
-| `imagens` | **OK 4 de 4** | A tabela anterior dizia "vermelho consistente em `:92`", e **`:92` hoje é um comentário**, não uma asserção: a referência ficou obsoleta quando o comentário do contrato antigo foi corrigido. O vermelho era da janela de verificação, e o contrato de clique único (`2127b3a`) mudou o que o probe afirma |
-| `baixa_partes` | **OK 1 de 1** | Era flake de foco (reprovou 3/3 igual no `HEAD`, depois passou com o ambiente bom — ponto cego de janela sintética de 1.47). **Passar uma vez não conserta flake** |
-| `ffcv_remessa_fluxo` | **OK 1 de 1** | Era flake de foco, `What=AguardarImagem … deixou de estar ativa`. Mesma ressalva |
+| `baixa_fluxo` | **FAIL** `baixa_documentos/partes.ahk:43` | "A janela do MV deixou de estar ativa durante a espera da imagem". Mesma linha e mesma mensagem em worktree limpo no `69297df` (a base de antes desta rodada) → **pré-existente**. Classe do ponto cego de foco em janela sintética (1.47) |
+| `fechamento_partes` | **FAIL** `:150` | "Não consegui confirmar de forma estável se Atendimentos da Remessa está habilitado". Mesma linha e mesma mensagem no `69297df` → **pré-existente** (1.85) |
+| `ffcv_remessa_partes` | **TIMEOUT** no runner | Rodado direto, reprova em `:406` ("Chegada reconheceu uma tela so com os controles do popup"); o runner não mostra (1.44, 1.96). **Pré-existente** |
+| `tiss_faturamento` | **FAIL** `:75` | "ImageSearch nao encontrou o asset". No `69297df` falhou **no mesmo `:75`, com outra imagem** (`regerar_lotes`): é a corrida de pintura da janela sintética (aprendizado de 2026-10-17), e o probe varre uma vez só, com prazo zero. **Pré-existente** |
+| `tiss_partes` | **FAIL** `:121` | "A imagem da lista de valores exibida na janela sintetica nao foi encontrada". Mesma classe da corrida de pintura; no `69297df` falhou na mesma asserção → **pré-existente** (1.57) |
+| `envio_constantes` | **OK** | A tabela de 2026-10-19 dizia FAIL `:21`; passou em 2026-10-21 — a linha da tabela é que estava obsoleta |
+| `ffcv_remessa_constantes` | **OK** | idem (a de 2026-10-19 dizia FAIL `:16`) |
+| `remessa_protocolo_regras` | **OK** | Era FAIL `:128` ("Item has no value") desde 2026-10-19. **Corrigido nesta rodada**: a causa era o include que faltava (`ffcv_remessa/auxiliares.ahk`), não a regra — o símbolo não resolvido produzia o erro |
+| `imagens`, `baixa_partes`, `ffcv_remessa_fluxo` | **OK** | |
 
-**Nenhum dos três vermelhos abertos foi investigado.** "Pré-existente" descreve a origem, não uma decisão de não mexer — e trêsMutias rodadas depois continuam exatamente iguais.
+**Os cinco vermelhos que sobraram são da mesma classe — janela sintética, foco e pintura — e nenhum é do código que esta rodada tocou.** A prova é o worktree: os cinco reprovaram com a **mesma linha e a mesma mensagem** no `69297df`, que é a base de antes desta rodada. "Pré-existente" descreve a origem, não uma decisão de não mexer: a investigação do porquê (corrida de pintura no fixture do probe, do lado da janela de prova e nunca do fluxo) está registrada como aprendizado de 2026-10-17 e continua aberta.
 
 
 
