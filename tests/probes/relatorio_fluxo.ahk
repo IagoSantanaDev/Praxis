@@ -34,12 +34,12 @@ EspelharRotulo(controle, *) {
 }
 
 try {
-    if (CaminhoRelatorioCsv("12345") != Configuracao.PastaTrabalho "\12345.csv")
-        throw Error("Caminho do relatorio nao ficou na pasta de trabalho com extensao .csv")
+    if (CaminhoRelatorioCsv("12345") != Configuracao.PastaPlanilhas "\12345.csv")
+        throw Error("Caminho do relatorio nao ficou na pasta Planilhas com extensao .csv")
     if (CaminhoRelatorioCsvParaSalvar(CaminhoRelatorioCsv("relatorio_teste"))
-        != Configuracao.PastaTrabalho "\relatorio_teste")
+        != Configuracao.PastaPlanilhas "\relatorio_teste")
         throw Error("Dialogo Salvar como deveria receber o caminho sem .csv final")
-    if (CaminhoRelatorioCsv("relatorio 2026") != Configuracao.PastaTrabalho "\relatorio 2026.csv")
+    if (CaminhoRelatorioCsv("relatorio 2026") != Configuracao.PastaPlanilhas "\relatorio 2026.csv")
         throw Error("Nome com espaco deveria ser aceito")
 
     nomesRecusados := ["", "   ", "a/b", "a\b", "a:b", "a*b", "a?b", 'a"b', "a<b", "a>b"

@@ -2,7 +2,8 @@
     "pastas": {
         "trabalho": "Praxis",
         "logs": "logs",
-        "xml": "XML"
+        "xml": "XML",
+        "planilhas": "Planilhas"
     },
     "arquivos": {
         "ui": "lib\\ui\\index.html",

@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 
 ; Gera um relatório pelo modal "Relatórios Personalizado" do FFCV e devolve o
-; caminho do .csv em Documentos\Praxis. O texto enviado ao gerador e o nome do
-; arquivo são independentes: quem os produz é o macro, não a tela.
+; caminho do .csv em Documentos\Praxis\Planilhas. O texto enviado ao gerador e
+; o nome do arquivo são independentes: quem os produz é o macro, não a tela.
 ;
 ; O fluxo abre uma instância nova do modal e fecha a dele, e deixa o FFCV no
 ; estado em que pegou. O gerador (EXECUTASQL.EXE) fecha sozinho depois do OK.
@@ -14,6 +14,12 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
     caminhoCsv := CaminhoRelatorioCsv(nomeArquivo)
     SelecaoRelatorioValida(quantidadeDowns, rotuloRelatorio)
     TextoGeradorValido(textoGerador)
+    if !DirExist(Configuracao.PastaPlanilhas) {
+        DirCreate(Configuracao.PastaPlanilhas)
+        if !DirExist(Configuracao.PastaPlanilhas)
+            throw ErroFatal("Não foi possível preparar a pasta de planilhas."
+                , "GerarRelatorioPersonalizado", Configuracao.PastaPlanilhas)
+    }
 
     ffcv := GarantirModulo(MV_JANELA_FFCV, "FFCV"
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)

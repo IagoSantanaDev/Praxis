@@ -33,7 +33,13 @@ ExecutarMacroUnirRemessas(parametros) {
         if usarArquivo {
             ; Modo arquivo: reaproveita um .csv ja gerado. Nao gera relatorio e
             ; nao desvincula nem apaga as remessas de origem.
-            caminhoCsv := FileSelect(3, Configuracao.PastaTrabalho, "Escolha o arquivo de contas", "CSV (*.csv)")
+            if !DirExist(Configuracao.PastaPlanilhas) {
+                DirCreate(Configuracao.PastaPlanilhas)
+                if !DirExist(Configuracao.PastaPlanilhas)
+                    throw ErroFatal("Nao foi possivel preparar a pasta de planilhas."
+                        , "ExecutarMacroUnirRemessas", Configuracao.PastaPlanilhas)
+            }
+            caminhoCsv := FileSelect(3, Configuracao.PastaPlanilhas, "Escolha o arquivo de contas", "CSV (*.csv)")
             if (caminhoCsv = "")
                 throw ErroFatal("O operador cancelou a escolha do arquivo de contas."
                     , "ExecutarMacroUnirRemessas")

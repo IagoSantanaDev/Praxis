@@ -21,6 +21,8 @@ digitosConvenioMaxAprovado := 4
 try {
     if (Configuracao.PastaTrabalho != A_MyDocuments "\" "Praxis")
         throw Error("Configuracao.PastaTrabalho nao resolve para a pasta de trabalho sob Documentos")
+    if (Configuracao.PastaPlanilhas != Configuracao.PastaTrabalho "\Planilhas")
+        throw Error("Configuracao.PastaPlanilhas nao resolve para Planilhas sob a pasta de trabalho")
     if (Configuracao.AusenciaEstavelMs != 1000)
         throw Error("A duracao comum de ausencia estavel diverge do valor aprovado")
     if (Configuracao.TimeoutTelaMs != timeoutTelaAprovado

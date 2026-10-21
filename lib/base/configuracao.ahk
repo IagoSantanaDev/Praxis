@@ -41,6 +41,7 @@ class Configuracao {
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
     static PastaXml => Configuracao.PastaTrabalho "\" "XML"
+    static PastaPlanilhas => Configuracao.PastaTrabalho "\" "Planilhas"
     static PastaAplicacao => A_ScriptDir
     static CaminhoUi => Configuracao.PastaAplicacao "\" "lib\ui\index.html"
     static CaminhoLoaderDistribuicao => Configuracao.PastaAplicacao "\" "WebView2Loader\WebView2Loader-x64.dll"

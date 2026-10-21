@@ -138,6 +138,8 @@ $configuration = [System.IO.File]::ReadAllText($ConfigurationPath, $Utf8NoBom) |
 $workspaceFolder = Require-String $configuration.pastas.trabalho 'pastas.trabalho'
 $logsFolder = Require-String $configuration.pastas.logs 'pastas.logs'
 $xmlFolder = Require-String $configuration.pastas.xml 'pastas.xml'
+$spreadsheetsFolder = Require-String $configuration.pastas.planilhas 'pastas.planilhas'
+Assert-RelativePath $spreadsheetsFolder 'pastas.planilhas'
 $uiPath = Require-String $configuration.arquivos.ui 'arquivos.ui'
 $iconPath = Require-String $configuration.arquivos.icone 'arquivos.icone'
 $integrityLogName = Require-String $configuration.arquivos.log_integridade 'arquivos.log_integridade'
@@ -313,6 +315,7 @@ $ahkPaths = [ordered]@{
     PastaTrabalho = 'A_MyDocuments "\" ' + (ConvertTo-AhkLiteral $workspaceFolder)
     PastaLogs = 'Configuracao.PastaTrabalho "\" ' + (ConvertTo-AhkLiteral $logsFolder)
     PastaXml = 'Configuracao.PastaTrabalho "\" ' + (ConvertTo-AhkLiteral $xmlFolder)
+    PastaPlanilhas = 'Configuracao.PastaTrabalho "\" ' + (ConvertTo-AhkLiteral $spreadsheetsFolder)
     PastaAplicacao = 'A_ScriptDir'
     CaminhoUi = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $uiPath)
     CaminhoLoaderDistribuicao = 'Configuracao.PastaAplicacao "\" ' + (ConvertTo-AhkLiteral $loaderDistribution)

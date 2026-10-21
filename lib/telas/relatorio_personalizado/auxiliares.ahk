@@ -22,7 +22,7 @@ CaminhoRelatorioCsv(nomeArquivo) {
     if !NomeArquivoCsvValido(nomeArquivo)
         throw ValueError("Nome do arquivo do relatório inválido (recebido: "
             DescreverValorRecusado(nomeArquivo) ")", "CaminhoRelatorioCsv", nomeArquivo)
-    return Configuracao.PastaTrabalho "\" nomeArquivo ".csv"
+    return Configuracao.PastaPlanilhas "\" nomeArquivo ".csv"
 }
 
 CaminhoRelatorioCsvParaSalvar(caminhoCsv) {
