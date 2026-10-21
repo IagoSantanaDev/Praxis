@@ -12,7 +12,14 @@
 ExecutarMacroUnirRemessas(parametros) {
     ConfirmarTiposConhecidosPelaTelaUnir()
 
-    remessas := ListaDeRemessas(ParametroUnir(parametros, "remessas"))
+    usarArquivo := (parametros.Has("usar_arquivo") && parametros["usar_arquivo"] = "true")
+
+    if usarArquivo {
+        ; Em modo arquivo as remessas de origem sao derivadas do proprio CSV.
+        remessas := []
+    } else {
+        remessas := ListaDeRemessas(ParametroUnir(parametros, "remessas"))
+    }
     tipoConta := ChaveTipoContaUnir(ParametroUnir(parametros, "tipo"))
     competencia := ValidarCompetenciaUnir(ParametroUnir(parametros, "competencia"))
     regra := RegraUnirRemessas(tipoConta)
@@ -23,33 +30,74 @@ ExecutarMacroUnirRemessas(parametros) {
         ParametroUnir(parametros, "data_vencimento"))
 
     try {
-        textoGerador := remessas[1]
-        Loop (remessas.Length - 1)
-            textoGerador .= ", " remessas[A_Index + 1]
-        ; O nome do .csv carrega as remessas informadas no formulario, para que o
-        ; arquivo de um lote nao sobrescreva o de outro e seja identificavel
-        ; depois (achado 4 da auditoria: perder o numero da remessa).
-        nomeArquivo := "unir_remessas_" JoinTextos(remessas, "_")
-        caminhoCsv := GerarRelatorioPersonalizado(
-            regra["downs"], regra["rotulo"], textoGerador, nomeArquivo)
+        if usarArquivo {
+            ; Modo arquivo: reaproveita um .csv ja gerado. Nao gera relatorio e
+            ; nao desvincula nem apaga as remessas de origem. O operador e
+            ; instruido a desvincular e apagar na mao (item exige_acao abaixo).
+            caminhoCsv := FileSelect(3, Configuracao.PastaTrabalho, "Escolha o arquivo de contas", "CSV (*.csv)")
+            if (caminhoCsv = "")
+                throw ErroFatal("O operador cancelou a escolha do arquivo de contas."
+                    , "ExecutarMacroUnirRemessas")
+            relatorio := LerLinhasCsv(caminhoCsv)
+            contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+            ; As remessas de origem sao derivadas do CSV (coluna CD_REMESSA), na
+            ; ordem em que aparecem, sem exigir que o operador as digite.
+            remessas := []
+            vistasRemessas := Map()
+            indiceRemessaCsv := IndiceColunaCsv(relatorio["cabecalho"], "CD_REMESSA")
+            for campos in relatorio["linhas"] {
+                if (campos.Length <= indiceRemessaCsv)
+                    continue
+                remessaCsv := ExtrairDigitos(campos[indiceRemessaCsv + 1])
+                if (remessaCsv = "" || vistasRemessas.Has(remessaCsv))
+                    continue
+                vistasRemessas[remessaCsv] := true
+                remessas.Push(remessaCsv)
+            }
+            convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
+            contas := ContasOrdenadas(contasPorRemessa, remessas)
 
-        relatorio := LerLinhasCsv(caminhoCsv)
-        contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
-        convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
-        contas := ContasOrdenadas(contasPorRemessa, remessas)
+            ; Instrucao para o operador: sem desvinculacao, o FFCV recusa a conta
+            ; como "outra remessa".
+            AdicionarItem(Configuracao.NivelItemExigeAcao, "— | " JoinTextos(remessas, ", ")
+                , Configuracao.TextoUnirRemessasDesvincularManual)
+        } else {
+            textoGerador := remessas[1]
+            Loop (remessas.Length - 1)
+                textoGerador .= ", " remessas[A_Index + 1]
+            ; O nome do .csv carrega as remessas informadas no formulario, para que o
+            ; arquivo de um lote nao sobrescreva o de outro e seja identificavel
+            ; depois (achado 4 da auditoria: perder o numero da remessa).
+            nomeArquivo := "unir_remessas_" JoinTextos(remessas, "_")
+            caminhoCsv := GerarRelatorioPersonalizado(
+                regra["downs"], regra["rotulo"], textoGerador, nomeArquivo)
+
+            relatorio := LerLinhasCsv(caminhoCsv)
+            contasPorRemessa := LerContasPorRemessa(caminhoCsv, regra["coluna_conta"])
+            convenio := ResolverConvenio(parametros, contasPorRemessa, relatorio, regra, tipoConta)
+            contas := ContasOrdenadas(contasPorRemessa, remessas)
+
+            AvisarRemessaSemConta(contasPorRemessa, remessas)
+            if !contas.Length
+                return Map("categoria", CategoriaDoLote()
+                    , "resumo", Configuracao.TextoUnirRemessasResumoSemConta)
+
+            for remessa in remessas {
+                if !TemConta(contasPorRemessa, remessa)
+                    continue
+                DesvincularRemessa(convenio, competencia, remessa)
+            }
+        }
 
         AvisarRemessaSemConta(contasPorRemessa, remessas)
         if !contas.Length
             return Map("categoria", CategoriaDoLote()
                 , "resumo", Configuracao.TextoUnirRemessasResumoSemConta)
 
-        for remessa in remessas {
-            if !TemConta(contasPorRemessa, remessa)
-                continue
-            DesvincularRemessa(convenio, competencia, remessa)
-        }
-
-        resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true)
+        ; Politica de fechamento da tela de Manutencao: fecha quando ha datas e
+        ; nenhuma recusa que exige acao; caso contrario fica aberta para conferencia.
+        podeFechar := (resultado) => DeveFecharTelaDaUniao(datas, resultado)
+        resultado := InserirContasNaRemessa(convenio, "", remessaDestino, tipoConta, contas, true, podeFechar)
         return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
     } catch {
         ConverterFatosDoDiarioUnirRemessas(remessas)
@@ -102,6 +150,19 @@ RemessaDeOrigemUnir(remessa, origens) {
             return true
     }
     return false
+}
+
+; Fecha a tela de Manutencao quando ha datas e nenhuma recusa que exige acao.
+; Caso contrario fica aberta: o operador precisa conferir o estado da remessa.
+DeveFecharTelaDaUniao(datas, resultado) {
+    if !datas["fechar"]
+        return false
+    for recusada in resultado["recusadas"] {
+        recusa := RecusaDaConta(recusada["motivo"])
+        if (recusa["nivel"] = Configuracao.NivelItemExigeAcao)
+            return false
+    }
+    return true
 }
 
 ParametroUnir(parametros, id) {

@@ -135,6 +135,7 @@ class Configuracao {
     static TextoUnirRemessasResumoRemessa => "{quantidade} conta(s) na remessa unida."
     static TextoUnirRemessasResumoMacro => "Remessa única montada a partir de {quantidade} remessa(s)."
     static TextoUnirRemessasResumoSemConta => "Nenhuma conta encontrada nas remessas informadas."
+    static TextoUnirRemessasDesvincularManual => "Desvincular e apagar na mão as remessas de origem: sem isso, o FFCV recusa a conta como `"outra remessa`"."
     static TextoFecharEXmlResumoMacro => "Fechamento e XML concluídos para {quantidade} remessa(s)."
     static EstadoOciosa => "ociosa"
     static EstadoRodando => "rodando"

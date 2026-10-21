@@ -18,8 +18,14 @@ ManifestoMacroUnirRemessas() {
             "principal", "Remessa"
         ),
         "parametros", [
-            ParametroListaNumericaManifesto(
-                "remessas", "Remessas de origem", Configuracao.DigitosRemessaMin, "remessa"),
+            Map(
+                "id", "remessas", "mesma_linha", true,
+                "tipo", Configuracao.TipoParametroNumeros,
+                "rotulo", "Remessas de origem",
+                "dica", "Mínimo " Configuracao.DigitosRemessaMin " dígitos por remessa; separe por vírgula.",
+                "obrigatorio", true,
+                "desligado_quando", ["usar_arquivo"]
+            ),
             Map(
                 "id", "tipo", "mesma_linha", true,
                 "tipo", Configuracao.TipoParametroSelect,
@@ -53,7 +59,15 @@ ManifestoMacroUnirRemessas() {
             ParametroDataCondicionalManifesto(
                 "data_entrega", "Data de entrega", "exige_quando", ["data_vencimento"]),
             ParametroDataCondicionalManifesto(
-                "data_vencimento", "Data de vencimento", "exige_quando", ["data_entrega"])
+                "data_vencimento", "Data de vencimento", "exige_quando", ["data_entrega"]),
+            Map(
+                "id", "usar_arquivo", "mesma_linha", false,
+                "tipo", Configuracao.TipoParametroCheckbox,
+                "rotulo", "Usar arquivo de contas já gerado",
+                "dica", "Pula gerar o relatório e a desvinculação; desvincular e apagar na mão.",
+                "obrigatorio", false,
+                "padrao", 0
+            )
         ]
     )
 }

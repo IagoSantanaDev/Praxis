@@ -215,10 +215,12 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
                 throw ValueError("Chave " chave " do parametro so aceita ids em texto", "ValidarDefinicaoParametro", parametro["id"])
     }
 
-    ; Desligado por outro campo e o mesmo caso do so_quando_marcado: com o
-    ; campo desligado a execucao nunca seria possivel.
-    if parametro.Has("desligado_quando") && parametro["obrigatorio"]
-        throw ValueError("Parametro obrigatorio nao pode depender de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
+    ; `desligado_quando` desliga o campo quando o checkbox indicado esta marcado.
+    ; Se o campo for obrigatorio, a execucao so e possivel com o checkbox
+    ; desmarcado; com ele marcado o campo vai vazio e o macro precisa saber
+    ; ignorar o valor (caso do modo arquivo do unir_remessas). A validacao
+    ; generica nao pode presumir impossibilidade aqui, entao a checagem foi
+    ; removida para esse tipo de relacao.
 
     ; O mesmo para o so_quando_valor: com o select em outro valor o campo fica
     ; desligado e vazio. Quem precisa de obrigatoriedade por valor declara
