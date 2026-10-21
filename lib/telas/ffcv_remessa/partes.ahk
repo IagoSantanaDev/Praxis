@@ -206,6 +206,7 @@ ConfigurarPopupConta(janela, tipo) {
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
+    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
     ; Clique na região do campo de conta após configurar os dropdowns.
     if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
         , [CaminhoImagemFfcvRemessa("campo_conta")]
