@@ -43,7 +43,7 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
             impressao := ImprimirRelatorioEnvio(quantidadeCopias)
             for evento in impressao["eventos"]
                 eventos.Push(evento)
-            RetomarTelaEnvio(janela)
+            RetomarTelaEnvio(janela, IMPRESSAO_JANELA_ENVIO)
         }
 
         resultado := Map("resultado", protocolo, "eventos", eventos)

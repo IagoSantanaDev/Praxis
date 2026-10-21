@@ -200,9 +200,10 @@ FecharTelaEnvio(janela, assinaturaAntes) {
 ; Depois de uma recuperação — baixa de pendência ou correção de setor — o MV
 ; pode ter deixado outra tela na frente. Voltar para a tela de envio pelo
 ; título é o que garante que a próxima conta vá para o campo certo.
-RetomarTelaEnvio(janela) {
-    return EsperarTelaPronta(() => InStr(WinGetTitle(janela), ENVIO_TITULO)
-        , janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+RetomarTelaEnvio(janela, criterioDeFora := "") {
+    return EsperarTelaVoltar(janela, criterioDeFora
+        , () => InStr(WinGetTitle(janela), ENVIO_TITULO)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 }
 
 ReenviarContaAposRecuperacao(janela, conta) {
