@@ -173,6 +173,10 @@ try {
     if !IniciarExecucao("macro_unir_remessas")
         throw Error("Nao iniciou execucao de probe")
 
+    codigoMacro := FileRead(A_ScriptDir "\..\..\lib\macros\unir_remessas\macro.ahk", "UTF-8")
+    if InStr(codigoMacro, "TextoUnirRemessasDesvincularManual")
+        throw Error("O macro ainda emite o aviso manual de desvinculacao")
+
     ; ─── A lista de remessas ───────────────────────────────────────────────
     minimoRemessa := Configuracao.DigitosRemessaMin
     remessaNoMinimo := SubStr("12345678901234567890", 1, minimoRemessa)
