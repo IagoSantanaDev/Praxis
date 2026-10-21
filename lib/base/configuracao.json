@@ -52,8 +52,8 @@
         },
         "imagens_fechamento": {
             "log_erro": {
-                "distribuicao": "ImageSearch\\log_erro.png",
-                "source": "assets\\fechar_remessa\\log_erro.png"
+                "distribuicao": "ImageSearch\\mv_log_erro.png",
+                "source": "assets\\mv\\mv_log_erro.png"
             },
             "data_entrega": {
                 "distribuicao": "ImageSearch\\fechamento_data_entrega.png",
@@ -82,8 +82,8 @@
                 "source": "assets\\tiss_xml\\tela_tiss.png"
             },
             "log_evento": {
-                "distribuicao": "ImageSearch\\tiss_log_evento.png",
-                "source": "assets\\tiss_xml\\tiss_log_evento.png"
+                "distribuicao": "ImageSearch\\mv_log_erro.png",
+                "source": "assets\\mv\\mv_log_erro.png"
             },
             "painel_gerado": {
                 "distribuicao": "ImageSearch\\tiss_xml_gerado.png",

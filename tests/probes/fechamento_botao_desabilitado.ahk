@@ -27,9 +27,9 @@ cliques := 0
 MV_MODAL_FECHAMENTO := "Janela de popup inexistente no probe"
 IMPRESSAO_JANELA_RELATORIO := "Relatorio inexistente no probe"
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
-imagemProbe := pastaImagemProbe "\log_erro.png"
+imagemProbe := pastaImagemProbe "\mv_log_erro.png"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\fechar_remessa\log_erro.png", imagemProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_log_erro.png", imagemProbe, 1)
 tela := Gui("+ToolWindow", "Praxis Probe Atendimentos Desabilitado")
 
 try {

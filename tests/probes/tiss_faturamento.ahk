@@ -22,7 +22,7 @@ probe_marcador := A_Temp "\Praxis\tiss_faturamento-" A_ScriptHwnd ".txt"
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 arquivosImagemProbe := [
     pastaImagemProbe "\tela_tiss.png",
-    pastaImagemProbe "\tiss_log_evento.png",
+    pastaImagemProbe "\mv_log_erro.png",
     pastaImagemProbe "\tiss_regerar_lotes.png"
 ]
 falhou := false
@@ -57,7 +57,7 @@ try {
 
     fontes := [
         A_ScriptDir "\..\..\assets\tiss_xml\tela_tiss.png",
-        A_ScriptDir "\..\..\assets\tiss_xml\tiss_log_evento.png",
+        A_ScriptDir "\..\..\assets\mv\mv_log_erro.png",
         A_ScriptDir "\..\..\assets\tiss_xml\tiss_regerar_lotes.png"
     ]
     for indice, fonte in fontes

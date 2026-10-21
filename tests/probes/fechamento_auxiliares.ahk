@@ -87,9 +87,13 @@ try {
     ; probe e nao do codigo. Quem prova que a imagem existe e o build, que
     ; aborta quando o asset obrigatorio falta.
     caminhosLog := Configuracao.CaminhosImagem["fechamento.log_erro"]
-    if (caminhosLog[1] != "assets\fechar_remessa\log_erro.png"
-        || caminhosLog[2] != "ImageSearch\log_erro.png")
+    if (caminhosLog[1] != "assets\mv\mv_log_erro.png"
+        || caminhosLog[2] != "ImageSearch\mv_log_erro.png")
         throw Error("Caminhos da imagem de log de erro fora do esperado")
+    caminhosLogTiss := Configuracao.CaminhosImagem["tiss_xml.log_evento"]
+    if (caminhosLogTiss[1] != caminhosLog[1]
+        || caminhosLogTiss[2] != caminhosLog[2])
+        throw Error("Fechamento e TISS nao compartilham o mesmo asset de log")
     caminhosEntrega := Configuracao.CaminhosImagem["fechamento.data_entrega"]
     if (caminhosEntrega[1] != "assets\fechar_remessa\fechamento_data_entrega.png"
         || caminhosEntrega[2] != "ImageSearch\fechamento_data_entrega.png")
