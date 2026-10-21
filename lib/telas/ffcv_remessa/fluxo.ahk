@@ -62,14 +62,14 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     ))
 
     FecharPopupConta(janela)
-    VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
+    VoltarParaTelaRemessa(janela, assinaturaTelaRemessa, IMPRESSAO_JANELA_RELATORIO)
     SalvarRemessa(janela, numeroRemessa)
 
     ; O macro pode deixar a impressao para o fluxo de fechamento seguinte.
     deveImprimir := DeveImprimirRelatorioDaRemessa(imprimir, suprimirImpressao, resultado)
     impressao := ImprimirRelatorioDaRemessa(janela, deveImprimir)
     if deveImprimir
-        VoltarParaTelaRemessa(janela, assinaturaTelaRemessa)
+        VoltarParaTelaRemessa(janela, assinaturaTelaRemessa, IMPRESSAO_JANELA_RELATORIO)
 
     resultado["remessa"] := numeroRemessa
     resultado["eventos"] := impressao["eventos"]
@@ -191,8 +191,9 @@ ImprimirRelatorioDaRemessa(janela, imprimir) {
 ; por ele passaria no primeiro instante e o F10 ou o W329 iria para a janela
 ; errada. O passo traz a tela para a frente e espera estabilizar, que e o que o
 ; F10 e o fechamento precisam.
-VoltarParaTelaRemessa(janela, assinatura) {
-    EsperarTelaPronta(() => TelaRemessaVoltou(janela, assinatura)
-        , janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+VoltarParaTelaRemessa(janela, assinatura, criterioDeFora := "") {
+    EsperarTelaVoltar(janela, criterioDeFora
+        , () => TelaRemessaVoltou(janela, assinatura)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     return true
 }
