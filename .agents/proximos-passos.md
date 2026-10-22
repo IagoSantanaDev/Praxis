@@ -2,6 +2,18 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Botões de minimizar e fechar na UI (2026-10-22)
+
+- Lote de quatro commits de código e este de registro: `c3e1111` (nomes no contrato), `550b8de` (despacho e aplicação no AHK), `4c36824` (botões, CSS e JS da UI), `ffc9cab` (moldura nativa fora, arraste explícito e tamanho fixo).
+- A janela agora é `Gui("-Caption", Configuracao.TituloJanela)`: sem barra nativa, sem `WS_THICKFRAME` e sem `WS_MAXIMIZEBOX`. Medido em 2.0.30: estilo `0x940A0000`, mantendo `WS_MINIMIZEBOX` e `WS_SYSMENU`; a janela minimiza e restaura normalmente. O `-MaximizeBox` que existia era redundante e saiu junto com o `+MinSize`.
+- Arraste por `arrastar_janela` → `PostMessage(0x00A1, 2, …)` (`WM_NCLBUTTONDOWN`, `HTCAPTION`). Sem `app-region`: a região de arraste nativa sempre maximiza no duplo clique, que D8 proíbe. O gate passou a proibir `app-region` e `-webkit-app-region` no `index.html`.
+- Tamanho fixo por três barreiras: estilos (sem `WS_THICKFRAME`/`WS_MAXIMIZEBOX`), `WM_GETMINMAXINFO` travando mínimo e máximo no tamanho atual, e bloqueio de `SC_MAXIMIZE`/`SC_SIZE` em `WM_SYSCOMMAND`. `SC_MOVE` segue liberado para o arraste. Remover o handler de `WM_SYSCOMMAND` faz o probe reprovar — vermelho medido.
+- Validação mecânica: `gerar-configuracao.ps1 -Check` exit 0; `ui_contrato.py` **103 → 107** asserções, verde; `probe_includes.py` 65 probes; probe `ponte_ui` com marcador `OK` (despacho dos três comandos, minimização real e `SC_MAXIMIZE` bloqueado) e vermelho medido na remoção do bloqueio. Build `9.9.9-botoes-janela` exit 0 e `distribution\Praxis.exe --integrity-check` exit 0, sem linha nova em `integridade.txt`.
+- Smoke do executável do pacote (não substitui a rodada no MV): janela real com estilo `0x940A0000`, 920×640 de janela e de cliente, `WinGetMinMax = 0`; `WM_CLOSE` fechou em 125 ms e o processo saiu em seguida, provando que o `OnEvent("Close")` → `SolicitarSaidaPraxis` → `OnExit` continua inteiro sem a moldura.
+- **Nada foi verificado no MV.** Ficam sem prova: arraste pelo cabeçalho sem alterar tamanho, duplo clique sem maximizar nem restaurar, `Win+Up`/`Win+Left`/`Win+Right` e Snap sem alterar tamanho, hover e cursor reais, borda nos quatro lados, `Alt+F4`, DPI diferente entre monitores, fechar ocioso, fechar durante macro e recarga da WebView mantendo o arraste. O roteiro visual será escrito pelo usuário antes da rodada.
+- Pendência de configuração registrada, não corrigida: `janela.largura_minima` ficou sem consumidor (2.11). A chave e a validação do gerador continuam no lugar.
+- Baseline vermelho alheio a este lote: `configuracao` (afirma texto antigo "XML gravado em"), `ffcv_remessa_partes`, `fechamento_partes`, `tiss_partes`, `tiss_faturamento` e `macro_fechar_e_xml` (foco/paint do fixture sintético); `baixa_partes` passa dos 120 s do runner.
+
 ## Cobertura de log dos sete fluxos (2026-10-22)
 
 - Lote de sete commits, um por fluxo, na ordem do mais mudo ao mais denso (`db89c59`, `c38a4af`, `c221373`, `a1aa111`, `716be08`, `79e046d`, `384b9ee`), mais este registro. Nenhuma linha nova chega à UI: o `Registrar` só notifica a tela em `aviso` e `erro`, então `detalhe` e `etapa` ficam só no arquivo. Decisão na seção 2.10.
