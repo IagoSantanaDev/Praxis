@@ -350,7 +350,8 @@ DesvincularContasDaRemessa(janela, remessa := "") {
     cliques := 0
     Loop {
         VerificarParada()
-        if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_DESVINCULAR)            throw ErroFatal("Não consegui acionar Desvincular Conta no FFCV.", "DesvincularContasDaRemessa")
+        if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_DESVINCULAR)
+            throw ErroFatal("Não consegui acionar Desvincular Conta no FFCV.", "DesvincularContasDaRemessa")
 
         cliques++
         ; ClicarBotao ativa a janela, mas o MV pode tira-la do foco entre o
