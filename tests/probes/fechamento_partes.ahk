@@ -109,6 +109,23 @@ try {
     WinClose(IMPRESSAO_JANELA_RELATORIO)
     telaFechamentoInfo.Destroy()
 
+    ; A janela de fechamento precisa recuperar o foco se outra janela o tomar
+    ; durante a espera de estabilidade depois que o popup fechar.
+    telaFechamentoFoco := Gui("+ToolWindow", "Praxis Probe Tela Fechamento Foco")
+    telaFechamentoFoco.Show("w400 h200")
+    janelaFechamentoFoco := "ahk_id " telaFechamentoFoco.Hwnd
+    janelaConcorrenteProbe := Gui("+ToolWindow", "Praxis Probe Janela Concorrente")
+    focoConcorrenteProbe := false
+    popupInfo := CriarPopupFechamentoProbe("info", FecharPopupInfoComJanelaConcorrenteProbe)
+    if !AguardarConclusaoFechamento(janelaFechamentoFoco)
+        throw Error("O popup nao concluiu quando outra janela tomou o foco")
+    if !focoConcorrenteProbe
+        throw Error("A janela concorrente nao tomou o foco durante a estabilizacao")
+    if !WinActive(janelaFechamentoFoco)
+        throw Error("A tela de fechamento nao recuperou o foco depois do popup")
+    telaFechamentoFoco.Destroy()
+    janelaConcorrenteProbe.Destroy()
+
     ; No estado apos Button10, Button3 e Atendimentos. Desabilitado significa
     ; que a remessa ja estava fechada, sem tentar abrir o relatorio.
     telaAtendimentosDesabilitado := CriarTelaAtendimentosProbe(false)
@@ -265,6 +282,19 @@ FecharPopupInfoComRelatorioAdiadoProbe(*) {
     global popupInfo
     popupInfo.Destroy()
     SetTimer(AbrirRelatorioProbe, -100)
+}
+
+FecharPopupInfoComJanelaConcorrenteProbe(*) {
+    global popupInfo
+    popupInfo.Destroy()
+    SetTimer(AtivarJanelaConcorrenteProbe, -150)
+}
+
+AtivarJanelaConcorrenteProbe(*) {
+    global janelaConcorrenteProbe, focoConcorrenteProbe
+    janelaConcorrenteProbe.AddText(, "outra janela")
+    janelaConcorrenteProbe.Show("w320 h160")
+    focoConcorrenteProbe := WinActive("ahk_id " janelaConcorrenteProbe.Hwnd)
 }
 
 CriarTelaAtendimentosProbe(habilitado) {

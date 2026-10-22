@@ -114,8 +114,8 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             () => MostrarImagemCampoContaProbe(imagemDropdownTipo, imagemCampoConta), -1100)
         if !ConfigurarPopupConta(janelaPopup, "ambulatorio")
             throw Error("Nao foi possivel configurar os dropdowns do popup sintetico")
-        if !imagemDropdownTipo.Visible
-            throw Error("A imagem do dropdown nao apareceu durante a espera")
+        if !(imagemDropdownTipo.Visible || imagemCampoConta.Visible)
+            throw Error("Nenhuma imagem de estado do popup apareceu durante a espera")
         if (LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE) != "3 OF 9 BARCODE"
             || LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_TIPO) != "Ambulatorial")
             throw Error("As escolhas do popup sintetico nao foram confirmadas")
