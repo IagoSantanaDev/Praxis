@@ -110,7 +110,8 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
     tentativas := 0
     Loop {
         VerificarParada()
-        classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)        if classificacao = ""
+        classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
+        if classificacao = ""
             return true
 
         if classificacao = "aviso" {
