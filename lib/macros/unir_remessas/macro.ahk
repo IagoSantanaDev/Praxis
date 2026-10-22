@@ -29,6 +29,9 @@ ExecutarMacroUnirRemessas(parametros) {
         ParametroUnir(parametros, "data_entrega"),
         ParametroUnir(parametros, "data_vencimento"))
 
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Unir remessas", "remessas=" remessas.Length ", usar_arquivo=" usarArquivo)
+
     try {
         if usarArquivo {
             ; Modo arquivo: reaproveita um .csv ja gerado. Nao gera relatorio e
@@ -102,9 +105,14 @@ ExecutarMacroUnirRemessas(parametros) {
         suprimirImpressao := (resultado) => DeveFecharTelaDaUniao(datas, resultado)
         resultado := InserirContasNaRemessa(convenio, "", remessaDestino
             , tipoConta, contas, true, podeFechar, suprimirImpressao)
-        return ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Unir remessas: insercao concluida; remessa destino=" resultado["remessa"] ".")
+        retorno := ConcluirUniao(resultado, resultado["remessa"], remessas, datas)
+        RegistrarFimFluxo("Unir remessas", (A_TickCount - inicio) & 0xFFFFFFFF
+            , "remessas=" remessas.Length)
+        return retorno
     } catch {
         ConverterFatosDoDiarioUnirRemessas(remessas)
+        Registrar(Configuracao.NivelRegistroErro, "Unir remessas: falha durante a execucao.")
         throw
     }
 }

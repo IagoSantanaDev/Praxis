@@ -18,6 +18,9 @@ ExecutarMacroFecharEGerarXml(parametros) {
     dataEntrega := ParametroFecharEGerarXml(parametros, "data_entrega")
     dataVencimento := ParametroFecharEGerarXml(parametros, "data_vencimento")
 
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Fechar e XML", "remessas=" remessas.Length ", fechar=" fechar ", gerar=" gerar)
+
     try {
         if fechar {
             if (Type(dataEntrega) != "String") || (Trim(dataEntrega) = "")
@@ -31,6 +34,7 @@ ExecutarMacroFecharEGerarXml(parametros) {
             dataVencimento := datas["vencimento"]
 
             for remessa in remessas {
+                Registrar(Configuracao.NivelRegistroEtapa, "Fechar e XML: fechando remessa " remessa ".")
                 fechamento := FecharRemessa(remessa, dataEntrega, dataVencimento)
                 jaEstavaFechada := AdicionarAvisoRemessaJaFechada(fechamento["eventos"], remessa)
                 if !jaEstavaFechada
@@ -38,21 +42,28 @@ ExecutarMacroFecharEGerarXml(parametros) {
                         , TextoDaRemessa(Configuracao.TextoRemessaFechada
                             , ["{entrega}", dataEntrega, "{vencimento}", dataVencimento]))
                 AdicionarItensDeImpressao(fechamento["eventos"], remessa)
+                Registrar(Configuracao.NivelRegistroDetalhe, "Fechar e XML: remessa " remessa " concluida.")
             }
         }
 
         if gerar {
             for remessa in remessas {
+                Registrar(Configuracao.NivelRegistroEtapa, "Fechar e XML: gerando XML da remessa " remessa ".")
                 caminho := GerarXmlTiss(remessa)
                 AdicionarResultadoXmlTiss(remessa, remessa, caminho)
+                Registrar(Configuracao.NivelRegistroDetalhe, "Fechar e XML: XML da remessa " remessa " concluido.")
             }
         }
 
-        return Map("categoria", CategoriaDoLote()
+        resultadoMacro := Map("categoria", CategoriaDoLote()
             , "resumo", TextoDaRemessa(Configuracao.TextoFecharEXmlResumoMacro
                 , ["{quantidade}", remessas.Length]))
+        RegistrarFimFluxo("Fechar e XML", (A_TickCount - inicio) & 0xFFFFFFFF
+            , "remessas=" remessas.Length)
+        return resultadoMacro
     } catch {
         ConverterFatosDoDiarioFecharEXml()
+        Registrar(Configuracao.NivelRegistroErro, "Fechar e XML: falha durante a execucao.")
         throw
     }
 }

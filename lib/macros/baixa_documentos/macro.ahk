@@ -8,18 +8,26 @@ ExecutarMacroBaixaDocumentos(parametros) {
     if !(parametros is Map) || !parametros.Has("protocolos")
         throw ValueError("Parametro protocolos ausente", "ExecutarMacroBaixaDocumentos")
     protocolos := ListaDeProtocolos(parametros["protocolos"])
+    inicio := A_TickCount
 
+    RegistrarInicioFluxo("Baixa de documentos", "protocolos=" protocolos.Length)
     try {
         processados := 0
         for protocolo in protocolos {
+            Registrar(Configuracao.NivelRegistroEtapa, "Baixa: processando protocolo " protocolo ".")
             resultado := BaixarProtocolo(protocolo, false)
             for evento in resultado["eventos"]
                 AdicionarItemDaBaixa(evento)
             processados += 1
+            Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: protocolo " protocolo " processado (" processados "/" protocolos.Length ").")
         }
-        return FormarResultadoMacroBaixa(processados)
+        resultadoMacro := FormarResultadoMacroBaixa(processados)
+        RegistrarFimFluxo("Baixa de documentos", (A_TickCount - inicio) & 0xFFFFFFFF
+            , "processados=" processados)
+        return resultadoMacro
     } catch {
         ConverterFatosDoDiarioBaixaDocumentos()
+        Registrar(Configuracao.NivelRegistroErro, "Baixa: falha durante a execucao.")
         throw
     }
 }

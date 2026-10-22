@@ -13,6 +13,9 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
     umaRemessaUmProtocolo := ParametroProtocolacao(parametros, "uma_remessa_um_protocolo") = "true"
     quantidadeCopias := parametros.Has("quantidade_copias") ? parametros["quantidade_copias"] : ""
 
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Protocolação de documentos", "remessas=" remessas.Length)
+
     try {
         regra := RegraProtocolacaoDocumentos(tipo)
         ; O campo TEdit1 recebe a lista como texto CSV; a lista tipada segue abaixo
@@ -47,9 +50,13 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
             ? EnviarPorRemessa(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)
             : EnviarTudoJunto(gruposComContas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)
 
-        return FormarResultadoProtocolacaoDocumentos(envios)
+        resultadoMacro := FormarResultadoProtocolacaoDocumentos(envios)
+        RegistrarFimFluxo("Protocolação de documentos", (A_TickCount - inicio) & 0xFFFFFFFF
+            , "remessas=" remessas.Length)
+        return resultadoMacro
     } catch {
         ConverterFatosDoDiarioProtocolacaoDocumentos()
+        Registrar(Configuracao.NivelRegistroErro, "Protocolação de documentos: falha durante a execução.")
         throw
     }
 }
@@ -112,6 +119,9 @@ EnviarPorRemessa(grupos, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopia
 
 EnviarContasComContextoDeRemessas(contas, remessas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar := "") {
     DefinirContextoRegistro(JoinTextos(remessas, ", "), "")
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Protocolação de documentos", "remessas=" remessas.Length)
+
     try {
         return EnviarContasDocumentos(
             contas, setorAtual, setorEnvio, tipo, imprimir, quantidadeCopias, podeFechar)

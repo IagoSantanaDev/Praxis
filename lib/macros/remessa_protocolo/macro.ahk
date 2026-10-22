@@ -8,6 +8,8 @@ ExecutarMacroRemessaProtocolo(parametros) {
     ConfirmarTiposConhecidosPelaTela()
 
     protocolos := ListaDeProtocolos(ParametroRemessa(parametros, "protocolos"))
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Remessa por protocolo", "protocolos=" protocolos.Length)
     tipo := ChaveTipoContaRemessa(ParametroRemessa(parametros, "tipo"))
     umaPorProtocolo := ParametroRemessa(parametros, "uma_por_protocolo") = "true"
     imprimir := ParametroRemessa(parametros, "imprimir") = "true"
@@ -35,9 +37,13 @@ ExecutarMacroRemessaProtocolo(parametros) {
         FecharRemessasElegiveis(remessas, datas)
         GerarXmlsDasRemessasFechadas(remessas)
 
-        return FormarResultadoRemessa(protocolos.Length)
+        resultadoMacro := FormarResultadoRemessa(protocolos.Length)
+        RegistrarFimFluxo("Remessa por protocolo", (A_TickCount - inicio) & 0xFFFFFFFF
+            , "protocolos=" protocolos.Length)
+        return resultadoMacro
     } catch {
         ConverterFatosDoDiarioRemessaProtocolo()
+        Registrar(Configuracao.NivelRegistroErro, "Remessa por protocolo: falha durante a execucao.")
         throw
     }
 }
