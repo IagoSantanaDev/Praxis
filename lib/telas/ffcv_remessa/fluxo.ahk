@@ -52,9 +52,16 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     janela := GarantirJanelaRemessa(&assinaturaAnterior)
     campos := CamposDaRemessa(remessa, competencia)
 
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: preparando remessa. convenio=" convenio
+        ", competencia=" (competencia = "" ? "<vazia>" : competencia)
+        ", remessa=" (remessa = "" ? "<nova>" : remessa) ".")
+    inicioPreparo := A_TickCount
     numeroRemessa := PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos)
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: remessa preparada em "
+        ((A_TickCount - inicioPreparo) & 0xFFFFFFFF) " ms. numero=" numeroRemessa ".")
 
     assinaturaTelaRemessa := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: inserindo " contas.Length " conta(s).")
     resultado := InserirContas(janela, contas, campos["conta"], tipo)
     RegistrarFato("conta_inserida", Map(
         "remessa", numeroRemessa,
@@ -79,6 +86,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     ; estado que o operador precisa conferir.
     if (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
         FecharTelaRemessa(janela, assinaturaAnterior)
+    else
+        Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: tela mantida aberta; a politica podeFechar recusou.")
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: insercao concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length ".")
     RegistrarFimFluxo("Inserir Contas na Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" numeroRemessa ", aceitas=" resultado["aceitas"].Length ", recusadas=" resultado["recusadas"].Length)
     return resultado

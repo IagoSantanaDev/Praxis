@@ -13,6 +13,8 @@ GarantirJanelaRemessa(&assinaturaAntes) {
     assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
     controlesAntes := WinGetControlsHwnd(janela).Length
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: abrindo a manutencao de remessa (Alt+l m). controles antes=" controlesAntes ".")
     if !EnviarAtalho(janela, FFCV_REMESSA_ATALHO)
         throw ErroFatal("Não consegui trazer o FFCV para frente antes do Alt+l m.", "GarantirJanelaRemessa")
 
@@ -20,32 +22,39 @@ GarantirJanelaRemessa(&assinaturaAntes) {
     ; estava aberta, mesmo quando o MV troca de tela antes da proxima leitura.
     EsperarTelaPronta(() => ChegadaDaTelaRemessa(janela, controlesAntes)
         , janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: tela de remessa pronta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return janela
 }
 
 ; F7 habilita a consulta; o texto que aparece e o que prova que a busca ficou
 ; disponivel. Sem ele o F8 consulta uma tela que nao recebeu nada.
 HabilitarConsulta(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: habilitando a consulta (F7).")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
         , [CaminhoImagemFfcvRemessa("consulta_habilitada")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar a lista de valores do convênio nem ver a consulta ficar disponível.", "HabilitarConsulta")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: consulta habilitada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
 InformarConvenio(janela, convenio, competencia) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: informando convenio " convenio " e competencia " (competencia = "" ? "<vazia>" : competencia) ".")
     if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_CONVENIO, convenio)
         throw ErroFatal("Não consegui escrever o convênio " convenio " na manutenção de remessa.", "InformarConvenio")
 
     ; A competencia e o segundo campo, e so existe quando o macro mandou uma.
     ; O campo e sempre Edit3, com ou sem competencia: ele nao sai da tabela de
     ; combinacoes porque nao muda.
-    if (competencia = "")
-        return true
-    if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_COMPETENCIA "}")
-        throw ErroFatal("Não consegui avançar até o campo de competência.", "InformarConvenio")
-    if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_COMPETENCIA, competencia)
-        throw ErroFatal("Não consegui escrever a competência " competencia " na manutenção de remessa.", "InformarConvenio")
+    if (competencia != "") {
+        if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_COMPETENCIA "}")
+            throw ErroFatal("Não consegui avançar até o campo de competência.", "InformarConvenio")
+        if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_COMPETENCIA, competencia)
+            throw ErroFatal("Não consegui escrever a competência " competencia " na manutenção de remessa.", "InformarConvenio")
+    }
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: campos escritos em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -53,20 +62,26 @@ InformarConvenio(janela, convenio, competencia) {
 ; e um recorte curto: casa dentro de mais de uma linha de status, entao pode
 ; passar no primeiro instante. Confirmar isso e parte da rodada no MV.
 ExecutarConsulta(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: consultando (F8).")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
         , [CaminhoImagemFfcvRemessa("lista_valores")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A consulta do convênio não deixou a lista de valores disponível.", "ExecutarConsulta")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: consulta concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
 ; O bloco seguinte da grade. A linha "Dados - Controles - Peticão Convênio" e o
 ; que prova que o bloco carregou.
 AvancarBloco(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: avancando para o bloco de dados.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_PROXIMO_BLOCO)
         , [CaminhoImagemFfcvRemessa("dados_controles")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui avançar para o próximo bloco da grade nem ver o bloco carregar.", "AvancarBloco")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: bloco de dados carregado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -75,6 +90,7 @@ AvancarBloco(janela) {
 ; teclado depois que o F7 põe o cursor no campo. Os demais campos, que o roteiro
 ; nomeia, são escritos por ClassNN com releitura.
 SelecionarRemessaExistente(janela, remessa) {
+    inicio := A_TickCount
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
         , [CaminhoImagemFfcvRemessa("consulta_habilitada")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
@@ -85,11 +101,13 @@ SelecionarRemessaExistente(janela, remessa) {
         , [CaminhoImagemFfcvRemessa("dados_controles")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A remessa " remessa " não carregou depois do F8.", "SelecionarRemessaExistente")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: remessa " remessa " carregada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
 ; Remessa nova: F6, a data de hoje, três Tabs até o tipo, o tipo, F10.
 CriarRemessaNova(janela, tipo, campos) {
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: criando remessa nova (F6).")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
         , [CaminhoImagemFfcvRemessa("sinal")]
         , FFCV_REMESSA_SINAL_IMG_AREA, Configuracao.TimeoutTelaMs)
@@ -131,12 +149,15 @@ CopiarNumeroRemessa(janela) {
 }
 
 AbrirPopupConta(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: abrindo o popup de conta.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
         , [CaminhoImagemFfcvRemessa("popup_aberto")]
         , AreaCliente(janela), Configuracao.TimeoutTelaMs)
         throw ErroFatal("O popup Informações da Conta não apareceu.", "AbrirPopupConta")
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup Informações da Conta não estabilizou.", "AbrirPopupConta")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: popup de conta aberto e estavel em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -144,6 +165,8 @@ AbrirPopupConta(janela) {
 ; ComboBox2. Cada escolha é confirmada por releitura dentro de
 ; EscolherOpcaoCombo, porque ControlChooseString não devolve se casou.
 ConfigurarPopupConta(janela, tipo) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: configurando o popup de conta (tipo " tipo ").")
     EsperarTelaPronta(() => PopupContaAberto(janela), janela
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_BARCODE, FFCV_REMESSA_COMBO_BARCODE_TEXTO)
@@ -161,6 +184,7 @@ ConfigurarPopupConta(janela, tipo) {
         , [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: popup de conta configurado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -239,11 +263,14 @@ AguardarDesfechoConta(janela, conta, campo) {
 ; O popup fecha quando a imagem some. Ausencia no primeiro instante e redraw,
 ; entao so conta depois de FFCV_REMESSA_AUSENCIA_POPUP_MS sem ela.
 FecharPopupConta(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: fechando o popup de conta.")
     if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
         throw ErroFatal("Não consegui acionar o Retorna do popup de conta.", "FecharPopupConta")
     if !AguardarAusenciaEstavel(() => PopupContaAberto(janela)
         , FFCV_REMESSA_AUSENCIA_POPUP_MS, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: popup de conta fechado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -251,6 +278,7 @@ FecharPopupConta(janela) {
 ; totais da conta; o roteiro aceita qualquer uma das duas
 ; (Para fluxo de ffcv.txt:178).
 SalvarRemessa(janela, remessa := "") {
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: salvando a remessa " (remessa = "" ? "<sem numero>" : remessa) ".")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_SALVAR), [
             CaminhoImagemFfcvRemessa("remessa_criada"),
             CaminhoImagemFfcvRemessa("conta_inserida")]
@@ -271,6 +299,7 @@ SalvarRemessa(janela, remessa := "") {
 ; sem esvaziar a grade nao e uma remessa grande, e o MV recusando.
 DesvincularContasDaRemessa(janela, remessa := "") {
     cliques := 0
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: desvinculando as contas da remessa " (remessa = "" ? "<sem numero>" : remessa) ".")
     Loop {
         VerificarParada()
         if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_DESVINCULAR)
@@ -301,11 +330,13 @@ DesvincularContasDaRemessa(janela, remessa := "") {
 ; Apos o laco a tela esta no bloco das contas; o bloco anterior e o da remessa,
 ; que e o que o Del apaga (Para fluxo de ffcv para desvincular.txt:99-100).
 VoltarAoBlocoDaRemessa(janela) {
+    inicio := A_TickCount
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_BLOCO_ANTERIOR)
         , [CaminhoImagemFfcvRemessa("dados_controles")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O bloco da remessa não carregou depois do bloco anterior.",
             "VoltarAoBlocoDaRemessa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: bloco da remessa carregado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -319,6 +350,7 @@ VoltarAoBlocoDaRemessa(janela) {
 ; esperar a tela estabilizar depois do clique; a exclusao em si fica sem prova
 ; automatica e depende da rodada no MV.
 ExcluirRemessaVazia(janela, remessa := "") {
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: excluindo a remessa vazia.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_EXCLUIR)
         , [CaminhoImagemFfcvRemessa("sinal")]
         , FFCV_REMESSA_SINAL_IMG_AREA, Configuracao.TimeoutTelaMs)
@@ -331,8 +363,12 @@ ExcluirRemessaVazia(janela, remessa := "") {
 
 ; Todo fluxo de tela fecha a propria tela e deixa o módulo aberto.
 FecharTelaRemessa(janela, assinaturaAntes) {
-    return FecharTelaDoMv(janela, FFCV_REMESSA_BOTAO_FECHAR, assinaturaAntes
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: fechando a tela de manutencao de remessa.")
+    resultado := FecharTelaDoMv(janela, FFCV_REMESSA_BOTAO_FECHAR, assinaturaAntes
         , "Manutenção de Remessa", "FecharTelaRemessa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: tela fechada; FFCV restaurado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return resultado
 }
 
 ; Dois caminhos, uma saida: o numero da remessa. Quando o macro mandou o numero,
@@ -361,14 +397,19 @@ InserirContas(janela, contas, campo, tipo) {
     aceitas := []
     recusadas := []
     for conta in contas {
+        inicioConta := A_TickCount
         desfecho := InserirContaComReenvio(janela, conta, campo)
         if (desfecho["status"] = "aceita") {
             aceitas.Push(conta)
             Registrar(Configuracao.NivelRegistroDetalhe, "Conta " conta " inserida na remessa.")
+            Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: conta " conta " aceita em "
+                ((A_TickCount - inicioConta) & 0xFFFFFFFF) " ms; reenvios=" desfecho["reenvios"] ".")
             continue
         }
         recusadas.Push(Map("conta", conta, "motivo", desfecho["motivo"]))
         Registrar(Configuracao.NivelRegistroDetalhe, "Conta " conta " recusada pela tela: " desfecho["motivo"] ".")
+        Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: conta " conta " recusada em "
+            ((A_TickCount - inicioConta) & 0xFFFFFFFF) " ms; reenvios=" desfecho["reenvios"] ".")
     }
 
     return Map("aceitas", aceitas, "recusadas", recusadas)
@@ -384,14 +425,18 @@ InserirContaComReenvio(janela, conta, campo) {
     Loop {
         VerificarParada()
         desfecho := EnviarContaRemessa(janela, conta, campo)
-        if (desfecho["status"] = "aceita")
+        if (desfecho["status"] = "aceita") {
+            desfecho["reenvios"] := reenvios
             return desfecho
+        }
 
         FecharRecusaDaConta()
         RestaurarFocoRemessaFFCV(janela)
 
-        if (desfecho["motivo"] != "campo_vazio")
+        if (desfecho["motivo"] != "campo_vazio") {
+            desfecho["reenvios"] := reenvios
             return desfecho
+        }
         if (reenvios >= FFCV_REMESSA_REENVIO_CAMPO_VAZIO)
             throw ErroFatal("A conta " conta " esvaziou o campo sem ser aceita "
                 FFCV_REMESSA_REENVIO_CAMPO_VAZIO " vez(es).", "InserirContaComReenvio")
@@ -426,6 +471,7 @@ ImprimirRelatorioDaRemessa(janela, imprimir) {
     if !imprimir
         return Map("confirmada", false, "eventos", [])
 
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: imprimindo o relatorio de atendimentos.")
     if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_RELATORIO)
         throw ErroFatal("Não consegui abrir o relatório de atendimentos.", "ImprimirRelatorioDaRemessa")
     return ImprimirRelatorioAtendimentos()
@@ -438,8 +484,10 @@ ImprimirRelatorioDaRemessa(janela, imprimir) {
 ; errada. O passo traz a tela para a frente e espera estabilizar, que e o que o
 ; F10 e o fechamento precisam.
 VoltarParaTelaRemessa(janela, assinatura, criterioDeFora := "") {
+    inicio := A_TickCount
     EsperarTelaVoltar(janela, criterioDeFora
         , () => TelaRemessaVoltou(janela, assinatura)
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: tela da remessa de volta e assinatura conferida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
