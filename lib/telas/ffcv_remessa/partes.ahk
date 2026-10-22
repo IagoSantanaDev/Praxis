@@ -214,14 +214,31 @@ ConfigurarPopupConta(janela, tipo) {
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
-    ; Depois da seleção, reconsulta as duas imagens até uma aparecer ou vencer
-    ; o prazo total; cada consulta individual faz apenas uma busca.
-    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
-    if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
+    ; Neste campo, repetir o clique na mesma célula é seguro enquanto o MV
+    ; ainda não mostrou o campo de conta.
+    if !RepetirCliqueAteImagem(janela, () => ClicarNaCelula(janela, 350, 154)
         , [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
     return true
+}
+
+RepetirCliqueAteImagem(janela, acionar, caminhos, area, prazoMs) {
+    inicio := A_TickCount
+    Loop {
+        VerificarParada()
+        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
+        if (decorrido >= prazoMs)
+            return false
+
+        acionar()
+        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
+        restante := prazoMs - decorrido
+        if (restante < 0)
+            restante := 0
+        if AguardarImagem(janela, caminhos, area, Min(Configuracao.PollImagemMs, restante))
+            return true
+    }
 }
 
 ; Uma conta: escrever no campo que cabe no estado atual, confirmar, e esperar o
