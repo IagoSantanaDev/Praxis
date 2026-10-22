@@ -125,11 +125,9 @@ LerMensagemDeErro() {
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " A_Index
             " escala=" escala " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
         linhaComplementar := ""
-        precisaSetor := MensagemIndicaDivergenciaSetor(mensagem)
-            && ExtrairSetorRecebido(mensagem) = ""
-        precisaProtocolo := MensagemIndicaDocumentoPendente(mensagem)
-            && ProtocoloPendenteNaLeitura(mensagem) = ""
-        if (precisaSetor || precisaProtocolo) {
+        precisaLinhaComplementar := MensagemIndicaDivergenciaSetor(mensagem)
+            || MensagemIndicaDocumentoPendente(mensagem)
+        if precisaLinhaComplementar {
             complementarInicio := A_TickCount
             linhaComplementar := Trim(LerRegiaoOcr(hwnd
                 , ENVIO_OCR_COMPLEMENTAR_X, ENVIO_OCR_COMPLEMENTAR_Y

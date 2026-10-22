@@ -167,9 +167,27 @@ SetorRecebidoNaLeitura(mensagem, linhaComplementar) {
     return ExtrairSetorRecebidoDaLinha(mensagem, linhaComplementar)
 }
 
+NumerosDaLeituraDivergem(mensagem, linhaComplementar) {
+    protocoloMensagem := ExtrairProtocoloPendente(mensagem)
+    if (StrLen(protocoloMensagem) < Configuracao.DigitosProtocoloMin)
+        protocoloMensagem := ""
+    protocoloLinha := ExtrairProtocoloPendenteDaLinha(mensagem, linhaComplementar)
+    if (protocoloMensagem != "" && protocoloLinha != ""
+        && protocoloMensagem != protocoloLinha)
+        return true
+
+    setorMensagem := ExtrairSetorRecebido(mensagem)
+    setorLinha := ExtrairSetorRecebidoDaLinha(mensagem, linhaComplementar)
+    return setorMensagem != "" && setorLinha != "" && setorMensagem != setorLinha
+}
+
 ; Divergencia de setor exige o mesmo numero nas duas leituras; outros popups
 ; podem ser confirmados pelo texto normalizado quando nenhum extrator atua.
 LeiturasPopupConvencem(primeira, segunda, linhaPrimeira := "", linhaSegunda := "") {
+    if (NumerosDaLeituraDivergem(primeira, linhaPrimeira)
+        || NumerosDaLeituraDivergem(segunda, linhaSegunda))
+        return false
+
     protocoloPrimeira := ProtocoloPendenteNaLeitura(primeira, linhaPrimeira)
     protocoloSegunda := ProtocoloPendenteNaLeitura(segunda, linhaSegunda)
     setorPrimeira := SetorRecebidoNaLeitura(primeira, linhaPrimeira)

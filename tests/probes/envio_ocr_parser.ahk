@@ -81,6 +81,10 @@ try {
     if (ExtrairProtocoloPendente(mensagemLidaAoVivo) != "3338055"
         || ExtrairProtocoloPendenteDaLinha(mensagemLidaAoVivo, linhaLidaAoVivo) != "3338055")
         falhas.Push("A leitura medida no popup nao recuperou o protocolo 3338055")
+    mensagemProtocoloCompleto := "Atenção Existe documento pendente de devolução/recebimento. "
+        . "Protocolo n. 3330146"
+    linhaProtocoloCompleto := "devolução/recebimento. Protocolo n.: 3330146"
+    linhaProtocoloDivergente := "devolução/recebimento. Protocolo n.: 3350146"
     if (ExtrairProtocoloPendenteDaLinha(mensagem, linhaPendente) != "")
         falhas.Push("A leitura complementar aceitou protocolo sem contexto de pendencia")
     if (ExtrairProtocoloPendenteDaLinha(mensagemPendente, "13280661") != "")
@@ -90,6 +94,12 @@ try {
     if !LeiturasPopupConvencem(mensagemPendente, mensagemPendente
         , linhaPendente, linhaPendente)
         falhas.Push("Duas leituras iguais do protocolo complementar nao foram aceitas")
+    if !LeiturasPopupConvencem(mensagemProtocoloCompleto, mensagemProtocoloCompleto
+        , linhaProtocoloCompleto, linhaProtocoloCompleto)
+        falhas.Push("Protocolo igual no texto e no recorte isolado nao foi aceito")
+    if LeiturasPopupConvencem(mensagemProtocoloCompleto, mensagemProtocoloCompleto
+        , linhaProtocoloDivergente, linhaProtocoloDivergente)
+        falhas.Push("Protocolo divergente entre texto e recorte isolado foi aceito")
     if LeiturasPopupConvencem(mensagemPendente, mensagemPendente
         , linhaPendente, "Protocolo n. 3342212")
         falhas.Push("Duas leituras complementares com protocolos diferentes foram aceitas")
@@ -106,6 +116,13 @@ try {
 
     if IsObject(LeituraConfirmadaPopup([mensagem, mensagem], ["", ""]))
         falhas.Push("Divergencia foi confirmada sem setor recebido")
+
+    mensagemSetorCompleto := "O Setor 34 esta diferente do Setor recebido 355 "
+        . "para conta 13273872"
+    linhaSetorDivergente := "356 para conta: 13273872"
+    if LeiturasPopupConvencem(mensagemSetorCompleto, mensagemSetorCompleto
+        , linhaSetorDivergente, linhaSetorDivergente)
+        falhas.Push("Setor divergente entre texto e recorte isolado foi aceito")
 
     confirmada := LeituraConfirmadaPopup(
         [mensagem, mensagem, mensagem],
