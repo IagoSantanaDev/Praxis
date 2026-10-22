@@ -1,9 +1,4 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-CaminhoImagemBaixa(tipo) {
-    return CaminhoImagemConfigurada("baixa", tipo
-        , "Imagem da Baixa desconhecida", "CaminhoImagemBaixa")
-}
-
 AbrirTelaBaixa(janela) {
     inicio := A_TickCount
     controlesAntes := WinGetControlsHwnd(janela).Length
@@ -105,4 +100,156 @@ AvancarGrid(janela) {
     if ModalAberto()
         return FecharPopupFim()
     return false
+}
+
+ProcessarBlocoComContas(janela, protocolo, coleta) {
+    estados := LerEstadosBloco(janela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: processando bloco com contas do protocolo " protocolo
+        " (" estados.Length " linha(s) lida(s)).")
+    novos := 0
+    for estado in estados {
+        linha := estado["linha"]
+        conta := LerCampoGrid(janela, protocolo, linha, BAIXA_GRID_CONTA_X, "conta", "a conta")
+        convenio := LerCampoGrid(janela, protocolo, linha, BAIXA_GRID_CONVENIO_X, "convenio", "o convênio")
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: linha " linha " do protocolo " protocolo
+            " - conta=" conta ", convenio=" convenio ", devolvido=" estado["devolvido"]
+            ", recebido=" estado["recebido"] ".")
+        chave := protocolo "|" conta "|" convenio
+        nova := RegistrarLinhaBaixa(coleta, protocolo, conta, convenio
+            , estado["devolvido"], estado["recebido"], &indiceLinha)
+        if nova {
+            novos += 1
+            if (!estado["devolvido"] && estado["recebido"] = 1)
+                coleta["jaRecebidas"] += 1
+        }
+        if estado["devolvido"] {
+            continue
+        }
+        if (estado["recebido"] = 0)
+            MarcarRecebida(janela, protocolo, linha, coleta, conta, chave, indiceLinha)
+    }
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco com contas do protocolo " protocolo
+        " concluido. novos=" novos ", fimDaGrid=" (estados.Length < BAIXA_GRID_LINHAS_Y.Length) ".")
+    return Map("novos", novos, "fim", estados.Length < BAIXA_GRID_LINHAS_Y.Length)
+}
+
+ColetarGrid(janela, protocolo) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: coletando grid com contas do protocolo " protocolo ".")
+    coleta := NovaColeta()
+    semNovos := 0
+    Loop Configuracao.BaixaBlocosGrid {
+        VerificarParada()
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " da coleta com contas do protocolo " protocolo ".")
+        bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
+        if ModalAberto()
+            FecharPopupFim()
+        if bloco["fim"]
+            return coleta
+        semNovos := (bloco["novos"] = 0) ? semNovos + 1 : 0
+        if (semNovos >= Configuracao.BaixaBlocosSemNovoComContas) {
+            if ModalAberto()
+                FecharPopupFim()
+            return coleta
+        }
+        if AvancarGrid(janela) {
+            ProcessarBlocoComContas(janela, protocolo, coleta)
+            return coleta
+        }
+    }
+    throw ErroFatal("A grid do protocolo " protocolo " passou de " Configuracao.BaixaBlocosGrid " blocos. Nada foi salvo.", "ColetarGrid")
+}
+
+ProcessarBlocoSemContas(janela, protocolo, coleta) {
+    estados := LerEstadosBloco(janela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: processando bloco sem contas do protocolo " protocolo
+        " (" estados.Length " linha(s) lida(s)).")
+    marcadas := 0
+    for estado in estados {
+        if estado["devolvido"] || estado["recebido"] = 1
+            continue
+        MarcarRecebida(janela, protocolo, estado["linha"], coleta)
+        estado["recebido"] := 1
+        estado["marcada"] := true
+        marcadas += 1
+    }
+
+    padrao := PadraoBloco(estados)
+    repetido := (padrao = coleta["ultimoPadrao"])
+    ; O bloco de padrao repetido tambem entra na contagem. `PadraoBloco`
+    ; compara so devolvido/recebido, entao dois blocos de mesmo padrao podem
+    ; trazer contas diferentes, e parar no primeiro repetido perde conta. O
+    ; preco e a grade que nao avancou contar a mesma linha de novo, e e o que
+    ; o "(aprox.)" do item de contagens declara ao operador.
+    for estado in estados {
+        if estado["devolvido"]
+            coleta["devolvidas"] += 1
+        else if (estado["recebido"] = 1 && !estado.Has("marcada"))
+            coleta["jaRecebidas"] += 1
+    }
+    coleta["ultimoPadrao"] := padrao
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco sem contas do protocolo " protocolo
+        " concluido. marcadas=" marcadas ", repetido=" (repetido ? "sim" : "nao") ".")
+    return Map("estados", estados, "marcadas", marcadas, "repetido", repetido)
+}
+
+PercorrerGrid(janela, protocolo, eventos) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: percorrendo grid sem coleta de contas do protocolo " protocolo ".")
+    coleta := NovaColeta()
+    padroesIguais := 0
+    Loop Configuracao.BaixaBlocosGrid {
+        VerificarParada()
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " sem contas do protocolo " protocolo ".")
+        bloco := ProcessarBlocoSemContas(janela, protocolo, coleta)
+        estados := bloco["estados"]
+        if (estados.Length < BAIXA_GRID_LINHAS_Y.Length)
+            return coleta
+
+        if (bloco["repetido"] && bloco["marcadas"] = 0)
+            padroesIguais += 1
+        else
+            padroesIguais := 1
+        if (padroesIguais >= Configuracao.BaixaBlocosRepetidosSemContas) {
+            AvisarParadaAntecipada(protocolo, eventos)
+            return coleta
+        }
+        if AvancarGrid(janela) {
+            ProcessarBlocoSemContas(janela, protocolo, coleta)
+            return coleta
+        }
+    }
+    throw ErroFatal("A grid do protocolo " protocolo " passou de " Configuracao.BaixaBlocosGrid " blocos. Nada foi salvo.", "PercorrerGrid")
+}
+
+FinalizarBaixa(janela, protocolo, coleta, coletarContas, eventos) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Baixa: finalizando protocolo " protocolo
+        " (marcadas=" coleta["marcadas"] ", linhas=" coleta["linhas"].Length
+        ", jaRecebidas=" coleta["jaRecebidas"] ", devolvidas=" coleta["devolvidas"] ").")
+    marcadas := coleta["marcadas"]
+    if (marcadas = 0 && coleta["linhas"].Length = 0
+        && coleta["devolvidas"] = 0 && coleta["jaRecebidas"] = 0) {
+        RegistrarEvento(eventos, "Baixa", "sem_registros", Map("protocolo", protocolo))
+        return
+    }
+
+    if (marcadas > 0 && SalvarBaixa(janela, protocolo) = 0) {
+        RegistrarEvento(eventos, "Baixa", "salvamento_nao_confirmado", Map(
+            "protocolo", protocolo,
+            "timeoutSegundos", Configuracao.TimeoutTelaMs / 1000))
+    } else if (marcadas = 0) {
+        RegistrarEvento(eventos, "Baixa", "sem_marca_nova", Map("protocolo", protocolo))
+    }
+
+    if (!coletarContas && coleta["devolvidas"] > 0) {
+        RegistrarEvento(eventos, "Baixa", "contas_devolvidas", Map(
+            "protocolo", protocolo,
+            "quantidade", coleta["devolvidas"]))
+    }
+
+    if !coletarContas {
+        RegistrarEvento(eventos, "Baixa", "contagens", Map(
+            "protocolo", protocolo,
+            "marcadas", marcadas,
+            "recebidas", coleta["jaRecebidas"],
+            "devolvidas", coleta["devolvidas"]))
+    }
 }
