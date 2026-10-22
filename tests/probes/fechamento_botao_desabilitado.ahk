@@ -88,3 +88,9 @@ RegistrarFalhaProbe(erro, *) {
     FileAppend("FAIL: fechamento_botao_desabilitado`n" detalhe "`n", probe_marcador, "UTF-8")
     ExitApp(1)
 }
+
+; Dublê: `FecharRemessaNaTela` imprime o relatório de atendimentos, e este
+; probe não exercita o fechamento completo.
+ImprimirRelatorioAtendimentos() {
+    throw Error("ImprimirRelatorioAtendimentos nao exercitado neste probe", "ImprimirRelatorioAtendimentos")
+}

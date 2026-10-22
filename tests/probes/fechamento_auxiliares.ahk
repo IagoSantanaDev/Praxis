@@ -14,6 +14,7 @@
 #Include ..\..\lib\base\mv\constantes.ahk
 #Include ..\..\lib\base\mv\esperas.ahk
 #Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\lib\base\mv\controles.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\telas\fechar_remessa\constantes.ahk
 #Include ..\..\lib\telas\fechar_remessa\auxiliares.ahk

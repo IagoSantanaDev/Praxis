@@ -327,3 +327,9 @@ OcultarLogErroProbe(*) {
     cliquesRetornaProbe += 1
     imagemLogRetornaProbe.Visible := false
 }
+
+; Dublê: `FecharRemessaNaTela` imprime o relatório de atendimentos, e este
+; probe não exercita o fechamento completo.
+ImprimirRelatorioAtendimentos() {
+    throw Error("ImprimirRelatorioAtendimentos nao exercitado neste probe", "ImprimirRelatorioAtendimentos")
+}

@@ -72,28 +72,6 @@ ConfirmarEntrega(janela) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: entrega confirmada.")
 }
 
-; O Forms nao expoe texto confiavel por WinGetText; os dois resultados sao
-; identificados pelas imagens. Popup sem uma das imagens conhecidas e fatal.
-TextoPopupFechamento(popup) {
-    if !WinExist(popup)
-        throw ErroFatal("O popup do fechamento não está mais na tela.", "TextoPopupFechamento")
-    ; O popup precisa aparecer, receber foco e estabilizar antes da leitura:
-    ; a imagem de varredura unica nao acha um popup que acabou de aparecer.
-    EsperarTelaPronta(() => WinExist(popup), popup
-        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
-    area := AreaCliente(popup)
-    aviso := [CaminhoImagemMv("modal_aviso")]
-    info := [CaminhoImagemMv("modal_info")]
-    if !Aguardar(() => AguardarImagem(popup, aviso, area, 0)
-        || AguardarImagem(popup, info, area, 0), Configuracao.TimeoutControleMs)
-        throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
-    if AguardarImagem(popup, aviso, area, 0)
-        return "aviso"
-    if AguardarImagem(popup, info, area, 0)
-        return "info"
-    throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
-}
-
 FecharPopupFechamento(hwnd) {
     popup := "ahk_id " hwnd
     texto := TextoPopupFechamento(popup)
@@ -142,13 +120,6 @@ AguardarConclusaoFechamento(janela) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup tratado; retorno aguardado em "
         ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
-}
-
-; Uma varredura só. O prazo zero do AguardarImagem devolve 0 logo na primeira
-; passagem, e a área é o client inteiro porque a posição da imagem na tela não
-; foi medida.
-LogDeErroVisivel(janela, imagem) {
-    return AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 0
 }
 
 AbrirAtendimentos(janela) {
@@ -200,34 +171,38 @@ AbrirAtendimentos(janela) {
     return true
 }
 
-EstadoBotaoAtendimentos(janela) {
-    return EstadoBotaoPorTexto(janela, FECHAMENTO_ROTULO_ATENDIMENTOS)
-}
-
-EstadoBotaoAtendimentosEstavel(janela) {
-    inicio := A_TickCount
-    estadoAnterior := ""
-    estadoDesde := 0
-    Loop {
-        VerificarParada()
-        estado := EstadoBotaoAtendimentos(janela)
-        if (estado = "") {
-            estadoAnterior := ""
-            estadoDesde := 0
-        } else if (estado != estadoAnterior) {
-            estadoAnterior := estado
-            estadoDesde := A_TickCount
-        } else if (((A_TickCount - estadoDesde) & 0xFFFFFFFF) >= Configuracao.EstabilidadeTelaMs) {
-            return estado
-        }
-        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
-            return ""
-        Sleep(Configuracao.PollEsperaMs)
-    }
-}
-
 FecharTelaFechamento(janela, assinaturaAntes) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: fechando a tela de fechamento.")
     FecharTelaDoMv(janela, FECHAMENTO_BOTAO_FECHAR, assinaturaAntes, "Fechamento de remessa", "FecharTelaFechamento")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
+}
+
+; O caminho da entrada, passo a passo. O que muda por execução — as duas datas —
+; vem do macro. A impressão só entra quando Atendimentos da Remessa está
+; habilitado; se não estiver, o macro recebe o fato para compor um aviso.
+FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, eventos) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando datas, marcando sem faturas e confirmando entrega.")
+    InformarDatas(janela, dataEntrega, dataVencimento)
+    MarcarSemFaturas(janela)
+    ConfirmarEntrega(janela)
+    AguardarConclusaoFechamento(janela)
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: conclusao do fechamento confirmada.")
+    if AbrirAtendimentos(janela) {
+        ; A confirmação da impressão e o aviso de andamento ausente são do
+        ; fluxo de impressão, que já trata tela, instância de fundo e processo.
+        impressao := ImprimirRelatorioAtendimentos()
+        for evento in impressao["eventos"]
+            eventos.Push(evento)
+    } else {
+        RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
+    }
+
+    ; A impressão abre uma janela separada; esperar a tela de fechamento voltar
+    ; para a frente evita enviar o fechamento para a janela errada.
+    EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
+        , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    FecharTelaFechamento(janela, assinaturaAntes)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
+    return true
 }
