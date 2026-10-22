@@ -212,7 +212,8 @@ LeiturasPopupConvencem(primeira, segunda, linhaPrimeira := "", linhaSegunda := "
 LeituraConfirmadaPopup(leituras, linhasComplementares := "") {
     Loop leituras.Length - 1 {
         VerificarParada()
-        linhaAnterior := ""        linhaAtual := ""
+        linhaAnterior := ""
+        linhaAtual := ""
         if IsObject(linhasComplementares) {
             linhaAnterior := linhasComplementares[A_Index]
             linhaAtual := linhasComplementares[leituras.Length]

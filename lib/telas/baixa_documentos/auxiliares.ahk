@@ -153,7 +153,8 @@ ColetarGrid(janela, protocolo) {
     semNovos := 0
     Loop Configuracao.BaixaBlocosGrid {
         VerificarParada()
-        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " da coleta com contas do protocolo " protocolo ".")        bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " da coleta com contas do protocolo " protocolo ".")
+        bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
         if ModalAberto()
             FecharPopupFim()
         if bloco["fim"]
@@ -211,7 +212,8 @@ PercorrerGrid(janela, protocolo, eventos) {
     padroesIguais := 0
     Loop Configuracao.BaixaBlocosGrid {
         VerificarParada()
-        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " sem contas do protocolo " protocolo ".")        bloco := ProcessarBlocoSemContas(janela, protocolo, coleta)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " sem contas do protocolo " protocolo ".")
+        bloco := ProcessarBlocoSemContas(janela, protocolo, coleta)
         estados := bloco["estados"]
         if (estados.Length < BAIXA_GRID_LINHAS_Y.Length)
             return coleta
