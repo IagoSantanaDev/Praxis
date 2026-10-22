@@ -25,6 +25,8 @@ BaixarProtocolo(protocolo, coletarContas := true) {
             ". marcadas=" coleta["marcadas"] ", linhas=" coleta["linhas"].Length
             ", jaRecebidas=" coleta["jaRecebidas"] ", devolvidas=" coleta["devolvidas"] ".")
         FinalizarBaixa(janela, protocolo, coleta, coletarContas, eventos)
+        if ModalAberto()
+            FecharPopupFim()
         Registrar(Configuracao.NivelRegistroEtapa, "Baixa: finalizacao concluida para o protocolo " protocolo ".")
         SairDaBaixa(janela, assinaturaAntes)
         Registrar(Configuracao.NivelRegistroEtapa, "Baixa: tela de Baixa fechada para o protocolo " protocolo ".")

@@ -153,11 +153,16 @@ ColetarGrid(janela, protocolo) {
     Loop Configuracao.BaixaBlocosGrid {
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " da coleta com contas do protocolo " protocolo ".")
         bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
+        if ModalAberto()
+            FecharPopupFim()
         if bloco["fim"]
             return coleta
         semNovos := (bloco["novos"] = 0) ? semNovos + 1 : 0
-        if (semNovos >= Configuracao.BaixaBlocosSemNovoComContas)
+        if (semNovos >= Configuracao.BaixaBlocosSemNovoComContas) {
+            if ModalAberto()
+                FecharPopupFim()
             return coleta
+        }
         if AvancarGrid(janela) {
             ProcessarBlocoComContas(janela, protocolo, coleta)
             return coleta
