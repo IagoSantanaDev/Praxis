@@ -302,7 +302,8 @@
             "fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
             "xml_gerado": "XML salvo em {caminho}.",
             "xml_regerado": "XML regerado salvo em {caminho}.",
-            "xml_erro_mv": "Erro no MV; XML salvo em {caminho}."
+            "xml_erro_mv": "Erro no MV; XML salvo em {caminho}.",
+            "xml_erro_mv_regerado": "Erro no MV; XML regerado salvo em {caminho}."
         }
     },
     "remessa_protocolo": {
