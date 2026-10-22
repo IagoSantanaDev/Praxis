@@ -2,6 +2,22 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Cobertura de log dos sete fluxos (2026-10-22)
+
+- Lote de sete commits, um por fluxo, na ordem do mais mudo ao mais denso (`db89c59`, `c38a4af`, `c221373`, `a1aa111`, `716be08`, `79e046d`, `384b9ee`), mais este registro. Nenhuma linha nova chega à UI: só `detalhe` e `etapa`, que ela ignora por contrato. Decisão na seção 2.10.
+- `relatorio_personalizado`: par etapa/detalhe em FFCV garantido, modal (hwnd anterior e novo), item selecionado, gerador, janela Salvar como, data anterior do CSV, confirmação do EXECUTASQL e saída.
+- `ffcv_remessa`: deixou de ser a única tela sem `etapa`; cobre agora abertura, F7, convênio/competência, F8, blocos, remessa existente/nova, popup de conta, salvar, voltar, fechar, desvincular, excluir e a preparação no fluxo. Uma linha nova por conta (aceita ou recusada) com duração e `reenvios=`, ao lado das antigas.
+- `envio_documentos`: abertura, os dois setores com rótulo, checkbox, tipo, foco, exclusão da linha vazia, salvamento, impressão e fechamento; uma linha por conta e uma por reenvio por aviso.
+- `janela_impressao`: marco da espera sem prazo (1.24) e duração da tela de andamento; `confirmado=` também na entrada de registro de envio.
+- `fechar_remessa`: ramo "relatório já aberto" registrado, linha duplicada de fechamento removida, `ms` em remessa, checkbox e entrega.
+- `tiss_xml`: linha por regeração (com a ocorrência) e por substituição do XML; fato `tiss_regerar_lotes` com `quantidade`.
+- `baixa_documentos`: motivo do término da grade nos dois modos, resultado do avanço e `ms` do popup de fim; contagens aproximadas da 2.03 intactas.
+- Contagem medida: 142 → 216 linhas fixas em `lib/telas/` + `lib/macros/` (89 → 130 `detalhe`, 33 → 66 `etapa`; 11 eventos e 9 fatos inalterados), fora as linhas por conta do FFCV e do Envio.
+- Ficaram fora, de propósito: `lib/ui/`, `registro.ahk`, `configuracao.json`, `lib/base/mv/controles.ahk` e os cinco macros (`lib/macros/`), cujo arquivo já é escrito pelos fluxos que os chamam.
+- Validação: gates `probe_includes.py` (65 probes), `prazos_decorrido.py`, `marcadores_texto.py` e `estrutura_telas.py`, `gerar-configuracao.ps1 -Check`, probes das sete telas e build com `--integrity-check`.
+- Vermelhos que também reprovam em `HEAD` (medido com `git stash`, em pontos de foco/asset do fixture sintético): `ffcv_remessa_partes`, `fechamento_partes`, `tiss_partes`, `tiss_faturamento`; `macro_fechar_e_xml` e `configuracao` seguem como já estavam. `baixa_partes` passa quando rodado com prazo maior que 120 s.
+- **Nada foi executado no MV.** Falta a rodada do usuário para conferir as linhas novas no arquivo real.
+
 ## Estado do plano de ajustes (2026-10-21)
 
 - Passo de destino publicado em `0351d83`: relatórios personalizados usam `Documentos\Praxis\Planilhas`; o seletor de Unir Remessas começa nessa pasta. `PastaTrabalho` permanece raiz de logs e XML.
