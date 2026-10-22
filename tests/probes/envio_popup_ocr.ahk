@@ -70,3 +70,13 @@ FileAppend(relatorio (falha = "" ? "" : "FALHA=" falha "`n"), probe_saida, "UTF-
 FileAppend(falha = "" ? "OK: envio_popup_ocr`n" : "FAIL: envio_popup_ocr`n" falha "`n"
     , probe_marcador, "UTF-8")
 ExitApp(falha = "" ? 0 : 1)
+
+; Dublês: `partes.ahk` reage ao popup do MV chamando o fluxo da Baixa e
+; reentrando no envio. Nenhum caminho exercitado por este probe passa por aqui.
+BaixarProtocolo(protocolo, coletarContas := true) {
+    throw Error("BaixarProtocolo nao exercitado neste probe", "BaixarProtocolo")
+}
+
+EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "", podeFechar := "") {
+    throw Error("EnviarContasDocumentos nao exercitado neste probe", "EnviarContasDocumentos")
+}

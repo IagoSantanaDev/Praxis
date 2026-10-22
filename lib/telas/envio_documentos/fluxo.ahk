@@ -5,10 +5,11 @@
 ; Quem separa contas por remessa, quem escolhe o tipo e quem decide imprimir é
 ; o macro, porque tudo isso muda por execução.
 ;
-; Duas exceções conhecidas à regra de que fluxo de tela não chama outro fluxo:
-; a pendência chama BaixarProtocolo e a impressão chama ImprimirRelatorioEnvio.
-; As duas são a reação do próprio MV ao que esta tela fez, e as duas telas
-; existem. A correção de setor não é uma terceira: ela chama este mesmo fluxo.
+; Exceções conhecidas à regra de camadas:
+; - a pendência chama BaixarProtocolo e a correção de setor reentra neste fluxo:
+;   as duas vivem em partes.ahk, junto do passo que reage ao popup do MV;
+; - a impressão do registro continua no fluxo e chama ImprimirRelatorioEnvio.
+; As três são a reação do próprio MV ao que esta tela fez, e as telas existem.
 
 EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "", podeFechar := "") {
     inicio := A_TickCount
@@ -67,115 +68,4 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
             Registrar(Configuracao.NivelRegistroDetalhe, "Envio: falha ao restaurar o clipboard: " erroClipboard.Message ".")
         }
     }
-}
-
-; Entrada inválida é recusada antes de o MV ser tocado: uma conta com letra
-; viraria protocolo errado sem sinal na tela.
-ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo) {
-    if !(contas is Array) || contas.Length = 0
-        throw ValueError("A lista de contas do envio precisa ter ao menos uma conta (recebido: "
-            DescreverValorRecusado(contas) ")", "ValidarEnvioDocumentos", contas)
-    for conta in contas {
-        if !ContaEnvioValida(conta)
-            throw ValueError("Conta inválida para envio (recebido: "
-                DescreverValorRecusado(conta) ")", "ValidarEnvioDocumentos", conta)
-    }
-    if !(setorAtual is String) || !RegExMatch(setorAtual, "^\d+$")
-        throw ValueError("Setor atual inválido (recebido: "
-            DescreverValorRecusado(setorAtual) ")", "ValidarEnvioDocumentos", setorAtual)
-    if !(setorEnvio is String) || !RegExMatch(setorEnvio, "^\d+$")
-        throw ValueError("Setor de envio inválido (recebido: "
-            DescreverValorRecusado(setorEnvio) ")", "ValidarEnvioDocumentos", setorEnvio)
-    if !(tipo is String) || !ENVIO_TIPO_ROTULOS.Has(tipo)
-        throw ValueError("Tipo de envio inválido (recebido: "
-            DescreverValorRecusado(tipo) ")", "ValidarEnvioDocumentos", tipo)
-    return true
-}
-
-; Uma conta por vez: o popup é a resposta do MV para aquela conta, e a resposta
-; muda o que fazer com ela — reenviar, baixar um documento pendente ou corrigir
-; o setor. Nenhum item de resumo sai daqui; o macro é quem agrega.
-EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo, eventos) {
-    for conta in contas {
-        VerificarParada()
-        EnviarConta(janela, conta)
-        EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos)
-    }
-}
-
-; O Enter pode chegar antes da conta: o popup de aviso significa que a conta
-; não entrou e ela é reenviada. O segundo aviso da mesma conta vira item e o
-; lote segue. O popup de erro é o único que paga OCR.
-EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
-    tentativas := 0
-    Loop {
-        VerificarParada()
-        classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
-        if classificacao = ""
-            return true
-
-        if classificacao = "aviso" {
-            FecharModalEnvio()
-            EnviarConta(janela, conta)
-            if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs) = "aviso" ? 2 : 1) {
-                RegistrarEvento(eventos, "Envio", "conta_aviso_repetido", Map("conta", conta))
-                return false
-            }
-            continue
-        }
-
-        ; Correção sem teto nunca termina: cada volta reenvia a conta e cria
-        ; protocolo no MV. Estourando ENVIO_TENTATIVAS_CORRECAO, o macro para
-        ; com o nome da conta, em vez de seguir gravando.
-        tentativas += 1
-        if (tentativas > ENVIO_TENTATIVAS_CORRECAO)
-            throw ErroFatal(Format(
-                "A conta {1} foi recusada pelo MV {2} vezes seguidas após a correção.",
-                conta, tentativas), "EnviarContaAteConcluir")
-
-        leituraPopup := LerMensagemDeErro()
-        CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos)
-        ReenviarContaAposRecuperacao(janela, conta)
-        continue
-    }
-}
-
-; O texto do popup de erro decide entre três destinos: documento pendente, que
-; exige baixar o protocolo antes de seguir; setor divergente, que se corrige
-; reenviando a conta com os setores trocados; e qualquer outra coisa, que é
-; modal inesperado e sempre fatal.
-CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos) {
-    mensagem := leituraPopup["texto"]
-    FecharModalEnvio()
-
-    ; O popup do MV responde à última conta enviada; a conta lida por OCR não é
-    ; uma confirmação independente.
-    protocoloPendente := leituraPopup["protocoloPendente"]
-    if protocoloPendente != "" {
-        ; Sem coletar contas: aqui a pendência é o que importa, e coletar
-        ; custaria uma varredura da grade que o macro não pediu.
-        BaixarProtocolo(protocoloPendente, false)
-        RegistrarEvento(eventos, "Envio", "documento_pendente_baixado", Map(
-            "conta", conta, "protocolo", protocoloPendente))
-        return true
-    }
-
-    setorRecebido := leituraPopup["setorRecebido"]
-    if setorRecebido != "" {
-        ; A correção é este mesmo fluxo com uma conta e os setores invertidos:
-        ; Setor Atual passa a ser o recebido e Setor de Envio, o configurado.
-        ; Como o fluxo exclui a linha vazia, salva e lê o protocolo, a
-        ; auto-chamada devolve o protocolo novo e não há caminho de relatório
-        ; no meio.
-        protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
-        BaixarProtocolo(protocoloNovo["resultado"], false)
-        for evento in protocoloNovo["eventos"]
-            eventos.Push(evento)
-        RegistrarEvento(eventos, "Envio", "setor_divergente_corrigido", Map(
-            "conta", conta, "protocolo", protocoloNovo["resultado"]))
-        return true
-    }
-
-    throw ErroFatal("Popup não reconhecido ao enviar a conta " conta ". Texto lido: "
-        mensagem, "CorrigirPopupDeErro")
 }

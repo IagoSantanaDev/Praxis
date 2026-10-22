@@ -234,3 +234,114 @@ TextoConfirmadoPopup(leituras) {
     confirmado := LeituraConfirmadaPopup(leituras)
     return IsObject(confirmado) ? confirmado["texto"] : ""
 }
+
+; Entrada inválida é recusada antes de o MV ser tocado: uma conta com letra
+; viraria protocolo errado sem sinal na tela.
+ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo) {
+    if !(contas is Array) || contas.Length = 0
+        throw ValueError("A lista de contas do envio precisa ter ao menos uma conta (recebido: "
+            DescreverValorRecusado(contas) ")", "ValidarEnvioDocumentos", contas)
+    for conta in contas {
+        if !ContaEnvioValida(conta)
+            throw ValueError("Conta inválida para envio (recebido: "
+                DescreverValorRecusado(conta) ")", "ValidarEnvioDocumentos", conta)
+    }
+    if !(setorAtual is String) || !RegExMatch(setorAtual, "^\d+$")
+        throw ValueError("Setor atual inválido (recebido: "
+            DescreverValorRecusado(setorAtual) ")", "ValidarEnvioDocumentos", setorAtual)
+    if !(setorEnvio is String) || !RegExMatch(setorEnvio, "^\d+$")
+        throw ValueError("Setor de envio inválido (recebido: "
+            DescreverValorRecusado(setorEnvio) ")", "ValidarEnvioDocumentos", setorEnvio)
+    if !(tipo is String) || !ENVIO_TIPO_ROTULOS.Has(tipo)
+        throw ValueError("Tipo de envio inválido (recebido: "
+            DescreverValorRecusado(tipo) ")", "ValidarEnvioDocumentos", tipo)
+    return true
+}
+
+; Nenhum modal no prazo é o caso normal: a conta entrou. Modal que aparece é
+; classificado pelo ícone, não pelo texto — a janela chega primeiro e o ícone
+; diz o que é, para só o aviso de erro pagar OCR.
+; Devolve "aviso", "erro" ou "" (conta aceita).
+ClassificarModalEnvio(timeoutMs) {
+    if !Aguardar(() => WinExist(MV_MODAL_MENSAGEM) != 0, timeoutMs)
+        return ""
+
+    ; A chegada já foi conferida acima, e o componente compartilhado confirma
+    ; de novo, foca e estabiliza: é o mesmo das outras telas e nomeia as quatro
+    ; causas, por isso a tela não escreve o próprio "recusou o foco". Se o
+    ; popup sumir nesse intervalo, o componente diz que ele sumiu.
+    ; `timeoutMs` só limita a detecção rápida de popup; depois que apareceu,
+    ; a tela precisa do prazo completo para estabilizar.
+    hwnd := EsperarTelaPronta(() => true, MV_MODAL_MENSAGEM
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+
+    ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
+    ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
+    janela := "ahk_id " hwnd
+    area := AreaCliente(janela)
+    ; Aviso primeiro, porque os dois ícones convém no mesmo popup e o aviso é
+    ; o que não custa OCR.
+    indice := AguardarImagem(janela
+        , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
+        , area, Configuracao.TimeoutControleMs)
+    if (indice = 1)
+        return "aviso"
+    if (indice = 2)
+        return "erro"
+    throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
+}
+
+; Só o popup de erro paga OCR. A segunda linha complementa uma divergência de
+; setor sem número ou uma pendência sem protocolo, sempre ancorada no texto
+; completo do popup.
+LerMensagemDeErro() {
+    inicio := A_TickCount
+    hwnd := WinExist(MV_MODAL_MENSAGEM)
+    if !hwnd
+        throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
+
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
+    leituras := []
+    linhasComplementares := []
+    Loop ENVIO_OCR_LEITURAS {
+        VerificarParada()
+        if (A_Index > 1) {
+            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
+            if !WinExist("ahk_id " hwnd)
+                throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
+        }
+        escala := A_Index = 1 ? ENVIO_OCR_ESCALA : ENVIO_OCR_ESCALA_CONFERENCIA
+        leituraInicio := A_TickCount
+        mensagem := Trim(LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
+            , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala).Text)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " A_Index
+            " escala=" escala " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
+        linhaComplementar := ""
+        precisaLinhaComplementar := MensagemIndicaDivergenciaSetor(mensagem)
+            || MensagemIndicaDocumentoPendente(mensagem)
+        if precisaLinhaComplementar {
+            complementarInicio := A_TickCount
+            linhaComplementar := Trim(LerRegiaoOcr(hwnd
+                , ENVIO_OCR_COMPLEMENTAR_X, ENVIO_OCR_COMPLEMENTAR_Y
+                , ENVIO_OCR_COMPLEMENTAR_LARGURA, ENVIO_OCR_COMPLEMENTAR_ALTURA
+                , ENVIO_OCR_ESCALA_COMPLEMENTAR
+                , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar leitura " A_Index
+                " tempo=" ((A_TickCount - complementarInicio) & 0xFFFFFFFF) "ms texto=" linhaComplementar ".")
+        }
+        leituras.Push(mensagem)
+        linhasComplementares.Push(linhaComplementar)
+
+        confirmado := LeituraConfirmadaPopup(leituras, linhasComplementares)
+        if IsObject(confirmado) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: leitura OCR do popup confirmada em "
+                ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
+            return confirmado
+        }
+    }
+
+    throw ErroFatal("Leituras OCR do popup divergiram. "
+        . JoinTextos(leituras, " | ")
+        . " | Linhas complementares: " JoinTextos(linhasComplementares, " | "),
+        "LerMensagemDeErro")
+}

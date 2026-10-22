@@ -55,39 +55,6 @@ EnviarConta(janela, conta) {
         throw ErroFatal("Não consegui confirmar a conta " conta " com Enter.", "EnviarConta")
 }
 
-; Nenhum modal no prazo é o caso normal: a conta entrou. Modal que aparece é
-; classificado pelo ícone, não pelo texto — a janela chega primeiro e o ícone
-; diz o que é, para só o aviso de erro pagar OCR.
-; Devolve "aviso", "erro" ou "" (conta aceita).
-ClassificarModalEnvio(timeoutMs) {
-    if !Aguardar(() => WinExist(MV_MODAL_MENSAGEM) != 0, timeoutMs)
-        return ""
-
-    ; A chegada já foi conferida acima, e o componente compartilhado confirma
-    ; de novo, foca e estabiliza: é o mesmo das outras telas e nomeia as quatro
-    ; causas, por isso a tela não escreve o próprio "recusou o foco". Se o
-    ; popup sumir nesse intervalo, o componente diz que ele sumiu.
-    ; `timeoutMs` só limita a detecção rápida de popup; depois que apareceu,
-    ; a tela precisa do prazo completo para estabilizar.
-    hwnd := EsperarTelaPronta(() => true, MV_MODAL_MENSAGEM
-        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-
-    ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
-    ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
-    janela := "ahk_id " hwnd
-    area := AreaCliente(janela)
-    ; Aviso primeiro, porque os dois ícones convém no mesmo popup e o aviso é
-    ; o que não custa OCR.
-    indice := AguardarImagem(janela
-        , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
-        , area, Configuracao.TimeoutControleMs)
-    if (indice = 1)
-        return "aviso"
-    if (indice = 2)
-        return "erro"
-    throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
-}
-
 ; O texto do popup de aviso não é lido: ele não diz o que fazer, só que o
 ; Enter foi adiantado. Ler por OCR aqui custaria uma chamada por conta sem
 ; mudar a decisão.
@@ -98,61 +65,6 @@ FecharModalEnvio() {
     if !ClicarBotaoPorTexto("ahk_id " hwnd, MV_MODAL_BOTAO_OK)
         throw ErroFatal("Não consegui clicar no OK do popup do MV.", "FecharModalEnvio")
     return Aguardar(() => !WinExist("ahk_id " hwnd), Configuracao.TimeoutControleMs)
-}
-
-; Só o popup de erro paga OCR. A segunda linha complementa uma divergência de
-; setor sem número ou uma pendência sem protocolo, sempre ancorada no texto
-; completo do popup.
-LerMensagemDeErro() {
-    inicio := A_TickCount
-    hwnd := WinExist(MV_MODAL_MENSAGEM)
-    if !hwnd
-        throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
-
-    Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
-    leituras := []
-    linhasComplementares := []
-    Loop ENVIO_OCR_LEITURAS {
-        VerificarParada()
-        if (A_Index > 1) {
-            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
-            if !WinExist("ahk_id " hwnd)
-                throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
-        }
-        escala := A_Index = 1 ? ENVIO_OCR_ESCALA : ENVIO_OCR_ESCALA_CONFERENCIA
-        leituraInicio := A_TickCount
-        mensagem := Trim(LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-            , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala).Text)
-        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " A_Index
-            " escala=" escala " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
-        linhaComplementar := ""
-        precisaLinhaComplementar := MensagemIndicaDivergenciaSetor(mensagem)
-            || MensagemIndicaDocumentoPendente(mensagem)
-        if precisaLinhaComplementar {
-            complementarInicio := A_TickCount
-            linhaComplementar := Trim(LerRegiaoOcr(hwnd
-                , ENVIO_OCR_COMPLEMENTAR_X, ENVIO_OCR_COMPLEMENTAR_Y
-                , ENVIO_OCR_COMPLEMENTAR_LARGURA, ENVIO_OCR_COMPLEMENTAR_ALTURA
-                , ENVIO_OCR_ESCALA_COMPLEMENTAR
-                , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
-            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar leitura " A_Index
-                " tempo=" ((A_TickCount - complementarInicio) & 0xFFFFFFFF) "ms texto=" linhaComplementar ".")
-        }
-        leituras.Push(mensagem)
-        linhasComplementares.Push(linhaComplementar)
-
-        confirmado := LeituraConfirmadaPopup(leituras, linhasComplementares)
-        if IsObject(confirmado) {
-            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: leitura OCR do popup confirmada em "
-                ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
-            return confirmado
-        }
-    }
-
-    throw ErroFatal("Leituras OCR do popup divergiram. "
-        . JoinTextos(leituras, " | ")
-        . " | Linhas complementares: " JoinTextos(linhasComplementares, " | "),
-        "LerMensagemDeErro")
 }
 
 ; Depois da última conta o MV deixa uma linha em branco; sem excluir, o
@@ -218,4 +130,92 @@ IrParaCampoConta(janela, imagem) {
         throw ErroFatal("Não consegui levar o foco ao campo de conta.", "IrParaCampoConta")
     if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não mostrou o campo de conta.", "IrParaCampoConta")
+}
+
+; Uma conta por vez: o popup é a resposta do MV para aquela conta, e a resposta
+; muda o que fazer com ela — reenviar, baixar um documento pendente ou corrigir
+; o setor. Nenhum item de resumo sai daqui; o macro é quem agrega.
+EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo, eventos) {
+    for conta in contas {
+        VerificarParada()
+        EnviarConta(janela, conta)
+        EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos)
+    }
+}
+
+; O Enter pode chegar antes da conta: o popup de aviso significa que a conta
+; não entrou e ela é reenviada. O segundo aviso da mesma conta vira item e o
+; lote segue. O popup de erro é o único que paga OCR.
+EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
+    tentativas := 0
+    Loop {
+        VerificarParada()
+        classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
+        if classificacao = ""
+            return true
+
+        if classificacao = "aviso" {
+            FecharModalEnvio()
+            EnviarConta(janela, conta)
+            if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs) = "aviso" ? 2 : 1) {
+                RegistrarEvento(eventos, "Envio", "conta_aviso_repetido", Map("conta", conta))
+                return false
+            }
+            continue
+        }
+
+        ; Correção sem teto nunca termina: cada volta reenvia a conta e cria
+        ; protocolo no MV. Estourando ENVIO_TENTATIVAS_CORRECAO, o macro para
+        ; com o nome da conta, em vez de seguir gravando.
+        tentativas += 1
+        if (tentativas > ENVIO_TENTATIVAS_CORRECAO)
+            throw ErroFatal(Format(
+                "A conta {1} foi recusada pelo MV {2} vezes seguidas após a correção.",
+                conta, tentativas), "EnviarContaAteConcluir")
+
+        leituraPopup := LerMensagemDeErro()
+        CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos)
+        ReenviarContaAposRecuperacao(janela, conta)
+        continue
+    }
+}
+
+; O texto do popup de erro decide entre três destinos: documento pendente, que
+; exige baixar o protocolo antes de seguir; setor divergente, que se corrige
+; reenviando a conta com os setores trocados; e qualquer outra coisa, que é
+; modal inesperado e sempre fatal.
+CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos) {
+    mensagem := leituraPopup["texto"]
+    FecharModalEnvio()
+
+    ; O popup do MV responde à última conta enviada; a conta lida por OCR não é
+    ; uma confirmação independente.
+    protocoloPendente := leituraPopup["protocoloPendente"]
+    if protocoloPendente != "" {
+        ; Sem coletar contas: aqui a pendência é o que importa, e coletar
+        ; custaria uma varredura da grade que o macro não pediu.
+        BaixarProtocolo(protocoloPendente, false)
+        RegistrarEvento(eventos, "Envio", "documento_pendente_baixado", Map(
+            "conta", conta, "protocolo", protocoloPendente))
+        return true
+    }
+
+    setorRecebido := leituraPopup["setorRecebido"]
+    if setorRecebido != "" {
+        ; A correção é este mesmo fluxo com uma conta e os setores invertidos:
+        ; Setor Atual passa a ser o recebido e Setor de Envio, o configurado.
+        ; Como o fluxo exclui a linha vazia, salva e lê o protocolo, a
+        ; auto-chamada devolve o protocolo novo e não há caminho de relatório
+        ; no meio.
+        protocoloNovo := EnviarContasDocumentos([conta], setorRecebido, setorAtual, tipo, false, "")
+        BaixarProtocolo(protocoloNovo["resultado"], false)
+        for evento in protocoloNovo["eventos"]
+            eventos.Push(evento)
+        RegistrarEvento(eventos, "Envio", "setor_divergente_corrigido", Map(
+            "conta", conta, "protocolo", protocoloNovo["resultado"]))
+        return true
+    }
+
+    throw ErroFatal("Popup não reconhecido ao enviar a conta " conta ". Texto lido: "
+        mensagem, "CorrigirPopupDeErro")
 }
