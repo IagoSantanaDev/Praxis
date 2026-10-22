@@ -213,14 +213,34 @@ ConverterFatosDoDiarioUnirRemessas(remessas) {
                     (remessa != "" ? remessa : "—"), "Protocolo salvo.")
             case "tiss_log_erro":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
-                if (remessa != "")
-                    AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " origens
-                        , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
+                if (remessa != "") {
+                    temRegerar := false
+                    for outroFato in FatosDoDiario() {
+                        if (outroFato["tipo"] = "tiss_regerar_lotes"
+                            && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
+                            temRegerar := true
+                    }
+                    if temRegerar
+                        AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " origens
+                            , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMvRegerado, ["{caminho}", caminho]))
+                    else
+                        AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " origens
+                            , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
+                }
             case "tiss_regerar_lotes":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
-                if (remessa != "")
+                if (remessa != "") {
+                    temErro := false
+                    for outroFato in FatosDoDiario() {
+                        if (outroFato["tipo"] = "tiss_log_erro"
+                            && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
+                            temErro := true
+                    }
+                    if temErro
+                        continue
                     AdicionarItem(Configuracao.NivelItemAviso, remessa " | " origens
                         , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
+                }
             default:
                 continue
         }

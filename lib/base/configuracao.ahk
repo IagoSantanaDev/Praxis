@@ -134,6 +134,7 @@ class Configuracao {
     static TextoRemessaXmlGerado => "XML salvo em {caminho}."
     static TextoRemessaXmlRegerado => "XML regerado salvo em {caminho}."
     static TextoRemessaXmlErroMv => "Erro no MV; XML salvo em {caminho}."
+    static TextoRemessaXmlErroMvRegerado => "Erro no MV; XML regerado salvo em {caminho}."
     static TextoRemessaProtocoloContaConvenioDiferente => "Conta {conta} do convênio {convenio} não segue para a remessa."
     static TextoRemessaProtocoloDevolvidaConta => "Conta {conta} devolvida; não segue para remessa."
     static TextoRemessaProtocoloResumoRemessa => "{quantidade} conta(s) do convênio {convenio}."

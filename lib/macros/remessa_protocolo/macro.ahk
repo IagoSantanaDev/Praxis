@@ -68,10 +68,28 @@ ConverterFatosDoDiarioRemessaProtocolo() {
                 AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | " remessas, "Protocolo salvo.")
             case "tiss_log_erro":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
-                AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " protocolo
-                    , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
+                temRegerar := false
+                for outroFato in FatosDoDiario() {
+                    if (outroFato["tipo"] = "tiss_regerar_lotes"
+                        && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
+                        temRegerar := true
+                }
+                if temRegerar
+                    AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " protocolo
+                        , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMvRegerado, ["{caminho}", caminho]))
+                else
+                    AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " protocolo
+                        , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
             case "tiss_regerar_lotes":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
+                temErro := false
+                for outroFato in FatosDoDiario() {
+                    if (outroFato["tipo"] = "tiss_log_erro"
+                        && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
+                        temErro := true
+                }
+                if temErro
+                    continue
                 AdicionarItem(Configuracao.NivelItemAviso, remessa " | " protocolo
                     , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
             default:

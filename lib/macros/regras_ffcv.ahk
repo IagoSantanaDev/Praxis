@@ -137,15 +137,19 @@ AdicionarResultadoXmlTiss(remessa, rotulo, caminho) {
             temRegerar := true
     }
 
-    if temErro
+    if (temErro && temRegerar)
+        AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMvRegerado
+                , ["{caminho}", caminho]))
+    else if temErro
         AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo
             , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv
                 , ["{caminho}", caminho]))
-    if temRegerar
+    else if temRegerar
         AdicionarItem(Configuracao.NivelItemAviso, rotulo
             , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado
                 , ["{caminho}", caminho]))
-    if (!temErro && !temRegerar)
+    else
         AdicionarItem(Configuracao.NivelItemInformativo, rotulo
             , TextoDaRemessa(Configuracao.TextoRemessaXmlGerado, ["{caminho}", caminho]))
 }
