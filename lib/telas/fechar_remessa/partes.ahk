@@ -20,6 +20,7 @@ AbrirTelaFechamento(janela) {
 }
 
 InformarRemessa(janela, remessa) {
+    inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando remessa " remessa ".")
     if !EscreverTexto(janela, FECHAMENTO_CAMPO_REMESSA_ABERTA, remessa)
         throw ErroFatal("Não consegui escrever a remessa " remessa " na tela de fechamento.", "InformarRemessa")
@@ -28,7 +29,7 @@ InformarRemessa(janela, remessa) {
     if !AguardarImagem(janela, [CaminhoImagemFechamento("data_entrega")]
         , AreaCliente(janela), Configuracao.TimeoutControleMs)
         throw ErroFatal("A tela de fechamento não mostrou o campo de data de entrega.", "InformarRemessa")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " informada.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: remessa " remessa " informada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; As duas datas vão no mesmo ClassNN: depois do Enter o MV avança e o campo de
@@ -59,17 +60,19 @@ InformarDatas(janela, dataEntrega, dataVencimento) {
 ; "Fechar contas sem imprimir faturas" é checkbox: ControlSetChecked e
 ; releitura, não clique.
 MarcarSemFaturas(janela) {
+    inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: marcando fechar contas sem imprimir faturas.")
     if !MarcarCheckbox(janela, FECHAMENTO_CHECK_SEM_FATURAS, true)
         throw ErroFatal("Não consegui marcar Fechar contas sem imprimir faturas na tela de fechamento.", "MarcarSemFaturas")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: checkbox de sem faturas marcado.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: checkbox de sem faturas marcado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ConfirmarEntrega(janela) {
+    inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: confirmando entrega.")
     if !ClicarBotao(janela, FECHAMENTO_BOTAO_CONFIRMAR)
         throw ErroFatal("Não consegui confirmar a entrega da remessa.", "ConfirmarEntrega")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: entrega confirmada.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: entrega confirmada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 FecharPopupFechamento(hwnd) {
@@ -124,8 +127,10 @@ AguardarConclusaoFechamento(janela) {
 
 AbrirAtendimentos(janela) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: abrindo atendimentos da remessa.")
-    if WinExist(IMPRESSAO_JANELA_RELATORIO)
+    if WinExist(IMPRESSAO_JANELA_RELATORIO) {
+        Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: relatorio de atendimentos ja estava aberto.")
         return true
+    }
     if WinExist(MV_MODAL_FECHAMENTO)
         throw ErroFatal("O popup do fechamento ainda está aberto antes de Atendimentos da Remessa.", "AbrirAtendimentos")
     if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
@@ -203,6 +208,5 @@ FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, evento
         , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     FecharTelaFechamento(janela, assinaturaAntes)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
     return true
 }
