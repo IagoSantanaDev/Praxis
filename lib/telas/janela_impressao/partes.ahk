@@ -78,9 +78,13 @@ ImprimirRelatorioAberto(janela, titulo) {
 
     ; Sem prazo total, de proposito: a impressao pode levar minutos e o botao
     ; Parar e a unica saida alternativa (decisao 1.24).
+    Registrar(Configuracao.NivelRegistroEtapa, "Impressao: aguardando o fim da impressao (sem prazo; Parar e a saida).")
+    inicioAndamento := A_TickCount
     AguardarAusenciaEstavel(
         () => WinExist(IMPRESSAO_JANELA_ANDAMENTO),
         Configuracao.AusenciaEstavelMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: tela de andamento sumiu apos "
+        ((A_TickCount - inicioAndamento) & 0xFFFFFFFF) " ms; relatorio " titulo " levou "
+        ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return Map("confirmada", true, "eventos", eventos)
 }

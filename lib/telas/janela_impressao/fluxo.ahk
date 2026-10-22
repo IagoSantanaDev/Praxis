@@ -26,7 +26,7 @@ ImprimirRelatorioEnvio(quantidadeCopias := "") {
     DefinirQuantidadeCopias(janela, quantidadeCopias)
     resultado := ImprimirRelatorioAberto(janela, IMPRESSAO_TITULO_ENVIO)
     imprimir := resultado["confirmada"]
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de registro de envio concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio de registro de envio concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. confirmado=" (imprimir ? "sim" : "nao") ".")
     RegistrarFimFluxo("Impressao de Relatorio de Registro de Envio", ((A_TickCount - inicio) & 0xFFFFFFFF), "confirmado=" (imprimir ? "sim" : "nao"))
     return resultado
 }
