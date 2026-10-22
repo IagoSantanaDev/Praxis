@@ -446,6 +446,7 @@ PodarLogsMacro(pastaMacro, id, caminhoAtual) {
             maisAntigo := ""
             maisAntigoNome := ""
             Loop Files, pastaMacro "\" id "_*.txt" {
+                VerificarParada()
                 if (A_LoopFileName = nomeAtual)
                     continue
                 SplitPath(A_LoopFileFullPath, &nomeArquivo)
@@ -465,8 +466,10 @@ PodarLogsMacro(pastaMacro, id, caminhoAtual) {
 
 ContarLogsMacro(pastaMacro, id) {
     total := 0
-    Loop Files, pastaMacro "\" id "_*.txt"
+    Loop Files, pastaMacro "\" id "_*.txt" {
+        VerificarParada()
         total += 1
+    }
     return total
 }
 
@@ -475,8 +478,10 @@ MigrarLogsLegados(raiz, id, pastaMacro) {
     MigrarArquivoLogLegado(raiz "\" id ".txt", pastaMacro, id)
     MigrarArquivoLogLegado(pastaMacro "\" id ".txt", pastaMacro, id)
     arquivos := []
-    Loop Files, raiz "\" id "_*.txt"
+    Loop Files, raiz "\" id "_*.txt" {
+        VerificarParada()
         arquivos.Push(A_LoopFileName)
+    }
     for arquivo in arquivos
         MigrarArquivoLogLegado(raiz "\" arquivo, pastaMacro, id, arquivo)
 }

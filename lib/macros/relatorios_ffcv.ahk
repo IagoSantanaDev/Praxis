@@ -96,6 +96,7 @@ LerLinhasCsv(caminhoCsv) {
 
     linhasPartidas := []
     Loop (linhas.Length - 1) {
+        VerificarParada()
         linha := Trim(linhas[A_Index + 1])
         if (linha = "")
             continue
@@ -173,6 +174,7 @@ DividirLinhaCsv(linha) {
     tamanho := StrLen(linha)
     aspas := Chr(34)
     Loop {
+        VerificarParada()
         if (i > tamanho) {
             campos.Push(campo)
             break

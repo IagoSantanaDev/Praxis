@@ -21,8 +21,10 @@ ExecutarMacroProtocolacaoDocumentos(parametros) {
         ; O campo TEdit1 recebe a lista como texto CSV; a lista tipada segue abaixo
         ; para agrupar as contas na ordem digitada.
         textoGerador := remessas[1]
-        Loop (remessas.Length - 1)
+        Loop (remessas.Length - 1) {
+            VerificarParada()
             textoGerador .= ", " remessas[A_Index + 1]
+        }
         caminhoCsv := GerarRelatorioPersonalizado(
             regra["downs"], regra["rotulo"], textoGerador, regra["nome_arquivo"])
 

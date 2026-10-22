@@ -66,9 +66,10 @@ ExecutarMacroUnirRemessas(parametros) {
             contas := ContasOrdenadas(contasPorRemessa, remessas)
         } else {
             textoGerador := remessas[1]
-            Loop (remessas.Length - 1)
+            Loop (remessas.Length - 1) {
+                VerificarParada()
                 textoGerador .= ", " remessas[A_Index + 1]
-            ; O nome do .csv carrega as remessas informadas no formulario, para que o
+            }            ; O nome do .csv carrega as remessas informadas no formulario, para que o
             ; arquivo de um lote nao sobrescreva o de outro e seja identificavel
             ; depois (achado 4 da auditoria: perder o numero da remessa).
             nomeArquivo := "unir_remessas_" JoinTextos(remessas, "_")
@@ -128,6 +129,7 @@ ContarCsvsUnirRemessas(pasta) {
         throw Error("A pasta dos relatórios de Unir Remessas não existe: " pasta)
     total := 0
     Loop Files, pasta "\*.csv" {
+        VerificarParada()
         if ArquivoEhCsvUnirRemessas(A_LoopFileName, A_LoopFileExt)
             total += 1
     }
@@ -149,6 +151,7 @@ PodarRelatoriosUnirRemessas(caminhoCsv, limite) {
         maisAntigoData := ""
         maisAntigoNome := ""
         Loop Files, pasta "\*.csv" {
+            VerificarParada()
             if !ArquivoEhCsvUnirRemessas(A_LoopFileName, A_LoopFileExt)
                 continue
             if (StrCompare(A_LoopFileName, nomeAtual, false) = 0)
