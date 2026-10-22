@@ -71,8 +71,10 @@ AbrirPainelXml(janela) {
         hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
         if (hwndPopup && EhPopupFaturamento(hwndPopup)) {
             tipoPopup := TratarPopupFaturamento(hwndPopup, inicio)
-            if (tipoPopup = "regerar")
+            if (tipoPopup = "regerar") {
                 regerarLotes.Push(true)
+                Registrar(Configuracao.NivelRegistroDetalhe, "TISS: regerar lotes confirmado (ocorrencia " regerarLotes.Length ").")
+            }
             continue
         }
 
@@ -217,6 +219,7 @@ TratarPopupDoXml(janela) {
         if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTelaMs)
             throw ErroFatal("O MV não confirmou a gravação depois de sobrescrever o XML.", "TratarPopupDoXml")
         popup := "ahk_id " hwnd
+        Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML anterior substituido.")
     }
 
     ; O popup de sucesso pergunta se o .xml deve ser aberto; a resposta é Não,
@@ -244,6 +247,7 @@ ConfirmarGravacaoDoXml(caminhoXml, dataAnterior) {
 ; redraw; e o prazo total é o de tela do projeto, para um painel que nunca sai
 ; virar erro nomeado em vez de espera infinita.
 VoltarDoPainelXml(janela) {
+    inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: voltando do painel XML.")
     if !ClicarBotao(janela, TISS_BOTAO_FECHAR)
         throw ErroFatal("Não consegui acionar o Voltar do painel XML.", "VoltarDoPainelXml")
@@ -252,11 +256,13 @@ VoltarDoPainelXml(janela) {
         () => AguardarImagem(janela, [imagem], AreaCliente(janela), 0)
         , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A tela de XML não voltou da tela embarcada depois do Voltar.", "VoltarDoPainelXml")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: voltou do painel XML em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
 SairDaTelaTiss(janela, assinaturaAntes) {
+    inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: saindo da tela XML.")
     FecharTelaDoMv(janela, TISS_BOTAO_FECHAR, assinaturaAntes, "XML", "SairDaTelaTiss")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela XML fechada.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela XML fechada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }

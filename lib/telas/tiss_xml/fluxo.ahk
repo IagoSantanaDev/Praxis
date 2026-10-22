@@ -38,7 +38,8 @@ GerarXmlTiss(remessa) {
     if resultadoPainel["erro_mv"]
         RegistrarFato("tiss_log_erro", Map("remessa", remessa, "caminho", caminho))
     if (resultadoPainel["regerar_lotes"].Length > 0)
-        RegistrarFato("tiss_regerar_lotes", Map("remessa", remessa, "caminho", caminho))
+        RegistrarFato("tiss_regerar_lotes", Map("remessa", remessa, "caminho", caminho
+            , "quantidade", resultadoPainel["regerar_lotes"].Length))
     VoltarDoPainelXml(painel)
     SairDaTelaTiss(janela, assinaturaAntes)
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. caminho=" caminho ".")
