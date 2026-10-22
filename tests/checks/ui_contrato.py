@@ -141,6 +141,11 @@ OBRIGATORIOS_TELA = [
     "renderForm",
     # Único caminho de escrita no log; a rolagem e o teto de linhas moram aqui.
     "appendLog",
+    # Botões de janela: cada um manda a mensagem do contrato. O que eles fazem
+    # na janela real não se prova aqui — o harness confere o envelope e a
+    # rodada no MV confere o efeito.
+    "minimizarJanela",
+    "fecharJanela",
 ]
 
 OBRIGATORIOS = [
@@ -175,6 +180,15 @@ OBRIGATORIOS = [
     # `<input type=...>` e o navegador degradava um tipo inexistente para texto
     # sem dizer nada na tela. Declarado aqui porque é constante, não função.
     "TIPOS_PARAMETRO",
+    # Botões de minimizar e fechar. O harness prova o clique e o envelope; o
+    # hover é conferido só por texto — a cor real e o cursor são vistos na
+    # rodada no MV, não em headless.
+    "tipo: CONTRATO.mensagens.minimizar_janela",
+    "tipo: CONTRATO.mensagens.fechar_janela",
+    'id="btn-minimize"',
+    'id="btn-close"',
+    ".win-btn:hover",
+    ".win-btn-close:hover",
 ]
 # `etapa` continua no contrato, mas a tela não a mostra (decisão 1.10).
 # Progresso foi removido do contrato da V3 em 2026-10-06.

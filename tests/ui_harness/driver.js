@@ -417,6 +417,33 @@
     }
   }
 
+  function verificarBotoesDaJanela() {
+    const mensagensEnviadas = [];
+    const enviarOriginal = ahk.send;
+    ahk.send = mensagem => mensagensEnviadas.push(mensagem);
+
+    const conferirEnvelope = (nome, botao, esperado) => {
+      mensagensEnviadas.length = 0;
+      document.getElementById(botao).click();
+      const enviada = mensagensEnviadas[0];
+      ok(nome,
+        mensagensEnviadas.length === 1 &&
+        !!enviada &&
+        Object.keys(enviada).length === 1 &&
+        enviada.tipo === esperado,
+        JSON.stringify(mensagensEnviadas));
+    };
+
+    try {
+      conferirEnvelope('janela: minimizar envia exatamente minimizar_janela',
+        'btn-minimize', CONTRATO.mensagens.minimizar_janela);
+      conferirEnvelope('janela: fechar envia exatamente fechar_janela',
+        'btn-close', CONTRATO.mensagens.fechar_janela);
+    } finally {
+      ahk.send = enviarOriginal;
+    }
+  }
+
   function verificarLayoutLogEMesmaLinha() {
     const macroComLinha = macro('exemplo_mesma_linha', 'Mesma linha', [
       { id: 'atual', rotulo: 'Setor atual', tipo: CONTRATO.tipos_parametro.numeros, obrigatorio: true, mesma_linha: true },
@@ -813,6 +840,7 @@
         verificarRelacoesPorValor();
         verificarLayoutLogEMesmaLinha();
         verificarNavegacaoCamposComEnter();
+        verificarBotoesDaJanela();
         verificarPodeExecutar();
         verificarLogEntreExecucoes();
         verificarLimparSelecao();
