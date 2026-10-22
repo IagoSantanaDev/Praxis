@@ -33,6 +33,7 @@ class Configuracao {
         "ffcv_remessa.erro_conta_ja_inclusa", ["assets\ffcv_remessa\erro_conta_ja_inclusa.png", "ImageSearch\erro_conta_ja_inclusa.png"],
         "ffcv_remessa.erro_fora_do_filtro", ["assets\ffcv_remessa\erro_fora_do_filtro.png", "ImageSearch\erro_fora_do_filtro.png"],
         "ffcv_remessa.erro_conta_outra_remessa", ["assets\ffcv_remessa\erro_conta_outra_remessa.png", "ImageSearch\erro_conta_outra_remessa.png"],
+        "ffcv_remessa.erro_conta_remessa_conflitante", ["assets\ffcv_remessa\erro_conta_remessa_conflitante.png", "ImageSearch\erro_conta_remessa_conflitante.png"],
         "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
         "ffcv_remessa.sinal", ["assets\ffcv_remessa\ffcv_remessa_sinal.png", "ImageSearch\ffcv_remessa_sinal.png"],
         "ffcv_remessa.campo_conta", ["assets\ffcv_remessa\ffcv_campo_conta.png", "ImageSearch\ffcv_campo_conta.png"],
@@ -124,6 +125,7 @@ class Configuracao {
     static TextoFfcvRemessaMotivoContaAberta => "a conta está com atendimento aberto"
     static TextoFfcvRemessaMotivoForaDoFiltro => "a conta está fora do filtro da remessa"
     static TextoFfcvRemessaMotivoOutraRemessa => "a conta está em outra remessa"
+    static TextoFfcvRemessaMotivoRemessaConflitante => "a conta já consta nesta remessa ou em outra remessa"
     static TextoRemessaContaInserida => "Conta {conta} inserida na remessa."
     static TextoRemessaContaRecusada => "Conta {conta} recusada pela tela: {motivo}."
     static TextoRemessaPoupada => "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."

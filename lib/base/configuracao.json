@@ -144,6 +144,10 @@
                 "distribuicao": "ImageSearch\\erro_conta_outra_remessa.png",
                 "source": "assets\\ffcv_remessa\\erro_conta_outra_remessa.png"
             },
+            "erro_conta_remessa_conflitante": {
+                "distribuicao": "ImageSearch\\erro_conta_remessa_conflitante.png",
+                "source": "assets\\ffcv_remessa\\erro_conta_remessa_conflitante.png"
+            },
             "consulta_sem_registros": {
                 "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
                 "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
@@ -285,7 +289,8 @@
             "motivo_ja_inclusa": "a conta já consta nesta remessa",
             "motivo_conta_aberta": "a conta está com atendimento aberto",
             "motivo_fora_do_filtro": "a conta está fora do filtro da remessa",
-            "motivo_outra_remessa": "a conta está em outra remessa"
+            "motivo_outra_remessa": "a conta está em outra remessa",
+            "motivo_remessa_conflitante": "a conta já consta nesta remessa ou em outra remessa"
         }
     },
     "remessa": {

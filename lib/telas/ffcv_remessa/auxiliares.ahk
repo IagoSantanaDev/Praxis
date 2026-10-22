@@ -107,7 +107,7 @@ ContaDaRemessa(remessaInformada, competenciaInformada) {
         : FFCV_REMESSA_CAMPO_CONTA_NOVA_SEM_COMPETENCIA
 }
 
-; As cinco recusas do MV, cada uma com a imagem que a prova. A ordem do Map e a
+; As seis recusas do MV, cada uma com a imagem que a prova. A ordem do Map e a
 ; ordem em que o ImageSearch procura, e o indice devolvido por AguardarImagem
 ; aponta para esta mesma lista de chaves.
 ImagensErroConta() {
@@ -117,6 +117,7 @@ ImagensErroConta() {
     reconhecimento["conta_aberta"] := CaminhoImagemFfcvRemessa("erro_conta_aberta")
     reconhecimento["fora_do_filtro"] := CaminhoImagemFfcvRemessa("erro_fora_do_filtro")
     reconhecimento["outra_remessa"] := CaminhoImagemFfcvRemessa("erro_conta_outra_remessa")
+    reconhecimento["remessa_conflitante"] := CaminhoImagemFfcvRemessa("erro_conta_remessa_conflitante")
     return reconhecimento
 }
 
@@ -138,6 +139,8 @@ RecusaDaConta(motivo) {
         , "texto", Configuracao.TextoFfcvRemessaMotivoForaDoFiltro)
     recusas["outra_remessa"] := Map("nivel", Configuracao.NivelItemExigeAcao
         , "texto", Configuracao.TextoFfcvRemessaMotivoOutraRemessa)
+    recusas["remessa_conflitante"] := Map("nivel", Configuracao.NivelItemExigeAcao
+        , "texto", Configuracao.TextoFfcvRemessaMotivoRemessaConflitante)
 
     if !recusas.Has(motivo)
         throw ValueError("Recusa fora do contrato da tela de manutencao de remessa: "
@@ -146,7 +149,7 @@ RecusaDaConta(motivo) {
 }
 
 ; Popup desconhecido e modal inesperado, e modal inesperado e fatal. As
-; cinco recusas conhecidas nao param o lote: elas viram resultado por conta, e
+; seis recusas conhecidas nao param o lote: elas viram resultado por conta, e
 ; quem escreve o item e o macro — a tela so diz o que o popup era.
 ClassificarErroConta(modal) {
     caminhos := []
@@ -158,7 +161,7 @@ ClassificarErroConta(modal) {
 
     indice := AguardarImagem(modal, caminhos, AreaCliente(modal), Configuracao.TimeoutControleMs)
     if (indice = 0)
-        throw ErroFatal("O FFCV recusou a conta com um aviso que não é um dos cinco conhecidos: "
+        throw ErroFatal("O FFCV recusou a conta com um aviso que não é um dos seis conhecidos: "
             chaves.Length " imagens verificadas.", "ClassificarErroConta")
     return chaves[indice]
 }
