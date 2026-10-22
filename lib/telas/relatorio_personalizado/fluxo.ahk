@@ -21,8 +21,12 @@ GerarRelatorioPersonalizado(quantidadeDowns, rotuloRelatorio, textoGerador, nome
                 , "GerarRelatorioPersonalizado", Configuracao.PastaPlanilhas)
     }
 
+    Registrar(Configuracao.NivelRegistroEtapa, "Relatorio: garantindo FFCV e pasta de planilhas.")
+    inicioFfcv := A_TickCount
     ffcv := GarantirModulo(MV_JANELA_FFCV, "FFCV"
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Relatorio: FFCV garantido em "
+        ((A_TickCount - inicioFfcv) & 0xFFFFFFFF) " ms. hwnd=" ffcv ".")
     assinaturaAntes := AssinaturaTela(ffcv, ["hwnd", "classe", "titulo", "controles"])
     modalAnterior := WinExist(RELATORIO_JANELA_MODAL)
     modal := AbrirRelatorioPersonalizado(ffcv, modalAnterior)
