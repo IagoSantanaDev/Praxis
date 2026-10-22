@@ -137,8 +137,8 @@ AguardarConclusaoFechamento(janela) {
         throw ErroFatal("A tela de fechamento não estabilizou depois do popup.", "AguardarConclusaoFechamento")
     if WinExist(IMPRESSAO_JANELA_RELATORIO)
         return true
-    if !WinActive(janela)
-        throw ErroFatal("A tela de fechamento deixou de estar ativa depois do popup.", "AguardarConclusaoFechamento")
+    if !TrazerAFrente(janela, Configuracao.TimeoutTelaMs)
+        throw ErroFatal("Não consegui trazer a tela de fechamento para frente depois do popup.", "AguardarConclusaoFechamento")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup tratado; retorno aguardado em "
         ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
