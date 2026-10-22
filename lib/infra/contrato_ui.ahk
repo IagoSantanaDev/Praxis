@@ -19,6 +19,14 @@ ProcessarMensagemUI(dados, estado, catalogo) {
         return ProcessarExecutarMacro(dados, estado, catalogo)
     if tipo = Configuracao.MensagemPararMacro
         return Map("respostas", [], "acao", Map("tipo", "parar"))
+    ; Comandos de janela nao alteram estado de execucao e nao tem envelope de
+    ; retorno: o efeito e a propria janela do Windows.
+    if tipo = Configuracao.MensagemArrastarJanela
+        return Map("respostas", [], "acao", Map("tipo", "arrastar"))
+    if tipo = Configuracao.MensagemMinimizarJanela
+        return Map("respostas", [], "acao", Map("tipo", "minimizar"))
+    if tipo = Configuracao.MensagemFecharJanela
+        return Map("respostas", [], "acao", Map("tipo", "fechar"))
     return Map("respostas", [FormarRegistro(Configuracao.NivelRegistroErro, "Mensagem fora do contrato: " tipo)])
 }
 

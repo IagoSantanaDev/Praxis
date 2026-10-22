@@ -128,7 +128,28 @@ RevelarPonteUI() {
     ponte_ui["controller"].IsVisible := true
 }
 
-SolicitarSaidaPraxis(gui, *) {
+; Move loop do sistema sem transformar o cabecalho em non-client: o hit-test
+; continua cliente, entao o Windows nao gera WM_NCLBUTTONDBLCLK e o duplo
+; clique nao maximiza. PostMessage (e nao SendMessage) para o callback da UI
+; terminar antes de o move loop comecar.
+ArrastarPonteUI() {
+    global ponte_ui
+
+    if !ponte_ui["host"]
+        return
+    PostMessage(0x00A1, 2, 0, , "ahk_id " ponte_ui["host"].Hwnd) ; WM_NCLBUTTONDOWN, HTCAPTION
+}
+
+MinimizarPonteUI() {
+    global ponte_ui
+
+    if ponte_ui["host"]
+        ponte_ui["host"].Minimize()
+}
+
+; Sem o parametro obrigatorio: o OnEvent("Close") passa o Gui e a acao
+; "fechar" chama sem argumentos; o variadico aceita os dois.
+SolicitarSaidaPraxis(*) {
     ExitApp()
 }
 

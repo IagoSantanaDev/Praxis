@@ -360,6 +360,30 @@ Conferir(WinActive("ahk_id " probe_janela.Hwnd), "janela deveria voltar para a f
 probe_janela.Destroy()
 ponte_ui["host"] := host_anterior
 
+; ─── Mensagens da janela ──────────────────────────────────────────────────
+
+; As tres sao comandos de janela: acao sem resposta. O efeito de arrastar
+; (move loop esperando o botao do mouse) e o de fechar (ExitApp, que mataria o
+; probe antes do relato) ficam para a rodada no MV; aqui se prova o despacho,
+; e a minimizacao e executada numa janela real de prova.
+for comando in [["arrastar_janela", "arrastar"], ["minimizar_janela", "minimizar"], ["fechar_janela", "fechar"]] {
+    resultadoDecisao := ProcessarMensagemUI(Map("tipo", comando[1]), EstadoAtual(), ponte_ui["catalogo"])
+    Conferir(resultadoDecisao["respostas"].Length = 0
+        && resultadoDecisao["acao"]["tipo"] = comando[2],
+        comando[1] " deveria devolver acao " comando[2] " sem resposta")
+}
+
+host_antes_minimizar := ponte_ui["host"]
+probe_min := Gui("+ToolWindow", "Praxis Probe Minimizar")
+probe_min.Show("w320 h160")
+ponte_ui["host"] := probe_min
+MinimizarPonteUI()
+Conferir(WinGetMinMax("ahk_id " probe_min.Hwnd) = -1,
+    "MinimizarPonteUI deveria minimizar a janela")
+probe_min.Restore()
+probe_min.Destroy()
+ponte_ui["host"] := host_antes_minimizar
+
 ; ─── Conversao das excecoes ────────────────────────────────────────────────
 
 ; IniciarExecucao so aceita ociosa/parado/erro e recusa rodando/parando com

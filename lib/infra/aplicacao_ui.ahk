@@ -25,6 +25,16 @@ AplicarAcaoMensagemUI(resultado) {
             for resposta in AplicarExecucaoMensagemUI(acao)
                 respostas.Push(resposta)
             return respostas
+        case "arrastar":
+            ArrastarPonteUI()
+            return respostas
+        case "minimizar":
+            MinimizarPonteUI()
+            return respostas
+        case "fechar":
+            ; Nao retorna na pratica: ExitApp encerra e o OnExit central limpa.
+            SolicitarSaidaPraxis()
+            return respostas
     }
 
     throw ValueError("Tipo de acao UI fora do contrato", "AplicarAcaoMensagemUI", acao["tipo"])
