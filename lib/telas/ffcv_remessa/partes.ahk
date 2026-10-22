@@ -216,13 +216,7 @@ ConfigurarPopupConta(janela, tipo) {
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
     ; Depois da seleção, reconsulta as duas imagens até uma aparecer ou vencer
     ; o prazo total; cada consulta individual faz apenas uma busca.
-    if !Aguardar(() => AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dropdown_tipo")]
-            , MV_AREA_FAIXA_STATUS, 0)
-        || AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
-            , MV_AREA_FAIXA_STATUS, 0)
-        , Configuracao.TimeoutControleMs)
-        throw ErroFatal("A imagem do dropdown de tipo ou do campo de conta não apareceu depois da seleção."
-            , "ConfigurarPopupConta")
+    Sleep(FFCV_REMESSA_ASSENTAMENTO_DROPDOWN_MS)
     if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
         , [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
