@@ -24,8 +24,8 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
 
         AbrirTelaEnvio(janela)
-        InformarSetor(janela, setorAtual, CaminhoImagemEnvio("setor_atual"))
-        InformarSetor(janela, setorEnvio, CaminhoImagemEnvio("setor_envio"))
+        InformarSetor(janela, setorAtual, CaminhoImagemEnvio("setor_atual"), "setor atual")
+        InformarSetor(janela, setorEnvio, CaminhoImagemEnvio("setor_envio"), "setor de envio")
         MarcarCodigoBarras(janela)
         SelecionarTipo(janela, tipo)
         IrParaCampoConta(janela, CaminhoImagemEnvio("campo_conta"))
@@ -37,6 +37,8 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         protocolo := LerProtocoloGerado(janela)
 
         if imprimir {
+            Registrar(Configuracao.NivelRegistroEtapa, "Envio: imprimindo o registro (copias="
+                (quantidadeCopias = "" ? "<da tela>" : quantidadeCopias) ").")
             AcionarImpressaoRegistro(janela)
             ; Confirmação da impressão e o que aconteceu sem confirmação são do
             ; fluxo de impressão, que já trata tela, instância de fundo e
@@ -54,6 +56,8 @@ EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, 
         ; abaixo) nao passa politica e fecha como hoje.
         if (podeFechar = "" || (IsObject(podeFechar) && podeFechar(resultado)))
             FecharTelaEnvio(janela, assinaturaAntes)
+        else
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: tela mantida aberta; a politica podeFechar recusou.")
 
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: protocolo gerado " protocolo " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
         RegistrarFimFluxo("Envio de Documentos", ((A_TickCount - inicio) & 0xFFFFFFFF), "protocolo=" protocolo)

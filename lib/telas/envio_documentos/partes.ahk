@@ -9,28 +9,38 @@
 ; chegada é da tela, e o componente traz para frente e estabiliza.
 AbrirTelaEnvio(janela) {
     controlesAntes := WinGetControlsHwnd(janela).Length
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: abrindo a tela (Alt+mpe). controles antes=" controlesAntes ".")
     if !EnviarAtalho(janela, ENVIO_ATALHO)
         throw ErroFatal("Não consegui trazer o MOV DOC para frente antes do Alt+mpe.", "AbrirTelaEnvio")
     chegada := () => InStr(WinGetTitle(janela), ENVIO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
-    return EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    hwnd := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: tela pronta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
+    return hwnd
 }
 
 ; Setor Atual e Setor de Envio são o mesmo Edit1. A imagem é o que prova que o
-; MV aceitou o setor: sem ela, o Enter pode ter sido engolido.
-InformarSetor(janela, setor, imagem) {
+; MV aceitou o setor: sem ela, o Enter pode ter sido engolido. O rótulo diz
+; qual dos dois setores é este, porque os dois passam pelo mesmo campo.
+InformarSetor(janela, setor, imagem, rotulo := "setor") {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: informando o " rotulo " " setor ".")
     if !EscreverTexto(janela, ENVIO_CAMPO_SETOR, setor)
         throw ErroFatal("Não consegui preencher o setor " setor ".", "InformarSetor")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar o setor " setor " com Enter.", "InformarSetor")
     if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não confirmou o setor " setor ".", "InformarSetor")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: " rotulo " confirmado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; É checkbox: ControlSetChecked e releitura do estado, não clique.
 MarcarCodigoBarras(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: marcando Ativar Codigo de Barras.")
     if !MarcarCheckbox(janela, ENVIO_CHECK_CODIGO_BARRAS, true)
         throw ErroFatal("Não consegui marcar Ativar Código de Barras na tela de envio.", "MarcarCodigoBarras")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: checkbox de codigo de barras marcado e relido.")
 }
 
 ; A escolha é por texto e a prova é a leitura de volta, dentro de
@@ -40,9 +50,11 @@ SelecionarTipo(janela, tipo) {
     if !ENVIO_TIPO_ROTULOS.Has(tipo)
         throw ValueError("Tipo de envio desconhecido: " DescreverValorRecusado(tipo), "SelecionarTipo", tipo)
     rotulo := ENVIO_TIPO_ROTULOS[tipo]
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: selecionando o tipo " rotulo ".")
     if !EscolherOpcaoCombo(janela, ENVIO_COMBO_TIPO, rotulo)
         throw ErroFatal("A tela de envio não ficou no tipo " rotulo ". Lido: "
             LerEscolhaCombo(janela, ENVIO_COMBO_TIPO), "SelecionarTipo")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: tipo confirmado pela releitura.")
 }
 
 ; O foco já está no campo de conta desde a configuração. Colar é mais estável
@@ -70,14 +82,18 @@ FecharModalEnvio() {
 ; Depois da última conta o MV deixa uma linha em branco; sem excluir, o
 ; registro nasce com essa linha e o protocolo sai errado.
 ExcluirLinhaVazia(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: excluindo a linha vazia.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
         , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui excluir a linha vazia da tela de envio nem ver a consulta voltar.", "ExcluirLinhaVazia")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: linha vazia excluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; O retorno à tela de contas é a confirmação visual de que o MV gravou o
 ; registro; sem essa imagem, o protocolo poderia ser de uma execução anterior.
 SalvarEnvio(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: salvando o registro.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
         , [CaminhoImagemEnvio("campo_conta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar Salvar na tela de envio nem ver o campo de conta voltar.", "SalvarEnvio")
@@ -99,13 +115,18 @@ LerProtocoloGerado(janela) {
 ; impressão, que já trata a tela, a instância de fundo e a quantidade de
 ; cópias; aqui é só o clique.
 AcionarImpressaoRegistro(janela) {
+    inicio := A_TickCount
     if !ClicarBotao(janela, ENVIO_BOTAO_IMPRIMIR)
         throw ErroFatal("Não consegui acionar a impressão do registro de envio.", "AcionarImpressaoRegistro")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: impressao acionada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; O fluxo fecha a própria tela e devolve o MOV DOC ao estado anterior.
 FecharTelaEnvio(janela, assinaturaAntes) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: fechando a tela.")
     FecharTelaDoMv(janela, ENVIO_BOTAO_FECHAR, assinaturaAntes, "Envio", "FecharTelaEnvio")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: tela fechada; MOV DOC restaurado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; Depois de uma recuperação — baixa de pendência ou correção de setor — o MV
@@ -126,10 +147,13 @@ ReenviarContaAposRecuperacao(janela, conta) {
 ; e cada conta entra com texto e Enter. A imagem chega resolvida porque é o
 ; fluxo quem sabe qual passo é este.
 IrParaCampoConta(janela, imagem) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: levando o foco ao campo de conta.")
     if !EnviarAtalho(janela, "+{Tab}")
         throw ErroFatal("Não consegui levar o foco ao campo de conta.", "IrParaCampoConta")
     if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não mostrou o campo de conta.", "IrParaCampoConta")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: campo de conta visivel em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
 ; Uma conta por vez: o popup é a resposta do MV para aquela conta, e a resposta
@@ -138,8 +162,15 @@ IrParaCampoConta(janela, imagem) {
 EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo, eventos) {
     for conta in contas {
         VerificarParada()
+        inicioConta := A_TickCount
         EnviarConta(janela, conta)
-        EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos)
+        concluiu := EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos)
+        if concluiu
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: conta " conta " concluida em "
+                ((A_TickCount - inicioConta) & 0xFFFFFFFF) " ms.")
+        else
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: conta " conta " recusada por aviso repetido em "
+                ((A_TickCount - inicioConta) & 0xFFFFFFFF) " ms.")
     }
 }
 
@@ -148,6 +179,7 @@ EnviarContasNaTela(janela, contas, setorAtual, setorEnvio, tipo, eventos) {
 ; lote segue. O popup de erro é o único que paga OCR.
 EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
     tentativas := 0
+    avisos := 0
     Loop {
         VerificarParada()
         classificacao := ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs)
@@ -157,6 +189,8 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
         if classificacao = "aviso" {
             FecharModalEnvio()
             EnviarConta(janela, conta)
+            avisos += 1
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: conta " conta " reenviada apos aviso (" avisos ").")
             if AvisoRepetidoRecusaConta(ClassificarModalEnvio(Configuracao.TimeoutModalEnvioMs) = "aviso" ? 2 : 1) {
                 RegistrarEvento(eventos, "Envio", "conta_aviso_repetido", Map("conta", conta))
                 return false
