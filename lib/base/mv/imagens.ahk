@@ -39,13 +39,12 @@ CaminhoImagemMv(tipo) {
 ;
 ; Tres desfechos, e quem chama nomeia cada um:
 ; - a janela sumiu: devolve 0, como quando a imagem nao aparece no prazo;
-; - a janela saiu da frente: traz de volta e continua a procura;
-; - o foco foi recusado depois da tentativa de recuperar: fatal, com o texto
-;   que o projeto ja usava.
+; - a janela saiu da frente: tenta traze-la de volta e continua a procura ate
+;   o prazo da imagem;
+; - o foco nao voltou ate esse prazo: fatal, com o texto que o projeto ja usava.
 ;
-; O prazo da recuperacao e o de estabilidade da tela (300 ms), e nao um tempo
-; novo: recuperar o foco leva cerca de 106 ms, e um MV carregado pode
-; demorar mais — ai o foco recusado vira fatal, que e o desfecho honesto.
+; Cada tentativa de recuperar o foco usa no maximo o tempo de estabilidade da
+; tela (300 ms) e o tempo que resta do prazo da imagem.
 AguardarImagem(janela, caminhos, area, timeoutMs) {
     for caminho in caminhos {
         if !FileExist(caminho)
@@ -64,9 +63,10 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
             if (restante < 0)
                 restante := 0
             if !TrazerAFrente(janela, Min(Configuracao.EstabilidadeTelaMs, restante)) {
+                decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
                 if (decorrido >= timeoutMs)
                     throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
-                restante := timeoutMs - ((A_TickCount - inicio) & 0xFFFFFFFF)
+                restante := timeoutMs - decorrido
                 if (restante > 0)
                     Sleep(Min(Configuracao.PollImagemMs, restante))
                 continue
