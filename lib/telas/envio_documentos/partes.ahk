@@ -113,8 +113,8 @@ LerMensagemDeErro() {
     leituras := []
     linhasComplementares := []
     Loop ENVIO_OCR_LEITURAS {
-        if (A_Index > 1) {
-            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
+        VerificarParada()
+        if (A_Index > 1) {            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
             if !WinExist("ahk_id " hwnd)
                 throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
         }

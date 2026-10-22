@@ -57,6 +57,7 @@ LerEstadosBloco(janela) {
 
 LerCampoGrid(janela, protocolo, linha, x, tipoCampo, nomeCampo) {
     Loop 2 {
+        VerificarParada()
         valor := LerCampoPorClique(janela, x, BAIXA_GRID_LINHAS_Y[linha], valor =>
             tipoCampo = "conta" ? ContaValida(valor) : ConvenioValido(valor))
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: leitura de " nomeCampo " da linha " linha
@@ -151,8 +152,8 @@ ColetarGrid(janela, protocolo) {
     coleta := NovaColeta()
     semNovos := 0
     Loop Configuracao.BaixaBlocosGrid {
-        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " da coleta com contas do protocolo " protocolo ".")
-        bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
+        VerificarParada()
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " da coleta com contas do protocolo " protocolo ".")        bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
         if ModalAberto()
             FecharPopupFim()
         if bloco["fim"]
@@ -209,8 +210,8 @@ PercorrerGrid(janela, protocolo, eventos) {
     coleta := NovaColeta()
     padroesIguais := 0
     Loop Configuracao.BaixaBlocosGrid {
-        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " sem contas do protocolo " protocolo ".")
-        bloco := ProcessarBlocoSemContas(janela, protocolo, coleta)
+        VerificarParada()
+        Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " sem contas do protocolo " protocolo ".")        bloco := ProcessarBlocoSemContas(janela, protocolo, coleta)
         estados := bloco["estados"]
         if (estados.Length < BAIXA_GRID_LINHAS_Y.Length)
             return coleta

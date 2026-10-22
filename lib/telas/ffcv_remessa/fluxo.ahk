@@ -137,8 +137,8 @@ InserirContas(janela, contas, campo, tipo) {
 InserirContaComReenvio(janela, conta, campo) {
     reenvios := 0
     Loop {
-        desfecho := EnviarContaRemessa(janela, conta, campo)
-        if (desfecho["status"] = "aceita")
+        VerificarParada()
+        desfecho := EnviarContaRemessa(janela, conta, campo)        if (desfecho["status"] = "aceita")
             return desfecho
 
         FecharRecusaDaConta()

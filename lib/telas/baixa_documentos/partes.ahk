@@ -95,6 +95,7 @@ AvancarGrid(janela) {
     ; conferência roda — **não** prova que o popup do MV apareça, nem o que ele
     ; faz com as teclas restantes. Isso é o roteiro no MV.
     Loop BAIXA_GRID_LINHAS_Y.Length {
+        VerificarParada()
         if ModalAberto()
             return FecharPopupFim()
         Send("{Down}")
