@@ -94,6 +94,13 @@ try {
         throw Error("Nao iniciou registro temporario")
     notificacoes := 0
     DefinirNotificadorRegistro(RegistrarNotificacaoProbe)
+    popupSemTitulo := Gui("+ToolWindow", "")
+    popupSemTitulo.Show()
+    if (WinGetTitle("ahk_id " popupSemTitulo.Hwnd) != ""
+        || EhPopupFaturamento(popupSemTitulo.Hwnd))
+        throw Error("Janela sem titulo foi classificada como popup TISS")
+    popupSemTitulo.Destroy()
+
     textoMensagem := "Mensagem somente no arquivo de log"
     popupMensagem := Gui("+ToolWindow", "Mensagem ao Usuário do MV 2000")
     popupMensagem.AddEdit("w300", textoMensagem)
@@ -101,6 +108,8 @@ try {
     botaoOk := popupMensagem.AddButton(, "OK")
     botaoOk.OnEvent("Click", (*) => popupMensagem.Destroy())
     popupMensagem.Show()
+    if !EhPopupFaturamento(popupMensagem.Hwnd)
+        throw Error("Popup conhecido nao foi classificado como popup TISS")
     TratarPopupFaturamento(popupMensagem.Hwnd, A_TickCount)
     if InStr(FileRead(CaminhoLogAtual(), "UTF-8"), textoMensagem) = 0
         throw Error("Texto de Edit1 nao foi gravado no log")

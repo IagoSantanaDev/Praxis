@@ -69,7 +69,7 @@ AbrirPainelXml(janela) {
                 Configuracao.TimeoutTelaMs " ms.", "AbrirPainelXml")
 
         hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
-        if hwndPopup {
+        if (hwndPopup && EhPopupFaturamento(hwndPopup)) {
             tipoPopup := TratarPopupFaturamento(hwndPopup, inicio)
             if (tipoPopup = "regerar")
                 regerarLotes.Push(true)
@@ -191,11 +191,16 @@ ClassificarPopupFaturamento(titulo, indiceImagem) {
     return ""
 }
 
+EhPopupFaturamento(hwnd) {
+    return ClassificarPopupFaturamento(WinGetTitle("ahk_id " hwnd), 0) != ""
+}
+
 AguardarImagemTissEstavel(janela, imagem, inicio) {
     inicioEstavel := 0
     Loop {
         VerificarParada()
-        if WinExist(TISS_MODAL_FATURAMENTO) || !WinActive(janela)
+        hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
+        if ((hwndPopup && EhPopupFaturamento(hwndPopup)) || !WinActive(janela))
             return false
         if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 1)
             return false
