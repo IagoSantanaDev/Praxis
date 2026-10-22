@@ -83,7 +83,9 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* ══ APP SHELL ═══════════════════════════════════════════════ */
-#app { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+/* Sem moldura nativa, esta borda e o unico limite desenhado da janela: passa
+   pelas quatro laterais, inclusive sobre o topo escuro do cabecalho. */
+#app { display: flex; flex-direction: column; flex: 1; overflow: hidden; border: 1px solid var(--ink-line); }
 
 /* Header — identidade do aplicativo */
 #hdr {
@@ -91,6 +93,7 @@ button, input, select { font: inherit; color: inherit; }
   display: flex; align-items: center; gap: 10px; padding: 0 var(--sp-4);
   flex-shrink: 0; border-bottom: 1px solid var(--ink-line);
   padding-right: 0;
+  cursor: default; user-select: none;
 }
 .hdr-mark {
   width: 32px; height: 32px; border: 0; border-radius: 0;
@@ -939,6 +942,11 @@ function avancarCampoComEnter(ev) {
 }
 document.getElementById('form-grid').addEventListener('keydown', avancarCampoComEnter);
 
+// Arrastar pelo cabeçalho; os botões de janela ficam de fora pela guarda
+// dentro de `arrastarJanela`. A página recriada na recarga religa este
+// listener junto com o resto do script.
+document.getElementById('hdr').addEventListener('pointerdown', arrastarJanela);
+
 // "Limpar campos" devolve o formulário ao estado em que o macro espera receber
 // os parâmetros — que é o `padrao` declarado, não o vazio.
 // O aviso de campo obrigatório também sai: um botão de limpeza não deve deixar
@@ -1056,6 +1064,16 @@ function minimizarJanela() {
 
 function fecharJanela() {
   ahk.send({ tipo: CONTRATO.mensagens.fechar_janela });
+}
+
+// O arraste é explícito: a UI pede ao AutoHotkey que entre no move loop do
+// Windows. Não é região de arraste nativa, então o duplo clique não maximiza
+// e o botão direito não abre o menu de sistema.
+function arrastarJanela(evento) {
+  if (evento.button !== 0) return;
+  if (evento.target.closest('.hdr-actions')) return;
+  evento.preventDefault();
+  ahk.send({ tipo: CONTRATO.mensagens.arrastar_janela });
 }
 
 function onEstado(estado) {

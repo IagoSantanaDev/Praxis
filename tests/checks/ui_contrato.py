@@ -63,6 +63,12 @@ PROIBIDOS = [
     "if (!def) return",
     # Sem template nem parâmetro desse tipo: seletor especulativo.
     "textarea",
+    # Arraste nativo (`app-region`) sempre maximiza no duplo clique, que a
+    # decisão D8 proíbe, e exige runtime WebView2 com ICoreWebView2Settings9.
+    # O arraste é explícito por `arrastarJanela`; nenhuma dessas strings pode
+    # voltar, nem em comentário.
+    "app-region",
+    "-webkit-app-region",
 ]
 # Saíram daqui duas regras: `p.opcoes.map` e `script.parametros.length`. Elas
 # protegiam a causa do select sem `opcoes` quebrar o renderForm, mas o código
@@ -146,6 +152,8 @@ OBRIGATORIOS_TELA = [
     # rodada no MV confere o efeito.
     "minimizarJanela",
     "fecharJanela",
+    # Arraste explícito pelo cabeçalho; a guarda dos botões mora dentro dele.
+    "arrastarJanela",
 ]
 
 OBRIGATORIOS = [
@@ -185,10 +193,15 @@ OBRIGATORIOS = [
     # rodada no MV, não em headless.
     "tipo: CONTRATO.mensagens.minimizar_janela",
     "tipo: CONTRATO.mensagens.fechar_janela",
+    "tipo: CONTRATO.mensagens.arrastar_janela",
     'id="btn-minimize"',
     'id="btn-close"',
     ".win-btn:hover",
     ".win-btn-close:hover",
+    # Arraste explícito e borda da janela sem moldura nativa. O gate segura
+    # contra remoção; o efeito na janela só se prova no MV.
+    "addEventListener('pointerdown', arrastarJanela)",
+    "border: 1px solid var(--ink-line)",
 ]
 # `etapa` continua no contrato, mas a tela não a mostra (decisão 1.10).
 # Progresso foi removido do contrato da V3 em 2026-10-06.

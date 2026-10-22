@@ -384,6 +384,34 @@ probe_min.Restore()
 probe_min.Destroy()
 ponte_ui["host"] := host_antes_minimizar
 
+; ─── Tamanho fixo da janela ────────────────────────────────────────────────
+
+; A janela nao pode maximizar, redimensionar nem encolher: os estilos do
+; Windows nao tem WS_THICKFRAME nem WS_MAXIMIZEBOX (medido em 2.0.30:
+; Gui("-Caption") = 0x940A0000), e SC_MAXIMIZE — o mesmo comando de Win+Up e
+; do menu de sistema — nao muda estado nem tamanho.
+host_antes_fixa := ponte_ui["host"]
+probe_fixa := Gui("-Caption", "Praxis Probe Tamanho Fixo")
+probe_fixa.Show("w320 h160")
+ponte_ui["host"] := probe_fixa
+FixarTamanhoPonteUI()
+
+estilo := WinGetStyle("ahk_id " probe_fixa.Hwnd)
+Conferir(!(estilo & 0x00040000), "janela fixa nao deveria ter WS_THICKFRAME")
+Conferir(!(estilo & 0x00010000), "janela fixa nao deveria ter WS_MAXIMIZEBOX")
+
+WinGetPos(&antes_x, &antes_y, &antes_l, &antes_a, "ahk_id " probe_fixa.Hwnd)
+PostMessage(0x0112, 0xF030, 0, , "ahk_id " probe_fixa.Hwnd) ; SC_MAXIMIZE
+Sleep(50)
+WinGetPos(&depois_x, &depois_y, &depois_l, &depois_a, "ahk_id " probe_fixa.Hwnd)
+Conferir(WinGetMinMax("ahk_id " probe_fixa.Hwnd) = 0,
+    "SC_MAXIMIZE nao deveria maximizar a janela fixa")
+Conferir(antes_l = depois_l && antes_a = depois_a,
+    "SC_MAXIMIZE nao deveria alterar o tamanho da janela fixa")
+
+probe_fixa.Destroy()
+ponte_ui["host"] := host_antes_fixa
+
 ; ─── Conversao das excecoes ────────────────────────────────────────────────
 
 ; IniciarExecucao so aceita ociosa/parado/erro e recusa rodando/parando com

@@ -124,8 +124,54 @@ RevelarPonteUI() {
     global ponte_ui
 
     ponte_ui["host"].Show("w" Configuracao.LarguraJanela " h" Configuracao.AlturaJanela)
+    FixarTamanhoPonteUI()
     ponte_ui["controller"].Bounds := ObterClientRectPonteUI()
     ponte_ui["controller"].IsVisible := true
+}
+
+; Tamanho fixo: sem maximizar, sem redimensionar e sem Snap que altere o
+; tamanho. Os estilos ja nao tem WS_THICKFRAME nem WS_MAXIMIZEBOX (medido em
+; 2.0.30: Gui("-Caption") = 0x940A0000); estes dois handlers sao a barreira
+; para Win+Up, menu de sistema e Snap, que nao passam por estilo.
+FixarTamanhoPonteUI() {
+    static fixado := false
+
+    if fixado
+        return
+    fixado := true
+    OnMessage(0x0024, LimitarTamanhoPonteUI) ; WM_GETMINMAXINFO
+    OnMessage(0x0112, BloquearMaximizarPonteUI) ; WM_SYSCOMMAND
+}
+
+LimitarTamanhoPonteUI(wParam, lParam, msg, hwnd) {
+    global ponte_ui
+
+    if !ponte_ui["host"] || hwnd != ponte_ui["host"].Hwnd
+        return
+    WinGetPos(&x, &y, &largura, &altura, "ahk_id " hwnd)
+    if (largura <= 0 || altura <= 0)
+        return
+    ; MINMAXINFO: ptMaxSize em 8, ptMaxPosition em 16, ptMinTrackSize em 24 e
+    ; ptMaxTrackSize em 32. Cada campo e um LONG.
+    NumPut("int", largura, lParam, 8)
+    NumPut("int", altura, lParam, 12)
+    NumPut("int", x, lParam, 16)
+    NumPut("int", y, lParam, 20)
+    NumPut("int", largura, lParam, 24)
+    NumPut("int", altura, lParam, 28)
+    NumPut("int", largura, lParam, 32)
+    NumPut("int", altura, lParam, 36)
+    return 0
+}
+
+BloquearMaximizarPonteUI(wParam, lParam, msg, hwnd) {
+    global ponte_ui
+
+    if !ponte_ui["host"] || hwnd != ponte_ui["host"].Hwnd
+        return
+    comando := wParam & 0xFFF0
+    if (comando = 0xF030 || comando = 0xF000) ; SC_MAXIMIZE, SC_SIZE
+        return 0
 }
 
 ; Move loop do sistema sem transformar o cabecalho em non-client: o hit-test

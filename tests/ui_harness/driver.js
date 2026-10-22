@@ -439,6 +439,27 @@
         'btn-minimize', CONTRATO.mensagens.minimizar_janela);
       conferirEnvelope('janela: fechar envia exatamente fechar_janela',
         'btn-close', CONTRATO.mensagens.fechar_janela);
+
+      const apertar = alvo => alvo.dispatchEvent(new PointerEvent('pointerdown', {
+        bubbles: true, cancelable: true, button: 0
+      }));
+
+      mensagensEnviadas.length = 0;
+      apertar(document.getElementById('hdr'));
+      ok('janela: pointerdown no cabeçalho envia arrastar_janela',
+        mensagensEnviadas.length === 1 &&
+        !!mensagensEnviadas[0] &&
+        Object.keys(mensagensEnviadas[0]).length === 1 &&
+        mensagensEnviadas[0].tipo === CONTRATO.mensagens.arrastar_janela,
+        JSON.stringify(mensagensEnviadas));
+
+      // O pointerdown do botão borbulha até o cabeçalho; a guarda de
+      // `.hdr-actions` é o que impede o clique de virar arraste.
+      mensagensEnviadas.length = 0;
+      apertar(document.getElementById('btn-close'));
+      ok('janela: pointerdown no botão fechar não envia arrastar_janela',
+        mensagensEnviadas.length === 0,
+        JSON.stringify(mensagensEnviadas));
     } finally {
       ahk.send = enviarOriginal;
     }

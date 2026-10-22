@@ -63,8 +63,9 @@ IniciarPonteUI(html, catalogo, caminhoWebViewLoader) {
     ; janela vazia por um segundo e pior que esperar.
     ; Fill() do wrapper le o tamanho de um host que ainda nao existe; o
     ; Bounds e sincronizado em RevelarPonteUI, depois do Show.
-    opcoesJanela := "+MinSize" Configuracao.LarguraMinimaJanela " -MaximizeBox"
-    ponte_ui["host"] := Gui(opcoesJanela, Configuracao.TituloJanela)
+    ; Sem moldura: os botoes de minimizar e fechar moram na UI, e o arraste e
+    ; uma mensagem explicita. Sem +Resize e sem legenda, MinSize nao teria uso.
+    ponte_ui["host"] := Gui("-Caption", Configuracao.TituloJanela)
     ponte_ui["host"].BackColor := Configuracao.CorFundoJanela
     ; O X solicita a saida; o OnExit central e o unico dono das limpezas.
     ponte_ui["host"].OnEvent("Close", SolicitarSaidaPraxis)
