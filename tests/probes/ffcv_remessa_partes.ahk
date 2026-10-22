@@ -19,6 +19,7 @@
 #Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\base\mv\modulos.ahk
 #Include ..\..\lib\base\mv\controles.ahk
+#Include ..\..\lib\base\mv\popups.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
 #Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
@@ -797,4 +798,10 @@ ResumoCombo(janela, classNN) {
     } catch as erro {
         return "ERRO=" erro.Message
     }
+}
+
+; Dublê: `ImprimirRelatorioDaRemessa` chama o fluxo da janela de impressão, e
+; este probe não exercita a impressão.
+ImprimirRelatorioAtendimentos() {
+    throw Error("ImprimirRelatorioAtendimentos nao exercitado neste probe", "ImprimirRelatorioAtendimentos")
 }

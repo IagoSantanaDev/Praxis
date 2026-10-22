@@ -165,3 +165,86 @@ ClassificarErroConta(modal) {
             chaves.Length " imagens verificadas.", "ClassificarErroConta")
     return chaves[indice]
 }
+
+DeveImprimirRelatorioDaRemessa(imprimir, suprimirImpressao, resultado) {
+    if !imprimir
+        return false
+    return !(IsObject(suprimirImpressao) && suprimirImpressao(resultado))
+}
+
+; Fica em funcao propria para ser provada sem o MV: dentro de
+; GarantirJanelaRemessa ela so roda com o FFCV aberto, e um defeito nela passava
+; pelo gate inteiro.
+ChegadaDaTelaRemessa(janela, controlesAntes) {
+    return TelaRemessaPresente(janela)
+        && (WinGetControlsHwnd(janela).Length != controlesAntes)
+}
+
+; O popup "Informações da Conta" é embarcado na tela do FFCV e não tem janela
+; própria. O estado é reconhecido por imagem, e não por controle: o ClassNN do
+; menu muda quando o popup abre (o "&1 - Inserir Conta" sai de Button10 e vai
+; para Button12), então qualquer seletor por controle é medido contra uma tela
+; que ainda não existe.
+;
+; A imagem está na tela desde que o popup abre e continua depois de escolhidos
+; os dois dropdowns. É isso que faz o mesmo auxiliar valer para os quatro
+; pontos que o consultam: abriu, continua aberto depois da conta aceita, e sumiu
+; depois de Retorna.
+;
+; A área é o Client inteiro da tela, que é o que "tela inteira" quer dizer
+; quando o `ImageSearch` roda em `CoordMode Pixel, Client`: as
+; coordenadas de tela deslocariam a região pelo canto da janela. A posição
+; dessa imagem dentro do popup não foi medida.
+PopupContaAberto(janela) {
+    return AguardarImagem(janela, [CaminhoImagemFfcvRemessa("popup_aberto")]
+        , AreaCliente(janela), 0) != 0
+}
+
+; A imagem popup_aberto permanece visivel enquanto a recusa esta sobreposta;
+; depois de fechar a recusa, a tela continua pronta para a proxima conta.
+RestaurarFocoRemessaFFCV(janela) {
+    EsperarTelaPronta(() => TelaRemessaPresente(janela), janela
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
+    return true
+}
+
+; O ClassNN do menu também muda com o popup; o rótulo identifica a tela nos
+; dois estados sem depender do índice atribuído pelo MV.
+TelaRemessaPresente(janela) {
+    for classNN in [FFCV_REMESSA_BOTAO_SENTINELA, FFCV_REMESSA_BOTAO_INSERIR_POPUP] {
+        try {
+            if (StrCompare(ControlGetText(classNN, janela)
+                , FFCV_REMESSA_BOTAO_INSERIR_TEXTO, false) = 0)
+                return true
+        } catch {
+            continue
+        }
+    }
+    return false
+}
+
+; A volta da tela depois do relatorio. Fica em funcao propria para ser provada:
+; e a mesma razao de ChegadaDaTelaRemessa, so que aqui a prova e a assinatura
+; e nao um botao.
+TelaRemessaVoltou(janela, assinatura) {
+    return AssinaturasIguais(
+        AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"]), assinatura)
+}
+
+RepetirCliqueAteImagem(janela, acionar, caminhos, area, prazoMs) {
+    inicio := A_TickCount
+    Loop {
+        VerificarParada()
+        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
+        if (decorrido >= prazoMs)
+            return false
+
+        acionar()
+        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
+        restante := prazoMs - decorrido
+        if (restante < 0)
+            restante := 0
+        if AguardarImagem(janela, caminhos, area, Min(Configuracao.PollImagemMs, restante))
+            return true
+    }
+}

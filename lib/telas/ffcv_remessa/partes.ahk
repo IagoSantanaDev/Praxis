@@ -23,14 +23,6 @@ GarantirJanelaRemessa(&assinaturaAntes) {
     return janela
 }
 
-; Fica em funcao propria para ser provada sem o MV: dentro de
-; GarantirJanelaRemessa ela so roda com o FFCV aberto, e um defeito nela passava
-; pelo gate inteiro.
-ChegadaDaTelaRemessa(janela, controlesAntes) {
-    return TelaRemessaPresente(janela)
-        && (WinGetControlsHwnd(janela).Length != controlesAntes)
-}
-
 ; F7 habilita a consulta; o texto que aparece e o que prova que a busca ficou
 ; disponivel. Sem ele o F8 consulta uma tela que nao recebeu nada.
 HabilitarConsulta(janela) {
@@ -138,57 +130,6 @@ CopiarNumeroRemessa(janela) {
     return remessa
 }
 
-; O popup "Informações da Conta" é embarcado na tela do FFCV e não tem janela
-; própria. O estado é reconhecido por imagem, e não por controle: o ClassNN do
-; menu muda quando o popup abre (o "&1 - Inserir Conta" sai de Button10 e vai
-; para Button12), então qualquer seletor por controle é medido contra uma tela
-; que ainda não existe.
-;
-; A imagem está na tela desde que o popup abre e continua depois de escolhidos
-; os dois dropdowns. É isso que faz o mesmo auxiliar valer para os quatro
-; pontos que o consultam: abriu, continua aberto depois da conta aceita, e sumiu
-; depois de Retorna.
-;
-; A área é o Client inteiro da tela, que é o que "tela inteira" quer dizer
-; quando o `ImageSearch` roda em `CoordMode Pixel, Client`: as
-; coordenadas de tela deslocariam a região pelo canto da janela. A posição
-; dessa imagem dentro do popup não foi medida.
-PopupContaAberto(janela) {
-    return AguardarImagem(janela, [CaminhoImagemFfcvRemessa("popup_aberto")]
-        , AreaCliente(janela), 0) != 0
-}
-
-; A imagem popup_aberto permanece visivel enquanto a recusa esta sobreposta;
-; depois de fechar a recusa, a tela continua pronta para a proxima conta.
-RestaurarFocoRemessaFFCV(janela) {
-    EsperarTelaPronta(() => TelaRemessaPresente(janela), janela
-        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
-    return true
-}
-
-; O ClassNN do menu também muda com o popup; o rótulo identifica a tela nos
-; dois estados sem depender do índice atribuído pelo MV.
-TelaRemessaPresente(janela) {
-    for classNN in [FFCV_REMESSA_BOTAO_SENTINELA, FFCV_REMESSA_BOTAO_INSERIR_POPUP] {
-        try {
-            if (StrCompare(ControlGetText(classNN, janela)
-                , FFCV_REMESSA_BOTAO_INSERIR_TEXTO, false) = 0)
-                return true
-        } catch {
-            continue
-        }
-    }
-    return false
-}
-
-; A volta da tela depois do relatorio. Fica em funcao propria para ser provada:
-; e a mesma razao de ChegadaDaTelaRemessa, so que aqui a prova e a assinatura
-; e nao um botao.
-TelaRemessaVoltou(janela, assinatura) {
-    return AssinaturasIguais(
-        AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"]), assinatura)
-}
-
 AbrirPopupConta(janela) {
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_BOTAO_INSERIR)
         , [CaminhoImagemFfcvRemessa("popup_aberto")]
@@ -221,24 +162,6 @@ ConfigurarPopupConta(janela, tipo) {
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")
     return true
-}
-
-RepetirCliqueAteImagem(janela, acionar, caminhos, area, prazoMs) {
-    inicio := A_TickCount
-    Loop {
-        VerificarParada()
-        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
-        if (decorrido >= prazoMs)
-            return false
-
-        acionar()
-        decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
-        restante := prazoMs - decorrido
-        if (restante < 0)
-            restante := 0
-        if AguardarImagem(janela, caminhos, area, Min(Configuracao.PollImagemMs, restante))
-            return true
-    }
 }
 
 ; Uma conta: escrever no campo que cabe no estado atual, confirmar, e esperar o
@@ -410,4 +333,113 @@ ExcluirRemessaVazia(janela, remessa := "") {
 FecharTelaRemessa(janela, assinaturaAntes) {
     return FecharTelaDoMv(janela, FFCV_REMESSA_BOTAO_FECHAR, assinaturaAntes
         , "Manutenção de Remessa", "FecharTelaRemessa")
+}
+
+; Dois caminhos, uma saida: o numero da remessa. Quando o macro mandou o numero,
+; ele volta sem ser lido da tela — quem chamou ja o conhece.
+PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos) {
+    HabilitarConsulta(janela)
+    InformarConvenio(janela, convenio, competencia)
+    ExecutarConsulta(janela)
+    AvancarBloco(janela)
+
+    if (remessa != "") {
+        SelecionarRemessaExistente(janela, remessa)
+        return remessa
+    }
+
+    CriarRemessaNova(janela, tipo, campos)
+    return CopiarNumeroRemessa(janela)
+}
+
+; O popup de conta fica aberto durante o lote: reabrir por conta custaria um
+; clique e um carregamento, e o roteiro tambem mantem o popup.
+InserirContas(janela, contas, campo, tipo) {
+    AbrirPopupConta(janela)
+    ConfigurarPopupConta(janela, tipo)
+
+    aceitas := []
+    recusadas := []
+    for conta in contas {
+        desfecho := InserirContaComReenvio(janela, conta, campo)
+        if (desfecho["status"] = "aceita") {
+            aceitas.Push(conta)
+            Registrar(Configuracao.NivelRegistroDetalhe, "Conta " conta " inserida na remessa.")
+            continue
+        }
+        recusadas.Push(Map("conta", conta, "motivo", desfecho["motivo"]))
+        Registrar(Configuracao.NivelRegistroDetalhe, "Conta " conta " recusada pela tela: " desfecho["motivo"] ".")
+    }
+
+    return Map("aceitas", aceitas, "recusadas", recusadas)
+}
+
+; "Campo Obrigatorio - Preencha o Campo Conta" nao e recusa do MV: o Button2 foi
+; clicado antes do texto chegar. O roteiro fecha o popup e reenvia a conta
+; (Para fluxo de ffcv.txt:160). Estourado o reenvio o lote para, porque nesse
+; ponto nenhuma conta entrou na remessa e seguir adiante entregaria remessa
+; incompleta sem ninguem ver.
+InserirContaComReenvio(janela, conta, campo) {
+    reenvios := 0
+    Loop {
+        VerificarParada()
+        desfecho := EnviarContaRemessa(janela, conta, campo)
+        if (desfecho["status"] = "aceita")
+            return desfecho
+
+        FecharRecusaDaConta()
+        RestaurarFocoRemessaFFCV(janela)
+
+        if (desfecho["motivo"] != "campo_vazio")
+            return desfecho
+        if (reenvios >= FFCV_REMESSA_REENVIO_CAMPO_VAZIO)
+            throw ErroFatal("A conta " conta " esvaziou o campo sem ser aceita "
+                FFCV_REMESSA_REENVIO_CAMPO_VAZIO " vez(es).", "InserirContaComReenvio")
+
+        reenvios++
+    }
+}
+
+FecharRecusaDaConta() {
+    if !ModalAberto()
+        return true
+    ; O modal da recusa precisa aparecer, receber foco e estabilizar antes do
+    ; OK: clicar assim que WinExist acha a janela pode mandar o clique contra
+    ; um popup que ainda nao pintou.
+    EsperarTelaPronta(() => ModalAberto(), MV_MODAL_FORMS
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
+    if !ClicarBotaoPorTexto(MV_MODAL_FORMS, MV_MODAL_BOTAO_OK)
+        throw ErroFatal("Não consegui clicar no OK da recusa de conta.", "FecharRecusaDaConta")
+    if !Aguardar(() => !ModalAberto(), Configuracao.TimeoutControleMs)
+        throw ErroFatal("A recusa de conta não fechou.", "FecharRecusaDaConta")
+    return true
+}
+
+; Imprimir e o unico desfecho desta tela. O botao "Entregar Rem." nao e
+; clicado e o fluxo de fechamento de remessa nao e chamado, entao as duas
+; datas nao entram na entrada.
+;
+; O relatorio de atendimentos e o unico motivo para a tela abrir outra: o
+; botao e acionado aqui porque o fluxo de impressao nao abre a tela, e o
+; conteudo e dele.
+ImprimirRelatorioDaRemessa(janela, imprimir) {
+    if !imprimir
+        return Map("confirmada", false, "eventos", [])
+
+    if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_RELATORIO)
+        throw ErroFatal("Não consegui abrir o relatório de atendimentos.", "ImprimirRelatorioDaRemessa")
+    return ImprimirRelatorioAtendimentos()
+}
+
+; A volta da tela e esperada depois de duas coisas que tiram a manutencao de
+; remessa do foco: o popup de conta e o relatorio de atendimentos. A prova e a
+; assinatura, e nao um botao: o Button10 continua la o tempo todo, entao esperar
+; por ele passaria no primeiro instante e o F10 ou o W329 iria para a janela
+; errada. O passo traz a tela para a frente e espera estabilizar, que e o que o
+; F10 e o fechamento precisam.
+VoltarParaTelaRemessa(janela, assinatura, criterioDeFora := "") {
+    EsperarTelaVoltar(janela, criterioDeFora
+        , () => TelaRemessaVoltou(janela, assinatura)
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    return true
 }
