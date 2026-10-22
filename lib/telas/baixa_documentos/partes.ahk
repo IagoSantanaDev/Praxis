@@ -54,10 +54,11 @@ SairDaBaixa(janela, assinaturaAntes) {
 }
 
 FecharPopupFim() {
+    inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Baixa: fechando popup de fim.")
     if !FecharModal(Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui fechar o popup de fim do protocolo.", "FecharPopupFim")
-    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: popup de fim fechado.")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: popup de fim fechado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
 }
 
@@ -99,6 +100,7 @@ AvancarGrid(janela) {
     VerificarParada()
     if ModalAberto()
         return FecharPopupFim()
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: grid avancada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return false
 }
 
@@ -149,6 +151,8 @@ ColetarGrid(janela, protocolo) {
         if (semNovos >= Configuracao.BaixaBlocosSemNovoComContas) {
             if ModalAberto()
                 FecharPopupFim()
+            Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: grid do protocolo " protocolo
+                " encerrada apos " semNovos " bloco(s) sem conta nova.")
             return coleta
         }
         if AvancarGrid(janela) {
@@ -201,8 +205,11 @@ PercorrerGrid(janela, protocolo, eventos) {
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco " A_Index " sem contas do protocolo " protocolo ".")
         bloco := ProcessarBlocoSemContas(janela, protocolo, coleta)
         estados := bloco["estados"]
-        if (estados.Length < BAIXA_GRID_LINHAS_Y.Length)
+        if (estados.Length < BAIXA_GRID_LINHAS_Y.Length) {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: grid do protocolo " protocolo
+                " terminou no bloco " A_Index " (" estados.Length " linha(s)).")
             return coleta
+        }
 
         if (bloco["repetido"] && bloco["marcadas"] = 0)
             padroesIguais += 1
