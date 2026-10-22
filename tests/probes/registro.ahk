@@ -5,6 +5,7 @@
 #Include *i ..\..\build\generated\Praxis_Version.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\identificadores.ahk
+#Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
 
@@ -303,6 +304,12 @@ ExitApp()
 MacroAtual() {
     global probe_macro_id
     return probe_macro_id
+}
+
+; O probe nao inclui estado.ahk: ele planta o macro e os dublês que o registro
+; consome. `parada.ahk` precisa de `EstadoAtual()` para a checagem de parada.
+EstadoAtual() {
+    return Configuracao.EstadoOciosa
 }
 
 ReceberRegistro(nivel, texto) {
