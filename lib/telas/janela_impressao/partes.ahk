@@ -35,20 +35,6 @@ AcionarImpressao(janela) {
     return resultado
 }
 
-ConfirmarAcionamentoImpressao(cliqueConfirmado, andamentoApareceu, titulo) {
-    if !cliqueConfirmado && !andamentoApareceu
-        throw ErroFatal("Não consegui acionar Imprimir na tela " titulo ".", "AcionarImpressao")
-    return andamentoApareceu
-}
-
-EsperarJanelaAndamento(timeoutMs) {
-    inicio := A_TickCount
-    hwnd := 0
-    Aguardar(() => (hwnd := WinExist(IMPRESSAO_JANELA_ANDAMENTO)) != 0, timeoutMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: espera da janela de andamento concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. hwnd=" hwnd ".")
-    return hwnd
-}
-
 ; O campo só é reescrito quando o macro pediu outro valor. O foco vai até ele
 ; por Shift+Tab e o texto entra pelo Edit1 da tela; quem escreve confirma a
 ; gravação pelo mesmo texto lido de volta.
@@ -65,4 +51,36 @@ DefinirQuantidadeCopias(janela, quantidadeCopias) {
             IMPRESSAO_TITULO_ENVIO ".", "DefinirQuantidadeCopias")
     Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: quantidade de copias definida para " quantidadeCopias " em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
+}
+
+; Os passos de imprimir sao os mesmos em qualquer relatorio: descartar o
+; que estava em segundo plano, acionar Imprimir e esperar a tela de
+; andamento sumir. O que muda entre os relatorios e o campo do valor a
+; escrever, e isso fica na entrada de cada um.
+ImprimirRelatorioAberto(janela, titulo) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "Impressao: iniciando impressao do relatorio " titulo ".")
+    DescartarRelatoriosDeFundo()
+    cliqueConfirmado := AcionarImpressao(janela)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: acionamento de Imprimir em " titulo ": " (cliqueConfirmado ? "confirmado" : "nao confirmado") ".")
+
+    hwndAndamento := EsperarJanelaAndamento(Configuracao.TimeoutTelaMs)
+    andamentoApareceu := hwndAndamento != 0
+    impressaoConfirmada := ConfirmarAcionamentoImpressao(
+        cliqueConfirmado, andamentoApareceu, titulo)
+    eventos := []
+    if !impressaoConfirmada {
+        RegistrarEvento(eventos, "Impressao", "impressao_andamento_ausente", Map(
+            "relatorio", titulo,
+            "timeoutSegundos", Configuracao.TimeoutTelaMs / 1000))
+        return Map("confirmada", false, "eventos", eventos)
+    }
+
+    ; Sem prazo total, de proposito: a impressao pode levar minutos e o botao
+    ; Parar e a unica saida alternativa (decisao 1.24).
+    AguardarAusenciaEstavel(
+        () => WinExist(IMPRESSAO_JANELA_ANDAMENTO),
+        Configuracao.AusenciaEstavelMs)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: relatorio " titulo " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return Map("confirmada", true, "eventos", eventos)
 }

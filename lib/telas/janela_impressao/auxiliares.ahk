@@ -32,3 +32,17 @@ ValidarQuantidadeCopias(quantidadeCopias) {
 CopiasJaPreenchidas(quantidadeCopias) {
     return quantidadeCopias = "" || quantidadeCopias = IMPRESSAO_COPIAS_NA_TELA
 }
+
+ConfirmarAcionamentoImpressao(cliqueConfirmado, andamentoApareceu, titulo) {
+    if !cliqueConfirmado && !andamentoApareceu
+        throw ErroFatal("Não consegui acionar Imprimir na tela " titulo ".", "AcionarImpressao")
+    return andamentoApareceu
+}
+
+EsperarJanelaAndamento(timeoutMs) {
+    inicio := A_TickCount
+    hwnd := 0
+    Aguardar(() => (hwnd := WinExist(IMPRESSAO_JANELA_ANDAMENTO)) != 0, timeoutMs)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Impressao: espera da janela de andamento concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. hwnd=" hwnd ".")
+    return hwnd
+}
