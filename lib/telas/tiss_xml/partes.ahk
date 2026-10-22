@@ -126,15 +126,6 @@ AbrirPainelXml(janela) {
     }
 }
 
-ResultadoTelaFaturamento(indice) {
-    switch indice {
-        case 1: return Map("estado", "tela_tiss", "erro_mv", false)
-        case 2: return Map("estado", "log_evento", "erro_mv", true)
-        case 3: return Map("estado", "xml_gerado", "erro_mv", false)
-        default: return Map("estado", "", "erro_mv", false)
-    }
-}
-
 TratarPopupFaturamento(hwnd, inicio) {
     popup := "ahk_id " hwnd
     restante := Configuracao.TimeoutTelaMs - ((A_TickCount - inicio) & 0xFFFFFFFF)
@@ -179,41 +170,6 @@ TratarPopupFaturamento(hwnd, inicio) {
     return tipoPopup
 }
  
-ResultadoPopupFaturamento(indice) {
-    return indice = 1 ? "regerar" : ""
-}
-
-ClassificarPopupFaturamento(titulo, indiceImagem) {
-    if RegExMatch(titulo, "i)Mensagem ao Usuário do MV\s*2000")
-        return "mensagem"
-    if InStr(titulo, "Mensagem ao Usuário")
-        return ResultadoPopupFaturamento(indiceImagem) = "regerar" ? "regerar" : "imagem_desconhecida"
-    return ""
-}
-
-EhPopupFaturamento(hwnd) {
-    return ClassificarPopupFaturamento(WinGetTitle("ahk_id " hwnd), 0) != ""
-}
-
-AguardarImagemTissEstavel(janela, imagem, inicio) {
-    inicioEstavel := 0
-    Loop {
-        VerificarParada()
-        hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
-        if ((hwndPopup && EhPopupFaturamento(hwndPopup)) || !WinActive(janela))
-            return false
-        if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 1)
-            return false
-        if !inicioEstavel
-            inicioEstavel := A_TickCount
-        if (((A_TickCount - inicioEstavel) & 0xFFFFFFFF) >= Configuracao.EstabilidadeTelaMs)
-            return true
-        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
-            return false
-        Sleep(Configuracao.PollImagemMs)
-    }
-}
-
 GravarXml(janela, caminhoXml) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: gravando XML em " caminhoXml ".")
@@ -226,18 +182,6 @@ GravarXml(janela, caminhoXml) {
     if !ClicarBotaoPorTexto(janela, TISS_ROTULO_VISUALIZAR_XML)
         throw ErroFatal("Não consegui acionar Visualizar XML no painel.", "GravarXml")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: comando Visualizar XML acionado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-}
-
-; O popup é classificado pela imagem, não pelo texto nem pelo ClassNN: o
-; Window Spy do mesmo popup mostra Button1 e Button2 trocados entre si. O
-; botão é acionado pelo rótulo, que é o que o operador lê. A decisão fica
-; separada do transporte para poder ser provada sem o MV.
-ResultadoPopupXml(indice) {
-    switch indice {
-        case 1: return "sobrescrever"
-        case 2: return "sucesso"
-        default: return ""
-    }
 }
 
 TratarPopupDoXml(janela) {
