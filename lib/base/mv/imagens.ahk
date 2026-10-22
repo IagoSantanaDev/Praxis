@@ -59,8 +59,18 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
             VerificarParada()
             if !WinExist(janela)
                 return 0
-            if !WinActive(janela) && !TrazerAFrente(janela, Configuracao.EstabilidadeTelaMs)
-                throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
+            decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
+            restante := timeoutMs - decorrido
+            if (restante < 0)
+                restante := 0
+            if !TrazerAFrente(janela, Min(Configuracao.EstabilidadeTelaMs, restante)) {
+                if (decorrido >= timeoutMs)
+                    throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
+                restante := timeoutMs - ((A_TickCount - inicio) & 0xFFFFFFFF)
+                if (restante > 0)
+                    Sleep(Min(Configuracao.PollImagemMs, restante))
+                continue
+            }
             for indice, caminho in caminhos {
                 if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
                     return indice

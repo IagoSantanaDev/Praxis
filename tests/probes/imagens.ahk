@@ -146,18 +146,18 @@ try {
     if (AguardarImagem(idSumida, [imagemConsulta], [0, 0, 399, 99], 1000) != 0)
         throw Error("AguardarImagem nao devolveu 0 para uma janela que sumiu")
 
-    ; O foco recusado **depois** da tentativa de recuperar e fatal, com o
-    ; texto que o projeto ja usava. Um HWND de controle serve de caso: ele
-    ; existe (WinExist acha) e nao pode ser ativado, porque ativar exige
-    ; janela de nivel superior.
+    ; Um HWND de controle existe, mas nao pode ser ativado. AguardarImagem
+    ; deve continuar tentando recuperar o foco ate o prazo antes de falhar.
     janelaRecusa := Gui("+ToolWindow", "Praxis Probe Recusa")
     controleRecusa := janelaRecusa.AddPicture("x20 y20", imagemConsulta)
     janelaRecusa.Show("w400 h100")
     idRecusa := "ahk_id " controleRecusa.Hwnd
     WinActivate(janela)
     Sleep(100)
+    timeoutFocoMs := 700
+    inicioRecusa := A_TickCount
     erroSemFoco := false
-    try AguardarImagem(idRecusa, [imagemConsulta], [0, 0, 399, 99], 1000)
+    try AguardarImagem(idRecusa, [imagemConsulta], [0, 0, 399, 99], timeoutFocoMs)
     catch ErroFatal as erro {
         erroSemFoco := true
         if (erro.What != "AguardarImagem")
@@ -167,6 +167,9 @@ try {
     }
     if !erroSemFoco
         throw Error("AguardarImagem aceitou uma janela que nao pode receber o foco")
+    decorridoRecusa := A_TickCount - inicioRecusa
+    if (decorridoRecusa < timeoutFocoMs)
+        throw Error("AguardarImagem desistiu de recuperar o foco antes do prazo: " decorridoRecusa " ms")
     janelaRecusa.Destroy()
 
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
