@@ -64,6 +64,10 @@
   --sp-4: 14px;
 
   --radius-sm: 4px;
+  /* Raio dos cantos da janela; precisa ser igual a janela.raio_cantos do
+     configuracao.json, que e o recorte aplicado pelo Windows. O gate
+     ui_contrato.py confere os dois. */
+  --radius-win: 10px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,7 +78,9 @@
 
 body {
   font-family: var(--font); font-size: var(--fs-base); line-height: 1.4;
-  background: var(--paper); color: var(--txt);
+  /* O que aparecer nas bordas arredondadas do #app e este fundo; escuro para
+     casar com o cabecalho em cima e o log embaixo. */
+  background: var(--ink); color: var(--txt);
   height: 100vh; display: flex; flex-direction: column;
   overflow: hidden; user-select: none;
 }
@@ -84,8 +90,13 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ══ APP SHELL ═══════════════════════════════════════════════ */
 /* Sem moldura nativa, esta borda e o unico limite desenhado da janela: passa
-   pelas quatro laterais, inclusive sobre o topo escuro do cabecalho. */
-#app { display: flex; flex-direction: column; flex: 1; overflow: hidden; border: 1px solid var(--ink-line); }
+   pelas quatro laterais, inclusive sobre o topo escuro do cabecalho. O raio
+   acompanha o recorte que o AutoHotkey aplica na janela (janela.raio_cantos);
+   o `overflow: hidden` do #app corta os filhos na mesma curva. */
+#app {
+  display: flex; flex-direction: column; flex: 1; overflow: hidden;
+  border: 1px solid var(--ink-line); border-radius: var(--radius-win);
+}
 
 /* Header — identidade do aplicativo */
 #hdr {
@@ -110,11 +121,13 @@ button, input, select { font: inherit; color: inherit; }
    vermelho encerra o Praxis). */
 .hdr-actions { display: flex; align-self: stretch; margin-left: auto; flex-shrink: 0; }
 .win-btn {
-  width: 46px; height: 100%; border: 0; padding: 0;
+  width: 52px; height: 100%; border: 0; padding: 0;
   display: flex; align-items: center; justify-content: center;
   background: none; color: var(--txt-invert-muted); cursor: pointer;
 }
-.win-btn svg { width: 16px; height: 16px; }
+/* Fechar e mais largo que minimizar: e o alvo que encerra o Praxis. */
+.win-btn-close { width: 64px; }
+.win-btn svg { width: 18px; height: 18px; }
 .win-btn:hover { background: var(--accent); color: var(--txt-on-accent); }
 .win-btn-close:hover { background: var(--red); }
 .win-btn:focus-visible { outline-offset: -2px; }
@@ -238,10 +251,11 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 /* Log — leitura de execução, sempre monoespaçado.
-   Sem altura fixa: o formulário ocupa a altura do conteúdo e o log fica com
-   a sobra, de modo que os campos do macro caibam na tela sem rolagem. */
+   Piso de 35% da altura da janela: o log é onde o operador acompanha o macro,
+   então ele não encolhe abaixo disso nem quando o formulário é grande — o
+   formulário rola por dentro. Cresce acima do piso quando sobra espaço. */
 #log {
-  flex: 1 0 25vh; min-height: 25vh; background: var(--ink); overflow-y: auto; overflow-x: hidden; padding: var(--sp-2) var(--sp-4);
+  flex: 1 0 35vh; min-height: 35vh; background: var(--ink); overflow-y: auto; overflow-x: hidden; padding: var(--sp-2) var(--sp-4);
   font-family: var(--font-num); font-size: var(--fs-xs);
   border-top: 1px solid var(--ink-line); user-select: text;
 }

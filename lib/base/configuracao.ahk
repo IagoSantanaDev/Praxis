@@ -59,6 +59,7 @@ class Configuracao {
     static LarguraJanela => 920
     static AlturaJanela => 640
     static LarguraMinimaJanela => 640
+    static RaioCantosJanela => 10
     static CorFundoJanela => "0xD4D0C8"
     static TeclaPararMacro => "$F3"
     static CodigoSaidaSucesso => 0

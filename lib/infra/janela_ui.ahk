@@ -125,8 +125,43 @@ RevelarPonteUI() {
 
     ponte_ui["host"].Show("w" Configuracao.LarguraJanela " h" Configuracao.AlturaJanela)
     FixarTamanhoPonteUI()
+    ArredondarCantosPonteUI()
     ponte_ui["controller"].Bounds := ObterClientRectPonteUI()
     ponte_ui["controller"].IsVisible := true
+}
+
+; Recorta a janela num retangulo de cantos redondos e devolve true quando o
+; recorte foi aplicado. E o unico caminho para os quatro cantos: o Windows 11
+; arredonda so os dois de cima e o Windows 10 nao arredonda janela sem moldura.
+; Recorte de regiao e 1 bit, entao a curva nao tem antialias; o CSS do #app usa
+; o mesmo raio para a borda seguir a curva. O tamanho e fixo
+; (FixarTamanhoPonteUI), entao a regiao e calculada uma vez.
+ArredondarCantosPonteUI() {
+    global ponte_ui
+
+    if !ponte_ui["host"]
+        return false
+    hwnd := ponte_ui["host"].Hwnd
+    ; GetWindowRect, e nao WinGetPos: a regiao e em pixels fisicos.
+    rect := Buffer(16)
+    DllCall("user32\GetWindowRect", "ptr", hwnd, "ptr", rect)
+    largura := NumGet(rect, 8, "int") - NumGet(rect, 0, "int")
+    altura := NumGet(rect, 12, "int") - NumGet(rect, 4, "int")
+    if (largura <= 0 || altura <= 0)
+        return false
+    diametro := Configuracao.RaioCantosJanela * 2
+    regiao := DllCall("gdi32\CreateRoundRectRgn"
+        , "int", 0, "int", 0, "int", largura + 1, "int", altura + 1
+        , "int", diametro, "int", diametro, "ptr")
+    if !regiao
+        return false
+    ; SetWindowRgn assume a posse da regiao quando da certo, por isso ela so e
+    ; liberada no caminho de falha.
+    if !DllCall("user32\SetWindowRgn", "ptr", hwnd, "ptr", regiao, "int", 1) {
+        DllCall("gdi32\DeleteObject", "ptr", regiao)
+        return false
+    }
+    return true
 }
 
 ; Tamanho fixo: sem maximizar, sem redimensionar e sem Snap que altere o

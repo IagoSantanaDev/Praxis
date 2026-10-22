@@ -409,6 +409,12 @@ Conferir(WinGetMinMax("ahk_id " probe_fixa.Hwnd) = 0,
 Conferir(antes_l = depois_l && antes_a = depois_a,
     "SC_MAXIMIZE nao deveria alterar o tamanho da janela fixa")
 
+; Cantos redondos: o retorno e a prova de que a regiao foi aplicada. O
+; GetWindowRgn ficou de fora porque o valor dele depende do DWM e ja confundiu
+; uma medicao; a janela real e conferida na rodada do executavel.
+Conferir(ArredondarCantosPonteUI(),
+    "ArredondarCantosPonteUI deveria aplicar um recorte de cantos")
+
 probe_fixa.Destroy()
 ponte_ui["host"] := host_antes_fixa
 

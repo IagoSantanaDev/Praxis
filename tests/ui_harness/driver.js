@@ -479,7 +479,10 @@
     ok('renderFields: campos mesma_linha ficam na mesma linha',
       Math.abs(atual.top - envio.top) < 1 && envio.left > atual.left,
       `atual.top=${atual.top} envio.top=${envio.top}`);
-    ok('log: ocupa no minimo 25% da viewport', log.height >= window.innerHeight * 0.25,
+    // Piso de 35% da altura, o que o requisito pede. A folga de 1px existe
+    // porque `35vh` pode cair em fracao de pixel (medido: 150,14px para uma
+    // viewport de 429px) e a comparacao estrita reprovava por 0,01px.
+    ok('log: ocupa no minimo 35% da viewport', log.height >= window.innerHeight * 0.35 - 1,
       `log=${log.height}px viewport=${window.innerHeight}px`);
     ok('log: pode crescer quando ha espaco livre',
       getComputedStyle(document.getElementById('log')).flexGrow === '1');

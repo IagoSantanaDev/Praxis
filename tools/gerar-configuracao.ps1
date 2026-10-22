@@ -189,6 +189,7 @@ if ($rejectedValueTextLimit -lt $truncationMarkerLength) {
 $windowWidth = Require-PositiveInteger $configuration.janela.largura 'janela.largura'
 $windowHeight = Require-PositiveInteger $configuration.janela.altura 'janela.altura'
 $minimumWindowWidth = Require-PositiveInteger $configuration.janela.largura_minima 'janela.largura_minima'
+$windowCornerRadius = Require-PositiveInteger $configuration.janela.raio_cantos 'janela.raio_cantos'
 $ocrScale = Require-PositiveInteger $configuration.ocr.escala 'ocr.escala'
 $baixaTimes = [ordered]@{}
 foreach ($name in $configuration.baixa.tempos_ms.PSObject.Properties.Name) {
@@ -234,6 +235,11 @@ foreach ($path in @(
 if ($minimumWindowWidth -gt $windowWidth) {
     throw 'Configuracao invalida: janela.largura_minima nao pode exceder janela.largura.'
 }
+# CreateRoundRectRgn recebe o diametro da elipse dos cantos; metade da altura
+# ja e um semicirculo, e um diametro maior deforma o recorte.
+if ((2 * $windowCornerRadius) -gt $windowHeight) {
+    throw 'Configuracao invalida: janela.raio_cantos nao pode passar de metade de janela.altura.'
+}
 if (($topTimes.timeout_handshake -lt $topTimes.poll_handshake) -or ($topTimes.timeout_controller_webview -le 0)) {
     throw 'Configuracao invalida: tempos de handshake/controller inconsistentes.'
 }
@@ -252,6 +258,7 @@ $ahkProperties = [ordered]@{
     LarguraJanela = $windowWidth
     AlturaJanela = $windowHeight
     LarguraMinimaJanela = $minimumWindowWidth
+    RaioCantosJanela = $windowCornerRadius
     CorFundoJanela = $backgroundColor
     TeclaPararMacro = $stopHotkey
     CodigoSaidaSucesso = Require-NonnegativeInteger $configuration.codigos_saida.sucesso 'codigos_saida.sucesso'

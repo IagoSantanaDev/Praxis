@@ -22,6 +22,7 @@ Sem Chrome, o comportamento fica por conta de alguém; por isso o aviso do item 
 Uso: python tests/checks/ui_contrato.py
 """
 
+import json
 import pathlib
 import re
 import shutil
@@ -30,6 +31,7 @@ import sys
 import tempfile
 
 ALVO = pathlib.Path("lib/ui/index.html")
+CONFIG = pathlib.Path("lib/base/configuracao.json")
 HARNESS = pathlib.Path(__file__).resolve().parent.parent / "ui_harness" / "rodar.py"
 
 # Nomes que a V1 usava e que a V3 decidiu trocar (registro 1.6, Anexo C, 1.10).
@@ -202,6 +204,12 @@ OBRIGATORIOS = [
     # contra remoção; o efeito na janela só se prova no MV.
     "addEventListener('pointerdown', arrastarJanela)",
     "border: 1px solid var(--ink-line)",
+    # Cantos redondos: o raio do CSS precisa ser o mesmo que o AutoHotkey
+    # recorta na janela (conferido abaixo contra o configuracao.json).
+    "--radius-win:",
+    "border-radius: var(--radius-win)",
+    # Piso do log: o operador acompanha o macro por ele.
+    "min-height: 35vh",
 ]
 # `etapa` continua no contrato, mas a tela não a mostra (decisão 1.10).
 # Progresso foi removido do contrato da V3 em 2026-10-06.
@@ -237,6 +245,19 @@ def main() -> int:
     for nome in OBRIGATORIOS_GUARDA + OBRIGATORIOS_TRATADORES + OBRIGATORIOS_TELA:
         if f"function {nome}(" not in html:
             print(f"ERRO: funcao exigida ausente em {ALVO}: {nome}()")
+            erros += 1
+
+    # O raio do CSS e o recorte do AutoHotkey precisam ser o mesmo numero; sem
+    # isto, mudar um lado deixa a borda do #app reta por dentro de uma janela
+    # redonda (ou o contrario) sem nenhum sintoma em headless.
+    if not CONFIG.exists():
+        print(f"ERRO: {CONFIG} nao existe; o raio dos cantos nao pode ser conferido.")
+        erros += 1
+    else:
+        raio = json.loads(CONFIG.read_text(encoding="utf-8"))["janela"]["raio_cantos"]
+        if f"--radius-win: {raio}px" not in html:
+            print(f"ERRO: {ALVO} nao declara --radius-win: {raio}px "
+                  f"(janela.raio_cantos do {CONFIG})")
             erros += 1
 
     node = shutil.which("node")

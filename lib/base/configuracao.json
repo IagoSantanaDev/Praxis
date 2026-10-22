@@ -191,6 +191,7 @@
         "titulo": "Praxis",
         "largura": 920,
         "altura": 640,
+        "raio_cantos": 10,
         "largura_minima": 640,
         "cor_fundo": "0xD4D0C8"
     },
