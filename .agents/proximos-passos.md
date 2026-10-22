@@ -4,7 +4,7 @@ Este arquivo registra o retrato do código e a sequência de trabalho. Decisões
 
 ## Cobertura de log dos sete fluxos (2026-10-22)
 
-- Lote de sete commits, um por fluxo, na ordem do mais mudo ao mais denso (`db89c59`, `c38a4af`, `c221373`, `a1aa111`, `716be08`, `79e046d`, `384b9ee`), mais este registro. Nenhuma linha nova chega à UI: só `detalhe` e `etapa`, que ela ignora por contrato. Decisão na seção 2.10.
+- Lote de sete commits, um por fluxo, na ordem do mais mudo ao mais denso (`db89c59`, `c38a4af`, `c221373`, `a1aa111`, `716be08`, `79e046d`, `384b9ee`), mais este registro. Nenhuma linha nova chega à UI: o `Registrar` só notifica a tela em `aviso` e `erro`, então `detalhe` e `etapa` ficam só no arquivo. Decisão na seção 2.10.
 - `relatorio_personalizado`: par etapa/detalhe em FFCV garantido, modal (hwnd anterior e novo), item selecionado, gerador, janela Salvar como, data anterior do CSV, confirmação do EXECUTASQL e saída.
 - `ffcv_remessa`: deixou de ser a única tela sem `etapa`; cobre agora abertura, F7, convênio/competência, F8, blocos, remessa existente/nova, popup de conta, salvar, voltar, fechar, desvincular, excluir e a preparação no fluxo. Uma linha nova por conta (aceita ou recusada) com duração e `reenvios=`, ao lado das antigas.
 - `envio_documentos`: abertura, os dois setores com rótulo, checkbox, tipo, foco, exclusão da linha vazia, salvamento, impressão e fechamento; uma linha por conta e uma por reenvio por aviso.
