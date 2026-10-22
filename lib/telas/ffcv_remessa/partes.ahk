@@ -214,16 +214,15 @@ ConfigurarPopupConta(janela, tipo) {
     if !EscolherOpcaoCombo(janela, FFCV_REMESSA_COMBO_TIPO, rotulo)
         throw ErroFatal("O dropdown de tipo de conta não ficou em " rotulo
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
-    ; Depois da seleção dos dropdowns, esperar as duas imagens: a do dropdown
-    ; de tipo e a do campo de conta. A segunda pode já estar presente, mas a
-    ; espera confirma que a transição anterior ocorreu antes do clique.
-    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dropdown_tipo")]
-        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutControleMs)
-        throw ErroFatal("A imagem do dropdown de tipo não apareceu depois da seleção."
-            , "ConfigurarPopupConta")
-    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
-        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutControleMs)
-        throw ErroFatal("O campo de conta não apareceu depois da seleção."
+    ; Depois da seleção dos dropdowns, a tela pode mostrar a imagem do dropdown
+    ; de tipo ou a do campo de conta. Esperar por uma das duas evita timeout
+    ; quando o segundo estado já ocorreu, sem exigir as duas.
+    if !Aguardar(() => AguardarImagem(janela, [CaminhoImagemFfcvRemessa("dropdown_tipo")]
+            , MV_AREA_FAIXA_STATUS, 0)
+        || AguardarImagem(janela, [CaminhoImagemFfcvRemessa("campo_conta")]
+            , MV_AREA_FAIXA_STATUS, 0)
+        , Configuracao.TimeoutControleMs)
+        throw ErroFatal("A imagem do dropdown de tipo ou do campo de conta não apareceu depois da seleção."
             , "ConfigurarPopupConta")
     if !ClicarEConferir(janela, () => ClicarNaCelula(janela, 350, 154)
         , [CaminhoImagemFfcvRemessa("campo_conta")]
