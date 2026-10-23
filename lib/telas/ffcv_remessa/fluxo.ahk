@@ -45,9 +45,12 @@ DesvincularRemessa(convenio, competencia, remessa) {
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     , podeFechar := "", suprimirImpressao := "") {
+    ; A validacao vem antes do log e de qualquer leitura de `contas.Length`:
+    ; entrada que nao e lista falha com ValueError nomeado, nao com erro de
+    ; propriedade sem o valor recusado.
+    ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
     inicio := A_TickCount
     RegistrarInicioFluxo("Inserir Contas na Remessa FFCV", "convenio=" convenio ", competencia=" competencia ", remessa=" (remessa = "" ? "<nova>" : remessa) ", tipo=" tipo ", contas=" contas.Length ", imprimir=" (imprimir ? "sim" : "nao"))
-    ValidarInsercaoRemessa(convenio, competencia, remessa, tipo, contas, imprimir)
 
     janela := GarantirJanelaRemessa(&assinaturaAnterior)
     campos := CamposDaRemessa(remessa, competencia)

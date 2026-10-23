@@ -97,6 +97,21 @@ try {
     if !recusadaNaEntrada
         falhas.Push("Entrada nao recusou conta invalida antes de tocar no MV")
 
+    ; Contas que nao sao lista liam `contas.Length` no log antes da validacao e
+    ; morriam com erro de propriedade, sem o valor recusado. O ValueError tem de
+    ; vir antes de GarantirModulo, que e o primeiro passo no MV.
+    contasNaoListaRecusada := false
+    try EnviarContasDocumentos(123, "34", "356", "ambulatorial")
+    catch ValueError as erro {
+        contasNaoListaRecusada := true
+        if !InStr(erro.Message, "lista de contas")
+            falhas.Push("Contas fora de lista recusaram com outra causa: " erro.Message)
+        if !InStr(erro.Message, "recebido: 123")
+            falhas.Push("Contas fora de lista recusaram sem o valor recebido: " erro.Message)
+    }
+    if !contasNaoListaRecusada
+        falhas.Push("Contas fora de lista nao recusaram antes de tocar no MV")
+
     chegouNoMv := false
     try EnviarContasDocumentos(["1234567"], "34", "356", "ambulatorial")
     catch ErroFatal as erro {

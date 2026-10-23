@@ -78,6 +78,22 @@ try {
     if !entradaRecusada
         throw Error("A entrada aceitou convenio invalido sem recusar antes do MV")
 
+    ; Contas que nao sao lista liam `contas.Length` no log antes da validacao e
+    ; morriam com erro de propriedade. O ValueError tem de vir de
+    ; ValidarInsercaoRemessa, antes de GarantirJanelaRemessa.
+    contasNaoListaRecusada := false
+    try {
+        InserirContasNaRemessa("123", "", "", "ambulatorio", 123, false)
+    } catch ValueError as erro {
+        contasNaoListaRecusada := true
+        if (erro.What != "ValidarInsercaoRemessa")
+            throw Error("Contas fora de lista recusaram em outra camada: " erro.What)
+        if !InStr(erro.Message, "Informe ao menos uma conta")
+            throw Error("Contas fora de lista recusaram sem nomear a lista: " erro.Message)
+    }
+    if !contasNaoListaRecusada
+        throw Error("A entrada aceitou contas fora de lista sem recusar antes do MV")
+
     ; A desvinculacao recusa antes do MV o mesmo que a insercao recusa, e
     ; recusa mais uma coisa: a remessa e obrigatoria, porque o roteiro nao tem
     ; ramo para desvincular sem saber qual remessa e.

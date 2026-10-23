@@ -12,9 +12,12 @@
 ; As três são a reação do próprio MV ao que esta tela fez, e as telas existem.
 
 EnviarContasDocumentos(contas, setorAtual, setorEnvio, tipo, imprimir := false, quantidadeCopias := "", podeFechar := "") {
+    ; A validacao vem antes do log e de qualquer leitura de `contas.Length`:
+    ; entrada que nao e lista falha com ValueError nomeado, nao com erro de
+    ; propriedade sem o valor recusado.
+    ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo)
     inicio := A_TickCount
     RegistrarInicioFluxo("Envio de Documentos", "contas=" contas.Length ", tipo=" tipo ", imprimir=" (imprimir ? "sim" : "nao") ", copias=" (quantidadeCopias = "" ? "<vazio>" : quantidadeCopias))
-    ValidarEnvioDocumentos(contas, setorAtual, setorEnvio, tipo)
 
     clipboardSalvo := ClipboardAll()
     eventos := []
