@@ -206,18 +206,24 @@ try {
     ConferirIgual(fatos[1]["protocolo"], "99887766", "fato herda protocolo do grupo")
     ConferirIgual(fatos[2]["remessa"], "551", "fato de salvamento traz número da remessa")
     ConferirIgual(fatos[2]["protocolo"], "99887766", "fato de salvamento herda protocolo")
+    RegistrarFato("remessa_criada", Map("remessa", "552"))
+    RegistrarFato("conta_inserida", Map("remessa", "552", "quantidade", 12))
     ConverterFatosDoDiarioRemessaProtocolo()
-    itemCriado := false
-    itemSalvo := false
+    fatosDaRemessaConcluida := 0
+    itemParcialCriado := false
+    itemParcialInserido := false
     for item in ItensAcumulados() {
-        if (item["rotulo"] != "551 | 99887766")
-            continue
-        if (item["mensagem"] = "Remessa criada.")
-            itemCriado := true
-        if (item["mensagem"] = "Remessa salva.")
-            itemSalvo := true
+        if (item["rotulo"] = "551 | 99887766"
+            && (item["mensagem"] = "Remessa criada." || item["mensagem"] = "Remessa salva."))
+            fatosDaRemessaConcluida += 1
+        if (item["rotulo"] = "552 | —" && item["mensagem"] = "Remessa criada.")
+            itemParcialCriado := true
+        if (item["rotulo"] = "552 | —" && item["mensagem"] = "12 conta(s) inserida(s) até a falha.")
+            itemParcialInserido := true
     }
-    ConferirIgual(itemCriado && itemSalvo, true, "conversor mantém remessa e protocolo nas duas linhas")
+    ConferirIgual(fatosDaRemessaConcluida, 0, "conversor omite fatos da remessa salva")
+    ConferirIgual(itemParcialCriado && itemParcialInserido, true
+        , "conversor mantém os fatos da remessa que falhou antes de salvar")
     ; A conta inserida e linha de arquivo, e nao item: o probe tem de achar o
     ; texto no log para provar que ela nao sumiu do registro.
     conteudo := FileRead(CaminhoLogAtual())
