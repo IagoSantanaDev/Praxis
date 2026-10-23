@@ -48,6 +48,31 @@ ValidarManifestoMacro(manifesto) {
         parametrosPorId[idParametro] := parametro
     }
 
+    ; Grupo de checkboxes em que pelo menos um precisa estar marcado. A regra e
+    ; macro-level porque nao e uma relacao entre dois campos, e sim do pedido.
+    if manifesto.Has("exige_ao_menos_um") {
+        grupo := manifesto["exige_ao_menos_um"]
+        if !(grupo is Array) || grupo.Length < 2
+            throw ValueError("exige_ao_menos_um deve ser lista com ao menos dois ids"
+                , "ValidarManifestoMacro", id)
+        vistos := Map()
+        for idGrupo in grupo {
+            if (Type(idGrupo) != "String") || Trim(idGrupo) = ""
+                throw ValueError("exige_ao_menos_um so aceita ids em texto nao vazio"
+                    , "ValidarManifestoMacro", id)
+            if vistos.Has(idGrupo)
+                throw ValueError("exige_ao_menos_um repete o id: " idGrupo
+                    , "ValidarManifestoMacro", idGrupo)
+            vistos[idGrupo] := true
+            if !idsParametros.Has(idGrupo)
+                throw ValueError("exige_ao_menos_um aponta para campo inexistente: "
+                    DescreverValorRecusado(idGrupo), "ValidarManifestoMacro", idGrupo)
+            if idsParametros[idGrupo] != Configuracao.TipoParametroCheckbox
+                throw ValueError("exige_ao_menos_um so pode apontar para checkbox; "
+                    idGrupo " e do tipo " idsParametros[idGrupo], "ValidarManifestoMacro", idGrupo)
+        }
+    }
+
     ; Dependencia de checkbox so faz sentido entre campos do mesmo manifesto, e
     ; e aqui que a lista inteira esta disponivel. `so_quando_marcado` habilita
     ; um campo de valor a partir de um checkbox regente; `ligado_quando` marca e
@@ -277,6 +302,19 @@ ValidarParametrosMacro(manifesto, parametros) {
         if CampoDesligadoNoPedido(definicoes, parametros, definicao)
             continue
         throw ValueError("Parametro obrigatorio ausente ou vazio", "ValidarParametrosMacro", id)
+    }
+
+    if manifesto.Has("exige_ao_menos_um") {
+        marcado := false
+        rotulos := []
+        for idGrupo in manifesto["exige_ao_menos_um"] {
+            rotulos.Push(definicoes[idGrupo]["rotulo"])
+            if (parametros.Has(idGrupo) && parametros[idGrupo] = "true")
+                marcado := true
+        }
+        if !marcado
+            throw ValueError("Marque ao menos um destes campos: "
+                JoinTextos(rotulos, ", ") ".", "ValidarParametrosMacro", manifesto["id"])
     }
     return true
 }

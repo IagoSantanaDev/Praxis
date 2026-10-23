@@ -483,6 +483,51 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoCheckboxSoMarcado)
         , "Checkbox nao pode usar so_quando_marcado")
 
+    ; O grupo macro-level "ao menos um": a tela re marca, o host recusa o pedido
+    ; sem nenhum marcado. A chave nao e relacao entre dois campos, e sim regra do
+    ; pedido, entao a prova e na projecao e em ValidarParametrosMacro.
+    manifestAoMenosUm := CriarManifestoProbe()
+    manifestAoMenosUm["parametros"] := [
+        Map("id", "fechar", "rotulo", "Fechar Remessa", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "gerar", "rotulo", "Gerar XML", "obrigatorio", false, "tipo", "checkbox")
+    ]
+    manifestAoMenosUm["exige_ao_menos_um"] := ["fechar", "gerar"]
+    ValidarManifestoMacro(manifestAoMenosUm)
+
+    grupoTela := CatalogoParaUI(MontarCatalogo([manifestAoMenosUm]))[1]["exige_ao_menos_um"]
+    if (!(grupoTela is Array) || grupoTela.Length != 2
+        || grupoTela[1] != "fechar" || grupoTela[2] != "gerar")
+        throw Error("exige_ao_menos_um nao chegou a projecao da UI")
+
+    casosInvalidos := Map(
+        "nao lista", "fechar",
+        "lista vazia", [],
+        "um id", ["fechar"],
+        "duplicata", ["fechar", "fechar"],
+        "id inexistente", ["fechar", "inexistente"],
+        "id que nao e checkbox", ["fechar", "entrega"]
+    )
+    for caso, grupo in casosInvalidos {
+        copia := CriarManifestoProbe()
+        copia["parametros"] := [
+            Map("id", "fechar", "rotulo", "Fechar Remessa", "obrigatorio", false, "tipo", "checkbox"),
+            Map("id", "gerar", "rotulo", "Gerar XML", "obrigatorio", false, "tipo", "checkbox"),
+            Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date")
+        ]
+        copia["exige_ao_menos_um"] := grupo
+        EsperarValueError(() => ValidarManifestoMacro(copia), "exige_ao_menos_um " caso)
+    }
+
+    EsperarValueErrorContexto(() => ValidarParametrosMacro(manifestAoMenosUm, Map())
+        , "Marque ao menos um destes campos: Fechar Remessa, Gerar XML."
+        , "ValidarParametrosMacro", "macro_teste", true)
+    EsperarValueError(() => ValidarParametrosMacro(manifestAoMenosUm
+        , Map("fechar", "false", "gerar", "false")), "exige_ao_menos_um todos desmarcados")
+    if !ValidarParametrosMacro(manifestAoMenosUm, Map("fechar", "true", "gerar", "false"))
+        throw Error("exige_ao_menos_um recusou pedido com o primeiro marcado")
+    if !ValidarParametrosMacro(manifestAoMenosUm, Map("fechar", "false", "gerar", "true"))
+        throw Error("exige_ao_menos_um recusou pedido com o segundo marcado")
+
     ; Campo desligado por relacao e legal na definicao: com o campo indicado
     ; preenchido, a tela desliga o dependente e o macro sabe ignorar o valor.
     ; Quem recusa o valor vazio e a regra do pedido, conferida abaixo.

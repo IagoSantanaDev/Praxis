@@ -137,6 +137,16 @@ ConferirParametrosCompartilhados() {
     }
     ConferirParametroExato(ManifestoMacroFecharEGerarXml(), "data_entrega", dataEntregaAoFechar)
     ConferirParametroExato(ManifestoMacroFecharEGerarXml(), "data_vencimento", dataVencimentoAoFechar)
+
+    manifestoFechar := ManifestoMacroFecharEGerarXml()
+    if (manifestoFechar["exige_ao_menos_um"].Length != 2
+        || manifestoFechar["exige_ao_menos_um"][1] != "fechar_remessa"
+        || manifestoFechar["exige_ao_menos_um"][2] != "gerar_xml")
+        throw Error("Fechar e XML nao declarou o grupo de ao menos um checkbox")
+    grupoTela := CatalogoParaUI(MontarCatalogo([manifestoFechar]))[1]["exige_ao_menos_um"]
+    if (!(grupoTela is Array) || grupoTela.Length != 2
+        || grupoTela[1] != "fechar_remessa" || grupoTela[2] != "gerar_xml")
+        throw Error("O grupo de ao menos um checkbox nao chegou a UI")
 }
 
 ConferirParametroExato(manifesto, id, esperado) {

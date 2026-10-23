@@ -60,6 +60,8 @@ CatalogoParaUI(catalogo) {
         principal := PrincipalRegistroMacro(manifesto)
         if principal != ""
             macroTela["principal"] := principal
+        if manifesto.Has("exige_ao_menos_um")
+            macroTela["exige_ao_menos_um"] := manifesto["exige_ao_menos_um"].Clone()
         macros.Push(macroTela)
     }
     return macros

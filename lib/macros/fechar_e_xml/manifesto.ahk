@@ -10,6 +10,9 @@ ManifestoMacroFecharEGerarXml() {
         "registro", Map(
             "principal", "Remessa"
         ),
+        ; Nenhum dos dois checkboxes decide sozinho o que fazer, mas o macro sem
+        ; nenhum dos dois nao tem acao: a guarda do host e a mesma da tela.
+        "exige_ao_menos_um", ["fechar_remessa", "gerar_xml"],
         "parametros", [
             ParametroListaNumericaManifesto(
                 "remessas", "Remessas", Configuracao.DigitosRemessaMin, "remessa"),
