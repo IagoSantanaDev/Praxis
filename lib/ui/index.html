@@ -621,7 +621,7 @@ function problemaNoManifesto(macro) {
         return `parâmetro "${p.id}" com ligado_quando apontando para "${inexistente}", que não existe no macro`;
     }
     if (p.so_quando_valor !== undefined && p.obrigatorio)
-      return `parâmetro "${p.id}" é obrigatório e tem so_quando_valor: com o campo rege em outro valor a execução nunca seria possível`;
+      return `parâmetro "${p.id}" é obrigatório e tem so_quando_valor: com o campo regente em outro valor a execução nunca seria possível`;
     for (const chave of CHAVES_VALOR) {
       const problema = problemaDeValor(p, chave, macro);
       if (problema) return problema;

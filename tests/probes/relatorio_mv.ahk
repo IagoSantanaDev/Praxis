@@ -157,7 +157,7 @@ GravarRelatorio() {
         arquivo.WriteLine("como deveria e do roteiro visual do usuario.")
         arquivo.WriteLine("Prazo de tela (s): " Configuracao.TimeoutTelaMs / 1000)
         arquivo.WriteLine("Estabilidade exigida (ms): " Configuracao.EstabilidadeTelaMs)
-        arquivo.WriteLine("Atalho de navegacao: " RELATORIO_ALTALHO)
+        arquivo.WriteLine("Atalho de navegacao: " RELATORIO_ATALHO)
         arquivo.WriteLine("")
         arquivo.WriteLine("Situacao inicial do FFCV: " (hwndInicial ? "aberto" : "AUSENTE - pre-condicao nao cumprida"))
         arquivo.WriteLine("")

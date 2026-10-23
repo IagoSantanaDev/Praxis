@@ -8,7 +8,7 @@ RELATORIO_CAMPO_ROTULO := "Edit1"
 RELATORIO_BOTAO_EXECUTAR := "Button2"
 RELATORIO_BOTAO_SAIR := "Button1"
 ; Letra minúscula evita Shift: Alt+E, solta Alt e envia dois Enter.
-RELATORIO_ALTALHO := "{Alt down}e{Alt up}{Enter}{Enter}"
+RELATORIO_ATALHO := "{Alt down}e{Alt up}{Enter}{Enter}"
 
 RELATORIO_JANELA_GERADOR := "ahk_class TFPrincipal ahk_exe EXECUTASQL.exe"
 RELATORIO_CAMPO_TEXTO := "TEdit1"

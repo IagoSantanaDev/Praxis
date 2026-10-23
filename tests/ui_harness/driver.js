@@ -392,7 +392,7 @@
 
     // so_quando_marcado continua valendo: o campo some sem o checkbox.
     marcar('uma_por_protocolo', true);
-    ok('so_quando_marcado: campo vale com o checkbox que o rege marcado',
+    ok('so_quando_marcado: campo vale com o checkbox regente marcado',
       campo('remessa').disabled === false && campo('competencia').disabled === false,
       'remessa.disabled=' + campo('remessa')?.disabled +
       ' competencia.disabled=' + campo('competencia')?.disabled +

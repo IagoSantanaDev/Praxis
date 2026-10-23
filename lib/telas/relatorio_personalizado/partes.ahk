@@ -6,7 +6,7 @@
 
 AbrirRelatorioPersonalizado(ffcv, modalAnterior) {
     inicio := A_TickCount
-    if !EnviarAtalho(ffcv, RELATORIO_ALTALHO)
+    if !EnviarAtalho(ffcv, RELATORIO_ATALHO)
         throw ErroFatal("Não consegui trazer o FFCV para frente antes de abrir Relatórios Personalizado.", "AbrirRelatorioPersonalizado")
 
     Registrar(Configuracao.NivelRegistroEtapa, "Relatorio: abrindo o modal (Alt+E, 2 Enter). modal anterior="
