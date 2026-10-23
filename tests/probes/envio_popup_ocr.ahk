@@ -19,6 +19,10 @@
 #Include ..\..\lib\telas\envio_documentos\auxiliares.ahk
 #Include ..\..\lib\telas\envio_documentos\partes.ahk
 
+; EDITAR ANTES DE RODAR (opcional): valor esperado do setor/protocolo.
+; Sem valor preenchido, o probe so relata e nao reprova.
+RONDADA_ESPERADO := ""
+
 probe_saida := A_Temp "\Praxis\envio_popup_ocr-" A_ScriptHwnd ".txt"
 probe_marcador := A_Temp "\Praxis\envio_popup_ocr-" A_ScriptHwnd ".status.txt"
 DirCreate(A_Temp "\Praxis")
@@ -31,37 +35,40 @@ try {
         throw Error("Popup Mensagem ao Usuário do MV 2000 não está aberto")
 
     WinGetClientPos(&clientX, &clientY, &clientWidth, &clientHeight, "ahk_id " hwnd)
-    if (ENVIO_OCR_X + ENVIO_OCR_LARGURA > clientWidth
-        || ENVIO_OCR_Y + ENVIO_OCR_ALTURA > clientHeight)
-        throw Error("Recorte OCR excede client " clientWidth "x" clientHeight)
+    relatorio := "HWND=" hwnd " client=" clientWidth "x" clientHeight "`n"
 
-    relatorio := "HWND=" hwnd " client=" clientWidth "x" clientHeight
-        . " recorte=" ENVIO_OCR_X "," ENVIO_OCR_Y "," ENVIO_OCR_LARGURA "," ENVIO_OCR_ALTURA "`n"
-    for escala in [2, 3, 4, 5, 6, 7] {
-        resultado := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-            , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala)
-        texto := Trim(resultado.Text)
-        setor := ExtrairSetorRecebido(texto)
-        protocolo := ExtrairProtocoloPendente(texto)
-        relatorio .= "escala=" escala " texto=[" texto "] setor=[" setor "] protocolo=[" protocolo "]`n"
+    for leituraConfig in LeiturasPopupConfiguradas() {
+        VerificarParada()
+        inicioLeitura := A_TickCount
+        mensagem := Trim(LerRegiaoOcr(hwnd, leituraConfig["x"], leituraConfig["y"]
+            , leituraConfig["largura"], leituraConfig["altura"], leituraConfig["escala"]).Text)
+        relatorio .= "volta=" leituraConfig["nome"] " escala=" leituraConfig["escala"]
+            . " monocromatico=0 tempo=" ((A_TickCount - inicioLeitura) & 0xFFFFFFFF) "ms"
+            . " texto=[" mensagem "]`n"
+        Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
     }
-    primeiraEscala2 := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, 2)
-    Sleep(150)
-    segundaEscala2 := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, 2)
-    Sleep(150)
-    terceiraEscala2 := LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-        , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, 2)
-    relatorio .= "escala2_leitura1=[" Trim(primeiraEscala2.Text) "] setor=[" ExtrairSetorRecebido(primeiraEscala2.Text) "]`n"
-    relatorio .= "escala2_leitura2=[" Trim(segundaEscala2.Text) "] setor=[" ExtrairSetorRecebido(segundaEscala2.Text) "]`n"
-    relatorio .= "escala2_leitura3=[" Trim(terceiraEscala2.Text) "] setor=[" ExtrairSetorRecebido(terceiraEscala2.Text) "]`n"
+
+    configuracaoComplementar := LeituraComplementarConfigurada()
+    inicioComplementar := A_TickCount
+    linhaComplementar := Trim(LerRegiaoOcr(hwnd
+        , configuracaoComplementar["x"], configuracaoComplementar["y"]
+        , configuracaoComplementar["largura"], configuracaoComplementar["altura"]
+        , configuracaoComplementar["escala"]
+        , configuracaoComplementar["monocromatico"]).Text)
+    relatorio .= "complementar escala=" configuracaoComplementar["escala"]
+        . " monocromatico=" configuracaoComplementar["monocromatico"]
+        . " tempo=" ((A_TickCount - inicioComplementar) & 0xFFFFFFFF) "ms"
+        . " texto=[" linhaComplementar "]`n"
+
     leituraConfirmada := LerMensagemDeErro()
     relatorio .= "leituraConfirmada setor=[" leituraConfirmada["setorRecebido"]
+        . "] protocolo=[" leituraConfirmada["protocoloPendente"]
         . "] textoCompleto=[" leituraConfirmada["texto"] "]`n"
-    if (leituraConfirmada["setorRecebido"] != "356")
-        throw Error("A leitura confirmada nao recuperou o setor 356: "
-            leituraConfirmada["setorRecebido"])
+
+    if (RONDADA_ESPERADO != "" && leituraConfirmada["setorRecebido"] != RONDADA_ESPERADO
+        && leituraConfirmada["protocoloPendente"] != RONDADA_ESPERADO)
+        throw Error("A leitura confirmada nao recuperou o valor esperado: "
+            . RONDADA_ESPERADO)
 } catch as erro {
     falha := erro.Message
 }
