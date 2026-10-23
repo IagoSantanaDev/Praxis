@@ -21,7 +21,7 @@ try {
         throw Error("Seletores da tela Envio divergem dos valores aprovados")
     if (ENVIO_OCR_X != 76 || ENVIO_OCR_Y != 20
         || ENVIO_OCR_LARGURA != 310 || ENVIO_OCR_ALTURA != 33
-        || ENVIO_OCR_ESCALA != 2 || ENVIO_OCR_ESCALA_CONFERENCIA != 2
+        || ENVIO_OCR_ESCALA != 2
         || ENVIO_OCR_ESCALA_ALTERNATIVA != 3
         || (ENVIO_OCR_ESCALA = ENVIO_OCR_ESCALA_ALTERNATIVA)
         || ENVIO_OCR_INTERVALO_CONFIRMACAO_MS != 150

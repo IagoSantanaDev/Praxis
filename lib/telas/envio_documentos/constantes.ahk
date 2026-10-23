@@ -33,7 +33,6 @@ ENVIO_OCR_Y := 20
 ENVIO_OCR_LARGURA := 310
 ENVIO_OCR_ALTURA := 33
 ENVIO_OCR_ESCALA := 2
-ENVIO_OCR_ESCALA_CONFERENCIA := 2
 ; Terceira configuracao de leitura: mesma mensagem da principal, escala
 ; diferente. A diversidade e o que confirma: repetir a mesma escala concordaria
 ; no mesmo erro (medido em 2026-10-19, protocolo 3338055 perdido em escala 2).

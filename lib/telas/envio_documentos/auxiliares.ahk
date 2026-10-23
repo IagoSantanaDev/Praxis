@@ -181,57 +181,74 @@ NumerosDaLeituraDivergem(mensagem, linhaComplementar) {
     return setorMensagem != "" && setorLinha != "" && setorMensagem != setorLinha
 }
 
-; Divergencia de setor exige o mesmo numero nas duas leituras; outros popups
-; podem ser confirmados pelo texto normalizado quando nenhum extrator atua.
-LeiturasPopupConvencem(primeira, segunda, linhaPrimeira := "", linhaSegunda := "") {
-    if (NumerosDaLeituraDivergem(primeira, linhaPrimeira)
-        || NumerosDaLeituraDivergem(segunda, linhaSegunda))
-        return false
-
-    protocoloPrimeira := ProtocoloPendenteNaLeitura(primeira, linhaPrimeira)
-    protocoloSegunda := ProtocoloPendenteNaLeitura(segunda, linhaSegunda)
-    setorPrimeira := SetorRecebidoNaLeitura(primeira, linhaPrimeira)
-    setorSegunda := SetorRecebidoNaLeitura(segunda, linhaSegunda)
-
-    if (protocoloPrimeira != protocoloSegunda || setorPrimeira != setorSegunda)
-        return false
-    if ((MensagemIndicaDocumentoPendente(primeira)
-        || MensagemIndicaDocumentoPendente(segunda))
-        && (protocoloPrimeira = "" || protocoloSegunda = ""))
-        return false
-    if ((MensagemIndicaDivergenciaSetor(primeira) || MensagemIndicaDivergenciaSetor(segunda))
-        && (setorPrimeira = "" || setorSegunda = ""))
-        return false
-    if (protocoloPrimeira = "" && setorPrimeira = "")
-        return NormalizarParaCasarOcr(primeira) = NormalizarParaCasarOcr(segunda)
-    return true
+; Classe do popup pelo texto completo. A linha complementar empresta numero,
+; nunca classificacao.
+ClasseMensagemPopup(mensagem) {
+    if MensagemIndicaDocumentoPendente(mensagem)
+        return "pendente"
+    if MensagemIndicaDivergenciaSetor(mensagem)
+        return "setor"
+    return "outro"
 }
 
-; A última leitura está confirmada por alguma anterior? Retorna o texto completo
-; e o setor extraído, ou "" quando nenhum par convence.
+; Voto de uma volta (mensagem + linha). "" quando a volta se contradiz: o texto
+; completo diz um numero e a linha diz outro (Q14).
+VotarVoltaPopup(mensagem, linhaComplementar) {
+    if NumerosDaLeituraDivergem(mensagem, linhaComplementar)
+        return ""
+
+    classe := ClasseMensagemPopup(mensagem)
+    numero := ""
+    if (classe = "pendente")
+        numero := ProtocoloPendenteNaLeitura(mensagem, linhaComplementar)
+    else if (classe = "setor")
+        numero := SetorRecebidoNaLeitura(mensagem, linhaComplementar)
+
+    return Map("classe", classe
+        , "numero", numero
+        , "texto", mensagem
+        , "textoNormalizado", NormalizarParaCasarOcr(mensagem))
+}
+
+; Duas voltas, configuracoes distintas: aceita so quando as duas chegam a mesma
+; classe e ao mesmo numero. Sem maioria: maioria reintroduziria a aceitacao de
+; duas leituras iguais erradas (Q2).
 LeituraConfirmadaPopup(leituras, linhasComplementares := "") {
-    Loop leituras.Length - 1 {
+    votos := []
+    Loop leituras.Length {
         VerificarParada()
-        linhaAnterior := ""
-        linhaAtual := ""
-        if IsObject(linhasComplementares) {
-            linhaAnterior := linhasComplementares[A_Index]
-            linhaAtual := linhasComplementares[leituras.Length]
-        }
-        if LeiturasPopupConvencem(leituras[A_Index], leituras[leituras.Length]
-            , linhaAnterior, linhaAtual)
-            return Map(
-                "texto", leituras[leituras.Length],
-                "setorRecebido", SetorRecebidoNaLeitura(leituras[leituras.Length], linhaAtual),
-                "protocoloPendente", ProtocoloPendenteNaLeitura(
-                    leituras[leituras.Length], linhaAtual)
-            )
+        linhaComplementar := ""
+        if IsObject(linhasComplementares) && linhasComplementares.Length >= A_Index
+            linhaComplementar := linhasComplementares[A_Index]
+        voto := VotarVoltaPopup(leituras[A_Index], linhaComplementar)
+        if IsObject(voto)
+            votos.Push(voto)
     }
-    return ""
+    if (votos.Length < 2)
+        return ""
+
+    primeira := votos[1]
+    for indice, voto in votos {
+        if (indice = 1)
+            continue
+        if (voto["classe"] != primeira["classe"])
+            return ""
+        if (primeira["classe"] = "outro") {
+            if (voto["textoNormalizado"] != primeira["textoNormalizado"])
+                return ""
+            continue
+        }
+        if (primeira["numero"] = "" || voto["numero"] != primeira["numero"])
+            return ""
+    }
+
+    return Map("texto", primeira["texto"]
+        , "setorRecebido", primeira["classe"] = "setor" ? primeira["numero"] : ""
+        , "protocoloPendente", primeira["classe"] = "pendente" ? primeira["numero"] : "")
 }
 
-TextoConfirmadoPopup(leituras) {
-    confirmado := LeituraConfirmadaPopup(leituras)
+TextoConfirmadoPopup(leituras, linhasComplementares := "") {
+    confirmado := LeituraConfirmadaPopup(leituras, linhasComplementares)
     return IsObject(confirmado) ? confirmado["texto"] : ""
 }
 
