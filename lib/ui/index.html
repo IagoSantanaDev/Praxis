@@ -505,7 +505,14 @@ function mostrarVersao() {
 // ─── Sidebar ──────────────────────────────────────────────────
 function renderSidebar() {
   const cats = {};
-  macros.forEach(s => (cats[s.categoria] = cats[s.categoria] || []).push(s));
+  // Item malformado não derruba a lista nem vira "undefined": o catálogo vem
+  // do host e um item sem categoria, id ou nome é descartado só aqui.
+  const validos = (Array.isArray(macros) ? macros : []).filter(s =>
+    s && typeof s === 'object' &&
+    typeof s.categoria === 'string' && s.categoria !== '' &&
+    typeof s.id === 'string' && s.id !== '' &&
+    typeof s.nome === 'string' && s.nome !== '');
+  validos.forEach(s => (cats[s.categoria] = cats[s.categoria] || []).push(s));
   let html = '';
   for (const [cat, items] of Object.entries(cats)) {
     html += `<div class="cat-lbl">${esc(cat)}</div>`;

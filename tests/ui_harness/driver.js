@@ -922,6 +922,36 @@
   // é o que separa uma linha da outra.
   const terminaEm = (texto) => linhasLog().some(t => t.endsWith(texto));
 
+  // Item malformado no catálogo não pode virar "undefined" na sidebar nem
+  // impedir os válidos de aparecer. O filtro é local à sidebar: o restante do
+  // catálogo continua sendo aceito pelo caminho normal de `onCatalogo`.
+  function verificarSidebarToleraItemMalformado() {
+    alimenta({
+      ...CATALOGO,
+      macros: [
+        EXEMPLO_SEM_PARAMETROS,
+        null,
+        { id: 'sem_nome', categoria: 'Exemplo' },
+        { id: 'sem_categoria', nome: 'Sem categoria' },
+        { categoria: 'Exemplo', nome: 'Sem id' }
+      ]
+    });
+    const lista = document.getElementById('script-list');
+    const itens = [...lista.querySelectorAll('.s-item')];
+    ok('renderSidebar: item malformado é ignorado',
+      itens.length === 1 && itens[0].textContent === 'Sem parâmetros',
+      `itens=${itens.length} texto=${lista.textContent}`);
+    ok('renderSidebar: nenhum undefined no lugar do item malformado',
+      !lista.textContent.includes('undefined'),
+      lista.textContent);
+
+    alimenta(CATALOGO);
+    const depois = [...document.querySelectorAll('#script-list .s-item')].length;
+    ok('renderSidebar: catálogo válido reenviado volta com todos os itens',
+      depois === CATALOGO.macros.length,
+      `itens=${depois} esperado=${CATALOGO.macros.length}`);
+  }
+
   function verificarTetoDeLinhas() {
     const area = document.getElementById('log');
     const linhaMaisAntiga = linhasLog()[0];
@@ -987,6 +1017,7 @@
         verificarCabecalhoDosItens();
         verificarSeparadoresTextuais();
         verificarTetoDeLinhas();
+        verificarSidebarToleraItemMalformado();
       } catch (erro) {
         resultado.passos.push({
           nome: 'harness: excecao',
