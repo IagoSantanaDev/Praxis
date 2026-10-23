@@ -2,6 +2,16 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Lote OCR do popup de erro (2026-10-22)
+
+PRD: `C:\Users\Administrator\.opencode\plan\prd-ocr-tres-leituras.md`. Branch `KAN-18-OCR`.
+
+- **D1 resolvida: par obrigatório** entre duas voltas de escalas distintas (mensagem escala 2 e mensagem escala 3, cada uma com a linha complementar). Maioria 2-de-3 recusada porque duas leituras iguais erradas formariam maioria e aceitariam número errado.
+- Cinco commits: (1) registro, (2) plano puro das leituras + complementar sempre, (3) regra de aceitação por par de leituras distintas, (4) sanidade do Client antes das leituras, (5) prova de campo.
+- Os pins nascem junto da regra que eles cravam; o passo 5 vira prova de campo, não crava plano nem regra.
+- Vocabulário: **leitura principal**, **leitura complementar**, **leitura alternativa**, **volta** (par mensagem + linha).
+- **Nada verificado no MV**: taxa de erro no popup real, comportamento sob carga das máquinas do setor, recorte real com DPI diferente.
+- Vermelhos pré-existentes (não atribuir a este lote): `configuracao`, `ffcv_remessa_partes`, `fechamento_partes`, `tiss_partes`, `tiss_faturamento`, `macro_fechar_e_xml`, `baixa_partes` (passa dos 120 s). `ocr` e `envio_popup_ocr` exigem popup/desktop e ficam sem execução válida aqui.
 ## Botões de minimizar e fechar na UI (2026-10-22)
 
 - Lote de quatro commits de código e este de registro: `c3e1111` (nomes no contrato), `550b8de` (despacho e aplicação no AHK), `4c36824` (botões, CSS e JS da UI), `ffc9cab` (moldura nativa fora, arraste explícito e tamanho fixo).
