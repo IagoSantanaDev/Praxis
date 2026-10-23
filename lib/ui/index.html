@@ -627,6 +627,26 @@ function problemaNoManifesto(macro) {
       if (problema) return problema;
     }
   }
+  // Regra do pedido, não de um campo: pelo menos um dos checkboxes precisa
+  // estar marcado. O host valida a mesma chave em `ValidarParametrosMacro`.
+  if (macro.exige_ao_menos_um !== undefined) {
+    const grupo = macro.exige_ao_menos_um;
+    if (!Array.isArray(grupo) || grupo.length < 2)
+      return `macro "${macro.id}" com exige_ao_menos_um que não é lista de ao menos dois ids`;
+    const vistos = new Set();
+    for (const id of grupo) {
+      if (typeof id !== 'string' || id === '')
+        return `macro "${macro.id}" com exige_ao_menos_um contendo id vazio ou não textual`;
+      if (vistos.has(id))
+        return `macro "${macro.id}" com exige_ao_menos_um repetindo o id "${id}"`;
+      const alvo = macro.parametros.find(q => q && q.id === id);
+      if (!alvo)
+        return `macro "${macro.id}" com exige_ao_menos_um apontando para "${id}", que não existe no macro`;
+      if (alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
+        return `macro "${macro.id}" com exige_ao_menos_um apontando para "${id}", que não é checkbox do macro`;
+      vistos.add(id);
+    }
+  }
   return null;
 }
 
@@ -940,13 +960,22 @@ document.getElementById('form-grid').addEventListener('change', limparAvisoDoCam
 // operador ainda está no campo.
 document.getElementById('form-grid').addEventListener('change', (ev) => {
   const caixa = ev.target && ev.target.closest ? ev.target.closest('input[type="checkbox"]') : null;
-  if (caixa && (caixa.id === 'p-fechar_remessa' || caixa.id === 'p-gerar_xml') && !caixa.checked) {
-    const fechar = document.getElementById('p-fechar_remessa');
-    const gerar = document.getElementById('p-gerar_xml');
-    if (fechar && gerar && !fechar.checked && !gerar.checked) caixa.checked = true;
-  }
+  if (caixa) garantirAoMenosUm(caixa);
   aplicarCamposCondicionados();
 });
+
+// O grupo "ao menos um" vem do manifesto: a tela não conhece os ids do macro.
+// Se o operador desmarcar o último marcado, ele volta a ficar marcado — é a
+// mesma regra que o host valida, e o envelope leva o que está na tela.
+function garantirAoMenosUm(caixa) {
+  const grupo = current?.exige_ao_menos_um;
+  if (!Array.isArray(grupo)) return;
+  const id = caixa.id.replace(/^p-/, '');
+  if (!grupo.includes(id)) return;
+  // `.checked` direto: checkbox marcado e desabilitado ainda conta como marcado.
+  if (grupo.some(outro => document.getElementById(`p-${outro}`)?.checked)) return;
+  caixa.checked = true;
+}
 document.getElementById('form-grid').addEventListener('input', () => aplicarCamposCondicionados());
 
 function avancarCampoComEnter(ev) {

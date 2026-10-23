@@ -75,6 +75,17 @@
     { id: 'copias', rotulo: 'Cópias', tipo: CONTRATO.tipos_parametro.numeros,
       desligado_quando: ['data_entrega'] }
   ]);
+  // Grupo macro-level "ao menos um checkbox". Os ids são arbitrários de
+  // propósito: se o listener ainda olhasse `p-fechar_remessa`/`p-gerar_xml`,
+  // este cenário não remarcaria nada e o teste falharia.
+  const EXEMPLO_AO_MENOS_UM = {
+    ...macro('exemplo_ao_menos_um', 'Ao menos um', [
+      { id: 'fechar', rotulo: 'Fechar', tipo: CONTRATO.tipos_parametro.checkbox, padrao: 1 },
+      { id: 'gerar', rotulo: 'Gerar', tipo: CONTRATO.tipos_parametro.checkbox, padrao: 1 }
+    ]),
+    exige_ao_menos_um: ['fechar', 'gerar']
+  };
+
   const CATALOGO = {
     tipo: CONTRATO.mensagens.catalogo,
     versao: '3.0.0',
@@ -86,7 +97,8 @@
       EXEMPLO_PARAMETRO_NULO,
       EXEMPLO_TIPO_INVALIDO,
       EXEMPLO_CHECKBOX_OBRIGATORIO,
-      EXEMPLO_RELACOES
+      EXEMPLO_RELACOES,
+      EXEMPLO_AO_MENOS_UM
     ]
   };
 
@@ -196,6 +208,34 @@
     ok('problemaNoManifesto: relações bem declaradas passam',
       problemaNoManifesto(EXEMPLO_RELACOES) === null,
       problemaNoManifesto(EXEMPLO_RELACOES));
+
+    // Grupo macro-level: o host e a tela validam a mesma chave.
+    const comGrupo = (grupo, parametros) => ({
+      ...macro('exemplo_grupo', 'Grupo', parametros),
+      exige_ao_menos_um: grupo
+    });
+    const doisCheckboxes = [
+      { id: 'marcar', rotulo: 'Marcar', tipo: CONTRATO.tipos_parametro.checkbox },
+      { id: 'outro', rotulo: 'Outro', tipo: CONTRATO.tipos_parametro.checkbox }
+    ];
+    ok('problemaNoManifesto: grupo de ao menos um bem declarado passa',
+      problemaNoManifesto(EXEMPLO_AO_MENOS_UM) === null,
+      problemaNoManifesto(EXEMPLO_AO_MENOS_UM));
+    ok('problemaNoManifesto: grupo de ao menos um que não é lista é recusado',
+      problemaNoManifesto(comGrupo('marcar', doisCheckboxes)) !== null);
+    ok('problemaNoManifesto: grupo de ao menos um com lista vazia é recusado',
+      problemaNoManifesto(comGrupo([], doisCheckboxes)) !== null);
+    ok('problemaNoManifesto: grupo de ao menos um com um id só é recusado',
+      problemaNoManifesto(comGrupo(['marcar'], doisCheckboxes)) !== null);
+    ok('problemaNoManifesto: grupo de ao menos um com id duplicado é recusado',
+      problemaNoManifesto(comGrupo(['marcar', 'marcar'], doisCheckboxes)) !== null);
+    ok('problemaNoManifesto: grupo de ao menos um com id inexistente é recusado',
+      problemaNoManifesto(comGrupo(['marcar', 'inexistente'], doisCheckboxes)) !== null);
+    ok('problemaNoManifesto: grupo de ao menos um com campo que não é checkbox é recusado',
+      problemaNoManifesto(comGrupo(['marcar', 'data'], [
+        ...doisCheckboxes,
+        { id: 'data', rotulo: 'Data', tipo: CONTRATO.tipos_parametro.data }
+      ])) !== null);
 
     // As relações por valor: um select define, o campo segue.
     const valorDe = (chave, valor) => macro('exemplo_valor', 'Por valor', [
@@ -387,6 +427,38 @@
       collectParams() !== null);
     digitar('data_entrega', '');
     digitar('data_vencimento', '');
+  }
+
+  // O grupo "ao menos um" não é uma relação entre campos: é regra do pedido.
+  // O último checkbox que o operador tenta desmarcar volta a ficar marcado.
+  function verificarAoMenosUm() {
+    selectScript('exemplo_ao_menos_um');
+    const campo = id => document.getElementById(`p-${id}`);
+    const marcar = (id, marcado) => {
+      campo(id).checked = marcado;
+      campo(id).dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    ok('exige_ao_menos_um: o grupo começa com os dois marcados',
+      campo('fechar').checked === true && campo('gerar').checked === true);
+    marcar('fechar', false);
+    ok('exige_ao_menos_um: desmarcar um mantém o outro marcado',
+      campo('fechar').checked === false && campo('gerar').checked === true);
+    marcar('gerar', false);
+    ok('exige_ao_menos_um: desmarcar o último re marca ele mesmo',
+      campo('gerar').checked === true);
+
+    // O mesmo pelo outro id, para a regra não valer só para o primeiro da lista.
+    marcar('fechar', true);
+    marcar('gerar', false);
+    ok('exige_ao_menos_um: com o outro marcado, desmarcar é permitido',
+      campo('fechar').checked === true && campo('gerar').checked === false);
+    marcar('fechar', false);
+    ok('exige_ao_menos_um: o último dos dois também é re marcado',
+      campo('fechar').checked === true);
+    ok('exige_ao_menos_um: o envelope leva o estado que está na tela',
+      collectParams()?.fechar === 'true',
+      'fechar=' + collectParams()?.fechar);
   }
 
   function verificarPodeExecutar() {
@@ -900,6 +972,7 @@
         alimenta({ ...CATALOGO, macros: [...CATALOGO.macros, EXEMPLO_VALOR] });
         verificarRelacoesEntreCampos();
         verificarRelacoesPorValor();
+        verificarAoMenosUm();
         verificarLayoutLogEMesmaLinha();
         verificarNavegacaoCamposComEnter();
         verificarBotoesDaJanela();
