@@ -517,9 +517,10 @@ try {
         throw Error("O manifesto nao projetou o parametro imprimir para a interface")
     if (!imprimirTela.Has("ligado_quando"))
         throw Error("O imprimir chegou a tela sem ligado_quando: o checkbox de uma remessa por protocolo nao o trava")
-    if (imprimirTela["ligado_quando"] != "uma_remessa_um_protocolo")
+    ligado := imprimirTela["ligado_quando"]
+    if !(ligado is Array) || ligado.Length != 1 || ligado[1] != "uma_remessa_um_protocolo"
         throw Error("O imprimir nao foi ligado pelo checkbox de uma remessa por protocolo; veio "
-            DescreverValorRecusado(imprimirTela["ligado_quando"]))
+            DescreverValorRecusado(ligado))
 
     FileAppend("OK: macro_protocolacao_documentos`n", probe_marcador, "UTF-8")
 } catch Any as erro {

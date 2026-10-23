@@ -51,7 +51,7 @@ ManifestoMacroProtocolacaoDocumentos() {
                 ; Uma remessa por protocolo e um registro de envio por remessa: o
                 ; campo fica marcado e travado, porque desmarcar aqui trocaria o
                 ; que o operador pediu no checkbox de cima.
-                "ligado_quando", "uma_remessa_um_protocolo"
+                "ligado_quando", ["uma_remessa_um_protocolo"]
             ),
             Map(
                 "id", "uma_remessa_um_protocolo",

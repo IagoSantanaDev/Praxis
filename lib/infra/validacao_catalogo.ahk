@@ -49,30 +49,39 @@ ValidarManifestoMacro(manifesto) {
     }
 
     ; Dependencia de checkbox so faz sentido entre campos do mesmo manifesto, e
-    ; e aqui que a lista inteira esta disponivel. O mesmo vale para a relacao que
-    ; so aponta para um campo: no fim das contas as duas sao a mesma chave com
-    ; nomes diferentes, entao valem a mesma regra.
+    ; e aqui que a lista inteira esta disponivel. `so_quando_marcado` habilita
+    ; um campo de valor a partir de um checkbox regente; `ligado_quando` marca e
+    ; trava um checkbox dependente quando qualquer regente da lista esta
+    ; preenchido, e o regente pode ser de qualquer tipo.
     for parametro in manifesto["parametros"] {
-        for chave in ["so_quando_marcado", "ligado_quando"] {
-            if !parametro.Has(chave)
-                continue
-            dependente := parametro[chave]
-            if !idsParametros.Has(dependente)
-                throw ValueError("Parametro " chave " aponta para campo inexistente: "
-                    DescreverValorRecusado(dependente), "ValidarManifestoMacro", dependente)
-            if dependente = parametro["id"]
-                throw ValueError("Parametro " chave " aponta para ele mesmo", "ValidarManifestoMacro", dependente)
-            if idsParametros[dependente] != Configuracao.TipoParametroCheckbox
-                throw ValueError("Parametro " chave " so pode apontar para um checkbox; "
-                    dependente " e do tipo " idsParametros[dependente], "ValidarManifestoMacro", dependente)
-            ; O `so_quando_marcado` vale para qualquer campo dependente; o
-            ; `ligado_quando` nao. A tela so marca checkbox, e marcar um campo de
-            ; texto e desabilita-lo ao mesmo tempo nao tem leitura: o campo
-            ; nasce vazio, desabilitado e impossivel de preencher, que e o mesmo
-            ; modo de falha silenciosa do lado inverso.
-            if (chave = "ligado_quando"
-                && parametro["tipo"] != Configuracao.TipoParametroCheckbox)
-                throw ValueError("Parametro ligado_quando so podecia em um checkbox; "
+        if parametro.Has("so_quando_marcado") {
+            regente := parametro["so_quando_marcado"]
+            if !idsParametros.Has(regente)
+                throw ValueError("Parametro so_quando_marcado aponta para campo inexistente: "
+                    DescreverValorRecusado(regente), "ValidarManifestoMacro", regente)
+            if regente = parametro["id"]
+                throw ValueError("Parametro so_quando_marcado aponta para ele mesmo", "ValidarManifestoMacro", regente)
+            if idsParametros[regente] != Configuracao.TipoParametroCheckbox
+                throw ValueError("Parametro so_quando_marcado so pode apontar para um checkbox; "
+                    regente " e do tipo " idsParametros[regente], "ValidarManifestoMacro", regente)
+            if (parametro["tipo"] = Configuracao.TipoParametroCheckbox)
+                throw ValueError("Checkbox nao pode usar so_quando_marcado; use ligado_quando"
+                    , "ValidarManifestoMacro", parametro["id"])
+        }
+
+        if parametro.Has("ligado_quando") {
+            for regente in parametro["ligado_quando"] {
+                if !idsParametros.Has(regente)
+                    throw ValueError("Parametro ligado_quando aponta para campo inexistente: "
+                        DescreverValorRecusado(regente), "ValidarManifestoMacro", regente)
+                if regente = parametro["id"]
+                    throw ValueError("Parametro ligado_quando aponta para ele mesmo", "ValidarManifestoMacro", regente)
+            }
+            ; So o dependente precisa ser checkbox: a tela marca e desabilita o
+            ; dependente, e um campo de valor travado nasceria vazio e impossivel
+            ; de preencher. O regente e apenas lido.
+            if (parametro["tipo"] != Configuracao.TipoParametroCheckbox)
+                throw ValueError("Parametro ligado_quando so pode existir em um checkbox; "
                     parametro["id"] " e do tipo " parametro["tipo"], "ValidarManifestoMacro", parametro["id"])
         }
 
@@ -123,6 +132,12 @@ ValidarManifestoMacro(manifesto) {
                 if dependente = parametro["id"]
                     throw ValueError("Parametro " chave " aponta para ele mesmo", "ValidarManifestoMacro", dependente)
             }
+            ; `desligado_quando` desliga um campo de valor; num checkbox ele nao
+            ; tem leitura, porque o estado marcado/desmarcado ja e o valor.
+            if (chave = "desligado_quando"
+                && parametro["tipo"] = Configuracao.TipoParametroCheckbox)
+                throw ValueError("Checkbox nao pode usar desligado_quando; use ligado_quando"
+                    , "ValidarManifestoMacro", parametro["id"])
         }
     }
 }
@@ -194,18 +209,8 @@ ValidarDefinicaoParametro(parametro, macroId, indice) {
             throw ValueError("Parametro obrigatorio nao pode depender de outro campo: a execucao nunca seria possivel", "ValidarDefinicaoParametro", parametro["id"])
     }
 
-    ; As relacoes que apontam para um campo por vez seguem o formato do
-    ; so_quando_marcado; as que apontam para varios, como "qualquer um destes
-    ; campos", sao lista de ids.
-    for chave in ["ligado_quando"] {
-        if !parametro.Has(chave)
-            continue
-        dependente := parametro[chave]
-        if (Type(dependente) != "String") || (Trim(dependente) = "")
-            throw ValueError("Chave " chave " do parametro deve ser texto nao vazio", "ValidarDefinicaoParametro", parametro["id"])
-    }
-
-    for chave in ["exige_quando", "desligado_quando"] {
+    ; As relacoes que apontam para varios campos sao lista de ids.
+    for chave in ["ligado_quando", "exige_quando", "desligado_quando"] {
         if !parametro.Has(chave)
             continue
         if !(parametro[chave] is Array) || !parametro[chave].Length

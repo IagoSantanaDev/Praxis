@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 ;
-; O formulario deste macro tem quatro relacoes entre campos, todas declaradas
-; aqui: o par de datas, o desligamento do Imprimir por data, a forca do Imprimir
-; pelo checkbox e o desligamento de Remessa e Competencia pelo mesmo checkbox.
+; O formulario deste macro tem tres relacoes entre campos, todas declaradas
+; aqui: o par de datas, a forca do Imprimir por qualquer um dos tres regentes
+; (checkbox ou datas) e o desligamento de Remessa e Competencia pelo checkbox.
 ; Quem aplica e a tela (lib/ui/index.html), e quem valida alem do formulario e o
 ; proprio AutoHotkey, em ValidarManifestoMacro.
 
@@ -53,10 +53,10 @@ ManifestoMacroRemessaProtocolo() {
                 "rotulo", "Imprimir relatório de remessa",
                 "obrigatorio", false,
                 "padrao", 1,
-                ; O mesmo campo e desligado por data e forcado pelo checkbox. O
-                ; conflito e resolvido pela ordem de aplicacao: forcado vence.
-                "desligado_quando", ["data_entrega", "data_vencimento"],
-                "ligado_quando", "uma_por_protocolo"
+                ; Qualquer um dos tres regentes marca e trava o Imprimir: com
+                ; uma remessa por protocolo o relatorio acompanha a remessa, e
+                ; com data a remessa vai ser fechada.
+                "ligado_quando", ["uma_por_protocolo", "data_entrega", "data_vencimento"]
             ),
             Map(
                 "id", "uma_por_protocolo",

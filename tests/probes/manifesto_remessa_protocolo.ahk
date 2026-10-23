@@ -181,12 +181,13 @@ try {
     ConferirIgual(campo(manifesto, "uma_por_protocolo")["padrao"], 0
         , "uma remessa por protocolo continua desligado por padrao")
 
-    ; ─── O Imprimir: desligado por data e forcado pelo checkbox ─────────────
+    ; ─── O Imprimir: forcado por qualquer um dos tres regentes ──────────────
     imprimir := campo(manifesto, "imprimir")
-    ConferirIgual(imprimir["desligado_quando"], ["data_entrega", "data_vencimento"]
-        , "qualquer das duas datas desliga o imprimir")
-    ConferirIgual(imprimir["ligado_quando"], "uma_por_protocolo"
-        , "o checkbox forca o imprimir")
+    ConferirIgual(imprimir["ligado_quando"]
+        , ["uma_por_protocolo", "data_entrega", "data_vencimento"]
+        , "qualquer um dos tres regentes marca e trava o imprimir")
+    if imprimir.Has("desligado_quando")
+        throw Error("o imprimir nao pode ser desligado: checkbox usa ligado_quando")
 
     ; ─── Remessa e Competencia somem com o checkbox ────────────────────────
     for id in ["remessa", "competencia"]
@@ -217,8 +218,10 @@ try {
     ; ─── O que o manifesto nao pode declarar ────────────────────────────────
     ; Um checkbox nao pode ser obrigatorio, e um campo que desliga nao pode ser
     ; obrigatorio: com ele desligado a execucao nunca seria possivel.
-    EsperarValueError(() => ValidarManifestoMacro(Alterar("imprimir", "ligado_quando", "protocolos"))
-        , "ligado_quando so pode apontar para um checkbox")
+    EsperarValueError(() => ValidarManifestoMacro(Alterar("imprimir", "ligado_quando", ["inexistente"]))
+        , "ligado_quando aponta para campo inexistente")
+    ; Regente de texto e valido: so o dependente precisa ser checkbox.
+    ValidarManifestoMacro(Alterar("imprimir", "ligado_quando", ["protocolos"]))
     EsperarValueError(() => ValidarManifestoMacro(Alterar("remessa", "desligado_quando", ["inexistente"]))
         , "desligado_quando aponta para campo inexistente")
     EsperarValueError(() => ValidarManifestoMacro(Alterar("remessa", "desligado_quando", ["remessa"]))

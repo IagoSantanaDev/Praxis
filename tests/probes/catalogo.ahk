@@ -324,7 +324,7 @@ try {
         Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
             , "desligado_quando", ["entrega", "vencimento"]),
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
-            , "ligado_quando", "marcar"),
+            , "ligado_quando", ["marcar"]),
         Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
         Map("id", "tipo", "rotulo", "Tipo", "obrigatorio", false, "tipo", "select"
             , "opcoes", ["Ambulatorial", "Internamento"]),
@@ -404,31 +404,84 @@ try {
     EsperarValueError(() => ValidarManifestoMacro(manifestoExigeIdNaoTexto)
         , "exige_quando do parametro so aceita ids em texto")
 
-    manifestoLigadoNaoCheckbox := CriarManifestoProbe()
-    manifestoLigadoNaoCheckbox["parametros"] := [
+    ; O regente pode ser de qualquer tipo: data tambem marca e trava o checkbox.
+    manifestoLigadoRegenteData := CriarManifestoProbe()
+    manifestoLigadoRegenteData["parametros"] := [
         Map("id", "entrega", "rotulo", "Entrega", "obrigatorio", false, "tipo", "date"),
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
-            , "ligado_quando", "entrega")
+            , "ligado_quando", ["entrega"])
     ]
-    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoNaoCheckbox)
-        , "ligado_quando so pode apontar para um checkbox")
+    ValidarManifestoMacro(manifestoLigadoRegenteData)
 
     manifestoLigadoEmCampoDeTexto := CriarManifestoProbe()
     manifestoLigadoEmCampoDeTexto["parametros"] := [
         Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
         Map("id", "copias", "rotulo", "Copias", "obrigatorio", false, "tipo", "numeros"
-            , "ligado_quando", "marcar")
+            , "ligado_quando", ["marcar"])
     ]
     EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoEmCampoDeTexto)
-        , "ligado_quando so podecia em um checkbox")
+        , "ligado_quando so pode existir em um checkbox")
 
     manifestoLigadoVazio := CriarManifestoProbe()
     manifestoLigadoVazio["parametros"] := [
         Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
-            , "ligado_quando", "")
+            , "ligado_quando", [])
     ]
     EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoVazio)
-        , "ligado_quando do parametro deve ser texto nao vazio")
+        , "ligado_quando do parametro deve ser lista nao vazia de ids")
+
+    manifestoLigadoTexto := CriarManifestoProbe()
+    manifestoLigadoTexto["parametros"] := [
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", "marcar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoTexto)
+        , "ligado_quando do parametro deve ser lista nao vazia de ids")
+
+    manifestoLigadoIdNaoTexto := CriarManifestoProbe()
+    manifestoLigadoIdNaoTexto["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", [7])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoIdNaoTexto)
+        , "ligado_quando do parametro so aceita ids em texto")
+
+    manifestoLigadoInexistente := CriarManifestoProbe()
+    manifestoLigadoInexistente["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", ["marcar"])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoInexistente)
+        , "ligado_quando aponta para campo inexistente")
+
+    manifestoLigadoProprio := CriarManifestoProbe()
+    manifestoLigadoProprio["parametros"] := [
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "ligado_quando", ["imprimir"])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoLigadoProprio)
+        , "ligado_quando aponta para ele mesmo")
+
+    ; `desligado_quando` e `so_quando_marcado` sao de campo de valor: num
+    ; checkbox o valor ja e o estado marcado, e o contrato novo recusa.
+    manifestoCheckboxDesligado := CriarManifestoProbe()
+    manifestoCheckboxDesligado["parametros"] := [
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "desligado_quando", ["marcar"])
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoCheckboxDesligado)
+        , "Checkbox nao pode usar desligado_quando")
+
+    manifestoCheckboxSoMarcado := CriarManifestoProbe()
+    manifestoCheckboxSoMarcado["parametros"] := [
+        Map("id", "marcar", "rotulo", "Marcar", "obrigatorio", false, "tipo", "checkbox"),
+        Map("id", "imprimir", "rotulo", "Imprimir", "obrigatorio", false, "tipo", "checkbox"
+            , "so_quando_marcado", "marcar")
+    ]
+    EsperarValueError(() => ValidarManifestoMacro(manifestoCheckboxSoMarcado)
+        , "Checkbox nao pode usar so_quando_marcado")
 
     ; Campo desligado por relacao e legal na definicao: com o campo indicado
     ; preenchido, a tela desliga o dependente e o macro sabe ignorar o valor.
