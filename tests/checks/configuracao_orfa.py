@@ -70,6 +70,16 @@ MAIN = REPO / "main.ahk"
 MEMBRO = re.compile(r"^\s+static\s+(\w+)\s*(?:=>|:=)")
 CONSULTA = re.compile(r"Configuracao\.(\w+)")
 
+# Órfão declarado e mantido de propósito. A chave não é removida porque a
+# moldura da janela ainda vai ser trocada, e apagar a chave junto com a troca
+# misturaria duas mudanças. O motivo fica visível aqui, não num ignore genérico.
+PERMITIDAS = {
+    "LarguraMinimaJanela":
+        "Mantida pela decisao 2.11 (.agents/decisoes-arquitetura.md:2140); "
+        "a chave e a validacao do gerador ficam para nao misturar a remocao "
+        "da chave com a troca da moldura.",
+}
+
 
 def membros_gerados():
     """Nome -> membros que ele cita, lendo o arquivo gerado."""
@@ -123,12 +133,15 @@ def main():
 
     vivos = vivos_por_fecho(membros, citados_fora)
     orfas = [nome for nome in membros if nome not in vivos]
-    for nome in orfas:
+    permitidas = [nome for nome in orfas if nome in PERMITIDAS]
+    efetivas = [nome for nome in orfas if nome not in PERMITIDAS]
+    for nome in efetivas:
         print(f"ERRO: {nome} e gerado em configuracao.ahk e nenhum consumidor de "
               "lib/ ou main.ahk cita Configuracao." + nome + ".")
     print(f"{len(membros)} membro(s) gerado(s): "
-          f"{len(membros) - len(orfas)} com consumidor, {len(orfas)} orfa(s).")
-    return 1 if orfas else 0
+          f"{len(membros) - len(orfas)} com consumidor, {len(efetivas)} orfa(s), "
+          f"{len(permitidas)} permitida(s).")
+    return 1 if efetivas else 0
 
 
 if __name__ == "__main__":

@@ -321,8 +321,7 @@
             "remessa_sem_contas": "A remessa informada não tem conta no relatório; nada foi desvinculado dela.",
             "resumo_remessa": "{quantidade} conta(s) na remessa unida.",
             "resumo_macro": "Remessa única montada a partir de {quantidade} remessa(s).",
-            "resumo_sem_conta": "Nenhuma conta encontrada nas remessas informadas.",
-            "desvincular_manual": "Desvincular e apagar na mão as remessas de origem: sem isso, o FFCV recusa a conta como \"outra remessa\"."
+            "resumo_sem_conta": "Nenhuma conta encontrada nas remessas informadas."
         }
     },
     "codificacao": {
