@@ -180,7 +180,7 @@ ConfigurarPopupConta(janela, tipo) {
             ". Lido: " LerEscolhaCombo(janela, FFCV_REMESSA_COMBO_TIPO) ".", "ConfigurarPopupConta")
     ; Neste campo, repetir o clique na mesma célula é seguro enquanto o MV
     ; ainda não mostrou o campo de conta.
-    if !RepetirCliqueAteImagem(janela, () => ClicarNaCelula(janela, 350, 154)
+    if !RepetirCliqueAteImagem(janela, () => ClicarNaCelula(janela, FFCV_REMESSA_CELULA_CONTA_X, FFCV_REMESSA_CELULA_CONTA_Y)
         , [CaminhoImagemFfcvRemessa("campo_conta")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("O campo de conta não apareceu depois do clique.", "ConfigurarPopupConta")

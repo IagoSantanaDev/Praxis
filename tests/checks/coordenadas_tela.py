@@ -2,7 +2,8 @@ r"""Gate das coordenadas de tela: nenhum literal fora de `constantes.ahk`.
 
 Para cada arquivo de `lib/` que não seja um `constantes.ahk`, reprova um literal
 de coordenada de tela: retângulo de quatro números, coordenada de
-`ControlClick`/`Click` montada em texto, ou `Click(x, y)` com número.
+`ControlClick`/`Click` montada em texto, `Click(x, y)` com número ou
+`ClicarNaCelula(janela, x, y)` com número.
 
 O defeito que este gate existe para pegar é **geometria da tela escrita fora do
 lugar onde ela mora**. Em RPA de tela fixa, coordenada é fato sobre um aplicativo
@@ -30,7 +31,7 @@ cobra onde o número mora, não o quanto ele é frágil.
 **O que este gate não prova.** Ele não diz se a geometria está certa, e não
 acusa a constante: `MV_AREA_FAIXA_STATUS` é um literal de quatro números em
 `constantes.ahk` e passa. Quem prova a geometria é a rodada no MV com o roteiro
-visual, e nenhuma validação no MV foi feita. As três regras listadas são os
+visual, e nenhuma validação no MV foi feita. As quatro regras listadas são os
 únicos formatos de coordenada conferidos: uma coordenada que apareça como soma,
 `xBase + 15`, não é vista — o ponto é pegar o literal solto, não recalcular a
 geometria.
@@ -59,11 +60,16 @@ COORDENADA_TEXTO = re.compile(r'"X\s*-?\d+[^"]*Y\s*-?\d+')
 # `\w*Click(` pegaria tambem qualquer funcao que termine em `Click`, como
 # `LerCampoPorClick(`.
 CLIQUE_PAR = re.compile(r"(?:MouseClick|ControlClick|Click)\(\s*-?\d+\s*,\s*-?\d+")
+# Clique de celula: `ClicarNaCelula(janela, x, y)`. O alvo nao pode ser conta-
+# minado com a regra acima porque o nome nao termina em `Click(` e o primeiro
+# argumento e a janela, nao um numero.
+CLIQUE_CELULA = re.compile(r"ClicarNaCelula\(\s*[^,]+,\s*-?\d+\s*,\s*-?\d+")
 
 REGRAS = (
     ("retangulo de area", RETANGULO),
     ("coordenada em texto", COORDENADA_TEXTO),
     ("par de coordenadas de clique", CLIQUE_PAR),
+    ("clique de celula", CLIQUE_CELULA),
 )
 
 
