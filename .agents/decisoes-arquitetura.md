@@ -2175,5 +2175,6 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **D14.** `TextoUnirRemessasDesvincularManual` é removido do JSON e do `.ahk` gerado; o probe `macro_unir_remessas` já proíbe seu uso.
 - **D15.** `LarguraMinimaJanela` é mantido como órfão declarado, conforme a 2.11; o gate `configuracao_orfa.py` ganha allowlist com justificativa.
 - **D16.** A higiene selecionada é exatamente: CSS vars, typos, coordenada + gate, constante OCR morta, clipboard, `.Length` antes da validação, `renderSidebar`, segundo popup do XML e gate UI/AHK.
+- **[código, medido em 2026-10-23]** `CopiarTextoSelecionado` restaura `ClipboardAll()`, não só o texto. No probe, gravar um formato próprio exige tratar o retorno de `GlobalAlloc` como handle: escrever no valor devolvido corrompe memória e `SetClipboardData` recusa com `ERROR_INVALID_HANDLE`; o endereço vem de `GlobalLock`, e `SetClipboardData` assume a posse do bloco.
 
 - **[pendente]** Nenhum passo deste lote foi verificado no MV. A rodada visual depende de roteiro escrito pelo usuário; até lá, o relato de cada passo diz "não verificado no MV".

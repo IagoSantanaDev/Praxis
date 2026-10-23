@@ -329,7 +329,9 @@ ClicarNaCelula(janela, x, y) {
 }
 
 CopiarTextoSelecionado(timeoutMs) {
-    original := A_Clipboard
+    ; ClipboardAll guarda todos os formatos: restaurar so o texto apagava
+    ; imagem, HTML e formatos registrados que ja estavam no clipboard.
+    original := ClipboardAll()
     try {
         A_Clipboard := ""
         Send("^c")

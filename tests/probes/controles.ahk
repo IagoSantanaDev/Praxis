@@ -206,6 +206,37 @@ try {
     if (A_CoordModeMouse != "Screen")
         throw Error("ClicarNaCelula nao restaurou CoordMode Mouse")
 
+    ; O clipboard carrega formatos alem do texto. CopiarTextoSelecionado salvava
+    ; so `A_Clipboard` no original e, ao restaurar, apagava o resto. Aqui o
+    ; clipboard recebe um formato registrado de proposito: o texto tem de ser
+    ; lido e o formato tem de continuar la depois da restauracao.
+    formatoProbe := DllCall("RegisterClipboardFormat", "Str", "PraxisProbeFormato", "UInt")
+    if !formatoProbe
+        throw Error("RegisterClipboardFormat nao registrou o formato do probe")
+    EscreverFormatoProbeNoClipboard(formatoProbe, "PraxisProbeFormato")
+    if !DllCall("IsClipboardFormatAvailable", "UInt", formatoProbe)
+        throw Error("O formato do probe nao chegou ao clipboard; o caso nao esta montado")
+
+    if !EscreverTexto(janela, classeEdit, "87654321")
+        throw Error("EscreverTexto nao repôs o Edit antes do teste de formato")
+    WinActivate(janela)
+    edicao.Focus()
+    if (LerCampoPorClique(janela, 20, 20, valor => RegExMatch(valor, "^\d{8}$")) != "87654321")
+        throw Error("LerCampoPorClique nao leu o texto com o clipboard de formato customizado")
+    if !DllCall("IsClipboardFormatAvailable", "UInt", formatoProbe)
+        throw Error("CopiarTextoSelecionado apagou o formato nao textual do clipboard")
+
+    ; O `finally` tambem tem de restaurar quando a copia falha: sem selecao o
+    ; `Send("^c")` nao poe texto e `ClipWait` devolve falso.
+    edicao.Focus()
+    Send("{Right}")
+    if (CopiarTextoSelecionado(50) != "")
+        throw Error("CopiarTextoSelecionado devolveu texto sem selecao no Edit")
+    if !DllCall("IsClipboardFormatAvailable", "UInt", formatoProbe)
+        throw Error("CopiarTextoSelecionado nao restaurou o formato customizado quando o ClipWait falhou")
+    LimparFormatoProbe()
+    A_Clipboard := clipboardSalvo
+
     ; `ClicarNaCelula` só reativa quando a janela não está na frente, e essa
     ; economia não pode virar "clicou mas a janela ficou atrás": o `Send` que
     ; vem logo depois em `LerCampoPorClique` depende do foco estar aqui. Com
@@ -362,6 +393,54 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: controles")
 ExitApp()
+
+EscreverFormatoProbeNoClipboard(formato, texto) {
+    if !AbrirClipboardProbe()
+        throw Error("OpenClipboard recusou antes de gravar o formato do probe")
+    try {
+        if !DllCall("EmptyClipboard")
+            throw Error("EmptyClipboard recusou na gravacao do formato do probe")
+        tamanho := (StrLen(texto) + 1) * 2
+        memoria := DllCall("GlobalAlloc", "UInt", 0x0042, "UPtr", tamanho, "UPtr")
+        if !memoria
+            throw Error("GlobalAlloc recusou o bloco do formato do probe")
+        ; O HGLOBAL e um handle, nao um ponteiro: escrever no valor devolvido
+        ; por GlobalAlloc corrompe memoria e faz o SetClipboardData recusar com
+        ; ERROR_INVALID_HANDLE. O endereco vem do GlobalLock.
+        ponteiro := DllCall("GlobalLock", "UPtr", memoria, "UPtr")
+        if !ponteiro
+            throw Error("GlobalLock recusou o bloco do formato do probe")
+        StrPut(texto, ponteiro, "UTF-16")
+        DllCall("GlobalUnlock", "UPtr", memoria)
+        if !DllCall("SetClipboardData", "UInt", formato, "UPtr", memoria, "UPtr")
+            throw Error("SetClipboardData recusou o formato do probe (erro " A_LastError ")")
+        ; SetClipboardData assume a posse do bloco; liberar aqui o invalidaria.
+    } finally {
+        DllCall("CloseClipboard")
+    }
+}
+
+LimparFormatoProbe() {
+    if !AbrirClipboardProbe()
+        throw Error("OpenClipboard recusou na limpeza do formato do probe")
+    try {
+        if !DllCall("EmptyClipboard")
+            throw Error("EmptyClipboard recusou na limpeza do formato do probe")
+    } finally {
+        DllCall("CloseClipboard")
+    }
+}
+
+AbrirClipboardProbe() {
+    ; Com OpenClipboard(0) o dono do clipboard vira NULL, e SetClipboardData
+    ; recusa com ERROR_INVALID_HANDLE. A janela do script e um dono valido.
+    Loop 20 {
+        if DllCall("OpenClipboard", "Ptr", A_ScriptHwnd)
+            return true
+        Sleep(50)
+    }
+    return false
+}
 
 RegistrarClique(controle, *) {
     global probe_cliques
