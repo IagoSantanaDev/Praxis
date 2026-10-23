@@ -295,6 +295,19 @@ def main() -> int:
             print(f"ERRO: {seletor} em {ALVO} pinta o fundo; o hover deve tingir so o icone.")
             erros += 1
 
+    # Sem tooltip nos botoes de janela: o retorno do hover e o icone tingido, e
+    # o `title` nativo abria um balao sobre o cabecalho. `aria-label` continua,
+    # porque e nome acessivel, nao dica visual.
+    for botao in ('id="btn-minimize"', 'id="btn-close"'):
+        elemento = re.search(r"<button[^>]*" + re.escape(botao) + r"[^>]*>", html)
+        if elemento is None:
+            print(f"ERRO: {ALVO} nao tem o botao {botao}.")
+            erros += 1
+        elif "title=" in elemento.group(0):
+            print(f"ERRO: o botao {botao} em {ALVO} declara title; o tooltip "
+                  "nativo foi removido a pedido.")
+            erros += 1
+
     node = shutil.which("node")
     if node is None:
         print("AVISO: node ausente; sintaxe do JS nao foi conferida.")
