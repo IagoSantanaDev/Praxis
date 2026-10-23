@@ -883,7 +883,7 @@ Oitavo fluxo de tela, montado a partir de `Tela FFCV\Para fluxo de ffcv.txt` e d
 
 `lib/macros/remessa_protocolo` com `regras.ahk`, `macro.ahk` e `manifesto.ahk`, montado a partir de `Tela FFCV\Para macro de remessa_protocolo.txt`. É o primeiro consumidor de `InserirContasNaRemessa` (1.35), `FecharRemessa` (1.33), `GerarXmlTiss` (1.34) e `BaixarProtocolo` com coleta. O contrato de relações entre campos do formulário é dele, e entrou nesta rodada porque três das quatro regras do `:13` não tinham mecanismo.
 
-- **[você, decisão em 2026-10-15] As relações viram contrato novo da tela, não validação do macro.** As três regras sem mecanismo (`entrega exige vencimento` e vice-versa; `digitar as datas desliga o Imprimir`; `o checkbox força o Imprimir`) podiam ser só `ValueError` na execução. Você escolheu o mecanismo genérico, e depois a forma: **três chaves por parâmetro**, `exige_quando` e `desligado_quando` como lista de ids, `ligado_quando` como um id de checkbox, todas com o mesmo formato de `so_quando_marcado`. **No conflito `ligado_quando` vence** — você aceitou essa precedência junto com a forma.
+- **[você, decisão em 2026-10-15; forma de `ligado_quando` substituída em 2026-10-23 pela 2.12]** As relações viram contrato novo da tela, não validação do macro. As três regras sem mecanismo (`entrega exige vencimento` e vice-versa; `digitar as datas desliga o Imprimir`; `o checkbox força o Imprimir`) podiam ser só `ValueError` na execução. Você escolheu o mecanismo genérico, e depois a forma: **três chaves por parâmetro**, `exige_quando` e `desligado_quando` como lista de ids, `ligado_quando` como um id de checkbox, todas com o mesmo formato de `so_quando_marcado`. **No conflito `ligado_quando` vence** — você aceitou essa precedência junto com a forma.
 - **[código, medido em 2026-10-15] `so_quando_marcado` habilita, não desabilita.** `alvo.disabled = !marca.checked`: marcado libera o campo. O `:13` diz o contrário para Remessa e Competência, então esses dois campos usam `desligado_quando: ["uma_por_protocolo"]` e não `so_quando_marcado`. O próprio probe da tela mediu a confusão: eu escrevi o teste invertido e ele acusou o teste, não o código.
 - **[código, erro meu em 2026-10-15] A validação do manifesto existe em dois lugares e eu só mudei um.** `problemaNoManifesto` (UI) passou a recusar as três chaves, e `ValidarManifestoMacro` (AutoHotkey) continued conhecendo só `so_quando_marcado`: um id errado chegava ao runtime e virava campo que nunca desliga. Corrigido em `154cb42`, com a mesma regra dos dois lados.
 - **[você, decisão em 2026-10-15] Quais linhas entram na remessa: todas com `devolvido = 0`.** Não `recebido = 1` nem todas. Devolvida já voltou do atendimento e mandar de novo seria trabalho duplicado.
@@ -2142,3 +2142,37 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[código]** A guarda para essa regressão é textual, e assume o limite: `ui_contrato.py` confere que `ArrastarPonteUI` chama `ReleaseCapture` **antes** do `WM_NCLBUTTONDOWN`. Remover a liberação reprova o gate; o comportamento em si só se prova com mouse real, no executável.
 - **[pendente, não verificado]** A rodada no MV é a única prova de: arraste pelo cabeçalho sem alterar tamanho (o usuário confirmou que clicar e segurar em qualquer ponto do cabeçalho deve arrastar; só a área dos botões fica de fora), duplo clique sem maximizar, `Win+Up`/`Win+Left`/`Win+Right` e Snap sem alterar tamanho, hover e cursor reais, borda nos quatro lados, `Alt+F4`, DPI diferente entre monitores, fechar ocioso, fechar durante macro e recarga da WebView mantendo o arraste. O roteiro visual é escrito pelo usuário; nada disto foi declarado validado.
 - **[pendente, risco medido e não resolvido]** Os cantos redondos dependem de a WebView2 respeitar o recorte de região da janela. O conteúdo da WebView2 é composto por DirectComposition, e não há prova nesta máquina de que ele é cortado pelo `SetWindowRgn` do processo hospedeiro — `GetWindowRgn` confirma a região na janela, não o que a WebView2 pinta. Se a rodada no MV mostrar cantos quadrados, o `border-radius` do `#app` com o `body` em `--ink` é o que sobra (linha curva por dentro de uma janela quadrada) e a saída seria o `DWMWCP_ROUND` (dois cantos, só no Windows 11).
+
+## 2.12 Relações de formulário e higiene da auditoria (2026-10-23)
+
+- **[você, decisão em 2026-10-23; PRD "auditoria do Praxis V3: B1, XML, ao menos um, órfãos e higiene"]** Lote de 17 commits. B2 (popup repetido) e B3 (setor divergente) ficam **fora** deste lote; nenhum comportamento de popup repetido ou setor divergente foi alterado, e os dois achados continuam abertos.
+
+**B1 — `ligado_quando` como lista**
+
+- **D1.** `ligado_quando` é uma **lista não vazia de ids**, não um único checkbox. Isto substitui a forma antiga registrada na 1.36 ("`ligado_quando` como um id de checkbox").
+- **D2.** O campo **dependente** de `ligado_quando` tem de ser checkbox. O campo **regente** pode ser checkbox, texto, data, select ou qualquer outro campo de valor.
+- **D3.** A UI aplica "**qualquer regente preenchido**": se ao menos um id da lista estiver preenchido, o checkbox dependente fica `checked = true` e `disabled = true`.
+- **D4.** Quando o último regente deixa de estar preenchido, o checkbox dependente **continua marcado** e apenas é reabilitado. Não desmarca sozinho.
+- **D5.** Checkbox dependente só usa `ligado_quando`. `desligado_quando` e `so_quando_marcado` ficam reservados a campos de valor; o validador recusa checkbox com essas chaves.
+- **D6.** Contratos concretos: `imprimir` de `remessa_protocolo` fica `ligado_quando = ["uma_por_protocolo", "data_entrega", "data_vencimento"]` e **perde** `desligado_quando`; `imprimir` de `protocolacao_documentos` fica `ligado_quando = ["uma_remessa_um_protocolo"]`.
+- **D7.** Checkbox desabilitado e marcado é estado válido e manda `"true"` para o host. Checkbox desabilitado e desmarcado deixa de ser caso de teste porque o contrato novo o torna impossível; não será adicionado fallback `false`.
+
+**"Ao menos um" — `exige_ao_menos_um`**
+
+- **D8.** A chave macro-level escolhida é **`exige_ao_menos_um`**. O valor é uma lista de ids de checkbox, com pelo menos dois ids, sem duplicata.
+- **D9.** A UI deixa de conhecer `p-fechar_remessa` e `p-gerar_xml`. O listener genérico lê `current.exige_ao_menos_um` e re marca o último checkbox se o operador tentar desmarcar todos.
+- **D10.** O host valida a mesma chave em `ValidarParametrosMacro`; a guarda manual do macro `fechar_e_xml` permanece como defesa de chamada direta, sem criar dependência de macro para infraestrutura.
+
+**XML TISS**
+
+- **D11.** Os três conversores (`fechar_e_xml`, `remessa_protocolo`, `unir_remessas`) passam a usar um classificador compartilhado, sem varrer `FatosDoDiario()` dentro do laço de cada remessa.
+- **D12.** O fluxo normal passa a ler somente os fatos novos com `FatosDoDiarioDesde(cursor)` e entrega o lote a `AdicionarResultadoXmlTiss`. O cursor avança depois de cada geração; fatos criados durante `GerarXmlTiss` entram no lote seguinte.
+- **D13.** O conversor de erro/parada pode ler todos os fatos uma vez, mas monta um índice `remessa -> erro/regerar` antes do laço. Nada de varredura por remessa.
+
+**Órfãos e higiene**
+
+- **D14.** `TextoUnirRemessasDesvincularManual` é removido do JSON e do `.ahk` gerado; o probe `macro_unir_remessas` já proíbe seu uso.
+- **D15.** `LarguraMinimaJanela` é mantido como órfão declarado, conforme a 2.11; o gate `configuracao_orfa.py` ganha allowlist com justificativa.
+- **D16.** A higiene selecionada é exatamente: CSS vars, typos, coordenada + gate, constante OCR morta, clipboard, `.Length` antes da validação, `renderSidebar`, segundo popup do XML e gate UI/AHK.
+
+- **[pendente]** Nenhum passo deste lote foi verificado no MV. A rodada visual depende de roteiro escrito pelo usuário; até lá, o relato de cada passo diz "não verificado no MV".

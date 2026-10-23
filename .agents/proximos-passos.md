@@ -2,6 +2,14 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Auditoria do Praxis V3 — B1, XML, "ao menos um", órfãos e higiene (2026-10-23)
+
+- PRD: `C:\Users\Administrator\.opencode\plan\PRD-auditoria-praxis-v3-restante-2026-10-23.md`. Branch `KAN-18-OCR`, baseline `6c91d3b`.
+- Decisões na seção 2.12 do registro. Escopo: B1 (`ligado_quando` em lista), consolidação do resultado XML TISS, `exige_ao_menos_um`, configuração órfã, higiene selecionada e gate UI/AHK.
+- **Fora do escopo:** B2 (popup repetido) e B3 (setor divergente). Os dois continuam abertos e intocados.
+- 17 commits, um por passo, na ordem da seção 3 do PRD. A implementação começa pelo passo 1 (B1 no contrato AHK), depois do passo 0 de registro.
+- **Nada verificado no MV.** O roteiro visual ainda não foi escrito; ele será escrito pelo usuário e executado só depois do lote.
+
 ## Lote OCR do popup de erro (2026-10-22)
 
 PRD: `C:\Users\Administrator\.opencode\plan\prd-ocr-tres-leituras.md`. Branch `KAN-18-OCR`.
