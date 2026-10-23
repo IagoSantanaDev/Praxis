@@ -637,11 +637,10 @@ function problemaNoManifesto(macro) {
   // Regra do pedido, não de um campo: pelo menos um dos checkboxes precisa
   // estar marcado. O host valida a mesma chave em `ValidarParametrosMacro`.
   if (macro.exige_ao_menos_um !== undefined) {
-    const grupo = macro.exige_ao_menos_um;
-    if (!Array.isArray(grupo) || grupo.length < 2)
+    if (!Array.isArray(macro.exige_ao_menos_um) || macro.exige_ao_menos_um.length < 2)
       return `macro "${macro.id}" com exige_ao_menos_um que não é lista de ao menos dois ids`;
     const vistos = new Set();
-    for (const id of grupo) {
+    for (const id of macro.exige_ao_menos_um) {
       if (typeof id !== 'string' || id === '')
         return `macro "${macro.id}" com exige_ao_menos_um contendo id vazio ou não textual`;
       if (vistos.has(id))
