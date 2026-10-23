@@ -60,15 +60,31 @@ try {
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         falhas.Push("Os parametros da leitura complementar mudaram")
 
-    configuracoesLeitura := LeiturasPopupConfiguradas()
-    if (configuracoesLeitura.Length != 2)
-        falhas.Push("O plano de leituras deveria ter duas voltas")
-    if (configuracoesLeitura[1]["escala"] = configuracoesLeitura[2]["escala"])
-        falhas.Push("As duas voltas deveriam usar escalas diferentes")
     configuracaoComplementar := LeituraComplementarConfigurada()
     if (configuracaoComplementar["escala"] != 3
         || configuracaoComplementar["monocromatico"] != 128)
         falhas.Push("A leitura complementar deveria usar escala 3 monocromatica 128")
+
+    linhaPendenteComplementar := "devolução/recehimenta. Protocola n.e: 3350867"
+    leituraPendenteComplementar := ConfirmarLeiturasComplementaresPopup([
+        linhaPendenteComplementar, linhaPendenteComplementar, linhaPendenteComplementar])
+    if (!IsObject(leituraPendenteComplementar)
+        || leituraPendenteComplementar["protocoloPendente"] != "3350867")
+        falhas.Push("Tres leituras complementares iguais nao confirmaram o protocolo")
+    if IsObject(ConfirmarLeiturasComplementaresPopup([
+        linhaPendenteComplementar,
+        "devolução/recebimento. Protocolo n.e: 3350857",
+        linhaPendenteComplementar]))
+        falhas.Push("Tres leituras complementares divergentes foram aceitas")
+
+    leituraSetorComplementar := ConfirmarLeiturasComplementaresPopup([
+        "356 para conta: 13273872", "356 para conta: 13273872", "356 para conta: 13273872"])
+    if (!IsObject(leituraSetorComplementar)
+        || leituraSetorComplementar["setorRecebido"] != "356")
+        falhas.Push("Tres leituras complementares iguais nao confirmaram o setor")
+    if IsObject(ConfirmarLeiturasComplementaresPopup([
+        "356 para conta: 13273872", "355 para conta: 13273872", "356 para conta: 13273872"]))
+        falhas.Push("Duas leituras iguais nao venceram uma leitura divergente")
 
     if (ExtrairSetorRecebido(mensagem) != "")
         falhas.Push("A leitura completa inventou um setor ausente")

@@ -37,33 +37,10 @@ try {
     WinGetClientPos(&clientX, &clientY, &clientWidth, &clientHeight, "ahk_id " hwnd)
     relatorio := "HWND=" hwnd " client=" clientWidth "x" clientHeight "`n"
 
-    for leituraConfig in LeiturasPopupConfiguradas() {
-        VerificarParada()
-        inicioLeitura := A_TickCount
-        mensagem := Trim(LerRegiaoOcr(hwnd, leituraConfig["x"], leituraConfig["y"]
-            , leituraConfig["largura"], leituraConfig["altura"], leituraConfig["escala"]).Text)
-        relatorio .= "volta=" leituraConfig["nome"] " escala=" leituraConfig["escala"]
-            . " monocromatico=0 tempo=" ((A_TickCount - inicioLeitura) & 0xFFFFFFFF) "ms"
-            . " texto=[" mensagem "]`n"
-        Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
-    }
-
-    configuracaoComplementar := LeituraComplementarConfigurada()
-    inicioComplementar := A_TickCount
-    linhaComplementar := Trim(LerRegiaoOcr(hwnd
-        , configuracaoComplementar["x"], configuracaoComplementar["y"]
-        , configuracaoComplementar["largura"], configuracaoComplementar["altura"]
-        , configuracaoComplementar["escala"]
-        , configuracaoComplementar["monocromatico"]).Text)
-    relatorio .= "complementar escala=" configuracaoComplementar["escala"]
-        . " monocromatico=" configuracaoComplementar["monocromatico"]
-        . " tempo=" ((A_TickCount - inicioComplementar) & 0xFFFFFFFF) "ms"
-        . " texto=[" linhaComplementar "]`n"
-
     leituraConfirmada := LerMensagemDeErro()
-    relatorio .= "leituraConfirmada setor=[" leituraConfirmada["setorRecebido"]
+    relatorio .= "3 leituras complementares confirmadas; setor=[" leituraConfirmada["setorRecebido"]
         . "] protocolo=[" leituraConfirmada["protocoloPendente"]
-        . "] textoCompleto=[" leituraConfirmada["texto"] "]`n"
+        . "] texto=[" leituraConfirmada["texto"] "]`n"
 
     if (RONDADA_ESPERADO != "" && leituraConfirmada["setorRecebido"] != RONDADA_ESPERADO
         && leituraConfirmada["protocoloPendente"] != RONDADA_ESPERADO)

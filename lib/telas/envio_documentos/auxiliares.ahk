@@ -104,6 +104,60 @@ ProtocoloPendenteNaLeitura(mensagem, linhaComplementar := "") {
     return ExtrairProtocoloPendenteDaLinha(mensagem, linhaComplementar)
 }
 
+ExtrairProtocoloPendenteDaLeituraComplementar(linha) {
+    texto := NormalizarParaCasarOcr(linha)
+    if (!(InStr(texto, "devolu") || InStr(texto, "receb") || InStr(texto, "receh")))
+        return ""
+    posicao := RegExMatch(texto, "protoc[a-z0-9]*", &rotulo)
+    if !posicao
+        return ""
+    restante := SubStr(texto, posicao + StrLen(rotulo[0]))
+    padraoNumero := "\b(\d{" Configuracao.DigitosProtocoloMin ",})\b"
+    if RegExMatch(restante, padraoNumero, &achado)
+        return achado[1]
+    return ""
+}
+
+VotarLeituraComplementarPopup(linha) {
+    protocolo := ExtrairProtocoloPendenteDaLeituraComplementar(linha)
+    if (protocolo != "")
+        return Map("classe", "pendente", "numero", protocolo)
+
+    texto := NormalizarParaCasarOcr(linha)
+    if RegExMatch(texto, "^\s*(\d{1,4})\s+para\s+conta\b", &setor)
+        return Map("classe", "setor", "numero", setor[1])
+
+    return Map("classe", "outro", "numero", "", "texto", texto)
+}
+
+ConfirmarLeiturasComplementaresPopup(leituras) {
+    if !(leituras is Array) || leituras.Length != 3
+        return ""
+
+    votos := []
+    for linha in leituras {
+        VerificarParada()
+        votos.Push(VotarLeituraComplementarPopup(linha))
+    }
+
+    primeiro := votos[1]
+    for indice, voto in votos {
+        if (indice = 1)
+            continue
+        if (voto["classe"] != primeiro["classe"])
+            return ""
+        if (primeiro["classe"] = "outro") {
+            if (voto["texto"] != primeiro["texto"])
+                return ""
+        } else if (voto["numero"] != primeiro["numero"])
+            return ""
+    }
+
+    return Map("texto", Trim(leituras[1])
+        , "setorRecebido", primeiro["classe"] = "setor" ? primeiro["numero"] : ""
+        , "protocoloPendente", primeiro["classe"] = "pendente" ? primeiro["numero"] : "")
+}
+
 ; Setor que o MV devolve no registro de envio. Exige "setor", "diferente" e a
 ; palavra conta: sem os três, a mensagem não é a de divergência.
 MensagemIndicaDivergenciaSetor(mensagem) {
@@ -310,20 +364,7 @@ ClassificarModalEnvio(timeoutMs) {
 
 ; Plano das leituras do popup de erro: uma volta = mensagem + linha. As
 ; configuracoes sao diferentes de proposito (Q7, Q9).
-LeiturasPopupConfiguradas() {
-    return [
-        Map("nome", "principal"
-            , "x", ENVIO_OCR_X, "y", ENVIO_OCR_Y
-            , "largura", ENVIO_OCR_LARGURA, "altura", ENVIO_OCR_ALTURA
-            , "escala", ENVIO_OCR_ESCALA, "monocromatico", 0)
-        , Map("nome", "alternativa"
-            , "x", ENVIO_OCR_X, "y", ENVIO_OCR_Y
-            , "largura", ENVIO_OCR_LARGURA, "altura", ENVIO_OCR_ALTURA
-            , "escala", ENVIO_OCR_ESCALA_ALTERNATIVA, "monocromatico", 0)
-    ]
-}
-
-; Recorte da segunda linha, usado como opiniao dentro de cada volta.
+; Recorte usado nas tres leituras independentes do popup.
 LeituraComplementarConfigurada() {
     return Map("nome", "complementar"
         , "x", ENVIO_OCR_COMPLEMENTAR_X, "y", ENVIO_OCR_COMPLEMENTAR_Y
@@ -336,13 +377,13 @@ LeituraComplementarConfigurada() {
 ; completo, a condicao antiga (classificar pendencia ou divergencia) nao dispara
 ; nada e nao ha contra o que comparar.
 LerLinhaComplementarPopup(hwnd) {
-    configuracao := LeituraComplementarConfigurada()
+    leituraComplementar := LeituraComplementarConfigurada()
     inicio := A_TickCount
-    linha := Trim(LerRegiaoOcr(hwnd, configuracao["x"], configuracao["y"]
-        , configuracao["largura"], configuracao["altura"], configuracao["escala"]
-        , configuracao["monocromatico"]).Text)
+    linha := Trim(LerRegiaoOcr(hwnd, leituraComplementar["x"], leituraComplementar["y"]
+        , leituraComplementar["largura"], leituraComplementar["altura"], leituraComplementar["escala"]
+        , leituraComplementar["monocromatico"]).Text)
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar"
-        " escala=" configuracao["escala"] " monocromatico=" configuracao["monocromatico"]
+        " escala=" leituraComplementar["escala"] " monocromatico=" leituraComplementar["monocromatico"]
         " tempo=" ((A_TickCount - inicio) & 0xFFFFFFFF) "ms texto=" linha ".")
     return linha
 }
@@ -351,20 +392,18 @@ LerLinhaComplementarPopup(hwnd) {
 ; janela fora do tamanho esperado vira erro nomeado, com as medidas na mensagem.
 ConfirmarTamanhoPopupParaOcr(hwnd) {
     WinGetClientPos(, , &clientWidth, &clientHeight, "ahk_id " hwnd)
-    for configuracao in [LeiturasPopupConfiguradas()[1], LeituraComplementarConfigurada()] {
-        if (configuracao["x"] + configuracao["largura"] > clientWidth
-            || configuracao["y"] + configuracao["altura"] > clientHeight)
-            throw ErroFatal("O popup do MV esta menor que a regiao de OCR."
-                . " Recorte " configuracao["nome"] ": x=" configuracao["x"]
-                . ", y=" configuracao["y"] ", largura=" configuracao["largura"]
-                . ", altura=" configuracao["altura"] "; area Client: "
-                . clientWidth "x" clientHeight ".", "ConfirmarTamanhoPopupParaOcr")
-    }
+    leituraComplementar := LeituraComplementarConfigurada()
+    if (leituraComplementar["x"] + leituraComplementar["largura"] > clientWidth
+        || leituraComplementar["y"] + leituraComplementar["altura"] > clientHeight)
+        throw ErroFatal("O popup do MV esta menor que a regiao de OCR."
+            . " Recorte complementar: x=" leituraComplementar["x"]
+            . ", y=" leituraComplementar["y"] ", largura=" leituraComplementar["largura"]
+            . ", altura=" leituraComplementar["altura"] "; area Client: "
+            . clientWidth "x" clientHeight ".", "ConfirmarTamanhoPopupParaOcr")
 }
 
-; Só o popup de erro paga OCR. A segunda linha complementa uma divergência de
-; setor sem número ou uma pendência sem protocolo, sempre ancorada no texto
-; completo do popup. A complementar corre em toda volta.
+; As tres leituras independentes usam apenas o recorte complementar para evitar
+; que escalas e areas diferentes concorram pelo mesmo voto.
 LerMensagemDeErro() {
     inicio := A_TickCount
     hwnd := WinExist(MV_MODAL_MENSAGEM)
@@ -375,35 +414,23 @@ LerMensagemDeErro() {
 
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
     leituras := []
-    linhasComplementares := []
-    for leitura in LeiturasPopupConfiguradas() {
+    Loop 3 {
         VerificarParada()
         if (leituras.Length)
             Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
         if !WinExist("ahk_id " hwnd)
             throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
 
-        leituraInicio := A_TickCount
-        mensagem := Trim(LerRegiaoOcr(hwnd, leitura["x"], leitura["y"]
-            , leitura["largura"], leitura["altura"], leitura["escala"]).Text)
-        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " leituras.Length + 1
-            " nome=" leitura["nome"] " escala=" leitura["escala"]
-            " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
-
-        linhaComplementar := LerLinhaComplementarPopup(hwnd)
-        leituras.Push(mensagem)
-        linhasComplementares.Push(linhaComplementar)
-
-        confirmado := LeituraConfirmadaPopup(leituras, linhasComplementares)
-        if IsObject(confirmado) {
-            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: leitura OCR do popup confirmada em "
-                ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
-            return confirmado
-        }
+        leituras.Push(LerLinhaComplementarPopup(hwnd))
     }
 
-    throw ErroFatal("Leituras OCR do popup divergiram. "
-        . JoinTextos(leituras, " | ")
-        . " | Linhas complementares: " JoinTextos(linhasComplementares, " | "),
-        "LerMensagemDeErro")
+    confirmado := ConfirmarLeiturasComplementaresPopup(leituras)
+    if IsObject(confirmado) {
+        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: três leituras OCR complementares confirmadas em "
+            ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
+        return confirmado
+    }
+
+    throw ErroFatal("As três leituras OCR complementares divergiram. "
+        . JoinTextos(leituras, " | "), "LerMensagemDeErro")
 }
