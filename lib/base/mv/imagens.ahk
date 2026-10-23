@@ -30,6 +30,23 @@ CaminhoImagemMv(tipo) {
         , "Imagem do MV desconhecida", "CaminhoImagemMv")
 }
 
+; Monta as opcoes de busca de um arquivo: a variacao de cor e, quando a imagem
+; declara uma, a cor de fundo que vira curinga.
+;
+; A variacao absorve o desvio de paleta das outras maquinas: ele desloca os
+; pixels juntos, entao o que exigia cor exata passa a precisar de algumas
+; dezenas. O `*Trans` elimina a parte que a variacao nao cobre — o fundo das
+; capturas de rotulo, que e a maior parte dos pixels e nao prova nada sobre o
+; estado da tela. So o texto fica na comparacao.
+OpcoesBuscaImagem(caminho) {
+    SplitPath(caminho, &nomeArquivo)
+    opcoes := "*" Configuracao.ImagemVariacao
+    transparencias := Configuracao.TransparenciaImagem
+    if transparencias.Has(nomeArquivo)
+        opcoes .= " *Trans" transparencias[nomeArquivo]
+    return opcoes " " caminho
+}
+
 ; A imagem e procurada na area client da janela **ativa**: uma tela que saiu
 ; da frente nao tem imagem a procurar. Antes, essa situacao era lida como
 ; "sem foco" e matava o lote — e era o que acontecia: um `Save` que o MV
@@ -52,6 +69,11 @@ AguardarImagem(janela, caminhos, timeoutMs) {
     }
 
     modoPixelAnterior := CoordMode("Pixel", "Client")
+    ; As opcoes sao montadas uma vez: a varredura se repete a cada poll, e o
+    ; caminho nao muda.
+    opcoesBusca := []
+    for caminho in caminhos
+        opcoesBusca.Push(OpcoesBuscaImagem(caminho))
     try {
         inicio := A_TickCount
         Loop {
@@ -72,8 +94,8 @@ AguardarImagem(janela, caminhos, timeoutMs) {
                 continue
             }
             area := AreaCliente(janela)
-            for indice, caminho in caminhos {
-                if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
+            for indice, opcoes in opcoesBusca {
+                if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], opcoes)
                     return indice
             }
             if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)

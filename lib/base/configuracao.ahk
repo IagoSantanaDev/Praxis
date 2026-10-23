@@ -40,6 +40,14 @@ class Configuracao {
         "ffcv_remessa.popup_aberto", ["assets\ffcv_remessa\ffcv_popup_aberto.png", "ImageSearch\ffcv_popup_aberto.png"],
         "ffcv_remessa.dropdown_tipo", ["assets\ffcv_remessa\ffcv_dropdown_tipo.png", "ImageSearch\ffcv_dropdown_tipo.png"]
     )
+    ; Cor de fundo que a busca trata como curinga, por arquivo.
+    static TransparenciaImagem := Map(
+        "tiss_log_evento.png", "C0C0C0",
+        "tela_tiss.png", "C0C0C0",
+        "tiss_xml_gerado.png", "C0C0C0",
+        "ffcv_popup_aberto.png", "C0C0C0",
+        "log_erro.png", "C0C0C0"
+    )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
     static PastaXml => Configuracao.PastaTrabalho "\" "XML"
@@ -68,6 +76,7 @@ class Configuracao {
     static CodigoSaidaFalhaIntegridade => 70
     static Idioma => "pt-BR"
     static EscalaOcr => 2
+    static ImagemVariacao => 60
     static CodificacaoUtf8 => "UTF-8"
     static AusenciaEstavelMs => 1000
     static TimeoutHandshakeMs => 60000

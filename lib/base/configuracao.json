@@ -208,6 +208,16 @@
     "ocr": {
         "escala": 2
     },
+    "imagem": {
+        "variacao": 60,
+        "transparencias": {
+            "tiss_log_evento.png": "C0C0C0",
+            "tela_tiss.png": "C0C0C0",
+            "tiss_xml_gerado.png": "C0C0C0",
+            "ffcv_popup_aberto.png": "C0C0C0",
+            "log_erro.png": "C0C0C0"
+        }
+    },
     "baixa": {
         "prefixo_baixa": {
             "tempos_ms": [

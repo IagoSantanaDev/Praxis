@@ -191,6 +191,37 @@ $windowHeight = Require-PositiveInteger $configuration.janela.altura 'janela.alt
 $minimumWindowWidth = Require-PositiveInteger $configuration.janela.largura_minima 'janela.largura_minima'
 $windowCornerRadius = Require-PositiveInteger $configuration.janela.raio_cantos 'janela.raio_cantos'
 $ocrScale = Require-PositiveInteger $configuration.ocr.escala 'ocr.escala'
+# Tolerancia de cor de toda busca por imagem. As cinco imagens que falhavam em
+# outros PCs tem texto navy (000066) sobre cinza (C0C0C0): o desvio de cor
+# dessas maquinas (luz noturna, perfil de cor) desloca justamente esse par,
+# enquanto preto e branco quase nao mudam — e sao as imagens que sempre
+# funcionaram. A tolerancia precisa cobrir esse desvio sem apagar a diferenca
+# entre navy e preto, que e de 102 por canal.
+$imageVariation = Require-NonnegativeInteger $configuration.imagem.variacao 'imagem.variacao'
+if ($imageVariation -gt 100) {
+    throw "Configuracao invalida: 'imagem.variacao' deve estar entre 0 e 100 para nao confundir o texto navy (000066) com o preto (recebido: $imageVariation)."
+}
+# Cor de fundo que a busca trata como curinga (`*Trans`), por arquivo. E dado
+# da imagem, nao regra: quem decide se o fundo conta e o que a imagem prova.
+$imageTransparencies = [ordered]@{}
+if ($configuration.imagem.PSObject.Properties.Name -contains 'transparencias') {
+    foreach ($fileName in $configuration.imagem.transparencias.PSObject.Properties.Name) {
+        $color = Require-String $configuration.imagem.transparencias.$fileName ("imagem.transparencias.$fileName")
+        if ($color -notmatch '^[0-9A-Fa-f]{6}$') {
+            throw "Configuracao invalida: 'imagem.transparencias.$fileName' deve ser uma cor RGB de seis digitos hexadecimais (recebido: $color)."
+        }
+        $imageTransparencies[$fileName] = $color.ToUpperInvariant()
+    }
+}
+$declaredImageFiles = @{}
+foreach ($entry in $imagePaths.Values) {
+    $declaredImageFiles[(Split-Path $entry.Distribuicao -Leaf)] = $true
+}
+foreach ($fileName in $imageTransparencies.Keys) {
+    if (-not $declaredImageFiles.ContainsKey($fileName)) {
+        throw "Configuracao invalida: 'imagem.transparencias.$fileName' nao corresponde a nenhuma imagem declarada."
+    }
+}
 $baixaTimes = [ordered]@{}
 foreach ($name in $configuration.baixa.tempos_ms.PSObject.Properties.Name) {
     $baixaTimes[$name] = Require-PositiveInteger $configuration.baixa.tempos_ms.$name ("baixa.tempos_ms.$name")
@@ -267,6 +298,7 @@ $ahkProperties = [ordered]@{
     CodigoSaidaFalhaIntegridade = Require-NonnegativeInteger $configuration.codigos_saida.falha_integridade 'codigos_saida.falha_integridade'
     Idioma = $language
     EscalaOcr = $ocrScale
+    ImagemVariacao = $imageVariation
     CodificacaoUtf8 = $utf8Name
 }
 $sufixoMs = Get-SufixoUnidade 'tempos_ms'
@@ -338,6 +370,11 @@ $ahkImageMapEntries = @(
             (ConvertTo-AhkLiteral $entry.Value.Distribuicao)
     }
 ) -join ",`r`n        "
+$ahkTransparencyEntries = @(
+    foreach ($entry in $imageTransparencies.GetEnumerator()) {
+        '{0}, {1}' -f (ConvertTo-AhkLiteral $entry.Key), (ConvertTo-AhkLiteral $entry.Value)
+    }
+) -join ",`r`n        "
 
 $ahkLines = @(
     '; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.'
@@ -347,6 +384,14 @@ $ahkLines = @(
     '    static CaminhosImagem := Map('
     ('        ' + $ahkImageMapEntries)
     '    )'
+    if ($ahkTransparencyEntries) {
+        '    ; Cor de fundo que a busca trata como curinga, por arquivo.'
+        '    static TransparenciaImagem := Map('
+        ('        ' + $ahkTransparencyEntries)
+        '    )'
+    } else {
+        '    static TransparenciaImagem := Map()'
+    }
     foreach ($path in $ahkPaths.GetEnumerator()) {
         '    static {0} => {1}' -f $path.Key, $path.Value
     }
