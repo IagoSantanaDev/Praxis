@@ -291,9 +291,48 @@ ClassificarModalEnvio(timeoutMs) {
     throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
 }
 
+; Plano das leituras do popup de erro: uma volta = mensagem + linha. As
+; configuracoes sao diferentes de proposito (Q7, Q9).
+LeiturasPopupConfiguradas() {
+    return [
+        Map("nome", "principal"
+            , "x", ENVIO_OCR_X, "y", ENVIO_OCR_Y
+            , "largura", ENVIO_OCR_LARGURA, "altura", ENVIO_OCR_ALTURA
+            , "escala", ENVIO_OCR_ESCALA, "monocromatico", 0)
+        , Map("nome", "alternativa"
+            , "x", ENVIO_OCR_X, "y", ENVIO_OCR_Y
+            , "largura", ENVIO_OCR_LARGURA, "altura", ENVIO_OCR_ALTURA
+            , "escala", ENVIO_OCR_ESCALA_ALTERNATIVA, "monocromatico", 0)
+    ]
+}
+
+; Recorte da segunda linha, usado como opiniao dentro de cada volta.
+LeituraComplementarConfigurada() {
+    return Map("nome", "complementar"
+        , "x", ENVIO_OCR_COMPLEMENTAR_X, "y", ENVIO_OCR_COMPLEMENTAR_Y
+        , "largura", ENVIO_OCR_COMPLEMENTAR_LARGURA, "altura", ENVIO_OCR_COMPLEMENTAR_ALTURA
+        , "escala", ENVIO_OCR_ESCALA_COMPLEMENTAR
+        , "monocromatico", ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO)
+}
+
+; A linha complementar corre sempre (Q4): com numero errado e plausivel no texto
+; completo, a condicao antiga (classificar pendencia ou divergencia) nao dispara
+; nada e nao ha contra o que comparar.
+LerLinhaComplementarPopup(hwnd) {
+    configuracao := LeituraComplementarConfigurada()
+    inicio := A_TickCount
+    linha := Trim(LerRegiaoOcr(hwnd, configuracao["x"], configuracao["y"]
+        , configuracao["largura"], configuracao["altura"], configuracao["escala"]
+        , configuracao["monocromatico"]).Text)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar"
+        " escala=" configuracao["escala"] " monocromatico=" configuracao["monocromatico"]
+        " tempo=" ((A_TickCount - inicio) & 0xFFFFFFFF) "ms texto=" linha ".")
+    return linha
+}
+
 ; Só o popup de erro paga OCR. A segunda linha complementa uma divergência de
 ; setor sem número ou uma pendência sem protocolo, sempre ancorada no texto
-; completo do popup.
+; completo do popup. A complementar corre em toda volta.
 LerMensagemDeErro() {
     inicio := A_TickCount
     hwnd := WinExist(MV_MODAL_MENSAGEM)
@@ -303,32 +342,21 @@ LerMensagemDeErro() {
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
     leituras := []
     linhasComplementares := []
-    Loop ENVIO_OCR_LEITURAS {
+    for configuracao in LeiturasPopupConfiguradas() {
         VerificarParada()
-        if (A_Index > 1) {
+        if (leituras.Length)
             Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
-            if !WinExist("ahk_id " hwnd)
-                throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
-        }
-        escala := A_Index = 1 ? ENVIO_OCR_ESCALA : ENVIO_OCR_ESCALA_CONFERENCIA
+        if !WinExist("ahk_id " hwnd)
+            throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
+
         leituraInicio := A_TickCount
-        mensagem := Trim(LerRegiaoOcr(hwnd, ENVIO_OCR_X, ENVIO_OCR_Y
-            , ENVIO_OCR_LARGURA, ENVIO_OCR_ALTURA, escala).Text)
-        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " A_Index
-            " escala=" escala " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
-        linhaComplementar := ""
-        precisaLinhaComplementar := MensagemIndicaDivergenciaSetor(mensagem)
-            || MensagemIndicaDocumentoPendente(mensagem)
-        if precisaLinhaComplementar {
-            complementarInicio := A_TickCount
-            linhaComplementar := Trim(LerRegiaoOcr(hwnd
-                , ENVIO_OCR_COMPLEMENTAR_X, ENVIO_OCR_COMPLEMENTAR_Y
-                , ENVIO_OCR_COMPLEMENTAR_LARGURA, ENVIO_OCR_COMPLEMENTAR_ALTURA
-                , ENVIO_OCR_ESCALA_COMPLEMENTAR
-                , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO).Text)
-            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar leitura " A_Index
-                " tempo=" ((A_TickCount - complementarInicio) & 0xFFFFFFFF) "ms texto=" linhaComplementar ".")
-        }
+        mensagem := Trim(LerRegiaoOcr(hwnd, configuracao["x"], configuracao["y"]
+            , configuracao["largura"], configuracao["altura"], configuracao["escala"]).Text)
+        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " leituras.Length + 1
+            " nome=" configuracao["nome"] " escala=" configuracao["escala"]
+            " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
+
+        linhaComplementar := LerLinhaComplementarPopup(hwnd)
         leituras.Push(mensagem)
         linhasComplementares.Push(linhaComplementar)
 

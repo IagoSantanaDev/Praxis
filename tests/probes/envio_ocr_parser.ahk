@@ -60,6 +60,16 @@ try {
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         falhas.Push("Os parametros da leitura complementar mudaram")
 
+    configuracoesLeitura := LeiturasPopupConfiguradas()
+    if (configuracoesLeitura.Length != 2)
+        falhas.Push("O plano de leituras deveria ter duas voltas")
+    if (configuracoesLeitura[1]["escala"] = configuracoesLeitura[2]["escala"])
+        falhas.Push("As duas voltas deveriam usar escalas diferentes")
+    configuracaoComplementar := LeituraComplementarConfigurada()
+    if (configuracaoComplementar["escala"] != 3
+        || configuracaoComplementar["monocromatico"] != 128)
+        falhas.Push("A leitura complementar deveria usar escala 3 monocromatica 128")
+
     if (ExtrairSetorRecebido(mensagem) != "")
         falhas.Push("A leitura completa inventou um setor ausente")
     if (ExtrairSetorRecebidoDaLinha(mensagem, linha) != "356")
