@@ -46,12 +46,6 @@ ENVIO_OCR_COMPLEMENTAR_ALTURA := 25
 ; escala 3 recuperou o numero, sem alterar a escala da leitura principal.
 ENVIO_OCR_ESCALA_COMPLEMENTAR := 3
 ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO := 128
-; Leituras do popup de erro. Duas convivendo ja era a regra; a terceira
-; arbitra quando as duas divergem. Motivo medido: a captura vem vazia em
-; cerca de 1 leitura em 400 e o motor perde digito em fonte pequena, e nenhum
-; dos dois e falha do fluxo. Com dois, qualquer um dos dois mata o lote
-; (fluxo.ahk:104). A terceira so corre quando ha divergencia.
-ENVIO_OCR_LEITURAS := 3
 
 ; Tentativas de correção do popup de erro para a mesma conta. Sem teto, o laço
 ; de erro nunca termina: cada volta reenvia a conta e cria protocolo de verdade
