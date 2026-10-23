@@ -51,11 +51,19 @@ ExecutarMacroRemessaProtocolo(parametros) {
 ConverterFatosDoDiarioRemessaProtocolo() {
     fatos := FatosDoDiario()
     indiceXml := IndiceXmlTiss(fatos)
+    remessasConcluidas := Map()
+    for fato in fatos {
+        if (fato["tipo"] = "remessa_salva" && fato.Has("remessa") && fato["remessa"] != "")
+            remessasConcluidas[fato["remessa"]] := true
+    }
     for fato in fatos {
         tipo := fato["tipo"]
         remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
         protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
         protocolos := (fato.Has("protocolos") && fato["protocolos"] != "") ? fato["protocolos"] : protocolo
+        if (remessasConcluidas.Has(remessa)
+            && (tipo = "remessa_criada" || tipo = "conta_inserida" || tipo = "remessa_salva"))
+            continue
         switch tipo {
             case "remessa_criada":
                 AdicionarItem(Configuracao.NivelItemInformativo, remessa " | " protocolos, "Remessa criada.")
