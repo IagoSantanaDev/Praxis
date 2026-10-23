@@ -204,7 +204,7 @@ OBRIGATORIOS = [
     # Arraste explícito e borda da janela sem moldura nativa. O gate segura
     # contra remoção; o efeito na janela só se prova no MV.
     "addEventListener('pointerdown', arrastarJanela)",
-    "border: 1px solid var(--ink-line)",
+    "border: 2px solid var(--ink-line)",
     # Cantos redondos: o raio do CSS precisa ser o mesmo que o AutoHotkey
     # recorta na janela (conferido abaixo contra o configuracao.json).
     "--radius-win:",
@@ -282,6 +282,18 @@ def main() -> int:
                 print(f"ERRO: ArrastarPonteUI em {JANELA} precisa liberar a captura "
                       "antes do WM_NCLBUTTONDOWN, senao o arraste nao move a janela.")
                 erros += 1
+
+    # Hover dos botoes de janela: tinge o icone, nao a area do botao. Foi pedido
+    # assim pelo usuario; pintar o fundo e a forma obvia de escrever hover e ja
+    # esteve no arquivo uma vez, entao fica guardado.
+    for seletor in (".win-btn:hover", ".win-btn-close:hover"):
+        bloco = re.search(re.escape(seletor) + r"\s*\{([^}]*)\}", html)
+        if bloco is None:
+            print(f"ERRO: {ALVO} nao declara {seletor} com um bloco proprio.")
+            erros += 1
+        elif "background" in bloco.group(1):
+            print(f"ERRO: {seletor} em {ALVO} pinta o fundo; o hover deve tingir so o icone.")
+            erros += 1
 
     node = shutil.which("node")
     if node is None:

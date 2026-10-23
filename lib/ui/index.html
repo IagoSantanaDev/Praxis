@@ -95,7 +95,7 @@ button, input, select { font: inherit; color: inherit; }
    o `overflow: hidden` do #app corta os filhos na mesma curva. */
 #app {
   display: flex; flex-direction: column; flex: 1; overflow: hidden;
-  border: 1px solid var(--ink-line); border-radius: var(--radius-win);
+  border: 2px solid var(--ink-line); border-radius: var(--radius-win);
 }
 
 /* Header — identidade do aplicativo */
@@ -116,20 +116,21 @@ button, input, select { font: inherit; color: inherit; }
 .hdr-title    { font-size: var(--fs-base); font-weight: 600; letter-spacing: .2px; }
 .hdr-subtitle { font-size: var(--fs-xs); color: var(--txt-invert-muted); }
 
-/* Botões de janela: encostados na borda direita, altura cheia do cabeçalho.
-   Ícone discreto no normal; hover com o sinal de cada ação (verde minimiza,
-   vermelho encerra o Praxis). */
+/* Botões de janela: encostados na borda direita, altura cheia do cabeçalho e
+   a mesma largura nos dois. Ícone discreto no normal; o hover tinge só o ícone
+   com o sinal de cada ação (verde minimiza, vermelho encerra o Praxis), sem
+   pintar a área do botão. */
 .hdr-actions { display: flex; align-self: stretch; margin-left: auto; flex-shrink: 0; }
 .win-btn {
-  width: 52px; height: 100%; border: 0; padding: 0;
+  width: 46px; height: 100%; border: 0; padding: 0;
   display: flex; align-items: center; justify-content: center;
   background: none; color: var(--txt-invert-muted); cursor: pointer;
 }
-/* Fechar e mais largo que minimizar: e o alvo que encerra o Praxis. */
-.win-btn-close { width: 64px; }
-.win-btn svg { width: 18px; height: 18px; }
-.win-btn:hover { background: var(--accent); color: var(--txt-on-accent); }
-.win-btn-close:hover { background: var(--red); }
+/* Fechar tem o ícone maior que minimizar: é o alvo que encerra o Praxis. */
+.win-btn svg { width: 20px; height: 20px; }
+.win-btn-close svg { width: 22px; height: 22px; }
+.win-btn:hover { color: var(--accent); }
+.win-btn-close:hover { color: var(--red); }
 .win-btn:focus-visible { outline-offset: -2px; }
 
 /* Barra de ações */
