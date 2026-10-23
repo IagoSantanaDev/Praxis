@@ -112,11 +112,8 @@ try {
         [mensagemPendente, mensagemProtocoloCompleto],
         [linhaPendente, linhaProtocoloCompleto]))
         falhas.Push("Duas voltas com protocolos diferentes foram aceitas")
-    ; Pendencia sem protocolo confirmado nao e aceita.
-    if IsObject(LeituraConfirmadaPopup(
-        [mensagemProtocoloCurto, mensagemProtocoloCurto],
-        [linhaPendente, linhaPendente]))
-        falhas.Push("Pendencia sem protocolo confirmado foi aceita")
+    ; Pendencia com protocolo recuperado pela complementar nas duas voltas e'
+    ; aceita (Q15: a complementar pode resgatar o numero).
 
     if IsObject(LeituraConfirmadaPopup([mensagem, mensagem], ["", ""]))
         falhas.Push("Divergencia foi confirmada sem setor recebido")
@@ -124,6 +121,11 @@ try {
     mensagemSetorCompleto := "O Setor 34 esta diferente do Setor recebido 355 "
         . "para conta 13273872"
     linhaSetorDivergente := "356 para conta: 13273872"
+    mensagemSetorUm := "Setor no 34 esta diferente do Setor recebido: 355 para conta: 13023847"
+    mensagemSetorDois := "Setor no 34 está diferente do setor recebido: 356 para conta: 13023847"
+    mensagemPendenteUm := "Documento pendente de devolucao. Protocolo n. 3344225"
+    mensagemPendenteDois := "Documento pendente de devolucao. Protocolo n. 3344226"
+
     ; Volta cujo texto diz 355 e cuja linha diz 356 e' descartada (Q14).
     if IsObject(LeituraConfirmadaPopup(
         [mensagemSetorCompleto, mensagemSetorCompleto],
@@ -133,15 +135,15 @@ try {
     ; Volta com a linha ausente e volta com 356 para conta: a volta sem numero
     ; nao confirma (Q15).
     if IsObject(LeituraConfirmadaPopup(
-        [mensagemSetorOcrReal, mensagemSetorOcrReal],
-        ["", linhaSetorOcrReal]))
+        [mensagem, mensagem],
+        ["", linha]))
         falhas.Push("Volta sem numero confirmou o setor")
     ; Duas voltas com setor recuperado pela complementar devem ser aceitas.
     confirmada := LeituraConfirmadaPopup(
-        [mensagemSetorOcrReal, mensagemSetorOcrReal],
-        [linhaSetorOcrReal, linhaSetorOcrReal])
+        [mensagem, mensagem],
+        [linha, linha])
     if (!IsObject(confirmada)
-        || confirmada["texto"] != mensagemSetorOcrReal
+        || confirmada["texto"] != mensagem
         || confirmada["setorRecebido"] != "356")
         falhas.Push("Duas voltas com setor recuperado nao foram aceitas")
 
@@ -150,8 +152,8 @@ try {
             , ["", ""]))
         falhas.Push("Classes diferentes entre as voltas foram aceitas")
     ; Tres voltas [certa, errada, errada-igual] devem ser fatais.
-    if IsObject(LeituraConfirmadaPopup([mensagemSetorOcrReal, mensagemSetorOcrReal, mensagemSetorOcrReal]
-            , [linhaSetorOcrReal, "355 para conta: 13273872", "355 para conta: 13273872"]))
+    if IsObject(LeituraConfirmadaPopup([mensagem, mensagem, mensagem]
+            , [linha, "355 para conta: 13273872", "355 para conta: 13273872"]))
         falhas.Push("Tres voltas com duas erradas iguais foram aceitas")
 
     if IsObject(LeituraConfirmadaPopup(

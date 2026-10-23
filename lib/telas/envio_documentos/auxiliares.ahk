@@ -347,6 +347,21 @@ LerLinhaComplementarPopup(hwnd) {
     return linha
 }
 
+; Recorte errado nao da erro silencioso: da tres leituras vazias e fatal. Aqui a
+; janela fora do tamanho esperado vira erro nomeado, com as medidas na mensagem.
+ConfirmarTamanhoPopupParaOcr(hwnd) {
+    WinGetClientPos(, , &clientWidth, &clientHeight, "ahk_id " hwnd)
+    for configuracao in [LeiturasPopupConfiguradas()[1], LeituraComplementarConfigurada()] {
+        if (configuracao["x"] + configuracao["largura"] > clientWidth
+            || configuracao["y"] + configuracao["altura"] > clientHeight)
+            throw ErroFatal("O popup do MV esta menor que a regiao de OCR."
+                . " Recorte " configuracao["nome"] ": x=" configuracao["x"]
+                . ", y=" configuracao["y"] ", largura=" configuracao["largura"]
+                . ", altura=" configuracao["altura"] "; area Client: "
+                . clientWidth "x" clientHeight ".", "ConfirmarTamanhoPopupParaOcr")
+    }
+}
+
 ; Só o popup de erro paga OCR. A segunda linha complementa uma divergência de
 ; setor sem número ou uma pendência sem protocolo, sempre ancorada no texto
 ; completo do popup. A complementar corre em toda volta.
@@ -355,6 +370,8 @@ LerMensagemDeErro() {
     hwnd := WinExist(MV_MODAL_MENSAGEM)
     if !hwnd
         throw ErroFatal("O popup de erro do MV não está mais na tela.", "LerMensagemDeErro")
+
+    ConfirmarTamanhoPopupParaOcr(hwnd)
 
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
     leituras := []
