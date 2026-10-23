@@ -308,6 +308,20 @@ def main() -> int:
                   "nativo foi removido a pedido.")
             erros += 1
 
+    # Toda variavel usada no CSS tem de estar definida em :root. O gate e
+    # textual: prova que o nome existe, nao que o valor calcula. Uma variavel
+    # sem definicao cai no valor inicial da propriedade sem aviso, que e o mesmo
+    # modo de falha silenciosa das chaves de manifesto.
+    usadas = set(re.findall(r"var\(\s*(--[a-z0-9-]+)", html))
+    raiz = re.search(r":root\s*\{(.*?)\n\}", html, re.S)
+    definidas = set(re.findall(r"(--[a-z0-9-]+)\s*:", raiz.group(1))) if raiz else set()
+    faltando = sorted(usadas - definidas)
+    if faltando:
+        print("ERRO: variavel CSS usada e nao definida em :root: " + ", ".join(faltando))
+        erros += 1
+    else:
+        print("OK: variaveis CSS definidas em :root.")
+
     node = shutil.which("node")
     if node is None:
         print("AVISO: node ausente; sintaxe do JS nao foi conferida.")
