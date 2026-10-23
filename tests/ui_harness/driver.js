@@ -61,18 +61,19 @@
     { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, obrigatorio: true }
   ]);
 
-  // As quatro relações entre campos, na forma em que o manifesto vai declarar.
-  // `imprimir` é ao mesmo tempo desligado por data e forçado pelo checkbox: é o
-  // conflito que a ordem de aplicação precisa resolver.
+  // As relações entre campos, na forma em que o manifesto vai declarar.
+  // `imprimir` é checkbox e só usa `ligado_quando`; `copias` é campo de valor e
+  // usa `desligado_quando`, que desliga e esvazia.
   const EXEMPLO_RELACOES = macro('exemplo_relacoes', 'Relações', [
     { id: 'data_entrega', rotulo: 'Entrega', tipo: CONTRATO.tipos_parametro.data, exige_quando: ['data_vencimento'] },
     { id: 'data_vencimento', rotulo: 'Vencimento', tipo: CONTRATO.tipos_parametro.data, exige_quando: ['data_entrega'] },
     { id: 'remessa', rotulo: 'Remessa', tipo: CONTRATO.tipos_parametro.numeros, so_quando_marcado: 'uma_por_protocolo' },
     { id: 'competencia', rotulo: 'Competência', tipo: CONTRATO.tipos_parametro.data, so_quando_marcado: 'uma_por_protocolo' },
     { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox,
-      desligado_quando: ['data_entrega', 'data_vencimento'],
-      ligado_quando: 'uma_por_protocolo' },
-    { id: 'uma_por_protocolo', rotulo: 'Um protocolo = uma remessa', tipo: CONTRATO.tipos_parametro.checkbox }
+      ligado_quando: ['uma_por_protocolo', 'data_entrega', 'data_vencimento'] },
+    { id: 'uma_por_protocolo', rotulo: 'Um protocolo = uma remessa', tipo: CONTRATO.tipos_parametro.checkbox },
+    { id: 'copias', rotulo: 'Cópias', tipo: CONTRATO.tipos_parametro.numeros,
+      desligado_quando: ['data_entrega'] }
   ]);
   const CATALOGO = {
     tipo: CONTRATO.mensagens.catalogo,
@@ -136,7 +137,7 @@
     // campo: sem isso o campo nunca desliga e ninguém vê.
     const relacao = (chave, valor) => macro('exemplo_relacao', 'Relação', [
       { id: 'data_entrega', rotulo: 'Entrega', tipo: CONTRATO.tipos_parametro.data },
-      { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, [chave]: valor }
+      { id: 'copias', rotulo: 'Cópias', tipo: CONTRATO.tipos_parametro.numeros, [chave]: valor }
     ]);
     ok('problemaNoManifesto: relação apontando para campo inexistente é recusada',
       problemaNoManifesto(relacao('desligado_quando', ['inexistente'])) !== null);
@@ -150,15 +151,47 @@
       problemaNoManifesto(macro('exemplo_si', 'Si mesmo', [
         { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, desligado_quando: ['imprimir'] }
       ])) !== null);
-    ok('problemaNoManifesto: ligado_quando para campo que não é checkbox é recusado',
-      problemaNoManifesto(macro('exemplo_ligado', 'Ligado errado', [
+
+    // O regente de `ligado_quando` pode ser de qualquer tipo; o dependente é que
+    // precisa ser checkbox.
+    ok('problemaNoManifesto: ligado_quando com regente data passa',
+      problemaNoManifesto(macro('exemplo_ligado', 'Ligado em data', [
         { id: 'data', rotulo: 'Data', tipo: CONTRATO.tipos_parametro.data },
-        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: 'data' }
-      ])) !== null);
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: ['data'] }
+      ])) === null);
     ok('problemaNoManifesto: ligado_quando em campo que não é checkbox é recusado',
       problemaNoManifesto(macro('exemplo_ligado_texto', 'Ligado em texto', [
         { id: 'marcar', rotulo: 'Marcar', tipo: CONTRATO.tipos_parametro.checkbox },
-        { id: 'copias', rotulo: 'Cópias', tipo: CONTRATO.tipos_parametro.numeros, ligado_quando: 'marcar' }
+        { id: 'copias', rotulo: 'Cópias', tipo: CONTRATO.tipos_parametro.numeros, ligado_quando: ['marcar'] }
+      ])) !== null);
+    ok('problemaNoManifesto: ligado_quando como texto único é recusado',
+      problemaNoManifesto(macro('exemplo_ligado_texto_unico', 'Ligado texto único', [
+        { id: 'marcar', rotulo: 'Marcar', tipo: CONTRATO.tipos_parametro.checkbox },
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: 'marcar' }
+      ])) !== null);
+    ok('problemaNoManifesto: ligado_quando com lista vazia é recusado',
+      problemaNoManifesto(macro('exemplo_ligado_vazio', 'Ligado vazio', [
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: [] }
+      ])) !== null);
+    ok('problemaNoManifesto: ligado_quando apontando para campo inexistente é recusado',
+      problemaNoManifesto(macro('exemplo_ligado_inexistente', 'Ligado inexistente', [
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: ['data'] }
+      ])) !== null);
+    ok('problemaNoManifesto: ligado_quando apontando para si mesmo é recusado',
+      problemaNoManifesto(macro('exemplo_ligado_si', 'Ligado em si', [
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox, ligado_quando: ['imprimir'] }
+      ])) !== null);
+    ok('problemaNoManifesto: checkbox com desligado_quando é recusado',
+      problemaNoManifesto(macro('exemplo_checkbox_desligado', 'Checkbox desligado', [
+        { id: 'marcar', rotulo: 'Marcar', tipo: CONTRATO.tipos_parametro.checkbox },
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox,
+          desligado_quando: ['marcar'] }
+      ])) !== null);
+    ok('problemaNoManifesto: checkbox com so_quando_marcado é recusado',
+      problemaNoManifesto(macro('exemplo_checkbox_so_marcado', 'Checkbox só marcado', [
+        { id: 'marcar', rotulo: 'Marcar', tipo: CONTRATO.tipos_parametro.checkbox },
+        { id: 'imprimir', rotulo: 'Imprimir', tipo: CONTRATO.tipos_parametro.checkbox,
+          so_quando_marcado: 'marcar' }
       ])) !== null);
     ok('problemaNoManifesto: relações bem declaradas passam',
       problemaNoManifesto(EXEMPLO_RELACOES) === null,
@@ -276,27 +309,36 @@
       campo(id).dispatchEvent(new Event('change', { bubbles: true }));
     };
 
-    // Uma data preenchida desliga o Imprimir.
+    // Uma data preenchida marca e trava o Imprimir (checkbox) e desliga e
+    // esvazia Cópias (campo de valor).
     marcar('uma_por_protocolo', false);
     digitar('data_entrega', '2026-02-01');
-    ok('desligado_quando: data preenchida desliga o imprimir',
-      campo('imprimir').disabled === true);
-    ok('desligado_quando: campo desliga e vai vazio para a execução',
-      campoPreenchido('imprimir') === false);
+    ok('ligado_quando: data preenchida marca e trava o imprimir',
+      campo('imprimir').checked === true && campo('imprimir').disabled === true);
+    // O par exige o vencimento, então o envelope só sai com os dois preenchidos.
+    digitar('data_vencimento', '2026-03-01');
+    ok('ligado_quando: o imprimir travado chega marcado no envelope',
+      collectParams()?.imprimir === 'true',
+      'imprimir=' + collectParams()?.imprimir);
+    ok('desligado_quando: campo de valor desliga e vai vazio para a execução',
+      campo('copias').disabled === true && campo('copias').value === '' &&
+      campoPreenchido('copias') === false);
 
+    digitar('data_vencimento', '');
     digitar('data_entrega', '');
-    ok('desligado_quando: data limpa volta a liberar o imprimir',
-      campo('imprimir').disabled === false);
+    ok('ligado_quando: data limpa libera o imprimir sem desmarcar',
+      campo('imprimir').disabled === false && campo('imprimir').checked === true);
+    ok('desligado_quando: data limpa volta a liberar o campo de valor',
+      campo('copias').disabled === false);
 
-    // O checkbox que força vence o desligamento.
-    digitar('data_entrega', '2026-02-01');
+    // O checkbox regente também força, e ao liberar o dependente continua
+    // marcado: só volta a ser editável (D4).
     marcar('uma_por_protocolo', true);
-    ok('ligado_quando: checkbox marcado liga o imprimir mesmo com data',
-      campo('imprimir').checked === true);
+    ok('ligado_quando: checkbox regente marca e trava o imprimir',
+      campo('imprimir').checked === true && campo('imprimir').disabled === true);
     marcar('uma_por_protocolo', false);
-    digitar('data_entrega', '');
-    ok('ligado_quando: desmarcado não deixa o imprimir ligado sozinho',
-      campo('imprimir').checked === false);
+    ok('ligado_quando: liberar não desmarca o imprimir',
+      campo('imprimir').checked === true && campo('imprimir').disabled === false);
 
     // Regra do collectParams isolada do que a tela produz. O estado é montado à
     // mão de propósito: quem desabilita um checkbox já marcado é o `ligado_quando`,

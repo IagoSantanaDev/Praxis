@@ -595,19 +595,30 @@ function problemaNoManifesto(macro) {
       const problema = problemaDeRelacao(p, chave, macro);
       if (problema) return problema;
     }
+    // O checkbox dependente só usa `ligado_quando`: `desligado_quando` e
+    // `so_quando_marcado` desligam e esvaziam campo de valor, e num checkbox o
+    // estado marcado já é o valor. A guarda fica depois das relações para que
+    // um id que aponta para si mesmo continue recebendo o erro de self.
+    if (p.tipo === CONTRATO.tipos_parametro.checkbox) {
+      if (p.desligado_quando !== undefined)
+        return `parâmetro "${p.id}" é checkbox e não pode usar desligado_quando: use ligado_quando`;
+      if (p.so_quando_marcado !== undefined)
+        return `parâmetro "${p.id}" é checkbox e não pode usar so_quando_marcado: use ligado_quando`;
+    }
     if (p.ligado_quando !== undefined) {
-      if (typeof p.ligado_quando !== 'string' || p.ligado_quando === '')
-        return `parâmetro "${p.id}" com ligado_quando vazio ou não textual`;
-      if (p.ligado_quando === p.id)
+      if (!Array.isArray(p.ligado_quando) || p.ligado_quando.length === 0
+          || p.ligado_quando.some(id => typeof id !== 'string' || id === ''))
+        return `parâmetro "${p.id}" com ligado_quando fora de lista de ids`;
+      if (p.ligado_quando.includes(p.id))
         return `parâmetro "${p.id}" com ligado_quando apontando para si mesmo`;
       // A tela só marca checkbox, então forçar um campo de texto vira campo
-      // desabilitado, vazio e impossível de preencher. `so_quando_marcado` não
-      // tem essa regra: ali o dependente pode ser qualquer campo.
+      // desabilitado, vazio e impossível de preencher. O regente, esse, é só
+      // lido: pode ser checkbox, texto, data ou select.
       if (p.tipo !== CONTRATO.tipos_parametro.checkbox)
         return `parâmetro "${p.id}" com ligado_quando e do tipo "${p.tipo}": a tela só consegue forçar checkbox`;
-      const alvo = macro.parametros.find(q => q && q.id === p.ligado_quando);
-      if (!alvo || alvo.tipo !== CONTRATO.tipos_parametro.checkbox)
-        return `parâmetro "${p.id}" com ligado_quando apontando para "${p.ligado_quando}", que não é checkbox do macro`;
+      const inexistente = p.ligado_quando.find(id => !macro.parametros.some(q => q && q.id === id));
+      if (inexistente)
+        return `parâmetro "${p.id}" com ligado_quando apontando para "${inexistente}", que não existe no macro`;
     }
     if (p.so_quando_valor !== undefined && p.obrigatorio)
       return `parâmetro "${p.id}" é obrigatório e tem so_quando_valor: com o campo rege em outro valor a execução nunca seria possível`;
@@ -651,10 +662,9 @@ function partesDaRelacao(chave) {
   return { campo: chave.slice(0, corte), valor: chave.slice(corte + 1) };
 }
 
-// `exige_quando` e `desligado_quando` apontam para uma ou mais chaves, então
-// validam lista; `ligado_quando` aponta para um checkbox só e é conferido ao
-// lado. Sem esta guarda um id errado vira campo que nunca desliga e ninguém
-// percebe: é o modo de falha que o `so_quando_marcado` já teve.
+// `exige_quando`, `desligado_quando` e `ligado_quando` apontam para uma ou mais
+// chaves, então validam lista. Sem esta guarda um id errado vira campo que nunca
+// desliga e ninguém percebe: é o modo de falha que o `so_quando_marcado` já teve.
 function problemaDeRelacao(p, chave, macro) {
   if (p[chave] === undefined) return null;
   if (!Array.isArray(p[chave]) || p[chave].length === 0
@@ -674,28 +684,25 @@ function problemaDeRelacao(p, chave, macro) {
 //   so_quando_marcado — o campo só vale quando outro checkbox está marcado
 //   exige_quando      — preenchido este, os indicados também precisam vir
 //   desligado_quando  — desabilitado enquanto algum dos indicados tem valor
-//   ligado_quando     — marcado e travado enquanto o checkbox indicado estiver
-//                        marcado; travado porque desabilitado, e não desligado
-//                        como no `desligado_quando`: quem está marcado continua
-//                        valendo, e é isso que impede o operador de desmarcar
+//   ligado_quando     — marcado e travado enquanto qualquer um dos ids
+//                        indicados estiver preenchido; travado porque
+//                        desabilitado, e não desligado como no `desligado_quando`:
+//                        quem está marcado continua valendo, e é isso que impede
+//                        o operador de desmarcar
 // Campo desabilitado não entra na execução: mandar valor de campo inacessível
 // seria mandar dado que ninguém pode ver.
 function aplicarCamposCondicionados() {
   const parametros = current?.parametros ?? [];
 
-  // O desligamento vem antes da força: um campo que é forçado não desliga. Sem
-  // essa ordem, "um protocolo = uma remessa" e uma data preenchida brigariam
-  // pelo mesmo checkbox, e o desfecho dependeria da ordem em que o operador
-  // mexeu nos campos.
+  // `desligado_quando` é de campo de valor: desliga e esvazia. Checkbox não usa
+  // esta chave (o validador recusa), então não há estado de checkbox a limpar.
   for (const p of parametros) {
     if (!p || typeof p !== 'object' || !Array.isArray(p.desligado_quando)) continue;
     const alvo = document.getElementById(`p-${p.id}`);
     if (!alvo) continue;
-    const forcado = typeof p.ligado_quando === 'string' && campoPreenchido(p.ligado_quando);
-    alvo.disabled = !forcado && p.desligado_quando.some(id => campoPreenchido(id));
+    alvo.disabled = p.desligado_quando.some(id => campoPreenchido(id));
     if (!alvo.disabled) continue;
-    if (alvo.type === 'checkbox') alvo.checked = false;
-    else alvo.value = '';
+    alvo.value = '';
     const aviso = document.getElementById(`erro-${p.id}`);
     if (aviso) aviso.textContent = '';
   }
@@ -732,22 +739,19 @@ function aplicarCamposCondicionados() {
   }
 
   for (const p of parametros) {
-    if (!p || typeof p !== 'object') continue;
-    if (typeof p.ligado_quando !== 'string' || p.ligado_quando === '') continue;
+    if (!p || typeof p !== 'object' || !Array.isArray(p.ligado_quando)) continue;
     const alvo = document.getElementById(`p-${p.id}`);
     if (!alvo || alvo.type !== 'checkbox') continue;
-    if (!campoPreenchido(p.ligado_quando)) {
-      // Quando o checkbox que força deixa de estar marcado, o campo volta a
-      // ser editável, a menos que outro `desligado_quando` o mantenha desligado.
-      const desligadoPorOutro = Array.isArray(p.desligado_quando)
-        && p.desligado_quando.some(id => campoPreenchido(id));
-      if (!desligadoPorOutro) alvo.disabled = false;
+    if (!p.ligado_quando.some(id => campoPreenchido(id))) {
+      // Ao liberar, o checkbox continua marcado: só volta a ser editável. Quem
+      // decide desmarcar é o operador, não a relação (D4).
+      alvo.disabled = false;
       continue;
     }
     alvo.checked = true;
     // Marcado e desabilitado ao mesmo tempo é o estado que o operador não
     // consegue desfazer. O `desligado_quando` esvazia o campo que desliga; aqui
-    // não pode esvazar, porque o valor é a resposta, e não um resíduo.
+    // não pode esvaziar, porque o valor é a resposta, e não um resíduo.
     alvo.disabled = true;
   }
 }
