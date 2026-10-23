@@ -218,7 +218,18 @@ ArrastarPonteUI() {
 
     if !ponte_ui["host"]
         return
-    PostMessage(0x00A1, 2, 0, , "ahk_id " ponte_ui["host"].Hwnd) ; WM_NCLBUTTONDOWN, HTCAPTION
+    ; O clique nasceu dentro da WebView2, que esta com a captura do mouse. Sem
+    ; soltar a captura, o move loop comeca e nao recebe WM_MOUSEMOVE: a janela
+    ; fica parada (medido no executavel do pacote, com mouse real).
+    DllCall("user32\ReleaseCapture")
+    ; WM_NCLBUTTONDOWN le o ponto do clique no lParam, em pixels de tela. Com 0
+    ; a janela saltaria para o canto; GetCursorPos nao depende do CoordMode do
+    ; thread, ao contrario de MouseGetPos.
+    ponto := Buffer(8)
+    DllCall("user32\GetCursorPos", "ptr", ponto)
+    x := NumGet(ponto, 0, "int")
+    y := NumGet(ponto, 4, "int")
+    PostMessage(0x00A1, 2, (y << 16) | (x & 0xFFFF), , "ahk_id " ponte_ui["host"].Hwnd)
 }
 
 MinimizarPonteUI() {

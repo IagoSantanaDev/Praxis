@@ -32,6 +32,7 @@ import tempfile
 
 ALVO = pathlib.Path("lib/ui/index.html")
 CONFIG = pathlib.Path("lib/base/configuracao.json")
+JANELA = pathlib.Path("lib/infra/janela_ui.ahk")
 HARNESS = pathlib.Path(__file__).resolve().parent.parent / "ui_harness" / "rodar.py"
 
 # Nomes que a V1 usava e que a V3 decidiu trocar (registro 1.6, Anexo C, 1.10).
@@ -259,6 +260,28 @@ def main() -> int:
             print(f"ERRO: {ALVO} nao declara --radius-win: {raio}px "
                   f"(janela.raio_cantos do {CONFIG})")
             erros += 1
+
+    # Arraste: o clique nasce dentro da WebView2, que fica com a captura do
+    # mouse. Sem soltar a captura antes do WM_NCLBUTTONDOWN, o move loop do
+    # Windows comeca e nao recebe os movimentos — a janela fica parada, sem
+    # erro nenhum. Medido com mouse real no executavel do pacote.
+    if not JANELA.exists():
+        print(f"ERRO: {JANELA} nao existe; o arraste nao pode ser conferido.")
+        erros += 1
+    else:
+        fonte = JANELA.read_text(encoding="utf-8")
+        corpo = re.search(r"ArrastarPonteUI\(\)\s*\{(.*?)\n\}", fonte, re.S)
+        if corpo is None:
+            print(f"ERRO: {JANELA} nao define ArrastarPonteUI().")
+            erros += 1
+        else:
+            trecho = corpo.group(1)
+            libera = trecho.find("ReleaseCapture")
+            move = trecho.find("PostMessage(0x00A1")
+            if libera < 0 or move < 0 or libera > move:
+                print(f"ERRO: ArrastarPonteUI em {JANELA} precisa liberar a captura "
+                      "antes do WM_NCLBUTTONDOWN, senao o arraste nao move a janela.")
+                erros += 1
 
     node = shutil.which("node")
     if node is None:
