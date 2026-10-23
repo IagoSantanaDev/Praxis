@@ -2178,3 +2178,9 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[código, medido em 2026-10-23]** `CopiarTextoSelecionado` restaura `ClipboardAll()`, não só o texto. No probe, gravar um formato próprio exige tratar o retorno de `GlobalAlloc` como handle: escrever no valor devolvido corrompe memória e `SetClipboardData` recusa com `ERROR_INVALID_HANDLE`; o endereço vem de `GlobalLock`, e `SetClipboardData` assume a posse do bloco.
 
 - **[pendente]** Nenhum passo deste lote foi verificado no MV. A rodada visual depende de roteiro escrito pelo usuário; até lá, o relato de cada passo diz "não verificado no MV".
+
+## 2.13 Buscar imagens no Client inteiro (2026-10-23)
+
+- **[você, decisão em 2026-10-23]** Toda chamada de `AguardarImagem` procura a imagem no Client inteiro da janela recebida, usando `AreaCliente(janela)`. Isso vale também quando a janela recebida é um modal; nesse caso, a busca cobre o Client do próprio modal. Recortes específicos, incluindo `MV_AREA_FAIXA_STATUS` e `FFCV_REMESSA_SINAL_IMG_AREA`, deixam de ser usados e suas constantes são removidas.
+- `AguardarImagem(janela, caminhos, timeoutMs)` calcula a área após confirmar que a janela existe e recuperou o foco; `ClicarEConferir` e `RepetirCliqueAteImagem` não recebem mais uma área separada.
+- **[pendente, não verificado no MV]** A mudança amplia a região pesquisada e pode reconhecer uma cópia da imagem fora da região anteriormente usada. Os probes mecânicos exercitam as imagens sintéticas; a rodada visual no MV precisa confirmar cada estado esperado pelo roteiro do usuário.

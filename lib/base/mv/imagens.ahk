@@ -45,7 +45,7 @@ CaminhoImagemMv(tipo) {
 ;
 ; Cada tentativa de recuperar o foco usa no maximo o tempo de estabilidade da
 ; tela (300 ms) e o tempo que resta do prazo da imagem.
-AguardarImagem(janela, caminhos, area, timeoutMs) {
+AguardarImagem(janela, caminhos, timeoutMs) {
     for caminho in caminhos {
         if !FileExist(caminho)
             throw ErroFatal(StrReplace(Configuracao.TextoMvImagemAusente, "{caminho}", caminho), "AguardarImagem")
@@ -71,6 +71,7 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
                     Sleep(Min(Configuracao.PollImagemMs, restante))
                 continue
             }
+            area := AreaCliente(janela)
             for indice, caminho in caminhos {
                 if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], caminho)
                     return indice
@@ -117,8 +118,8 @@ AguardarImagem(janela, caminhos, area, timeoutMs) {
 ; junto, porque ficara órfã — gerada, sem nenhum consumidor, com um teste
 ; `configuracao.ahk` verde em cima provando um valor que não mudava nada.
 ; `tests/checks/configuracao_orfa.py` impede que a próxima ocorra.
-ClicarEConferir(janela, acionar, caminhos, area, prazoMs) {
+ClicarEConferir(janela, acionar, caminhos, prazoMs) {
     VerificarParada()
     acionar()
-    return !!AguardarImagem(janela, caminhos, area, prazoMs)
+    return !!AguardarImagem(janela, caminhos, prazoMs)
 }

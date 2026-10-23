@@ -74,7 +74,7 @@ try {
         janela := "ahk_id " janelaGui.Hwnd
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
             throw Error("Nao consegui ativar a janela sintetica: " tipo)
-        if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 1)
+        if (AguardarImagem(janela, [imagem], 0) != 1)
             throw Error("ImageSearch nao encontrou o asset: " tipo)
         if (tipo = "tela_tiss") {
             modalAntes := TISS_MODAL_FATURAMENTO

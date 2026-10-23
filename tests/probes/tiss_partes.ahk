@@ -125,7 +125,7 @@ try {
     janelaComPainel := "ahk_id " telaComPainel.Hwnd
     if !TrazerAFrente(janelaComPainel, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela com a imagem do painel")
-    if (AguardarImagem(janelaComPainel, [imagemPainel], AreaCliente(janelaComPainel), 0) = 0)
+    if (AguardarImagem(janelaComPainel, [imagemPainel], 0) = 0)
         throw Error("A imagem do painel exibida na janela sintetica nao foi encontrada")
 
     ; O dispatch da imagem nova: o passo do F8 espera "lista_valores", e um caso
@@ -142,7 +142,7 @@ try {
     if !TrazerAFrente(janelaComLista, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela com a imagem da lista")
     if (AguardarImagem(janelaComLista, [CaminhoImagemTiss("lista_valores")]
-        , AreaCliente(janelaComLista), 0) = 0)
+        , 0) = 0)
         throw Error("A imagem da lista de valores exibida na janela sintetica nao foi encontrada")
     telaComLista.Destroy()
 

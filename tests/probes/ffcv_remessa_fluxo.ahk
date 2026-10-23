@@ -165,11 +165,8 @@ try {
     ; O popup e reconhecido pela imagem. Retorna precisa esconder a imagem, senao
     ; FecharPopupConta espera uma ausencia que nunca chega.
     imagemPopup := tela.AddPicture("x10 y260", imagemPopupProbe)
-    ; `ffcv_campo_conta` e `ffcv_dropdown_tipo` sao procuradas na faixa
-    ; MV_AREA_FAIXA_STATUS, que e a barra de status do MV em y643. O fixture
-    ; precisa ter essa altura para que as imagens caiam dentro da area. As
-    ; duas ficam lado a lado, sem se sobrepor: a do dropdown tem 235 px de
-    ; largura, a do campo 120, e a faixa vai ate x378.
+    ; `ffcv_campo_conta` e `ffcv_dropdown_tipo` ficam separadas no fixture para
+    ; que cada espera reconheca somente a transicao correspondente.
     tela.AddPicture("x0 y643", imagemDropdownTipoProbe)
     tela.AddPicture("x240 y643", imagemCampoContaProbe)
     tela.Show("w460 h700")

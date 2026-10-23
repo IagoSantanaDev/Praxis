@@ -16,11 +16,3 @@ MV_MODAL_MENSAGEM := "Mensagem ao Usuário do MV 2000 ahk_class ui60Modal_W32 ah
 MV_MODAL_FECHAMENTO := "Sistema de Faturamento de Contas de Convênio ahk_class ui60Modal_W32 ahk_exe ifrun60.EXE"
 MV_CELULA_OFFSET_X := 15
 MV_CELULA_OFFSET_Y := 8
-; Faixa de status onde o MV escreve a consulta e a confirmacao, e a regiao que
-; as tres telas que a mediram usam no ImageSearch. O retangulo vem do codigo
-; AHK aprovado como referencia e nao foi medido nesta maquina: area fora dele e
-; resolucao ou DPI de outra estacao continuam sem prova, e e por isso que as
-; telas que nao mediram a posicao da imagem usam a area Client inteira em vez
-; desta. Nao e alias: a decisao 1.8 proibe constante definida a partir de outra,
-; e `MV_CELULA_OFFSET_*` ja e usada assim por `controles.ahk`.
-MV_AREA_FAIXA_STATUS := [0, 643, 378, 659]

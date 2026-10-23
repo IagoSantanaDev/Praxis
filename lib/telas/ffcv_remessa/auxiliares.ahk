@@ -159,7 +159,7 @@ ClassificarErroConta(modal) {
         chaves.Push(chave)
     }
 
-    indice := AguardarImagem(modal, caminhos, AreaCliente(modal), Configuracao.TimeoutControleMs)
+    indice := AguardarImagem(modal, caminhos, Configuracao.TimeoutControleMs)
     if (indice = 0)
         throw ErroFatal("O FFCV recusou a conta com um aviso que não é um dos seis conhecidos: "
             chaves.Length " imagens verificadas.", "ClassificarErroConta")
@@ -197,7 +197,7 @@ ChegadaDaTelaRemessa(janela, controlesAntes) {
 ; dessa imagem dentro do popup não foi medida.
 PopupContaAberto(janela) {
     return AguardarImagem(janela, [CaminhoImagemFfcvRemessa("popup_aberto")]
-        , AreaCliente(janela), 0) != 0
+        , 0) != 0
 }
 
 ; A imagem popup_aberto permanece visivel enquanto a recusa esta sobreposta;
@@ -231,7 +231,7 @@ TelaRemessaVoltou(janela, assinatura) {
         AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"]), assinatura)
 }
 
-RepetirCliqueAteImagem(janela, acionar, caminhos, area, prazoMs) {
+RepetirCliqueAteImagem(janela, acionar, caminhos, prazoMs) {
     inicio := A_TickCount
     Loop {
         VerificarParada()
@@ -244,7 +244,7 @@ RepetirCliqueAteImagem(janela, acionar, caminhos, area, prazoMs) {
         restante := prazoMs - decorrido
         if (restante < 0)
             restante := 0
-        if AguardarImagem(janela, caminhos, area, Min(Configuracao.PollImagemMs, restante))
+        if AguardarImagem(janela, caminhos, Min(Configuracao.PollImagemMs, restante))
             return true
     }
 }

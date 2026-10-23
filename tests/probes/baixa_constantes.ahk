@@ -21,9 +21,6 @@ try {
         || BAIXA_GRID_LINHAS_Y.Length != 4
         || BAIXA_GRID_CONTA_X != 252 || BAIXA_GRID_CONVENIO_X != 491)
         throw Error("Geometria da grid Baixa diverge dos valores aprovados")
-    if (MV_AREA_FAIXA_STATUS[1] != 0 || MV_AREA_FAIXA_STATUS[2] != 643
-        || MV_AREA_FAIXA_STATUS[3] != 378 || MV_AREA_FAIXA_STATUS[4] != 659)
-        throw Error("Area ImageSearch Baixa diverge dos valores aprovados")
     FileAppend("OK: baixa_constantes`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

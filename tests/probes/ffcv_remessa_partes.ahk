@@ -121,7 +121,7 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             || LerEscolhaCombo(janelaPopup, FFCV_REMESSA_COMBO_TIPO) != "Ambulatorial")
             throw Error("As escolhas do popup sintetico nao foram confirmadas")
         if !AguardarImagem(janelaPopup, [CaminhoImagemFfcvRemessa("campo_conta")]
-            , MV_AREA_FAIXA_STATUS, 1000)
+            , 1000)
             throw Error("A imagem do campo de conta nao foi reconhecida depois do clique")
         if !EscolherOpcaoCombo(janelaPopup, FFCV_REMESSA_COMBO_BARCODE, "DESLIGADO")
             throw Error("Nao foi possivel simular o reset do dropdown de barcode")
@@ -409,10 +409,8 @@ try {
     Loop 9
         telaComPopup.AddButton(, "Botao " A_Index)
     telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
-    ; A imagem do popup fica fora da faixa de status: a do dropdown e a do
-    ; campo de conta sao procuradas la (MV_AREA_FAIXA_STATUS), e as tres nao
-    ; podem se sobrepor. As duas da faixa ficam lado a lado: 235 px e 120 px,
-    ; numa faixa que vai ate x378.
+    ; As tres imagens de estado ficam separadas para que cada espera reconheca
+    ; somente a transicao correspondente, embora a busca percorra o Client todo.
     telaComPopup.AddPicture("x10 y600", pastaImagemProbe "\ffcv_popup_aberto.png")
     telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_dropdown_tipo.png")
     telaComPopup.AddPicture("x240 y643", pastaImagemProbe "\ffcv_campo_conta.png")

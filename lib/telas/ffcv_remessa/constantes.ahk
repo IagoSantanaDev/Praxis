@@ -13,7 +13,6 @@ FFCV_REMESSA_ATALHO := "{Alt down}lm{Alt up}{Enter}"
 FFCV_REMESSA_BOTAO_SENTINELA := "Button10"
 FFCV_REMESSA_BOTAO_INSERIR_POPUP := "Button12"
 FFCV_REMESSA_BOTAO_INSERIR_TEXTO := "&1 - Inserir Conta"
-FFCV_REMESSA_SINAL_IMG_AREA := [13, 170, 362, 242]
 
 ; Botoes do menu da manutencao de remessa (Para fluxo de ffcv.txt:15-34).
 FFCV_REMESSA_BOTAO_INSERIR := "Button10"

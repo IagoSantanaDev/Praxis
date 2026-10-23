@@ -22,7 +22,7 @@ InformarRemessaTiss(janela, remessa) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: informando remessa " remessa ".")
     if (AguardarImagem(janela, [CaminhoImagemMv("consulta_habilitada")]
-        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
+        , Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela TISS não mostrou a consulta habilitada antes de informar a remessa."
             , "InformarRemessaTiss")
     if !EnviarAtalho(janela, "{Tab " TISS_TABS_CAMPO_REMESSA "}")
@@ -43,7 +43,7 @@ ConsultarRemessa(janela) {
     if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar a consulta da remessa.", "ConsultarRemessa")
 
-    if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")], AreaCliente(janela)
+    if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")]
         , Configuracao.TimeoutTissXmlMs) = 0)
         throw ErroFatal("A tela de XML não mostrou a lista de valores depois de consultar a remessa."
             , "ConsultarRemessa")
@@ -87,7 +87,7 @@ AbrirPainelXml(janela) {
                 , "AbrirPainelXml")
 
         if visualizarXmlClicado {
-            if (AguardarImagem(janela, [imagens[3]], AreaCliente(janela), 0) = 1) {
+            if (AguardarImagem(janela, [imagens[3]], 0) = 1) {
                 resultado := EsperarTelaPronta(() => WinExist(janela) != 0, janela
                     , Configuracao.EstabilidadeTelaMs, restante)
                 Registrar(Configuracao.NivelRegistroDetalhe
@@ -96,7 +96,7 @@ AbrirPainelXml(janela) {
                 return Map("janela", resultado, "erro_mv", erroMv, "regerar_lotes", regerarLotes)
             }
         } else {
-            indice := AguardarImagem(janela, imagens, AreaCliente(janela), 0)
+            indice := AguardarImagem(janela, imagens, 0)
             resultadoTela := ResultadoTelaFaturamento(indice)
             estado := resultadoTela["estado"]
             switch estado {
@@ -146,7 +146,7 @@ TratarPopupFaturamento(hwnd, inicio) {
             , "TratarPopupFaturamento")
     titulo := WinGetTitle(popup)
     imagemRegerar := CaminhoImagemTiss("regerar_lotes")
-    indiceImagem := AguardarImagem(popup, [imagemRegerar], AreaCliente(popup), 0)
+    indiceImagem := AguardarImagem(popup, [imagemRegerar], 0)
     tipoPopup := ClassificarPopupFaturamento(titulo, indiceImagem)
     if (tipoPopup = "mensagem") {
         texto := LerTexto(popup, "Edit1")
@@ -209,7 +209,7 @@ TratarPopupDoXml(janela) {
     ; dois ícones, então a área é o Client inteiro do modal.
     resultado := ResultadoPopupXml(AguardarImagem(popup
         , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
-        , AreaCliente(popup), Configuracao.TimeoutTelaMs))
+        , Configuracao.TimeoutTelaMs))
     if resultado = ""
         throw ErroFatal("O popup do MV apareceu sem nenhuma das imagens conhecidas de resultado do XML."
             " Hwnd: " hwnd, "TratarPopupDoXml")
@@ -227,7 +227,7 @@ TratarPopupDoXml(janela) {
         ; sem as imagens conhecidas: "Nao" so responde ao de sucesso.
         resultado := ResultadoPopupXml(AguardarImagem(popup
             , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
-            , AreaCliente(popup), Configuracao.TimeoutTelaMs))
+            , Configuracao.TimeoutTelaMs))
         ExigirPopupXmlSucesso(resultado)
         Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML anterior substituido.")
     }
@@ -263,7 +263,7 @@ VoltarDoPainelXml(janela) {
         throw ErroFatal("Não consegui acionar o Voltar do painel XML.", "VoltarDoPainelXml")
     imagem := CaminhoImagemTiss("painel_gerado")
     if !AguardarAusenciaEstavel(
-        () => AguardarImagem(janela, [imagem], AreaCliente(janela), 0)
+        () => AguardarImagem(janela, [imagem], 0)
         , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A tela de XML não voltou da tela embarcada depois do Voltar.", "VoltarDoPainelXml")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: voltou do painel XML em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")

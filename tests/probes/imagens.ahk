@@ -55,12 +55,12 @@ try {
         throw Error("CaminhoImagemMv aceitou um tipo nao textual")
 
     modoPixelAnterior := CoordMode("Pixel", "Screen")
-    if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99], 1000) != 1)
+    if (AguardarImagem(janela, [imagemConsulta], 1000) != 1)
         throw Error("ImageSearch nao encontrou a imagem exibida na GUI sintetica")
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel")
 
-    if (AguardarImagem(janela, [imagemSalvou], [0, 0, 399, 99], 60) != 0)
+    if (AguardarImagem(janela, [imagemSalvou], 60) != 0)
         throw Error("AguardarImagem deveria retornar 0 no timeout sem correspondencia")
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel apos timeout")
@@ -75,9 +75,8 @@ try {
     ; ─── ClicarEConferir ────────────────────────────────────────────────────
     ; O ImageSearch exige a janela ativa, e o probe nao pode depender de foco
     ; herdado: o lambda traz a janela para frente, como o ClicarBotao faz.
-    area := [0, 0, 399, 99]
     if !ClicarEConferir(janela, () => TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-        , [imagemConsulta], area, 3000)
+        , [imagemConsulta], 3000)
         throw Error("ClicarEConferir nao aceitou a imagem que ja estava na tela")
 
     ; O clique NAO e repetido, e este e o contrato, nao um detalhe de
@@ -97,7 +96,7 @@ try {
     inicio := A_TickCount
     probe_tentativas := 0
     if ClicarEConferir(janelaImagemId, () => ContarTentativas(janelaImagemId)
-        , [imagemSalvou], area, 1500)
+        , [imagemSalvou], 1500)
         throw Error("ClicarEConferir aceitou imagem que nunca aparece")
     decorrido := A_TickCount - inicio
     if (decorrido < 1500)
@@ -112,7 +111,7 @@ try {
     inicio := A_TickCount
     if !ClicarEConferir(janelaImagemId
         , () => AgendarImagemAposCliqueIncerto(janelaImagemId)
-        , [imagemSalvou], area, 1500)
+        , [imagemSalvou], 1500)
         throw Error("ClicarEConferir ignorou a imagem que apareceu apos retorno falso")
     decorrido := A_TickCount - inicio
     if (decorrido < 200)
@@ -133,7 +132,7 @@ try {
     Sleep(100)
     if WinActive(janela)
         throw Error("A janela rival nao ficou na frente; o caso de foco nao mede nada")
-    if (AguardarImagem(janela, [imagemConsulta], [0, 0, 399, 99], 1000) != 1)
+    if (AguardarImagem(janela, [imagemConsulta], 1000) != 1)
         throw Error("AguardarImagem nao recuperou o foco da janela que saiu da frente")
     janelaRival.Destroy()
 
@@ -143,7 +142,7 @@ try {
     janelaSumida.Show("w200 h100")
     idSumida := "ahk_id " janelaSumida.Hwnd
     janelaSumida.Destroy()
-    if (AguardarImagem(idSumida, [imagemConsulta], [0, 0, 399, 99], 1000) != 0)
+    if (AguardarImagem(idSumida, [imagemConsulta], 1000) != 0)
         throw Error("AguardarImagem nao devolveu 0 para uma janela que sumiu")
 
     ; Um HWND de controle existe, mas nao pode ser ativado. AguardarImagem
@@ -157,7 +156,7 @@ try {
     timeoutFocoMs := 700
     inicioRecusa := A_TickCount
     erroSemFoco := false
-    try AguardarImagem(idRecusa, [imagemConsulta], [0, 0, 399, 99], timeoutFocoMs)
+    try AguardarImagem(idRecusa, [imagemConsulta], timeoutFocoMs)
     catch ErroFatal as erro {
         erroSemFoco := true
         if (erro.What != "AguardarImagem")

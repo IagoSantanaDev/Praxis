@@ -31,9 +31,6 @@ try {
         throw Error("Regiao OCR do popup diverge dos cantos Client informados")
     if (ENVIO_PROTOCOLO_X != 60 || ENVIO_PROTOCOLO_Y != 115)
         throw Error("Celula do protocolo diverge do valor medido no protocolar da V2")
-    if (MV_AREA_FAIXA_STATUS[1] != 0 || MV_AREA_FAIXA_STATUS[2] != 643
-        || MV_AREA_FAIXA_STATUS[3] != 378 || MV_AREA_FAIXA_STATUS[4] != 659)
-        throw Error("Area ImageSearch Envio diverge dos valores aprovados")
     if (ENVIO_TIPO_ROTULOS.Count != 2
         || ENVIO_TIPO_ROTULOS["ambulatorial"] != "A"
         || ENVIO_TIPO_ROTULOS["hospitalar"] != "H")

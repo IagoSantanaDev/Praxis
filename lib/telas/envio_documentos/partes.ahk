@@ -30,7 +30,7 @@ InformarSetor(janela, setor, imagem, rotulo := "setor") {
         throw ErroFatal("Não consegui preencher o setor " setor ".", "InformarSetor")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar o setor " setor " com Enter.", "InformarSetor")
-    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
+    if (AguardarImagem(janela, [imagem], Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não confirmou o setor " setor ".", "InformarSetor")
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio: " rotulo " confirmado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
@@ -85,7 +85,7 @@ ExcluirLinhaVazia(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: excluindo a linha vazia.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_EXCLUIR)
-        , [CaminhoImagemMv("consulta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
+        , [CaminhoImagemMv("consulta")], Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui excluir a linha vazia da tela de envio nem ver a consulta voltar.", "ExcluirLinhaVazia")
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio: linha vazia excluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
@@ -95,7 +95,7 @@ ExcluirLinhaVazia(janela) {
 SalvarEnvio(janela) {
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: salvando o registro.")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, ENVIO_BOTAO_SALVAR)
-        , [CaminhoImagemEnvio("campo_conta")], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
+        , [CaminhoImagemEnvio("campo_conta")], Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar Salvar na tela de envio nem ver o campo de conta voltar.", "SalvarEnvio")
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio salvo.")
 }
@@ -151,7 +151,7 @@ IrParaCampoConta(janela, imagem) {
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: levando o foco ao campo de conta.")
     if !EnviarAtalho(janela, "+{Tab}")
         throw ErroFatal("Não consegui levar o foco ao campo de conta.", "IrParaCampoConta")
-    if (AguardarImagem(janela, [imagem], MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
+    if (AguardarImagem(janela, [imagem], Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de envio não mostrou o campo de conta.", "IrParaCampoConta")
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio: campo de conta visivel em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }

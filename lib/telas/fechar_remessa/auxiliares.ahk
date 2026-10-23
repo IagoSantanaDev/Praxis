@@ -39,15 +39,14 @@ TextoPopupFechamento(popup) {
     ; a imagem de varredura unica nao acha um popup que acabou de aparecer.
     EsperarTelaPronta(() => WinExist(popup), popup
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
-    area := AreaCliente(popup)
     aviso := [CaminhoImagemMv("modal_aviso")]
     info := [CaminhoImagemMv("modal_info")]
-    if !Aguardar(() => AguardarImagem(popup, aviso, area, 0)
-        || AguardarImagem(popup, info, area, 0), Configuracao.TimeoutControleMs)
+    if !Aguardar(() => AguardarImagem(popup, aviso, 0)
+        || AguardarImagem(popup, info, 0), Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
-    if AguardarImagem(popup, aviso, area, 0)
+    if AguardarImagem(popup, aviso, 0)
         return "aviso"
-    if AguardarImagem(popup, info, area, 0)
+    if AguardarImagem(popup, info, 0)
         return "info"
     throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
 }
@@ -56,7 +55,7 @@ TextoPopupFechamento(popup) {
 ; passagem, e a área é o client inteiro porque a posição da imagem na tela não
 ; foi medida.
 LogDeErroVisivel(janela, imagem) {
-    return AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 0
+    return AguardarImagem(janela, [imagem], 0) != 0
 }
 
 EstadoBotaoAtendimentos(janela) {

@@ -346,15 +346,13 @@ ClassificarModalEnvio(timeoutMs) {
     hwnd := EsperarTelaPronta(() => true, MV_MODAL_MENSAGEM
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
 
-    ; ImageSearch usa coordenadas Client; a posição de janela devolvida por
-    ; WinGetClientPos é de tela, então a área inteira vem de AreaCliente.
+    ; AguardarImagem calcula a area Client da janela antes de cada varredura.
     janela := "ahk_id " hwnd
-    area := AreaCliente(janela)
     ; Aviso primeiro, porque os dois ícones convém no mesmo popup e o aviso é
     ; o que não custa OCR.
     indice := AguardarImagem(janela
         , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
-        , area, Configuracao.TimeoutControleMs)
+        , Configuracao.TimeoutControleMs)
     if (indice = 1)
         return "aviso"
     if (indice = 2)

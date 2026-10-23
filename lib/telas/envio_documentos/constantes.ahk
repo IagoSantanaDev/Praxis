@@ -22,10 +22,6 @@ ENVIO_BOTAO_IMPRIMIR := "Button3"
 ENVIO_PROTOCOLO_X := 60
 ENVIO_PROTOCOLO_Y := 115
 
-; Mesma area da tela Baixa: as duas telas leem a faixa do
-; codigo de barras na mesma faixa do cliente. A area e a da base,
-; MV_AREA_FAIXA_STATUS.
-
 ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
 ENVIO_OCR_COMPLEMENTAR_X := 61
 ENVIO_OCR_COMPLEMENTAR_Y := 32

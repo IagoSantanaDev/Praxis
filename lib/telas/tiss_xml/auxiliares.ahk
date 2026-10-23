@@ -72,7 +72,7 @@ AguardarImagemTissEstavel(janela, imagem, inicio) {
         hwndPopup := WinExist(TISS_MODAL_FATURAMENTO)
         if ((hwndPopup && EhPopupFaturamento(hwndPopup)) || !WinActive(janela))
             return false
-        if (AguardarImagem(janela, [imagem], AreaCliente(janela), 0) != 1)
+        if (AguardarImagem(janela, [imagem], 0) != 1)
             return false
         if !inicioEstavel
             inicioEstavel := A_TickCount
