@@ -376,7 +376,7 @@ LerMensagemDeErro() {
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
     leituras := []
     linhasComplementares := []
-    for configuracao in LeiturasPopupConfiguradas() {
+    for leitura in LeiturasPopupConfiguradas() {
         VerificarParada()
         if (leituras.Length)
             Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
@@ -384,10 +384,10 @@ LerMensagemDeErro() {
             throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
 
         leituraInicio := A_TickCount
-        mensagem := Trim(LerRegiaoOcr(hwnd, configuracao["x"], configuracao["y"]
-            , configuracao["largura"], configuracao["altura"], configuracao["escala"]).Text)
+        mensagem := Trim(LerRegiaoOcr(hwnd, leitura["x"], leitura["y"]
+            , leitura["largura"], leitura["altura"], leitura["escala"]).Text)
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto leitura " leituras.Length + 1
-            " nome=" configuracao["nome"] " escala=" configuracao["escala"]
+            " nome=" leitura["nome"] " escala=" leitura["escala"]
             " tempo=" ((A_TickCount - leituraInicio) & 0xFFFFFFFF) "ms texto=" mensagem ".")
 
         linhaComplementar := LerLinhaComplementarPopup(hwnd)
