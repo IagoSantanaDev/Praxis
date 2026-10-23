@@ -25,6 +25,12 @@ controleImagemEngolido := janelaImagem.AddPicture("x20 y20", imagemConsulta)
 controleImagemEngolido.Visible := false
 controleImagemAposCliqueIncerto := janelaImagem.AddPicture("x20 y50", imagemSalvou)
 controleImagemAposCliqueIncerto.Visible := false
+; Fixture da busca com paleta deslocada: a mesma captura em um PC com luz
+; noturna. O layout nao mudou; so a cor.
+imagemEvento := ResolverCaminhoImagem([raiz "\assets\tiss_xml\tiss_log_evento.png"])
+imagemPaletaDeslocada := ResolverCaminhoImagem([raiz "\tests\probes\fixtures\tiss_log_evento_paleta_deslocada.png"])
+janelaFixture := Gui("+ToolWindow", "Praxis Probe Paleta Deslocada")
+janelaFixture.AddPicture("x0 y0", imagemPaletaDeslocada)
 
 try {
     janelaTeste.Show("w400 h100")
@@ -64,6 +70,46 @@ try {
         throw Error("AguardarImagem deveria retornar 0 no timeout sem correspondencia")
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel apos timeout")
+
+    ; ─── Opcoes de busca: variacao de cor ────────────────────────────────────
+    ; A fixture e a mesma captura de tela com a paleta deslocada como a de um
+    ; PC com luz noturna: 40 no azul e 10 no vermelho e no verde. O layout e o
+    ; mesmo pixel a pixel; so a cor mudou. A busca exata — variacao zero, como
+    ; o projeto fazia — reprova, e e essa a falha que o operador via.
+    ; Navy (000066) e preto (000000) estao a 102 por canal: uma variacao que
+    ; alcance essa distancia faria uma imagem casar com o texto da outra.
+    if (Configuracao.ImagemVariacao < 1 || Configuracao.ImagemVariacao >= 102)
+        throw Error("ImagemVariacao fora da faixa util: " Configuracao.ImagemVariacao)
+
+    ; O fundo curinga e declarado so nas cinco capturas de rotulo navy/cinza.
+    ; Fora delas o fundo continua na comparacao: e o que prova que a area e a
+    ; esperada.
+    imagensComFundoCuringa := ["tiss_log_evento.png", "tela_tiss.png", "tiss_xml_gerado.png"
+        , "ffcv_popup_aberto.png", "log_erro.png"]
+    if (Configuracao.TransparenciaImagem.Count != imagensComFundoCuringa.Length)
+        throw Error("TransparenciaImagem tem " Configuracao.TransparenciaImagem.Count
+            " imagem(ns); o esperado e " imagensComFundoCuringa.Length)
+    for nomeImagem in imagensComFundoCuringa {
+        if !Configuracao.TransparenciaImagem.Has(nomeImagem)
+            throw Error("TransparenciaImagem nao declara o fundo de " nomeImagem)
+    }
+    if !InStr(OpcoesBuscaImagem(imagemEvento), " *TransC0C0C0 ")
+        throw Error("OpcoesBuscaImagem nao aplica o fundo curinga declarado: " OpcoesBuscaImagem(imagemEvento))
+    if InStr(OpcoesBuscaImagem(imagemConsulta), "*Trans")
+        throw Error("OpcoesBuscaImagem aplicou fundo curinga a imagem que nao declara um")
+
+    janelaFixture.Show("w200 h40")
+    idFixture := "ahk_id " janelaFixture.Hwnd
+    CoordMode("Pixel", "Client")
+    try {
+        if !TrazerAFrente(idFixture, Configuracao.TimeoutControleMs)
+            throw Error("A fixture de paleta deslocada nao pode ir para frente")
+        WinGetClientPos(&_, &_, &larguraFixture, &alturaFixture, idFixture)
+        if ImageSearch(&_, &_, 0, 0, larguraFixture, alturaFixture, imagemEvento)
+            throw Error("A busca exata casou a fixture com a paleta deslocada; o caso nao prova nada")
+        if (AguardarImagem(idFixture, [imagemEvento], 1000) != 1)
+            throw Error("AguardarImagem nao tolerou o deslocamento de paleta que a fixture simula")
+    } finally CoordMode("Pixel", "Screen")
 
     erroCapturado := false
     try ResolverCaminhoImagem([A_Temp "\Praxis\imagem_inexistente.png"])
@@ -179,6 +225,7 @@ try {
     if (EstadoAtual() = Configuracao.EstadoRodando || EstadoAtual() = Configuracao.EstadoParando)
         EncerrarExecucao("ociosa")
     janelaImagem.Destroy()
+    janelaFixture.Destroy()
     janelaTeste.Destroy()
 }
 
