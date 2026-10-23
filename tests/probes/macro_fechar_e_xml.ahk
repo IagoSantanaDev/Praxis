@@ -42,8 +42,8 @@ try {
         || itens[1]["mensagem"] != "Remessa fechada; entrega 01/01/2026, vencimento 31/12/2026."
         || itens[3]["nivel"] != Configuracao.NivelItemAviso
         || itens[3]["mensagem"] != Configuracao.TextoRemessaJaFechadaAntesDaTentativa
-        || itens[4]["mensagem"] != "XML gravado em " probeXmlRaiz "\123456.xml."
-        || itens[5]["nivel"] != Configuracao.NivelItemAviso
+        || itens[4]["mensagem"] != "XML salvo em " probeXmlRaiz "\123456.xml."
+        || itens[5]["nivel"] != Configuracao.NivelItemExigeAcao
         || itens[5]["mensagem"] != "Erro no MV; XML salvo em " probeXmlRaiz "\654321.xml.")
         throw Error("Macro nao tratou o aviso de remessa ja fechada e continuou com o XML")
     if (itens[2]["nivel"] != Configuracao.NivelItemAviso

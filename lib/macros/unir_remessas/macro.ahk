@@ -181,14 +181,16 @@ PodarRelatoriosUnirRemessas(caminhoCsv, limite) {
 
 ConverterFatosDoDiarioUnirRemessas(remessas) {
     origens := JoinTextos(remessas, ", ")
+    fatos := FatosDoDiario()
+    indiceXml := IndiceXmlTiss(fatos)
     remessasSalvas := Map()
-    for fato in FatosDoDiario() {
+    for fato in fatos {
         if (fato["tipo"] = "remessa_salva"
             && fato.Has("remessa") && fato["remessa"] != "")
             remessasSalvas[fato["remessa"]] := true
     }
 
-    for fato in FatosDoDiario() {
+    for fato in fatos {
         tipo := fato["tipo"]
         remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : ""
         switch tipo {
@@ -217,13 +219,7 @@ ConverterFatosDoDiarioUnirRemessas(remessas) {
             case "tiss_log_erro":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
                 if (remessa != "") {
-                    temRegerar := false
-                    for outroFato in FatosDoDiario() {
-                        if (outroFato["tipo"] = "tiss_regerar_lotes"
-                            && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
-                            temRegerar := true
-                    }
-                    if temRegerar
+                    if indiceXml["regerar"].Has(remessa)
                         AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " origens
                             , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMvRegerado, ["{caminho}", caminho]))
                     else
@@ -233,13 +229,7 @@ ConverterFatosDoDiarioUnirRemessas(remessas) {
             case "tiss_regerar_lotes":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
                 if (remessa != "") {
-                    temErro := false
-                    for outroFato in FatosDoDiario() {
-                        if (outroFato["tipo"] = "tiss_log_erro"
-                            && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
-                            temErro := true
-                    }
-                    if temErro
+                    if indiceXml["erro"].Has(remessa)
                         continue
                     AdicionarItem(Configuracao.NivelItemAviso, remessa " | " origens
                         , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
@@ -367,7 +357,8 @@ ConcluirUniao(resultado, numeroRemessa, remessas, datas) {
         AdicionarItensDeImpressao(fechamento["eventos"], rotulo)
 
         caminho := GerarXmlTiss(numeroRemessa)
-        AdicionarResultadoXmlTiss(numeroRemessa, rotulo, caminho)
+        lote := FatosDoDiarioDesde(0)
+        AdicionarResultadoXmlTiss(numeroRemessa, rotulo, caminho, lote["fatos"])
     } else if datas["fechar"] {
         AdicionarItem(Configuracao.NivelItemAviso, rotulo
             , Configuracao.TextoRemessaPoupada)

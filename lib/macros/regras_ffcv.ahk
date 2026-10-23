@@ -125,17 +125,28 @@ TextoDaRemessa(texto, pares) {
     return texto
 }
 
-AdicionarResultadoXmlTiss(remessa, rotulo, caminho) {
-    temErro := false
-    temRegerar := false
-    for fato in FatosDoDiario() {
-        if (fato["tipo"] = "tiss_log_erro"
-            && fato.Has("remessa") && fato["remessa"] = remessa)
-            temErro := true
-        if (fato["tipo"] = "tiss_regerar_lotes"
-            && fato.Has("remessa") && fato["remessa"] = remessa)
-            temRegerar := true
+; Indice remessa -> fato de erro/regeracao. Montado uma vez a partir do lote, o
+; conversor nao varre o diario por remessa. Fato sem remessa e ignorado, como
+; antes.
+IndiceXmlTiss(fatos) {
+    if !(fatos is Array)
+        throw ValueError("Fatos do XML devem ser lista", "IndiceXmlTiss", fatos)
+    indice := Map("erro", Map(), "regerar", Map())
+    for fato in fatos {
+        tipo := fato["tipo"]
+        if ((tipo = "tiss_log_erro" || tipo = "tiss_regerar_lotes")
+            && fato.Has("remessa") && fato["remessa"] != "") {
+            chave := (tipo = "tiss_log_erro") ? "erro" : "regerar"
+            indice[chave][fato["remessa"]] := true
+        }
     }
+    return indice
+}
+
+AdicionarResultadoXmlTiss(remessa, rotulo, caminho, fatos) {
+    indice := IndiceXmlTiss(fatos)
+    temErro := indice["erro"].Has(remessa)
+    temRegerar := indice["regerar"].Has(remessa)
 
     if (temErro && temRegerar)
         AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo

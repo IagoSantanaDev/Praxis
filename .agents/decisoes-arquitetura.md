@@ -2168,6 +2168,7 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **D11.** Os três conversores (`fechar_e_xml`, `remessa_protocolo`, `unir_remessas`) passam a usar um classificador compartilhado, sem varrer `FatosDoDiario()` dentro do laço de cada remessa.
 - **D12.** O fluxo normal passa a ler somente os fatos novos com `FatosDoDiarioDesde(cursor)` e entrega o lote a `AdicionarResultadoXmlTiss`. O cursor avança depois de cada geração; fatos criados durante `GerarXmlTiss` entram no lote seguinte.
 - **D13.** O conversor de erro/parada pode ler todos os fatos uma vez, mas monta um índice `remessa -> erro/regerar` antes do laço. Nada de varredura por remessa.
+- **[código, medido em 2026-10-23]** `tests/probes/macro_fechar_e_xml.ahk` estava vermelho por duas expectativas desatualizadas: o texto de produção é `XML salvo em {caminho}.` e `tiss_log_erro` gera item `exige_acao`, não `aviso`. As duas foram corrigidas no probe; nenhuma linha de produção mudou por causa disso.
 
 **Órfãos e higiene**
 

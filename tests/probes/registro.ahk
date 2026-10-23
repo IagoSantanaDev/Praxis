@@ -8,6 +8,7 @@
 #Include ..\..\lib\base\execucao\parada.ahk
 #Include ..\..\lib\base\utilitarios.ahk
 #Include ..\..\lib\base\execucao\registro.ahk
+#Include ajudantes.ahk
 
 probe_macro_id := "registro_probe"
 probe_pid := DllCall("GetCurrentProcessId")
@@ -58,6 +59,27 @@ try {
     if (fatos.Length != 2 || fatos[2].Has("remessa") || fatos[2].Has("protocolo"))
         throw Error("RegistrarFato inventou contexto depois de LimparContextoRegistro")
     Registrar("detalhe", "acao sem contexto")
+
+    ; Cursor do diario: cada lote traz o que ainda nao foi consumido e devolve o
+    ; proximo indice. Fatos criados depois entram no lote seguinte, e nada e
+    ; relido — o cursor e a garantia de que `GerarXmlTiss` nao infla o lote
+    ; anterior.
+    primeiro := FatosDoDiarioDesde(0)
+    if (primeiro["fatos"].Length != 2 || primeiro["proximo"] != 2)
+        throw Error("FatosDoDiarioDesde(0) nao trouxe o diario inteiro")
+    vazio := FatosDoDiarioDesde(primeiro["proximo"])
+    if (vazio["fatos"].Length != 0 || vazio["proximo"] != 2)
+        throw Error("FatosDoDiarioDesde repetido nao veio vazio")
+    RegistrarFato("teste_novo")
+    novo := FatosDoDiarioDesde(vazio["proximo"])
+    if (novo["fatos"].Length != 1 || novo["fatos"][1]["tipo"] != "teste_novo"
+        || novo["proximo"] != 3)
+        throw Error("FatosDoDiarioDesde nao entregou so o fato novo")
+    excedente := FatosDoDiarioDesde(999)
+    if (excedente["fatos"].Length != 0 || excedente["proximo"] != 3)
+        throw Error("FatosDoDiarioDesde com cursor acima do diario nao parou no fim")
+    EsperarValueError(() => FatosDoDiarioDesde(-1), "cursor negativo")
+    EsperarValueError(() => FatosDoDiarioDesde("1"), "cursor nao inteiro")
 
     caminho := CaminhoLogAtual()
     SplitPath(caminho, &nomeArquivo)

@@ -49,7 +49,9 @@ ExecutarMacroRemessaProtocolo(parametros) {
 }
 
 ConverterFatosDoDiarioRemessaProtocolo() {
-    for fato in FatosDoDiario() {
+    fatos := FatosDoDiario()
+    indiceXml := IndiceXmlTiss(fatos)
+    for fato in fatos {
         tipo := fato["tipo"]
         remessa := (fato.Has("remessa") && fato["remessa"] != "") ? fato["remessa"] : "—"
         protocolo := (fato.Has("protocolo") && fato["protocolo"] != "") ? fato["protocolo"] : "—"
@@ -68,13 +70,7 @@ ConverterFatosDoDiarioRemessaProtocolo() {
                 AdicionarItem(Configuracao.NivelItemInformativo, protocolo " | " remessas, "Protocolo salvo.")
             case "tiss_log_erro":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
-                temRegerar := false
-                for outroFato in FatosDoDiario() {
-                    if (outroFato["tipo"] = "tiss_regerar_lotes"
-                        && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
-                        temRegerar := true
-                }
-                if temRegerar
+                if indiceXml["regerar"].Has(remessa)
                     AdicionarItem(Configuracao.NivelItemExigeAcao, remessa " | " protocolo
                         , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMvRegerado, ["{caminho}", caminho]))
                 else
@@ -82,13 +78,7 @@ ConverterFatosDoDiarioRemessaProtocolo() {
                         , TextoDaRemessa(Configuracao.TextoRemessaXmlErroMv, ["{caminho}", caminho]))
             case "tiss_regerar_lotes":
                 caminho := (fato.Has("caminho") && fato["caminho"] != "") ? fato["caminho"] : "—"
-                temErro := false
-                for outroFato in FatosDoDiario() {
-                    if (outroFato["tipo"] = "tiss_log_erro"
-                        && outroFato.Has("remessa") && outroFato["remessa"] = remessa)
-                        temErro := true
-                }
-                if temErro
+                if indiceXml["erro"].Has(remessa)
                     continue
                 AdicionarItem(Configuracao.NivelItemAviso, remessa " | " protocolo
                     , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
@@ -322,11 +312,14 @@ FecharRemessasElegiveis(remessas, datas) {
 }
 
 GerarXmlsDasRemessasFechadas(remessas) {
+    cursorXml := 0
     for remessa in remessas {
         if !remessa["fechada"]
             continue
         caminho := GerarXmlTiss(remessa["remessa"])
-        AdicionarResultadoXmlTiss(remessa["remessa"], remessa["rotulo"], caminho)
+        lote := FatosDoDiarioDesde(cursorXml)
+        cursorXml := lote["proximo"]
+        AdicionarResultadoXmlTiss(remessa["remessa"], remessa["rotulo"], caminho, lote["fatos"])
     }
 }
 

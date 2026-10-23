@@ -437,6 +437,24 @@ FatosDoDiario() {
     return copia
 }
 
+; Devolve somente os fatos ainda nao consumidos. O cursor e o numero de fatos
+; ja lidos; o retorno traz o proximo cursor para a chamada seguinte. Fatos
+; criados depois da chamada entram no lote seguinte, e nao sao perdidos.
+FatosDoDiarioDesde(indice) {
+    global registro_execucao
+    if (Type(indice) != "Integer" || indice < 0)
+        throw ValueError("Indice do diario deve ser inteiro nao negativo", "FatosDoDiarioDesde", indice)
+    diario := registro_execucao["diario"]
+    if indice > diario.Length
+        indice := diario.Length
+    fatos := []
+    while (indice < diario.Length) {
+        indice += 1
+        fatos.Push(diario[indice].Clone())
+    }
+    return Map("fatos", fatos, "proximo", indice)
+}
+
 ; ─── Poda de logs antigos ──────────────────────────────────────────────────
 ; A poda so roda depois de criar o arquivo atual e nunca o remove.
 PodarLogsMacro(pastaMacro, id, caminhoAtual) {
