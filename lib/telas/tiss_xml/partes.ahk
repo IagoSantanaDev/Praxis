@@ -219,6 +219,12 @@ TratarPopupDoXml(janela) {
         if !Aguardar(() => (hwnd := WinExist(MV_MODAL_MENSAGEM)) != 0, Configuracao.TimeoutTelaMs)
             throw ErroFatal("O MV não confirmou a gravação depois de sobrescrever o XML.", "TratarPopupDoXml")
         popup := "ahk_id " hwnd
+        ; O popup reaberto nao pode ser o de substituicao de novo nem um popup
+        ; sem as imagens conhecidas: "Nao" so responde ao de sucesso.
+        resultado := ResultadoPopupXml(AguardarImagem(popup
+            , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
+            , AreaCliente(popup), Configuracao.TimeoutTelaMs))
+        ExigirPopupXmlSucesso(resultado)
         Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML anterior substituido.")
     }
 
