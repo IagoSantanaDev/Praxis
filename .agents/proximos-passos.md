@@ -8,7 +8,8 @@ Este arquivo registra o retrato do código e a sequência de trabalho. Decisões
 - Decisões na seção 2.12 do registro. Escopo: B1 (`ligado_quando` em lista), consolidação do resultado XML TISS, `exige_ao_menos_um`, configuração órfã, higiene selecionada e gate UI/AHK.
 - **Fora do escopo:** B2 (popup repetido) e B3 (setor divergente). Os dois continuam abertos e intocados.
 - 17 commits, um por passo, na ordem da seção 3 do PRD. A implementação começa pelo passo 1 (B1 no contrato AHK), depois do passo 0 de registro.
-- **Nada verificado no MV.** O roteiro visual ainda não foi escrito; ele será escrito pelo usuário e executado só depois do lote.
+- **Lote concluído em 2026-10-23** (`fc8fdad` a `7e7c963`, 17 commits). Validação mecânica final: 11 gates verdes (`ui_contrato` 130/130, `probe_includes` 67 probes, `configuracao_orfa` 1 permitida e 0 órfã efetiva, `coordenadas_tela` 0 literais, `contrato_relacoes` verde, gerador `-Check` exit 0), 15 probes do lote verdes e harness 130/130. `macro_fechar_e_xml` passou a verde depois de corrigir duas expectativas desatualizadas do probe; nenhuma linha de produção mudou por causa disso. `configuracao`, `tiss_partes`, `ffcv_remessa_partes`, `fechamento_partes`, `tiss_faturamento` e `baixa_partes` continuam como vermelhos pré-existentes declarados.
+- **Nada verificado no MV.** O roteiro visual ainda não foi escrito; ele será escrito pelo usuário e executado só depois do lote. B2 e B3 continuam abertos e intocados.
 
 ## Lote OCR do popup de erro (2026-10-22)
 
