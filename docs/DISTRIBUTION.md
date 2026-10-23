@@ -33,7 +33,7 @@ ImageSearch/fechamento_data_vencimento.png
 ImageSearch/fechamento_lote_referencia.png
 ImageSearch/ffcv_campo_conta.png
 ImageSearch/ffcv_campo_tipo.png
-ImageSearch/ffcv_consulta_habilitada.png
+ImageSearch/mv_consulta_habilitada.png
 ImageSearch/ffcv_consulta_sem_registros.png
 ImageSearch/ffcv_dropdown_tipo.png
 ImageSearch/ffcv_f10_sem_alteracao.png

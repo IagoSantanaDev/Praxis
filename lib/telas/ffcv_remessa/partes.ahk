@@ -32,7 +32,7 @@ HabilitarConsulta(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "FFCV: habilitando a consulta (F7).")
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
-        , [CaminhoImagemFfcvRemessa("consulta_habilitada")]
+        , [CaminhoImagemMv("consulta_habilitada")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar a lista de valores do convênio nem ver a consulta ficar disponível.", "HabilitarConsulta")
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: consulta habilitada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
@@ -92,7 +92,7 @@ AvancarBloco(janela) {
 SelecionarRemessaExistente(janela, remessa) {
     inicio := A_TickCount
     if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_CONSULTA)
-        , [CaminhoImagemFfcvRemessa("consulta_habilitada")]
+        , [CaminhoImagemMv("consulta_habilitada")]
         , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui acionar a lista de valores da remessa nem ver a consulta ficar disponível.", "SelecionarRemessaExistente")
     if !EnviarTexto(janela, remessa)

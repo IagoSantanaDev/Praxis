@@ -32,11 +32,17 @@ DirCreate(A_Temp "\Praxis")
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemPainel := pastaImagemProbe "\tiss_xml_gerado.png"
 imagemLista := pastaImagemProbe "\tiss_lista_valores.png"
+imagemConsultaHabilitada := pastaImagemProbe "\mv_consulta_habilitada.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_xml_gerado.png", imagemPainel, 1)
 FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_lista_valores.png", imagemLista, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png", imagemConsultaHabilitada, 1)
 telaAusente := "ahk_id 999999"
 falhou := false
+tissProntoGui := ""
+tissProntoJanela := ""
+tissProntoImagem := ""
+consultaHabilitadaAntesDosTabs := false
 
 try {
     if !IniciarExecucao("tiss_partes")
@@ -78,6 +84,25 @@ try {
         if !capturou
             throw Error(caso[1] " aceitou uma tela que nao existe")
     }
+
+    ; A imagem da consulta so aparece apos a tela estar pronta. A espera tem de
+    ; segurar os cinco Tab: o timer verifica que Edit4 continua vazio antes de
+    ; mostrar a imagem, e a remessa so pode ser escrita depois dela.
+    tissProntoGui := Gui("+ToolWindow", "Praxis Probe TISS Consulta Habilitada")
+    for indice in [1, 2, 3, 4]
+        tissProntoGui.AddEdit("x10 y" (10 + indice * 28) " w120")
+    tissProntoGui.Show("w400 h700")
+    tissProntoJanela := "ahk_id " tissProntoGui.Hwnd
+    tissProntoImagem := imagemConsultaHabilitada
+    if !TrazerAFrente(tissProntoJanela, Configuracao.TimeoutControleMs)
+        throw Error("Nao consegui ativar a janela sintetica da consulta TISS")
+    SetTimer(MostrarConsultaHabilitada, -300)
+    InformarRemessaTiss(tissProntoJanela, "516837")
+    if !consultaHabilitadaAntesDosTabs
+        throw Error("Os Tab foram enviados antes de a consulta TISS ficar habilitada")
+    if (LerTexto(tissProntoJanela, TISS_CAMPO_REMESSA) != "516837")
+        throw Error("InformarRemessaTiss nao escreveu a remessa depois da imagem")
+    tissProntoGui.Destroy()
 
     ; A decisao do popup e pura: os tres indices do ImageSearch, e nada mais.
     if (ResultadoPopupXml(1) != "sobrescrever")
@@ -234,4 +259,11 @@ GravarFalhaProbe(erro, *) {
     else if !IsObject(erro)
         detalhe .= " " erro
     FileAppend("FAIL: tiss_partes`n" detalhe "`n", probe_marcador, "UTF-8")
+}
+
+MostrarConsultaHabilitada() {
+    global tissProntoGui, tissProntoJanela, tissProntoImagem
+    global consultaHabilitadaAntesDosTabs
+    consultaHabilitadaAntesDosTabs := LerTexto(tissProntoJanela, TISS_CAMPO_REMESSA) = ""
+    tissProntoGui.AddPicture("x0 y643", tissProntoImagem)
 }

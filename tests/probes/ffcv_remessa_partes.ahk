@@ -365,8 +365,8 @@ if (A_Args.Length = 1 && A_Args[1] = "--quiet") {
 
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_habilitada.png"
-    , pastaImagemProbe "\ffcv_consulta_habilitada.png", 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png"
+    , pastaImagemProbe "\mv_consulta_habilitada.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
     , pastaImagemProbe "\ffcv_popup_aberto.png", 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"

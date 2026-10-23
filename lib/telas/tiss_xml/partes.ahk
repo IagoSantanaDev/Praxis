@@ -21,6 +21,10 @@ AbrirTelaTiss(janela) {
 InformarRemessaTiss(janela, remessa) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: informando remessa " remessa ".")
+    if (AguardarImagem(janela, [CaminhoImagemMv("consulta_habilitada")]
+        , MV_AREA_FAIXA_STATUS, Configuracao.TimeoutTelaMs) = 0)
+        throw ErroFatal("A tela TISS não mostrou a consulta habilitada antes de informar a remessa."
+            , "InformarRemessaTiss")
     if !EnviarAtalho(janela, "{Tab " TISS_TABS_CAMPO_REMESSA "}")
         throw ErroFatal("Não consegui levar o foco ao campo da remessa.", "InformarRemessaTiss")
     if !EscreverTexto(janela, TISS_CAMPO_REMESSA, remessa)

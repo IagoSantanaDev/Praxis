@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezessete
+; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezesseis
 ; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta e
 ; o significado dos seis popups de erro.
 ;
@@ -44,7 +44,6 @@ NomeDoAsset(origem) {
 }
 
 imagensFfcv := Map(
-    "ffcv_consulta_habilitada", "ffcv_remessa\ffcv_consulta_habilitada.png",
     "ffcv_lista_valores", "mv\mv_consulta.png",
     "ffcv_dados_controles", "ffcv_remessa\ffcv_foco_grid.png",
     "ffcv_campo_tipo", "ffcv_remessa\ffcv_campo_tipo.png",
@@ -73,7 +72,7 @@ try {
     ; Toda imagem declarada precisa resolver: um caminho que so existe em source
     ; quebra o pacote, e um que so existe em distribuicao quebra a rodada.
     chavesImagem := [
-        "consulta_habilitada", "lista_valores", "dados_controles", "campo_tipo",
+        "lista_valores", "dados_controles", "campo_tipo",
         "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
@@ -81,6 +80,10 @@ try {
         "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto",
         "dropdown_tipo"
     ]
+    FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png"
+        , pastaImagemProbe "\mv_consulta_habilitada.png", 1)
+    if !FileExist(CaminhoImagemMv("consulta_habilitada"))
+        throw Error("Imagem compartilhada da consulta habilitada nao resolvida")
     for chaveImagem in chavesImagem {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))
             throw Error("Imagem nao resolvida: " chaveImagem)

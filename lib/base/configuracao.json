@@ -34,6 +34,10 @@
             }
         },
         "imagens_mv": {
+            "consulta_habilitada": {
+                "distribuicao": "ImageSearch\\mv_consulta_habilitada.png",
+                "source": "assets\\mv\\mv_consulta_habilitada.png"
+            },
             "consulta": {
                 "distribuicao": "ImageSearch\\mv_consulta.png",
                 "source": "assets\\mv\\mv_consulta.png"
@@ -100,10 +104,6 @@
             }
         },
         "imagens_ffcv_remessa": {
-            "consulta_habilitada": {
-                "distribuicao": "ImageSearch\\ffcv_consulta_habilitada.png",
-                "source": "assets\\ffcv_remessa\\ffcv_consulta_habilitada.png"
-            },
             "lista_valores": {
                 "distribuicao": "ImageSearch\\mv_consulta.png",
                 "source": "assets\\mv\\mv_consulta.png"
