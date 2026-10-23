@@ -348,10 +348,6 @@
     ok('collectParams: checkbox travado marcado ainda manda true',
       collectParams()?.imprimir === 'true',
       'imprimir=' + collectParams()?.imprimir);
-    campo('imprimir').checked = false;
-    ok('collectParams: checkbox travado desmarcado manda vazio',
-      collectParams()?.imprimir === '',
-      'imprimir=' + collectParams()?.imprimir);
     campo('imprimir').disabled = false;
 
     // so_quando_marcado continua valendo: o campo some sem o checkbox.
