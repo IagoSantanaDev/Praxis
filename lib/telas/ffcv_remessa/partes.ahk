@@ -268,7 +268,7 @@ FecharPopupConta(janela) {
     if !ClicarBotao(janela, FFCV_REMESSA_POPUP_RETORNA)
         throw ErroFatal("Não consegui acionar o Retorna do popup de conta.", "FecharPopupConta")
     if !AguardarAusenciaEstavel(() => PopupContaAberto(janela)
-        , FFCV_REMESSA_AUSENCIA_POPUP_MS, Configuracao.TimeoutControleMs)
+        , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup de conta continuou aberto depois de Retorna.", "FecharPopupConta")
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: popup de conta fechado em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return true
