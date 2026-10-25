@@ -78,7 +78,7 @@ class Configuracao {
     static EscalaOcr => 2
     static ImagemVariacao => 60
     static CodificacaoUtf8 => "UTF-8"
-    static AusenciaEstavelMs => 1000
+    static AusenciaEstavelMs => 200
     static TimeoutHandshakeMs => 60000
     static TimeoutControllerWebviewMs => 60000
     static PollHandshakeMs => 20
