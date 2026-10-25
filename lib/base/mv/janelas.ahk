@@ -117,6 +117,9 @@ EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
         throw ErroFatal(StrReplace(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoEstabilizou
             , "{tela}", janela), "{estavel}", estavelMs), "{hwnd}", hwnd), "EsperarTelaPronta")
+    if !TrazerAFrente(janelaPronta, timeoutMs)
+        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
+            , "{hwnd}", hwnd), "EsperarTelaPronta")
     return hwnd
 }
 
