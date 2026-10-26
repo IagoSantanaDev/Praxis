@@ -72,6 +72,8 @@ AvancarGrid(janela) {
     inicio := A_TickCount
     ultimaY := BAIXA_GRID_LINHAS_Y[BAIXA_GRID_LINHAS_Y.Length]
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: avancando a grid. ultima linha y=" ultimaY ".")
+    if ModalAberto()
+        return FecharPopupFim()
     ClicarNaCelula(janela, BAIXA_GRID_CONTA_X, ultimaY)
     VerificarParada()
     if ModalAberto()
@@ -118,7 +120,12 @@ ProcessarBlocoComContas(janela, protocolo, coleta) {
     for estado in estados {
         linha := estado["linha"]
         conta := LerCampoGrid(janela, protocolo, linha, BAIXA_GRID_CONTA_X, "conta", "a conta")
-        convenio := LerCampoGrid(janela, protocolo, linha, BAIXA_GRID_CONVENIO_X, "convenio", "o convênio")
+        convenio := (conta = "") ? "" : LerCampoGrid(janela, protocolo, linha, BAIXA_GRID_CONVENIO_X, "convenio", "o convênio")
+        if (conta = "" || convenio = "") {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: modal aberto durante a leitura do bloco do protocolo "
+                protocolo ".")
+            return Map("novos", novos, "fim", false, "modal", true)
+        }
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: linha " linha " do protocolo " protocolo
             " - conta=" conta ", convenio=" convenio ", devolvido=" estado["devolvido"]
             ", recebido=" estado["recebido"] ".")
@@ -138,7 +145,7 @@ ProcessarBlocoComContas(janela, protocolo, coleta) {
     }
     Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: bloco com contas do protocolo " protocolo
         " concluido. novos=" novos ", fimDaGrid=" (estados.Length < BAIXA_GRID_LINHAS_Y.Length) ".")
-    return Map("novos", novos, "fim", estados.Length < BAIXA_GRID_LINHAS_Y.Length)
+    return Map("novos", novos, "fim", estados.Length < BAIXA_GRID_LINHAS_Y.Length, "modal", false)
 }
 
 ColetarGrid(janela, protocolo) {
@@ -151,6 +158,12 @@ ColetarGrid(janela, protocolo) {
         bloco := ProcessarBlocoComContas(janela, protocolo, coleta)
         if ModalAberto()
             FecharPopupFim()
+        ; Modal no meio do bloco: mesma saída do `AvancarGrid` abaixo. O popup já
+        ; foi fechado, o bloco é relido e a deduplicação descarta o que já entrou.
+        if bloco["modal"] {
+            ProcessarBlocoComContas(janela, protocolo, coleta)
+            return coleta
+        }
         if bloco["fim"]
             return coleta
         semNovos := (bloco["novos"] = 0) ? semNovos + 1 : 0

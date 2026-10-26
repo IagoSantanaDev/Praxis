@@ -186,6 +186,31 @@ try {
     Sleep(200)
     if WinExist(probe_modalFim)
         throw Error("AvancarGrid devolveu fim de grid deixando o popup aberto")
+
+    ; Passo 4 — popup aberto **antes de um clique de leitura** do bloco com
+    ; contas. `ProcessarBlocoComContas` para sem clicar e sinaliza `modal` (a
+    ; parte com dente: no código antigo a chave nem existe). `ColetarGrid` então
+    ; fecha o popup, relê o bloco e encerra a coleta. **Limites:** o modal aqui é
+    ; uma janela sem dono e a grade sintética ainda ativa com ele aberto, então o
+    ; erro de ativação do MV real só a rodada no MV prova; e o modal já está
+    ; aberto no começo, então a deduplicação de linhas lidas antes dele não é
+    ; exercida.
+    probe_modalFim := ""
+    modalLeitura := Gui("+ToolWindow", "Forms Popups de Fim")
+    botaoLeitura := modalLeitura.AddButton("x10 y10 w60 h24", "OK")
+    botaoLeitura.OnEvent("Click", FecharModalDeFim)
+    modalLeitura.Show("w100 h70")
+    probe_modalFim := "ahk_id " modalLeitura.Hwnd
+    MV_MODAL_FORMS := probe_modalFim
+    Sleep(200)
+    blocoModal := ProcessarBlocoComContas(janela, "1234567", NovaColeta())
+    if (!blocoModal["modal"] || blocoModal["novos"] != 0 || !WinExist(probe_modalFim))
+        throw Error("Bloco com modal aberto nao parou antes de ler, ou fechou o popup sozinho")
+    coletaModal := ColetarGrid(janela, "1234567")
+    if WinExist(probe_modalFim)
+        throw Error("ColetarGrid deixou o popup aberto")
+    if (coletaModal["linhas"].Length != 3)
+        throw Error("ColetarGrid nao releu o bloco depois do modal: linhas=" coletaModal["linhas"].Length)
     MV_MODAL_FORMS := MV_MODAL_FORMS_REAL
 
     FileAppend("OK: baixa_grade`n", probe_marcador, "UTF-8")

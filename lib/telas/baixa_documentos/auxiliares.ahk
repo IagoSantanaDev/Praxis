@@ -55,9 +55,15 @@ LerEstadosBloco(janela) {
     return estados
 }
 
+; Devolve "" **só** quando um modal está aberto antes do clique: com o modal na
+; frente o Windows não deixa ativar a grade e `ClicarNaCelula` lançaria o erro
+; de ativação. Quem chama trata o modal. Esgotar as duas tentativas continua
+; lançando `ErroFatal`.
 LerCampoGrid(janela, protocolo, linha, x, tipoCampo, nomeCampo) {
     Loop 2 {
         VerificarParada()
+        if ModalAberto()
+            return ""
         valor := LerCampoPorClique(janela, x, BAIXA_GRID_LINHAS_Y[linha], valor =>
             tipoCampo = "conta" ? ContaValida(valor) : ConvenioValido(valor))
         Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: leitura de " nomeCampo " da linha " linha
