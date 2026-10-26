@@ -22,6 +22,13 @@ GarantirJanelaRemessa(&assinaturaAntes) {
     ; estava aberta, mesmo quando o MV troca de tela antes da proxima leitura.
     EsperarTelaPronta(() => ChegadaDaTelaRemessa(janela, controlesAntes)
         , janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    ; Estabilizar prova que a tela parou de mudar, não que ela já está no
+    ; estado de consulta: sem a faixa da lista de valores, o F7 cairia numa
+    ; tela que ainda não aceita a consulta.
+    if (AguardarImagem(janela, [CaminhoImagemMv("consulta")]
+        , Configuracao.TimeoutTelaMs) = 0)
+        throw ErroFatal("A tela de remessa não mostrou a lista de valores disponível depois de abrir."
+            , "GarantirJanelaRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: tela de remessa pronta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return janela
 }

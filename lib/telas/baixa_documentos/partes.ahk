@@ -11,7 +11,14 @@ AbrirTelaBaixa(janela) {
     chegada := () => InStr(WinGetTitle(janela), BAIXA_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa estabilizada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
+    ; Estabilizar prova que a tela parou de mudar, não que ela já aceita o
+    ; protocolo: sem o texto da consulta, a escrita cairia numa tela que ainda
+    ; não tem o campo.
+    if (AguardarImagem(janela, [CaminhoImagemMv("consulta_habilitada")]
+        , Configuracao.TimeoutTelaMs) = 0)
+        throw ErroFatal("A tela de Baixa não mostrou a consulta habilitada depois de abrir."
+            , "AbrirTelaBaixa")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Baixa: tela de Baixa pronta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
 }
 
 ConsultarProtocolo(janela, protocolo) {

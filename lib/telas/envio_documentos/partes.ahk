@@ -16,6 +16,13 @@ AbrirTelaEnvio(janela) {
     chegada := () => InStr(WinGetTitle(janela), ENVIO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     hwnd := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+    ; Estabilizar prova que a tela parou de mudar, não que ela já aceita o
+    ; setor: sem o texto da lista de valores, a escrita cairia numa tela que
+    ; ainda não está no estado de consulta.
+    if (AguardarImagem(janela, [CaminhoImagemMv("consulta")]
+        , Configuracao.TimeoutTelaMs) = 0)
+        throw ErroFatal("A tela de envio não mostrou a lista de valores disponível depois de abrir."
+            , "AbrirTelaEnvio")
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio: tela pronta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. controles depois=" WinGetControlsHwnd(janela).Length ".")
     return hwnd
 }

@@ -15,7 +15,14 @@ AbrirTelaFechamento(janela) {
     chegada := () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
         && WinGetControlsHwnd(janela).Length != controlesAntes
     resultado := EsperarTelaPronta(chegada, janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento aberta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    ; Estabilizar prova que a tela parou de mudar, não que ela já espera a
+    ; remessa: sem o texto do campo, a escrita cairia antes de o MV montar a
+    ; tela de fechamento.
+    if (AguardarImagem(janela, [CaminhoImagemFechamento("campo_remessa")]
+        , Configuracao.TimeoutTelaMs) = 0)
+        throw ErroFatal("A tela de fechamento não mostrou o campo da remessa depois de abrir."
+            , "AbrirTelaFechamento")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento pronta em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
     return resultado
 }
 
