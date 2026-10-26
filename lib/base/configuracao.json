@@ -171,7 +171,7 @@
         }
     },
     "tempos_ms": {
-        "ausencia_estavel": 1000,
+        "ausencia_estavel": 200,
         "timeout_handshake": 60000,
         "timeout_controller_webview": 60000,
         "poll_handshake": 20,
