@@ -2,6 +2,14 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Espera de imagem após a estabilização nas quatro telas (2026-10-25)
+
+- Decisões na seção 2.15. `baixa_documentos`, `envio_documentos`, `ffcv_remessa` e `fechar_remessa` passam a esperar uma imagem logo depois de `EsperarTelaPronta`, dentro do passo que abre a tela. Imagens: `mv.consulta_habilitada` (Baixa), `mv.consulta` (Envio e FFCV) e o asset novo `fechamento_campo_remessa.png` (Fechamento, 137x13, preto sobre `F0F0F0`).
+- Validação mecânica: `gerar-configuracao.ps1 -Check`, `distribuicao_imagens.py` (35 imagens), `configuracao_orfa.py`, `estrutura_telas.py`, `prazos_decorrido.py`, `probe_includes.py` (67 probes) e `marcadores_texto.py` verdes; build exit 0 e `distribution\Praxis.exe --integrity-check` exit 0, sem linha nova em `integridade.txt`. Probes `baixa_fluxo`, `envio_fluxo`, `fechamento_fluxo`, `ffcv_remessa_fluxo` e os cinco de macro verdes.
+- Vermelhos pré-existentes confirmados no HEAD por `git stash`: `envio_partes` (`:308`, leituras do popup), `fechamento_partes` (`:167`, estado de Atendimentos) e `ffcv_remessa_partes` (constante `FFCV_REMESSA_AUSENCIA_POPUP_MS` não atribuída, aviso de carga que trava o probe). `baixa_partes` não falha: só passa dos 120 s do runner e fecha OK com `--timeout 300`.
+- **Nada verificado no MV** e nenhum probe cobre as esperas novas: os quatro probes param antes, em `EsperarTelaPronta`, com a janela sintética. A rodada visual depende do roteiro do usuário (as cinco perguntas estão na 2.15).
+- Pendências: alinhar o TISS (espera em `InformarRemessaTiss`), que ficou como estava; e confirmar no MV se `mv.consulta` ("lista de valores disponível") aparece antes do F7 na manutenção de remessa.
+
 ## Auditoria do Praxis V3 — B1, XML, "ao menos um", órfãos e higiene (2026-10-23)
 
 - PRD: `C:\Users\Administrator\.opencode\plan\PRD-auditoria-praxis-v3-restante-2026-10-23.md`. Branch `KAN-18-OCR`, baseline `6c91d3b`.
