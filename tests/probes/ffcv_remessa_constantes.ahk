@@ -81,7 +81,7 @@ try {
         throw Error("Celula do numero da remessa diverge do valor aprovado")
 
 
-    if (FFCV_REMESSA_AUSENCIA_POPUP_MS != 500
+    if (AusenciaEstavelMs != 200
         || FFCV_REMESSA_REENVIO_CAMPO_VAZIO != 1)
         throw Error("Ausencia estavel e reenvio divergem dos valores aprovados")
 
