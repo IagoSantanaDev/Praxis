@@ -2209,3 +2209,10 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[pendente]** Divergência assumida: o TISS continua com a espera no passo seguinte (`InformarRemessaTiss`). Alinhar `AbrirTelaTiss` é passo separado, em código já rodado.
 - **[pendente]** `mv.consulta` é recorte curto e a 1.52 já registrou que pode casar no primeiro instante; como prova de "tela pronta" no FFCV ela é mais fraca do que como prova do F8.
 - **[pendente]** Nenhum probe cobre as esperas novas: os quatro probes só chamam esses passos com janela sintética que não satisfaz a condição de chegada, então param antes. A prova mecânica é dos gates, do build e do `--integrity-check`; o comportamento só se prova no MV.
+
+## 2.16 Lista longa no rótulo dos itens, só na UI (2026-10-26)
+
+- **[você, decisão em 2026-10-26]** Na UI, quando a segunda coluna do rótulo de um item tiver mais de 3 números (protocolos do grupo, remessas, origem), mostram-se os 3 primeiros separados por `, ` seguidos de `, …`; com 3 ou menos, a lista inteira. O arquivo de log e o rótulo enviado pelo AHK continuam completos.
+- **[você, decisão em 2026-10-26]** A UI identifica o rótulo pela forma (função pura `rotuloParaUI` em `index.html`), sem campo novo no manifesto nem no contrato. O limite e as reticências vêm de `configuracao.json` (`log_ui.numeros_visiveis_no_rotulo`, `log_ui.reticencias_no_rotulo`), emitidos no bloco gerado como `NUMEROS_VISIVEIS_NO_ROTULO` e `RETICENCIAS_NO_ROTULO`, como `TETO_LINHAS`.
+- **[código]** Premissa minha, não decidida por você: só corta quando todos os elementos da lista são números; lista com texto fica inteira. O agrupamento usa só a primeira coluna e não muda.
+- **[não verificado]** `gerar-configuracao.ps1 -Check` não rodou (sem PowerShell aqui; o bloco gerado foi editado à mão no formato que o gerador emite) e o harness não rodou (sem Chrome). A lógica foi provada em Node com 7 casos.

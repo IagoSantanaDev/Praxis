@@ -403,6 +403,8 @@ const CONTRATO = Object.freeze({
   mensagens: Object.freeze({ interface_pronta: "interface_pronta", executar_macro: "executar_macro", parar_macro: "parar_macro", arrastar_janela: "arrastar_janela", minimizar_janela: "minimizar_janela", fechar_janela: "fechar_janela", catalogo: "catalogo", estado: "estado", registro: "registro", etapa: "etapa", fim: "fim" })
 });
 const TETO_LINHAS = 2000;
+const NUMEROS_VISIVEIS_NO_ROTULO = 3;
+const RETICENCIAS_NO_ROTULO = "…";
 // CONFIGURACAO:FIM
 
 const TIPOS_PARAMETRO = Object.values(CONTRATO.tipos_parametro);
@@ -1212,6 +1214,19 @@ function cabecalhoDosItens(cat) {
   return `${macro.id} | ${cat.rotulo}`;
 }
 
+// A UI mostra só os primeiros números de uma lista longa na segunda coluna do
+// rótulo; o arquivo de log recebe o rótulo completo do AHK. Só corta quando
+// todos os elementos são números: texto livre nunca é abreviado.
+function rotuloParaUI(rotulo) {
+  const colunas = rotulo.split(' | ');
+  if (colunas.length < 2) return rotulo;
+  const numeros = colunas[1].split(', ');
+  if (numeros.length <= NUMEROS_VISIVEIS_NO_ROTULO) return rotulo;
+  if (!numeros.every(numero => /^\d+$/.test(numero))) return rotulo;
+  colunas[1] = [...numeros.slice(0, NUMEROS_VISIVEIS_NO_ROTULO), RETICENCIAS_NO_ROTULO].join(', ');
+  return colunas.join(' | ');
+}
+
 function onFim(data) {
   const macro = macroEmExecucao ?? current;
   setRunning(false);
@@ -1267,7 +1282,7 @@ function onFim(data) {
           && principal !== principalAnterior;
         if (principal !== '' && principal !== '—') principalAnterior = principal;
         appendLog(
-          i.rotulo ? `${i.rotulo} | ${i.mensagem ?? ''}` : (i.mensagem ?? ''),
+          i.rotulo ? `${rotuloParaUI(i.rotulo)} | ${i.mensagem ?? ''}` : (i.mensagem ?? ''),
           NIVEL_ITEM_LOG[i.nivel] ?? 'i'
         );
         if (ehNovoGrupo) {

@@ -983,6 +983,39 @@
       `linhas=${area.childElementCount} marcadores=${area.querySelectorAll('.l-marcador').length}`);
   }
 
+  function verificarRotuloComListaLonga() {
+    const info = CONTRATO.niveis_item.informativo;
+    const desde = contaLog();
+    alimenta({
+      tipo: CONTRATO.mensagens.fim,
+      categoria: CONTRATO.categorias_fim.ok,
+      resumo: 'rotulo com lista longa',
+      itens: [
+        { rotulo: '900 | 3338055, 3338056, 3338057, 3338058, 3338059', mensagem: 'cinco', nivel: info },
+        { rotulo: '901 | 3338055, 3338056, 3338057, 3338058', mensagem: 'quatro', nivel: info },
+        { rotulo: '902 | 3338055, 3338056, 3338057', mensagem: 'tres', nivel: info },
+        { rotulo: '903 | 3338055', mensagem: 'um', nivel: info },
+        { rotulo: '904 | a, b, c, d', mensagem: 'texto livre', nivel: info },
+        { rotulo: 'Somente rotulo longo', mensagem: 'sem coluna', nivel: info }
+      ]
+    });
+    const novas = novasLinhas(desde).join('\n');
+    ok('rotulo: 5 numeros mostram 3 e reticencias',
+      novas.includes('900 | 3338055, 3338056, 3338057, … | cinco'), novas);
+    ok('rotulo: 4 numeros mostram 3 e reticencias',
+      novas.includes('901 | 3338055, 3338056, 3338057, … | quatro'), novas);
+    ok('rotulo: 3 numeros ficam inteiros, sem reticencias',
+      novas.includes('902 | 3338055, 3338056, 3338057 | tres'), novas);
+    ok('rotulo: 1 numero fica inteiro',
+      novas.includes('903 | 3338055 | um'), novas);
+    ok('rotulo: lista que nao e so de numeros nao e cortada',
+      novas.includes('904 | a, b, c, d | texto livre'), novas);
+    ok('rotulo: sem segunda coluna nao e alterado',
+      novas.includes('Somente rotulo longo | sem coluna'), novas);
+    ok('rotulo: o numero cortado nao aparece na UI',
+      !novas.includes('3338058, 3338059'), novas);
+  }
+
   function publicar() {
     const pre = document.createElement('pre');
     pre.id = '__harness__';
@@ -1017,6 +1050,7 @@
         verificarCabecalhoDosItens();
         verificarSeparadoresTextuais();
         verificarTetoDeLinhas();
+        verificarRotuloComListaLonga();
         verificarSidebarToleraItemMalformado();
       } catch (erro) {
         resultado.passos.push({

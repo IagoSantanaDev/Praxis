@@ -178,6 +178,8 @@ foreach ($name in $configuration.tempos_ms.PSObject.Properties.Name) {
 }
 $htmlLimit = Require-PositiveInteger $configuration.limites.html_webview_bytes 'limites.html_webview_bytes'
 $logLineLimit = Require-PositiveInteger $configuration.limites.linhas_log_ui 'limites.linhas_log_ui'
+$visibleLabelNumbers = Require-PositiveInteger $configuration.log_ui.numeros_visiveis_no_rotulo 'log_ui.numeros_visiveis_no_rotulo'
+$labelEllipsis = Require-String $configuration.log_ui.reticencias_no_rotulo 'log_ui.reticencias_no_rotulo'
 $retainedLogsLimit = Require-PositiveInteger $configuration.limites.logs_retidos_por_macro 'limites.logs_retidos_por_macro'
 $retainedUnirRemessasReportsLimit = Require-PositiveInteger $configuration.limites.relatorios_unir_remessas_retidos 'limites.relatorios_unir_remessas_retidos'
 $rejectedValueDepthLimit = Require-PositiveInteger $configuration.limites.profundidade_valor_recusado 'limites.profundidade_valor_recusado'
@@ -420,6 +422,8 @@ $uiLines = @(
     ('  mensagens: Object.freeze({0})' -f (ConvertTo-JsObject $contract.mensagens))
     '});'
     ('const TETO_LINHAS = {0};' -f $logLineLimit)
+    ('const NUMEROS_VISIVEIS_NO_ROTULO = {0};' -f $visibleLabelNumbers)
+    ('const RETICENCIAS_NO_ROTULO = {0};' -f (ConvertTo-JsLiteral $labelEllipsis))
 )
 
 $rawUi = [System.IO.File]::ReadAllText($UiOutputPath, $Utf8NoBom)

@@ -183,6 +183,10 @@
         "timeout_tiss_xml": 180000,
         "verificacao_controle": 500
     },
+    "log_ui": {
+        "numeros_visiveis_no_rotulo": 3,
+        "reticencias_no_rotulo": "…"
+    },
     "limites": {
         "html_webview_bytes": 2097152,
         "linhas_log_ui": 2000,
