@@ -12,6 +12,7 @@
 #Include ..\..\lib\base\mv\janelas.ahk
 
 probe_marcador := A_Temp "\Praxis\janelas-" A_ScriptHwnd ".txt"
+probe_pasta := A_Temp "\Praxis-janelas-" DllCall("GetCurrentProcessId") "-" A_TickCount
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Janelas")
@@ -22,6 +23,7 @@ try {
     janela := "ahk_id " janelaTeste.Hwnd
     if !IniciarExecucao("janelas_probe")
         throw Error("Nao iniciou execucao de probe")
+    IniciarRegistroNaPasta(probe_pasta)
 
     if TrazerAFrente("ahk_id 999999", 200)
         throw Error("TrazerAFrente devolveu verdadeiro para janela que nao existe")
@@ -56,6 +58,16 @@ try {
     if AssinaturasIguais(assinatura, assinaturaAlterada)
         throw Error("Assinaturas com titulo diferente foram consideradas iguais")
 
+    ; TelaMudou e pura: compara Maps, sem janela.
+    if (TelaMudou(Map("hwnd", 1, "titulo", "A", "classe", "B", "controles", 3)
+        , Map("hwnd", 1, "titulo", "A", "classe", "B", "controles", 3)) != "nao")
+        throw Error("TelaMudou disse que mudou com os quatro campos iguais")
+    if (TelaMudou(Map("hwnd", 1, "titulo", "A", "classe", "B", "controles", 3)
+        , Map("hwnd", 1, "titulo", "Outra", "classe", "B", "controles", 3)) != "sim")
+        throw Error("TelaMudou nao viu titulo diferente")
+    if (TelaMudou(Map("hwnd", 1, "titulo", "A"), Map("hwnd", 1, "titulo", "A")) != "indefinido")
+        throw Error("TelaMudou respondeu sem controles em vez de indefinido")
+
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, 1500)
         throw Error("Janela sintetica nao estabilizou")
     if !AguardarAssinatura(janela, assinatura, 500)
@@ -67,6 +79,9 @@ try {
     pronta := EsperarTelaPronta(() => true, janela, Configuracao.EstabilidadeTelaMs, 1500)
     if (pronta != janelaTeste.Hwnd)
         throw Error("EsperarTelaPronta nao devolveu o hwnd da janela sintetica")
+    conteudo := FileRead(CaminhoLogAtual(), "UTF-8")
+    if !LinhaTecnica(conteudo, "tela", "desfecho=pronta.*hwnd=" janelaTeste.Hwnd ".*prova=assinatura")
+        throw Error("Tela pronta nao gravou desfecho, prova e hwnd: " conteudo)
     nuncaChegaTentado := false
     try {
         EsperarTelaPronta(() => false, janela, Configuracao.EstabilidadeTelaMs, 300)
@@ -77,6 +92,8 @@ try {
     }
     if !nuncaChegaTentado
         throw Error("EsperarTelaPronta aceitou tela que nunca chegou")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "tela", "desfecho=nao_apareceu")
+        throw Error("Tela que nunca chegou nao gravou desfecho")
     sumiuTentado := false
     try {
         EsperarTelaPronta(() => true, "Titulo Que Nao Existe " A_ScriptHwnd
@@ -88,6 +105,8 @@ try {
     }
     if !sumiuTentado
         throw Error("EsperarTelaPronta aceitou janela que nao existe")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "tela", "desfecho=sumiu")
+        throw Error("Tela que sumiu nao gravou desfecho")
 
     ; O foco recusado e fatal, e o prazo do foco e o do chamador: uma janela
     ; que nao pode ser ativada tem de ser dada como recusada no prazo que o
@@ -111,7 +130,61 @@ try {
     decorridoFoco := (A_TickCount - inicioFoco) & 0xFFFFFFFF
     if (decorridoFoco > 5000)
         throw Error("O foco recusado demorou " decorridoFoco " ms; o prazo do foco e o do chamador")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "tela", "desfecho=foco_recusado")
+        throw Error("Foco recusado nao gravou desfecho")
     janelaSemFoco.Destroy()
+
+    ; Estabilidade impossivel: o titulo muda a cada 10 ms, entao a tela nunca
+    ; fica com a mesma assinatura pelo prazo de estabilidade pedido.
+    janelaInstavel := Gui("+ToolWindow", "Praxis Probe Instavel")
+    janelaInstavel.AddText(, "instavel")
+    janelaInstavel.Show("w240 h80")
+    SetTimer(renomearInstavel := () => janelaInstavel.Title := "Instavel " A_TickCount, 10)
+    instavelTentado := false
+    try EsperarTelaPronta(() => true, "ahk_id " janelaInstavel.Hwnd, 500, 300)
+    catch ErroFatal as erro {
+        instavelTentado := true
+        if (erro.What != "EsperarTelaPronta" || !InStr(erro.Message, "estabiliz"))
+            throw Error("Estabilidade impossivel nao nomeou a causa: " erro.Message)
+    }
+    SetTimer(renomearInstavel, 0)
+    if !instavelTentado
+        throw Error("EsperarTelaPronta aceitou tela que nunca estabilizou")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "tela"
+        , "desfecho=nao_estabilizou.*prova=assinatura")
+        throw Error("Tela que nao estabilizou nao gravou desfecho e prova")
+    janelaInstavel.Destroy()
+
+    ; Janela de fora: fechou, medida por ausencia estavel; o titulo dela nao
+    ; pode ocupar `titulo`, que e a identidade da janela do fluxo.
+    janelaDeFora := Gui("+ToolWindow", "Praxis Probe Janela De Fora")
+    janelaDeFora.AddText(, "de fora")
+    janelaDeFora.Show("w240 h80")
+    criterioFora := "ahk_id " janelaDeFora.Hwnd
+    SetTimer(() => janelaDeFora.Destroy(), -50)
+    EsperarTelaVoltar(janela, criterioFora, () => true, Configuracao.EstabilidadeTelaMs, 3000)
+    conteudo := FileRead(CaminhoLogAtual(), "UTF-8")
+    if !LinhaTecnica(conteudo, "janela_fora", "desfecho=fechou.*prova=assinatura")
+        throw Error("Janela de fora que fechou nao gravou desfecho")
+
+    janelaDeFora := Gui("+ToolWindow", "Praxis Probe Janela Presa")
+    janelaDeFora.AddText(, "presa")
+    janelaDeFora.Show("w240 h80")
+    criterioFora := "ahk_id " janelaDeFora.Hwnd
+    foraTentado := false
+    try EsperarTelaVoltar(janela, criterioFora, () => true, Configuracao.EstabilidadeTelaMs, 300)
+    catch ErroFatal as erro {
+        foraTentado := true
+        if (erro.What != "EsperarTelaVoltar")
+            throw Error("Janela de fora presa nao veio de EsperarTelaVoltar")
+    }
+    if !foraTentado
+        throw Error("EsperarTelaVoltar aceitou janela de fora que nao fechou")
+    conteudo := FileRead(CaminhoLogAtual(), "UTF-8")
+    if !LinhaTecnica(conteudo, "janela_fora"
+        , "criterio=`"ahk_id.*desfecho=nao_fechou.*titulo_fora=`"Praxis Probe Janela Presa`"")
+        throw Error("Janela de fora presa nao gravou criterio e titulo_fora")
+    janelaDeFora.Destroy()
 
     FileAppend("OK: janelas`n", probe_marcador, "UTF-8")
 } catch Any as erro {
@@ -119,6 +192,8 @@ try {
 } finally {
     EncerrarExecucao("ociosa")
     janelaTeste.Destroy()
+    if DirExist(probe_pasta)
+        DirDelete(probe_pasta, true)
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")
@@ -126,6 +201,13 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: janelas")
 ExitApp()
+
+; Procura uma linha tecnica do tipo pedido e, dentro dela, o padrao. A ordem
+; das chaves e a de percurso do Map, entao a asercao nunca compara a linha
+; inteira: ela ancora no prefixo e procura os campos.
+LinhaTecnica(conteudo, tipo, padrao) {
+    return RegExMatch(conteudo, "m)^\[\d{2}:\d{2}:\d{2}\] MV: " tipo "\..*" padrao ".*$")
+}
 
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador

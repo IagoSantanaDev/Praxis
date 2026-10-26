@@ -59,6 +59,50 @@ AssinaturasIguais(a, b) {
     return true
 }
 
+; Identidade e assinatura em uma leitura. O campo que nao pode ser lido fica
+; ausente do Map: nao vira zero nem texto vazio, porque a linha do log nao pode
+; afirmar o que nao mediu.
+DadosTecnicosTela(janela) {
+    dados := Map("janela", janela)
+    try {
+        dados["hwnd"] := WinGetID(janela)
+        dados["titulo"] := WinGetTitle(janela)
+        dados["classe"] := WinGetClass(janela)
+        dados["controles"] := WinGetControlsHwnd(janela).Length
+    } catch {
+    }
+    return dados
+}
+
+; "indefinido" quando falta campo de um dos lados: janela que sumiu no meio da
+; acao nao prova que a tela nao mudou.
+TelaMudou(antes, depois) {
+    for campo in ["hwnd", "titulo", "classe", "controles"] {
+        if !antes.Has(campo) || !depois.Has(campo)
+            return "indefinido"
+        if (antes[campo] !== depois[campo])
+            return "sim"
+    }
+    return "nao"
+}
+
+; Linha de observacao: uma leitura da tela depois do fato, sem comparar com
+; antes. Quem chama ja sabe o desfecho; aqui so entram identidade e tempo. A
+; janela pode nao existir mais: a linha sai sem identidade, e essa ausencia e o
+; dado.
+RegistrarObservacaoTecnica(tipo, dados, janela, inicio) {
+    if !RegistroAtivo()
+        return false
+    linha := dados.Clone()
+    linha["janela"] := janela
+    depois := DadosTecnicosTela(janela)
+    for campo in ["hwnd", "titulo", "classe", "controles"]
+        if depois.Has(campo)
+            linha[campo] := depois[campo]
+    linha["ms"] := (A_TickCount - inicio) & 0xFFFFFFFF
+    return RegistrarTecnico(tipo, linha)
+}
+
 AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
     campos := ["hwnd", "classe", "titulo", "controles"]
     inicio := A_TickCount
@@ -104,22 +148,49 @@ AguardarAssinatura(janela, esperada, timeoutMs) {
 ; uma vez — e um estado nao tratado passa em silencio. O texto nomeia a janela
 ; recebida e o hwnd, que e o que identifica a tela no relato.
 EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
-    if !Aguardar(chegou, timeoutMs)
-        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoApareceu, "{tela}", janela)
-            , "{timeout}", timeoutMs), "EsperarTelaPronta")
-    hwnd := WinExist(janela)
-    if !hwnd
-        throw ErroFatal(StrReplace(Configuracao.TextoMvTelaSumiu, "{tela}", janela), "EsperarTelaPronta")
-    janelaPronta := "ahk_id " hwnd
-    if !TrazerAFrente(janelaPronta, timeoutMs)
-        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
-            , "{hwnd}", hwnd), "EsperarTelaPronta")
-    if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs)
-        throw ErroFatal(StrReplace(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoEstabilizou
-            , "{tela}", janela), "{estavel}", estavelMs), "{hwnd}", hwnd), "EsperarTelaPronta")
-    if !TrazerAFrente(janelaPronta, timeoutMs)
-        throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
-            , "{hwnd}", hwnd), "EsperarTelaPronta")
+    inicio := A_TickCount
+    desfecho := ""
+    try {
+        if !Aguardar(chegou, timeoutMs) {
+            desfecho := "nao_apareceu"
+            throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoApareceu, "{tela}", janela)
+                , "{timeout}", timeoutMs), "EsperarTelaPronta")
+        }
+        hwnd := WinExist(janela)
+        if !hwnd {
+            desfecho := "sumiu"
+            throw ErroFatal(StrReplace(Configuracao.TextoMvTelaSumiu, "{tela}", janela), "EsperarTelaPronta")
+        }
+        janelaPronta := "ahk_id " hwnd
+        if !TrazerAFrente(janelaPronta, timeoutMs) {
+            desfecho := "foco_recusado"
+            throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
+                , "{hwnd}", hwnd), "EsperarTelaPronta")
+        }
+        if !AguardarTelaEstavel(janelaPronta, estavelMs, timeoutMs) {
+            desfecho := "nao_estabilizou"
+            throw ErroFatal(StrReplace(StrReplace(StrReplace(Configuracao.TextoMvTelaNaoEstabilizou
+                , "{tela}", janela), "{estavel}", estavelMs), "{hwnd}", hwnd), "EsperarTelaPronta")
+        }
+        if !TrazerAFrente(janelaPronta, timeoutMs) {
+            desfecho := "foco_recusado"
+            throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvTelaFocoRecusado, "{tela}", janela)
+                , "{hwnd}", hwnd), "EsperarTelaPronta")
+        }
+    } catch as erro {
+        ; Desfecho vazio significa excecao que nao e desfecho de tela — parada
+        ; ou bug — e essas nao viram linha: o log nao inventa desfecho.
+        if (desfecho = "")
+            throw erro
+        RegistrarObservacaoTecnica("tela", Map("desfecho", desfecho
+            , "prova", (desfecho = "nao_estabilizou" ? "assinatura" : "nenhuma"))
+            , janela, inicio)
+        throw erro
+    }
+    ; A linha do sucesso sai fora do catch, de proposito: um contrato quebrado
+    ; do registro tem de aparecer como erro do probe, nao como linha de tela.
+    RegistrarObservacaoTecnica("tela", Map("desfecho", "pronta", "prova", "assinatura")
+        , janela, inicio)
     return hwnd
 }
 
@@ -131,6 +202,7 @@ EsperarTelaVoltar(janela, criterioDeFora, chegou
     , estavelMs := Configuracao.EstabilidadeTelaMs
     , timeoutMs := Configuracao.TimeoutTelaMs) {
     if (criterioDeFora != "") {
+        inicio := A_TickCount
         if !AguardarAusenciaEstavel(() => WinExist(criterioDeFora)
             , Configuracao.AusenciaEstavelMs, timeoutMs) {
             titulo := criterioDeFora
@@ -139,9 +211,17 @@ EsperarTelaVoltar(janela, criterioDeFora, chegou
             } catch {
                 ; Sem título legível: o próprio critério identifica a janela.
             }
+            ; A janela de fora nao e o alvo da linha: o titulo dela vai em
+            ; titulo_fora, porque titulo e a identidade da janela do fluxo.
+            RegistrarObservacaoTecnica("janela_fora", Map("desfecho", "nao_fechou"
+                , "criterio", criterioDeFora, "titulo_fora", titulo, "prova", "assinatura")
+                , janela, inicio)
             throw ErroFatal(StrReplace(Configuracao.TextoMvJanelaDeForaNaoFechou
                 , "{janela}", titulo), "EsperarTelaVoltar")
         }
+        ; Ausencia estavel e a prova: o titulo nao pode mais ser lido.
+        RegistrarObservacaoTecnica("janela_fora", Map("desfecho", "fechou"
+            , "criterio", criterioDeFora, "prova", "assinatura"), janela, inicio)
     }
     return EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs)
 }
