@@ -28,6 +28,12 @@ DirCreate(A_Temp "\Praxis")
 probe_versao := IsSet(praxis_versao) ? praxis_versao : ""
 
 try {
+    ; Sem IniciarRegistro nao existe destino, e o false do Registrar significa
+    ; "nao iniciado": escrever aqui seria pior que calar.
+    if RegistroAtivo()
+        throw Error("RegistroAtivo disse ativo antes de IniciarRegistro")
+    if (RegistrarTecnico("clique", Map("alvo", "Button1")) !== false)
+        throw Error("RegistrarTecnico sem registro iniciado nao devolveu false")
     DefinirNotificadorRegistro(ReceberRegistro)
     DirCreate(probe_pasta)
     DirCreate(probe_pasta_macro)
@@ -36,6 +42,8 @@ try {
     FileAppend("backup legado", probe_pasta "\" probe_macro_id "_2026-10-18_00-00-00.txt", "UTF-8")
     FileAppend("segundo backup legado", probe_pasta "\" probe_macro_id "_2026-10-17_00-00-00.txt", "UTF-8")
     IniciarRegistroNaPasta(probe_pasta)
+    if !RegistroAtivo()
+        throw Error("RegistroAtivo disse inativo com o log aberto")
     textoDetalhe := "detalhe com " Chr(231) "ao"
     Registrar("detalhe", textoDetalhe)
     Registrar("etapa", "Abrindo tela")
@@ -59,6 +67,45 @@ try {
     if (fatos.Length != 2 || fatos[2].Has("remessa") || fatos[2].Has("protocolo"))
         throw Error("RegistrarFato inventou contexto depois de LimparContextoRegistro")
     Registrar("detalhe", "acao sem contexto")
+
+    ; Linha tecnica: prefixo, ordem de percurso do Map (de chave, nao de
+    ; insercao) e forma de cada valor. O Registrar nao devolve prova de
+    ; gravacao, entao a asercao le o arquivo.
+    RegistrarTecnico("clique", Map("zebra", 1, "alpha", 2))
+    RegistrarTecnico("texto", Map("valor", "conta 123", "alvo", "Edit1"))
+    RegistrarTecnico("texto", Map("valor", "linha1" Chr(10) "linha2"))
+    RegistrarTecnico("texto", Map("valor", "aspas" Chr(34) "dentro"))
+    RegistrarTecnico("clique_celula", Map("ms", 58, "taxa", 1.5, "indice", 2))
+    ; Medido em 2.0.30: `true` e Integer, entao nao ha como recusar booleano
+    ; sem recusar numero. A forma gravada e o que se prova aqui.
+    RegistrarTecnico("checkbox", Map("valor", true))
+    EsperarValueError(() => RegistrarTecnico("", Map()), "tipo vazio")
+    EsperarValueError(() => RegistrarTecnico("Com Espaco", Map()), "tipo com espaco")
+    EsperarValueError(() => RegistrarTecnico("Maiusculo", Map()), "tipo com maiuscula")
+    EsperarValueError(() => RegistrarTecnico(7, Map()), "tipo nao texto")
+    EsperarValueError(() => RegistrarTecnico("clique", []), "dados em Array")
+    EsperarValueError(() => RegistrarTecnico("clique", Map("valor", Map())), "valor Map")
+    EsperarValueError(() => RegistrarTecnico("clique", Map("valor", [])), "valor Array")
+
+    conteudoTecnico := FileRead(CaminhoLogAtual(), "UTF-8")
+    if !InStr(conteudoTecnico, "MV: clique. alpha=2 zebra=1")
+        throw Error("Linha tecnica nao saiu na ordem de percurso do Map")
+    if !InStr(conteudoTecnico, "MV: texto. alvo=Edit1 valor=`"conta 123`"")
+        throw Error("Texto com espaco nao saiu entre aspas")
+    if !InStr(conteudoTecnico, "valor=`"linha1 linha2`"")
+        throw Error("Quebra de linha nao virou espaco na linha tecnica")
+    if !InStr(conteudoTecnico, "valor=aspas'dentro")
+        throw Error("Aspas do valor nao viraram apostrofo")
+    if !InStr(conteudoTecnico, "MV: clique_celula. indice=2 ms=58 taxa=1.5")
+        throw Error("Numero nao saiu sem aspas ou fora da ordem do Map")
+    if !InStr(conteudoTecnico, "MV: checkbox. valor=1")
+        throw Error("Booleano nao saiu como numero na linha tecnica")
+    if !RegExMatch(conteudoTecnico, "m)^\[\d{2}:\d{2}:\d{2}\] MV: ")
+        throw Error("Linha tecnica nao comecou com horario e prefixo")
+    if (probe_notificacoes.Length != 2 || probe_itens.Length)
+        throw Error("Linha tecnica chegou a UI ou ao item de log")
+    if !RegistroAtivo()
+        throw Error("RegistroAtivo mudou de ideia depois de gravar linha tecnica")
 
     ; Cursor do diario: cada lote traz o que ainda nao foi consumido e devolve o
     ; proximo indice. Fatos criados depois entram no lote seguinte, e nada e
@@ -242,12 +289,16 @@ try {
         throw Error("Aviso de falha de criacao nao informou o caminho")
     if !RegExMatch(probe_notificacoes[1]["texto"], ":\s+\(\d+\)\s+\S")
         throw Error("Aviso de falha de criacao nao informou causa do Windows")
+    if RegistroAtivo()
+        throw Error("RegistroAtivo disse ativo com o log indisponivel")
 
     FileDelete(probe_bloqueio)
     probe_notificacoes := []
     probe_itens := []
     IniciarRegistroNaPasta(probe_pasta)
     caminho := CaminhoLogAtual()
+    if !RegistroAtivo()
+        throw Error("RegistroAtivo nao voltou a ficar ativo depois de nova pasta")
     FileDelete(caminho)
     DirCreate(caminho)
     Registrar("detalhe", "macro continua apos falha de append")
@@ -259,6 +310,8 @@ try {
         throw Error("Aviso de falha de append nao informou o caminho")
     if !RegExMatch(probe_notificacoes[1]["texto"], ":\s+\(\d+\)\s+\S")
         throw Error("Aviso de falha de append nao informou causa do Windows")
+    if RegistroAtivo()
+        throw Error("RegistroAtivo disse ativo depois de falha de append")
 
     DirDelete(caminho)
     FileAppend("sentinela`n", caminho, "UTF-8")
@@ -268,6 +321,11 @@ try {
         throw Error("Falha de append repetiu aviso ou item")
     if (FileRead(caminho, "UTF-8") != "sentinela`n")
         throw Error("Registro tentou gravar novamente apos falha")
+
+    ; Com o registro indisponivel a linha tecnica nao pode nem tentar gravar.
+    RegistrarTecnico("clique", Map("alvo", "Button1"))
+    if (FileRead(caminho, "UTF-8") != "sentinela`n")
+        throw Error("Linha tecnica gravou com o registro indisponivel")
 
     ; Ultima tentativa da linha de rotulo: e a unica escrita que continua
     ; depois do log marcado indisponivel, porque nao passa por Registrar.

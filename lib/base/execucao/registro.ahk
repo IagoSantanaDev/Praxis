@@ -124,6 +124,14 @@ RegistroIndisponivel() {
     return registro_execucao["indisponivel"]
 }
 
+; Porta unica para saber se a proxima linha seria mesmo gravada. O caminho nao
+; responde isso: IndisponibilizarRegistro o preserva de proposito, para a ultima
+; tentativa do rotulo, entao caminho preenchido nao significa gravacao de pe.
+RegistroAtivo() {
+    global registro_execucao
+    return registro_execucao["iniciado"] && !registro_execucao["indisponivel"]
+}
+
 Registrar(nivel, texto, notificarUI := true) {
     global registro_execucao
 
@@ -150,6 +158,33 @@ Registrar(nivel, texto, notificarUI := true) {
         if IsObject(notificador)
             notificador(nivel, texto)
     }
+}
+
+; Linha tecnica do que foi observado no MV. O prefixo `MV: ` separa o que as
+; primitivas mediram do que a tela narrou. O formato do tipo e conferido aqui
+; porque tipo com espaco ou quebra partiria a linha; qual vocabulario e valido
+; e assunto do gate textual, nao desta funcao.
+RegistrarTecnico(tipo, dados := Map()) {
+    if !(tipo is String) || !RegExMatch(tipo, "^[a-z][a-z0-9_]*$")
+        throw ValueError("Tipo de registro tecnico invalido", "RegistrarTecnico", tipo)
+    if !(dados is Map)
+        throw ValueError("Dados do registro tecnico devem ser um Map", "RegistrarTecnico", tipo)
+
+    linha := "MV: " tipo "."
+    for chave, valor in dados {
+        if !(valor is String || valor is Integer || valor is Float)
+            throw ValueError("Valor de registro tecnico deve ser texto ou numero"
+                , "RegistrarTecnico", chave)
+        if (valor is String) {
+            texto := StrReplace(StrReplace(StrReplace(valor, "`r", " "), "`n", " "), '"', "'")
+            if (texto = "" || InStr(texto, " "))
+                texto := '"' texto '"'
+        } else {
+            texto := valor
+        }
+        linha .= " " chave "=" texto
+    }
+    return Registrar(Configuracao.NivelRegistroDetalhe, linha, false)
 }
 
 ; Contrato do item de log: rotulo e mensagem sao texto e obrigatorios; nivel e
