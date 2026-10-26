@@ -28,6 +28,7 @@ ImageSearch/erro_conta_ja_inclusa.png
 ImageSearch/erro_conta_outra_remessa.png
 ImageSearch/erro_conta_remessa_conflitante.png
 ImageSearch/erro_fora_do_filtro.png
+ImageSearch/fechamento_campo_remessa.png
 ImageSearch/fechamento_data_entrega.png
 ImageSearch/fechamento_data_vencimento.png
 ImageSearch/fechamento_lote_referencia.png
@@ -62,7 +63,7 @@ distintas: a primeira pertence ao Fechamento de Remessa e a segunda ao TISS.
 docs/
 ```
 
-São **34 arquivos** de imagem em `ImageSearch/`, de **36 referências** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram em vários commits e o documento nunca acompanhou.
+São **35 arquivos** de imagem em `ImageSearch/`, de **37 referências** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram em vários commits e o documento nunca acompanhou.
 
 A versão tem **fonte única**: o parâmetro `-Version` do build. Dele saem as três saídas, sempre com o mesmo valor — o recurso do executável, o artefato embutido `praxis_versao` (que cobre o modo source, onde não há `.exe` para ler) e o `Praxis-build-manifest.json`. Não há `VERSION.txt` no pacote: era uma quarta cópia do mesmo número, sem nenhum consumidor no código.
 

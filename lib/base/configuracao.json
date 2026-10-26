@@ -71,6 +71,10 @@
             "lote_referencia": {
                 "distribuicao": "ImageSearch\\fechamento_lote_referencia.png",
                 "source": "assets\\fechar_remessa\\fechamento_lote_referencia.png"
+            },
+            "campo_remessa": {
+                "distribuicao": "ImageSearch\\fechamento_campo_remessa.png",
+                "source": "assets\\fechar_remessa\\fechamento_campo_remessa.png"
             }
         },
         "imagens_tiss_xml": {
