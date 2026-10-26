@@ -103,6 +103,33 @@ RegistrarObservacaoTecnica(tipo, dados, janela, inicio) {
     return RegistrarTecnico(tipo, linha)
 }
 
+; Leitura de entrada da primitiva de acao. Com o registro desligado nao ha
+; linha para comparar, e oito chamadas Win32 por acao seriam pagas para nada.
+AntesDaAcaoTecnica(janela) {
+    if !RegistroAtivo()
+        return Map("janela", janela)
+    return DadosTecnicosTela(janela)
+}
+
+; Linha de acao: acrescenta o estado depois da acao, a diferenca dos dois lados
+; e o tempo. `antes` e sempre o Map de DadosTecnicosTela lido na entrada da
+; primitiva, e a janela vem de `antes` porque e ela o criterio recebido.
+RegistrarAcaoTecnica(tipo, dados, antes, inicio) {
+    if !RegistroAtivo()
+        return false
+    depois := DadosTecnicosTela(antes["janela"])
+    linha := dados.Clone()
+    for campo in ["hwnd", "titulo", "classe", "controles"]
+        if depois.Has(campo)
+            linha[campo] := depois[campo]
+    if (antes.Has("controles") && depois.Has("controles")
+        && antes["controles"] != depois["controles"])
+        linha["controles_antes"] := antes["controles"]
+    linha["tela_mudou"] := TelaMudou(antes, depois)
+    linha["ms"] := (A_TickCount - inicio) & 0xFFFFFFFF
+    return RegistrarTecnico(tipo, linha)
+}
+
 AguardarTelaEstavel(janela, estavelMs, timeoutMs) {
     campos := ["hwnd", "classe", "titulo", "controles"]
     inicio := A_TickCount

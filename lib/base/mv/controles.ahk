@@ -32,24 +32,47 @@ CampoVazio(janela, classNN) {
 ; uma. `ClicarEConferir` não pode fazer o mesmo, e por isso ele não reaciona.
 ;
 ; Aplicar e conferir são lambdas porque existem dois comandos e dois estados
-; distintos.
+; distintos. Devolve Map com `ok` e `tentativas`: o numero de aplicacoes e o que
+; distingue "o MV aceitou de primeira" de "o MV engoliu 30 vezes", e nenhum dos
+; dois cabe num bool. Os quatro chamadores devolvem bool, e o contrato externo
+; deles nao muda.
 AplicarEConferir(acionar, conferir, prazoMs) {
     inicio := A_TickCount
+    tentativas := 0
     Loop {
         VerificarParada()
+        tentativas += 1
         acionar()
         if Aguardar(conferir, Configuracao.VerificacaoControleMs, Configuracao.PollControleMs)
-            return true
+            return Map("ok", true, "tentativas", tentativas)
         if (((A_TickCount - inicio) & 0xFFFFFFFF) >= prazoMs)
-            return false
+            return Map("ok", false, "tentativas", tentativas)
     }
 }
 
+; Fecha a linha de acao no ponto de saida da primitiva: `comando` e `motivo`
+; saem daqui para nao existirem dois lugares decidindo o mesmo par. Sem
+; `finally`: o projeto evita `return` dentro de `try` com `finally`, e a linha
+; sai explicita em cada ramo.
+ConcluirAcaoTecnica(tipo, dados, motivo, antes, inicio, ok) {
+    dados["comando"] := ok ? "ok" : "falha"
+    if (motivo != "")
+        dados["motivo"] := motivo
+    RegistrarAcaoTecnica(tipo, dados, antes, inicio)
+    return ok
+}
+
 EscreverTexto(janela, classNN, texto) {
-    return AplicarEConferir(
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
+    resultado := AplicarEConferir(
         () => TentarEscreverTexto(janela, classNN, texto)
         , () => StrCompare(LerTexto(janela, classNN), texto, "On") = 0
         , Configuracao.TimeoutControleMs)
+    dados := Map("janela", janela, "alvo", classNN, "valor", texto
+        , "prova", "releitura", "tentativas", resultado["tentativas"])
+    return ConcluirAcaoTecnica("texto", dados
+        , resultado["ok"] ? "" : "leitura_nao_casou", antes, inicio, resultado["ok"])
 }
 
 ; Um comando que lança é "não aplicou desta vez", não "não vai aplicar nunca":
@@ -68,11 +91,15 @@ TentarEscreverTexto(janela, classNN, texto) {
 ; e o Forms engole a tecla sem dar sinal nenhum. `TrazerAFrente` só reativa
 ; quando a janela não está na frente (`janelas.ahk:6`).
 EnviarAtalho(janela, atalho) {
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
+    dados := Map("janela", janela, "alvo", atalho, "prova", "nenhuma", "foco", "falha")
     if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-        return false
+        return ConcluirAcaoTecnica("atalho", dados, "foco_recusado", antes, inicio, false)
+    dados["foco"] := "ok"
     Send(atalho)
     Sleep(Configuracao.AssentamentoTeclaMs)
-    return true
+    return ConcluirAcaoTecnica("atalho", dados, "", antes, inicio, true)
 }
 
 ; O texto colado não tem endereço: `SendText` escreve no controle que estiver
@@ -86,10 +113,18 @@ EnviarAtalho(janela, atalho) {
 ; que o foco não estava no campo, e a tentativa seguinte refaz a seleção antes
 ; de colar de novo.
 EnviarTexto(janela, texto) {
-    return AplicarEConferir(
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
+    resultado := AplicarEConferir(
         () => ColarTexto(janela, texto)
         , () => CampoComTexto(janela, texto)
         , Configuracao.TimeoutControleMs)
+    ; Sem `alvo`: `SendText` escreve no controle com foco e a funcao nao
+    ; descobre qual foi. Inventar um ClassNN seria afirmar o que ela nao sabe.
+    dados := Map("janela", janela, "valor", texto
+        , "prova", "releitura", "tentativas", resultado["tentativas"])
+    return ConcluirAcaoTecnica("texto_foco", dados
+        , resultado["ok"] ? "" : "leitura_nao_casou", antes, inicio, resultado["ok"])
 }
 
 ; `Home` + `Shift+End` seleciona a linha inteira e colar por cima substitui.
@@ -135,9 +170,13 @@ CampoComTexto(janela, texto) {
 }
 
 ClicarBotao(janela, classNN) {
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
+    dados := Map("janela", janela, "alvo", classNN, "prova", "nenhuma", "foco", "falha")
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-            return false
+            return ConcluirAcaoTecnica("clique", dados, "foco_recusado", antes, inicio, false)
+        dados["foco"] := "ok"
         VerificarParada()
         atrasoControleAnterior := SetControlDelay(-1)
         try {
@@ -147,12 +186,17 @@ ClicarBotao(janela, classNN) {
             SetControlDelay(atrasoControleAnterior)
         }
     } catch ParadaSolicitada {
+        ; A gravacao fica protegida aqui e so aqui: uma excecao dela
+        ; substituiria a parada, que e a informacao que o fluxo carrega.
+        try ConcluirAcaoTecnica("clique", dados, "parada", antes, inicio, false)
+        catch Any {
+        }
         throw
     } catch {
-        return false
+        return ConcluirAcaoTecnica("clique", dados, "comando_recusado", antes, inicio, false)
     }
 
-    return true
+    return ConcluirAcaoTecnica("clique", dados, "", antes, inicio, true)
 }
 
 ; O contrato de "todo fluxo de tela fecha a propria tela e deixa o modulo
@@ -166,12 +210,23 @@ ClicarBotao(janela, classNN) {
 ; e o nome da peca que o probe prende (`baixa_partes.ahk:89`), enquanto a
 ; mensagem nomeia a tela que ficou aberta.
 FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao) {
-    if !ClicarBotao(janela, botao)
+    inicio := A_TickCount
+    if !ClicarBotao(janela, botao) {
+        RegistrarObservacaoTecnica("fechamento", Map("alvo", nomeTela
+            , "desfecho", "nao_voltou", "prova", "nenhuma"), janela, inicio)
         throw ErroFatal(StrReplace(Configuracao.TextoMvFechamentoSaida, "{tela}", nomeTela)
             , nomeFuncao)
-    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTelaMs)
+    }
+    if !AguardarAssinatura(janela, assinaturaAntes, Configuracao.TimeoutTelaMs) {
+        RegistrarObservacaoTecnica("fechamento", Map("alvo", nomeTela
+            , "desfecho", "nao_voltou", "prova", "assinatura"), janela, inicio)
         throw ErroFatal(StrReplace(StrReplace(Configuracao.TextoMvFechamentoRetorno, "{tela}", nomeTela)
             , "{timeout}", Configuracao.TimeoutTelaMs / 1000), nomeFuncao)
+    }
+    ; Quem mediu o retorno foi AguardarAssinatura, nao o clique: por isso a
+    ; linha e de observacao, e o clique ja saiu como `clique`.
+    RegistrarObservacaoTecnica("fechamento", Map("alvo", nomeTela
+        , "desfecho", "voltou", "prova", "assinatura"), janela, inicio)
     return true
 }
 
@@ -185,20 +240,29 @@ FecharTelaDoMv(janela, botao, assinaturaAntes, nomeTela, nomeFuncao) {
 ; Devolve falso quando a janela nao esta, o botao nao existe ou ele esta
 ; desabilitado, para o chamador nomear a falha.
 ClicarBotaoPorTexto(janela, texto) {
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
+    dados := Map("janela", janela, "alvo", texto, "prova", "nenhuma", "foco", "falha")
     try {
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-            return false
+            return ConcluirAcaoTecnica("clique_texto", dados, "foco_recusado", antes, inicio, false)
+        dados["foco"] := "ok"
         VerificarParada()
         hwnd := HwndBotaoPorTexto(janela, texto)
-        if !hwnd || !ControlGetEnabled(hwnd, janela)
-            return false
+        if !hwnd
+            return ConcluirAcaoTecnica("clique_texto", dados, "botao_ausente", antes, inicio, false)
+        if !ControlGetEnabled(hwnd, janela)
+            return ConcluirAcaoTecnica("clique_texto", dados, "botao_desabilitado", antes, inicio, false)
         ControlClick(hwnd, , , , 1, "NA")
         Sleep(Configuracao.AssentamentoTeclaMs)
-        return true
+        return ConcluirAcaoTecnica("clique_texto", dados, "", antes, inicio, true)
     } catch ParadaSolicitada {
+        try ConcluirAcaoTecnica("clique_texto", dados, "parada", antes, inicio, false)
+        catch Any {
+        }
         throw
     } catch {
-        return false
+        return ConcluirAcaoTecnica("clique_texto", dados, "comando_recusado", antes, inicio, false)
     }
 }
 
@@ -266,10 +330,16 @@ LerEscolhaCombo(janela, classNN) {
 ; fora, em dois lugares com duas formas (ConfirmarEscolhaCombo no FFCV, uma
 ; espera inline no Envio); agora está aqui, e também é o que dá retry.
 EscolherOpcaoCombo(janela, classNN, opcao) {
-    return AplicarEConferir(
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
+    resultado := AplicarEConferir(
         () => TentarEscolherOpcaoCombo(janela, classNN, opcao)
         , () => StrCompare(LerEscolhaCombo(janela, classNN), opcao, "On") = 0
         , Configuracao.TimeoutControleMs)
+    dados := Map("janela", janela, "alvo", classNN, "valor", opcao
+        , "prova", "releitura", "tentativas", resultado["tentativas"])
+    return ConcluirAcaoTecnica("combo", dados
+        , resultado["ok"] ? "" : "leitura_nao_casou", antes, inicio, resultado["ok"])
 }
 
 TentarEscolherOpcaoCombo(janela, classNN, opcao) {
@@ -289,13 +359,24 @@ MarcarCheckbox(janela, classNN, marcado) {
     ; Habilitado é pré-condição, não engolimento: repetir não muda um controle
     ; desabilitado e só atrasa o relatório. Já um checkbox habilitado cujo
     ; estado não mudou é exatamente o caso que o retry atende.
-    if (CheckboxHabilitado(janela, classNN) != 1)
-        return false
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
     esperado := marcado ? 1 : 0
-    return AplicarEConferir(
+    ; `tentativas=0` e `prova=nenhuma` na recusa: nenhuma releitura aconteceu,
+    ; e a linha nao pode dizer que tentou.
+    dados := Map("janela", janela, "alvo", classNN, "valor", esperado
+        , "prova", "nenhuma", "tentativas", 0)
+    if (CheckboxHabilitado(janela, classNN) != 1)
+        return ConcluirAcaoTecnica("checkbox", dados, "controle_desabilitado"
+            , antes, inicio, false)
+    resultado := AplicarEConferir(
         () => TentarMarcarCheckbox(janela, classNN, marcado)
         , () => LerCheckbox(janela, classNN) = esperado
         , Configuracao.TimeoutControleMs)
+    dados["prova"] := "releitura"
+    dados["tentativas"] := resultado["tentativas"]
+    return ConcluirAcaoTecnica("checkbox", dados
+        , resultado["ok"] ? "" : "leitura_nao_casou", antes, inicio, resultado["ok"])
 }
 
 TentarMarcarCheckbox(janela, classNN, marcado) {
@@ -312,20 +393,31 @@ ClicarNaCelula(janela, x, y) {
     ; logo depois. Na grade sintética do probe
     ; `baixa_grade`: reativar a cada célula custava ~106 ms, oito vezes por
     ; bloco na grade da Baixa, sem ganho nenhum.
-    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-        throw ErroFatal(Configuracao.TextoMvGradeAtivacao, "ClicarNaCelula")
-    VerificarParada()
+    inicio := A_TickCount
+    antes := AntesDaAcaoTecnica(janela)
 
     ; Calcula as coordenadas finais aplicando o offset
     xFinal := x + MV_CELULA_OFFSET_X
     yFinal := y + MV_CELULA_OFFSET_Y
 
+    ; `alvo` sao as coordenadas finais, com o offset somado: e o ponto que o
+    ; clique alcancou, nao o que o chamador pediu.
+    dados := Map("janela", janela, "alvo", xFinal "," yFinal, "prova", "nenhuma", "foco", "falha")
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs) {
+        ConcluirAcaoTecnica("clique_celula", dados, "foco_recusado", antes, inicio, false)
+        throw ErroFatal(Configuracao.TextoMvGradeAtivacao, "ClicarNaCelula")
+    }
+    dados["foco"] := "ok"
+    VerificarParada()
+
     try {
         ControlClick("X" xFinal " Y" yFinal, janela, , , 1, "NA")
         Sleep(Configuracao.AssentamentoTeclaMs)
     } catch Error as err {
+        ConcluirAcaoTecnica("clique_celula", dados, "comando_recusado", antes, inicio, false)
         throw ErroFatal(StrReplace(Configuracao.TextoMvGradeClique, "{erro}", err.Message), "ClicarNaCelula")
     }
+    ConcluirAcaoTecnica("clique_celula", dados, "", antes, inicio, true)
 }
 
 CopiarTextoSelecionado(timeoutMs) {

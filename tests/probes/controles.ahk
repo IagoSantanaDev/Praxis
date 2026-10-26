@@ -14,6 +14,7 @@
 #Include ..\..\lib\base\mv\controles.ahk
 
 probe_marcador := A_Temp "\Praxis\controles-" A_ScriptHwnd ".txt"
+probe_pasta := A_Temp "\Praxis-controles-" DllCall("GetCurrentProcessId") "-" A_TickCount
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 probe_cliques := 0
@@ -35,6 +36,7 @@ try {
     if !IniciarExecucao("controles_probe")
         throw Error("Nao iniciou execucao de probe")
     probe_execucao_iniciada := true
+    IniciarRegistroNaPasta(probe_pasta)
 
     classeEdit := ControlGetClassNN(edicao.Hwnd)
     classeEditVazio := ControlGetClassNN(editVazio.Hwnd)
@@ -42,6 +44,9 @@ try {
     classeBotao := ControlGetClassNN(botao.Hwnd)
     if !EscreverTexto(janela, classeEdit, "87654321")
         throw Error("EscreverTexto nao confirmou o valor no Edit sintetico")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "texto"
+        , "alvo=" classeEdit ".*prova=releitura.*tentativas=1.*valor=87654321")
+        throw Error("Escrita nao gravou alvo, valor, prova e tentativas na linha tecnica")
     if (LerTexto(janela, classeEdit) != "87654321")
         throw Error("LerTexto devolveu valor incorreto")
 
@@ -69,6 +74,9 @@ try {
         throw Error("MarcarCheckbox nao desmarcou o checkbox sintetico")
     if !MarcarCheckbox(janela, classeCheckbox, false) || (LerCheckbox(janela, classeCheckbox) != 0)
         throw Error("MarcarCheckbox alterou um checkbox que ja estava desmarcado")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "checkbox"
+        , "alvo=" classeCheckbox ".*comando=ok.*tentativas=1")
+        throw Error("Checkbox nao gravou alvo, comando e tentativas na linha tecnica")
 
     ; Retry: o MV engole ControlSetText e ControlSetChecked em silencio — o
     ; comando chega, o Forms ignora, e a tela não muda. AplicarEConferir tem de
@@ -77,18 +85,26 @@ try {
     ; Contador em global e não em lambda: uma lambda não enxerga o global do
     ; topo sem declarar `global`, e o mesmo padrão já vale para probe_cliques.
     probe_tentativas := 0
-    if !AplicarEConferir(
+    resultadoRetry := AplicarEConferir(
         () => RegistrarTentativa()
         , () => TentativasChegaram(3)
         , Configuracao.TimeoutControleMs)
+    if !resultadoRetry["ok"]
         throw Error("AplicarEConferir desistiu sem reaplicar enquanto a releitura nao casava")
     if (probe_tentativas != 3)
         throw Error("AplicarEConferir aplicou " probe_tentativas " vezes depois de duas engolidas; esperava 3")
+    ; O numero tambem tem de sair no retorno: e o unico dado que diz que o MV
+    ; engoliu duas vezes, e sem ele a linha do log nao teria o que contar.
+    if (resultadoRetry["tentativas"] != 3)
+        throw Error("AplicarEConferir devolveu " resultadoRetry["tentativas"] " tentativas; esperava 3")
 
     ; E tem de desistir no prazo, não ficar tentando para sempre.
     inicioPrazo := A_TickCount
-    if AplicarEConferir(() => true, () => false, 600)
+    resultadoPrazo := AplicarEConferir(() => true, () => false, 600)
+    if resultadoPrazo["ok"]
         throw Error("AplicarEConferir aceitou uma releitura que nunca casa")
+    if (resultadoPrazo["tentativas"] < 1)
+        throw Error("AplicarEConferir desistiu sem contar nenhuma tentativa")
     if (A_TickCount - inicioPrazo < 600)
         throw Error("AplicarEConferir desistiu antes do prazo do chamador")
 
@@ -98,8 +114,14 @@ try {
             throw Error("ClicarBotao nao encontrou o botao sintetico")
         if (A_ControlDelay != 7)
             throw Error("ClicarBotao nao restaurou SetControlDelay depois do clique")
+        if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "clique"
+            , "alvo=" classeBotao ".*comando=ok.*foco=ok.*prova=nenhuma")
+            throw Error("Clique nao gravou alvo, comando, foco e prova na linha tecnica")
         if ClicarBotao(janela, "ButtonQueNaoExiste")
             throw Error("ClicarBotao aceitou um controle inexistente")
+        if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "clique"
+            , "comando=falha.*motivo=comando_recusado")
+            throw Error("Clique em controle inexistente nao gravou comando=falha nem motivo")
         if (A_ControlDelay != 7)
             throw Error("ClicarBotao nao restaurou SetControlDelay depois de falha")
     } finally {
@@ -122,6 +144,9 @@ try {
         throw Error("ClicarBotaoPorTexto nao acionou o evento com o rotulo normalizado")
     if ClicarBotaoPorTexto(janela, "&Nao")
         throw Error("ClicarBotaoPorTexto nao deveria aceitar rotulo ausente")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "clique_texto"
+        , "comando=falha.*motivo=botao_ausente")
+        throw Error("Rotulo ausente nao gravou botao_ausente")
     if ClicarBotaoPorTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "OK")
         throw Error("ClicarBotaoPorTexto nao deveria aceitar janela inexistente")
     if (A_CoordModeMouse != "Screen")
@@ -129,6 +154,9 @@ try {
 
     if EnviarAtalho("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "{End}")
         throw Error("EnviarAtalho nao deveria aceitar janela inexistente")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "atalho"
+        , "comando=falha.*foco=falha.*motivo=foco_recusado")
+        throw Error("Atalho sem janela nao gravou foco_recusado")
     if EnviarTexto("JanelaInexistenteDoProbe ahk_exe AutoHotkey64.exe", "1")
         throw Error("EnviarTexto nao deveria aceitar janela inexistente")
 
@@ -189,6 +217,11 @@ try {
         throw Error("EnviarTexto disse que colou com o foco fora do campo")
     if (LerTexto(janela, classeEdit) = "99")
         throw Error("EnviarTexto colou no Edit enquanto o foco estava no botao")
+    ; Sem `alvo`, porque `SendText` nao informa onde colou; o retry e a contagem
+    ; sao o que a linha pode afirmar.
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "texto_foco"
+        , "comando=falha.*motivo=leitura_nao_casou.*prova=releitura")
+        throw Error("Foco fora do campo nao gravou leitura_nao_casou")
 
     if !EscreverTexto(janela, classeEdit, "77")
         throw Error("EscreverTexto nao repôs o Edit sintetico")
@@ -256,6 +289,9 @@ try {
     ClicarNaCelula(janela, 20, 20)
     if !WinActive(janela)
         throw Error("ClicarNaCelula clicou sem trazer a janela para frente")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "clique_celula"
+        , "alvo=" (20 + MV_CELULA_OFFSET_X) "," (20 + MV_CELULA_OFFSET_Y) ".*comando=ok.*foco=ok")
+        throw Error("Clique em celula nao gravou as coordenadas finais e o foco")
     janelaRival.Destroy()
 
     ; `AvancarGrid` da Baixa **não** usa mais `Send("{Down 4}")`: o popup de fim
@@ -305,6 +341,9 @@ try {
     if (LerEscolhaCombo(janela, classeCombo) != "Alfa")
         throw Error("EscolherOpcaoCombo escolheu mas a releitura discorda: "
             LerEscolhaCombo(janela, classeCombo))
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "combo"
+        , "alvo=" classeCombo ".*comando=ok.*prova=releitura.*valor=Alfa")
+        throw Error("Combo nao gravou alvo, valor e prova na linha tecnica")
 
     ; Esta aqui é a que tem dente. Uma escolha recusada tem de custar **um**
     ; TimeoutControle: sobrou alguma espera de confirmação por fora — a que
@@ -315,6 +354,9 @@ try {
         throw Error("EscolherOpcaoCombo aceitou uma opcao que o combo nao tem")
     if (LerEscolhaCombo(janela, classeCombo) != "Alfa")
         throw Error("EscolherOpcaoCombo mexeu no combo ao recusar uma opcao inexistente")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "combo"
+        , "comando=falha.*motivo=leitura_nao_casou")
+        throw Error("Opcao inexistente no combo nao gravou leitura_nao_casou")
     custoRecusa := A_TickCount - inicioRecusa
     if (custoRecusa > Configuracao.TimeoutControleMs * 2)
         throw Error("Recusar uma opcao inexistente custou " custoRecusa " ms; ha espera de confirmacao fora de EscolherOpcaoCombo")
@@ -338,6 +380,8 @@ try {
         throw Error("ClicarBotao engoliu ParadaSolicitada durante a ativacao da janela")
     if (probe_cliques != 3)
         throw Error("ClicarBotao acionou o botao depois do pedido de parada")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "clique", "comando=falha.*motivo=parada")
+        throw Error("Parada durante o clique nao gravou motivo=parada")
     EncerrarExecucao("parado")
     probe_execucao_iniciada := false
 
@@ -351,6 +395,9 @@ try {
         throw Error("FecharTelaDoMv nao confirmou o retorno da assinatura anterior")
     if (probe_cliques != cliquesAntes + 1)
         throw Error("FecharTelaDoMv nao acionou o botao de saida")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "fechamento"
+        , "alvo=`"Tela do Probe`".*desfecho=voltou.*prova=assinatura")
+        throw Error("Fechamento nao gravou alvo, desfecho e prova")
 
     ; Agora a janela que **nao** volta: o titulo muda antes da chamada e o botão
     ; não o devolve. É o que acontece com o popup que engole o clique, ou com o
@@ -377,6 +424,9 @@ try {
         throw Error("FecharTelaDoMv aceitou uma janela que nao voltou a assinatura anterior")
     if (A_TickCount - inicioRetorno < Configuracao.TimeoutTelaMs)
         throw Error("FecharTelaDoMv reprovou antes do prazo do chamador")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "fechamento"
+        , "desfecho=nao_voltou.*prova=assinatura")
+        throw Error("Fechamento sem retorno nao gravou nao_voltou")
 
     FileAppend("OK: controles`n", probe_marcador, "UTF-8")
 } catch Any as erro {
@@ -389,6 +439,8 @@ try {
     if IsObject(janelaParada)
         janelaParada.Destroy()
     janelaTeste.Destroy()
+    if DirExist(probe_pasta)
+        DirDelete(probe_pasta, true)
 }
 
 if (A_Args.Length && A_Args[1] = "--quiet")
@@ -396,6 +448,13 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: controles")
 ExitApp()
+
+; Procura uma linha tecnica do tipo pedido e, dentro dela, o padrao. A ordem
+; das chaves e a de percurso do Map, entao a asercao ancora no prefixo e
+; procura os campos, nunca compara a linha inteira.
+LinhaTecnica(conteudo, tipo, padrao) {
+    return RegExMatch(conteudo, "m)^\[\d{2}:\d{2}:\d{2}\] MV: " tipo "\..*" padrao ".*$")
+}
 
 EscreverFormatoProbeNoClipboard(formato, texto) {
     if !AbrirClipboardProbe()
