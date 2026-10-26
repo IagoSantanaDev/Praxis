@@ -2,6 +2,13 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Prova do clipboard em erro fatal e parada (2026-10-26)
+
+- Decisão na seção 1.23. Probe novo `tests/probes/clipboard_fluxo.ahk` prova o `finally` de `baixa_documentos` e `envio_documentos`: o primeiro passo de cada fluxo escreve no clipboard e lança `ErroFatal` e `ParadaSolicitada` real, e os quatro casos exigem o texto do usuário de volta. Nenhuma linha de produção mudou.
+- Validação mecânica: `probe_includes.py` **68 probes** verde; `clipboard_fluxo`, `baixa_fluxo` e `envio_fluxo` verdes. Vermelho medido nos dois fluxos, um de cada vez, comentando `A_Clipboard := clipboardSalvo` (`baixa_documentos/fluxo.ahk:40` e `envio_documentos/fluxo.ahk:73`); as duas injeções reprovaram com "clipboard nao restaurado depois de fatal".
+- `controles` reprovou nas quatro execuções (`:186`, "EnviarTexto disse que colou com o foco fora do campo", e `SEM_MARCADOR`) e **reprovou igual com o passo stashed**: vermelho pré-existente, sem relação com o probe novo.
+- **Fora da prova:** FFCV (só tem restauração por cópia, sem guarda de fluxo), formato não textual no nível do fluxo (a cópia continua coberta por `controles.ahk:209-236`) e qualquer verificação no MV.
+
 ## Espera de imagem após a estabilização nas quatro telas (2026-10-25)
 
 - Decisões na seção 2.15. `baixa_documentos`, `envio_documentos`, `ffcv_remessa` e `fechar_remessa` passam a esperar uma imagem logo depois de `EsperarTelaPronta`, dentro do passo que abre a tela. Imagens: `mv.consulta_habilitada` (Baixa), `mv.consulta` (Envio e FFCV) e o asset novo `fechamento_campo_remessa.png` (Fechamento, 137x13, preto sobre `F0F0F0`).
