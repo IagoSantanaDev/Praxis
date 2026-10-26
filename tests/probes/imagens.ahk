@@ -13,6 +13,7 @@
 #Include ..\..\lib\base\mv\imagens.ahk
 
 probe_marcador := A_Temp "\Praxis\imagens-" A_ScriptHwnd ".txt"
+probe_pasta := A_Temp "\Praxis-imagens-" DllCall("GetCurrentProcessId") "-" A_TickCount
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 raiz := ObterCaminhoCompleto(A_ScriptDir "\..\..")
@@ -39,6 +40,7 @@ try {
     janela := "ahk_id " janelaTeste.Hwnd
     if !IniciarExecucao("imagens_probe")
         throw Error("Nao iniciou execucao de probe")
+    IniciarRegistroNaPasta(probe_pasta)
 
     try {
         CaminhoImagemMv("registro_salvou")
@@ -67,11 +69,42 @@ try {
         throw Error("ImageSearch nao encontrou a imagem exibida na GUI sintetica")
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel")
+    conteudo := FileRead(CaminhoLogAtual(), "UTF-8")
+    if !LinhaTecnica(conteudo, "imagem"
+        , "arquivo=mv_consulta.png.*desfecho=achou.*indice=1.*prova=imagem:mv_consulta.png")
+        throw Error("Imagem achada nao gravou arquivo, indice e prova: " conteudo)
 
     if (AguardarImagem(janela, [imagemSalvou], 60) != 0)
         throw Error("AguardarImagem deveria retornar 0 no timeout sem correspondencia")
     if (A_CoordModePixel != "Screen")
         throw Error("AguardarImagem nao restaurou CoordMode Pixel apos timeout")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+        , "arquivo=mv_salvo.png.*desfecho=prazo.*prova=nenhuma")
+        throw Error("Espera que venceu o prazo nao gravou desfecho=prazo")
+
+    ; Sonda: prazo zero, imagem ausente, tudo dentro de um poll. Nao e uma
+    ; espera, e a linha nao pode nascer — senao o laco de repeticao de clique
+    ; enche o log.
+    antesSonda := ContarLinhasTecnicas(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem")
+    inicioSonda := A_TickCount
+    if (AguardarImagem(janela, [imagemSalvou], 0) != 0)
+        throw Error("Sonda de prazo zero deveria devolver 0")
+    decorrido := A_TickCount - inicioSonda
+    if (decorrido > Configuracao.PollImagemMs)
+        throw Error("A sonda passou de um poll (" decorrido " ms); o caso nao prova a regra")
+    if (ContarLinhasTecnicas(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem") != antesSonda)
+        throw Error("Sonda de imagem gravou linha, e nao devia")
+
+    ; Arquivo ausente e falha de configuracao, nao espera — e grava sempre.
+    ausenteTentado := false
+    try AguardarImagem(janela, [A_Temp "\Praxis\imagem_inexistente.png"], 100)
+    catch ErroFatal
+        ausenteTentado := true
+    if !ausenteTentado
+        throw Error("AguardarImagem aceitou caminho de imagem ausente")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+        , "arquivo=imagem_inexistente.png.*desfecho=arquivo_ausente.*prova=nenhuma")
+        throw Error("Arquivo de imagem ausente nao gravou desfecho")
 
     ; ─── Opcoes de busca: variacao de cor ────────────────────────────────────
     ; A fixture e a mesma captura de tela com a paleta deslocada como a de um
@@ -192,6 +225,9 @@ try {
     janelaSumida.Destroy()
     if (AguardarImagem(idSumida, [imagemConsulta], 1000) != 0)
         throw Error("AguardarImagem nao devolveu 0 para uma janela que sumiu")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+        , "arquivo=mv_consulta.png.*desfecho=sumiu.*prova=nenhuma")
+        throw Error("Janela que sumiu nao gravou desfecho=sumiu")
 
     ; Um HWND de controle existe, mas nao pode ser ativado. AguardarImagem
     ; deve continuar tentando recuperar o foco ate o prazo antes de falhar.
@@ -217,6 +253,9 @@ try {
     decorridoRecusa := A_TickCount - inicioRecusa
     if (decorridoRecusa < timeoutFocoMs)
         throw Error("AguardarImagem desistiu de recuperar o foco antes do prazo: " decorridoRecusa " ms")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+        , "arquivo=mv_consulta.png.*desfecho=sem_foco.*prova=nenhuma")
+        throw Error("Foco recusado nao gravou desfecho=sem_foco")
     janelaRecusa.Destroy()
 
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
@@ -229,6 +268,8 @@ try {
     janelaImagem.Destroy()
     janelaFixture.Destroy()
     janelaTeste.Destroy()
+    if DirExist(probe_pasta)
+        DirDelete(probe_pasta, true)
 }
 
 ; O comando e contabilizado uma vez; sem a imagem, a espera deve chegar ao
@@ -258,6 +299,23 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: imagens")
 ExitApp()
+
+; Procura uma linha tecnica do tipo pedido e, dentro dela, o padrao. A ordem
+; das chaves e a de percurso do Map, entao a asercao ancora no prefixo e
+; procura os campos, nunca compara a linha inteira.
+LinhaTecnica(conteudo, tipo, padrao) {
+    return RegExMatch(conteudo, "m)^\[\d{2}:\d{2}:\d{2}\] MV: " tipo "\..*" padrao ".*$")
+}
+
+ContarLinhasTecnicas(conteudo, tipo) {
+    total := 0, posicao := 1
+    while RegExMatch(conteudo, "m)^\[\d{2}:\d{2}:\d{2}\] MV: " tipo "\."
+        , &achado, posicao) {
+        total += 1
+        posicao := achado.Pos + StrLen(achado[0])
+    }
+    return total
+}
 
 RegistrarFalhaProbe(erro, *) {
     global probe_marcador

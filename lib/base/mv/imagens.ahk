@@ -62,11 +62,25 @@ OpcoesBuscaImagem(caminho) {
 ;
 ; Cada tentativa de recuperar o foco usa no maximo o tempo de estabilidade da
 ; tela (300 ms) e o tempo que resta do prazo da imagem.
+;
+; A linha `imagem` sai sempre que a chamada foi uma espera de verdade. Falha que
+; voltou dentro de um poll e sonda, nao espera: `ffcv_remessa` e
+; `fechar_remessa` chamam com 50 ms e com 0 dentro de lacos de repeticao, e
+; gravar cada sonda inundaria o log com centenas de linhas por nada. O achado
+; nao tem esse problema, porque acontece uma vez por passo.
 AguardarImagem(janela, caminhos, timeoutMs) {
+    inicio := A_TickCount
+    nomes := []
     for caminho in caminhos {
-        if !FileExist(caminho)
+        SplitPath(caminho, &nomeArquivo)
+        nomes.Push(nomeArquivo)
+        if !FileExist(caminho) {
+            RegistrarObservacaoTecnica("imagem", Map("arquivo", nomeArquivo
+                , "desfecho", "arquivo_ausente", "prova", "nenhuma"), janela, inicio)
             throw ErroFatal(StrReplace(Configuracao.TextoMvImagemAusente, "{caminho}", caminho), "AguardarImagem")
+        }
     }
+    listaNomes := JoinTextos(nomes, ",")
 
     modoPixelAnterior := CoordMode("Pixel", "Client")
     ; As opcoes sao montadas uma vez: a varredura se repete a cada poll, e o
@@ -75,19 +89,24 @@ AguardarImagem(janela, caminhos, timeoutMs) {
     for caminho in caminhos
         opcoesBusca.Push(OpcoesBuscaImagem(caminho))
     try {
-        inicio := A_TickCount
         Loop {
             VerificarParada()
-            if !WinExist(janela)
+            if !WinExist(janela) {
+                RegistrarObservacaoTecnica("imagem", Map("arquivo", listaNomes
+                    , "desfecho", "sumiu", "prova", "nenhuma"), janela, inicio)
                 return 0
+            }
             decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
             restante := timeoutMs - decorrido
             if (restante < 0)
                 restante := 0
             if !TrazerAFrente(janela, Min(Configuracao.EstabilidadeTelaMs, restante)) {
                 decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
-                if (decorrido >= timeoutMs)
+                if (decorrido >= timeoutMs) {
+                    RegistrarObservacaoTecnica("imagem", Map("arquivo", listaNomes
+                        , "desfecho", "sem_foco", "prova", "nenhuma"), janela, inicio)
                     throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
+                }
                 restante := timeoutMs - decorrido
                 if (restante > 0)
                     Sleep(Min(Configuracao.PollImagemMs, restante))
@@ -95,11 +114,21 @@ AguardarImagem(janela, caminhos, timeoutMs) {
             }
             area := AreaCliente(janela)
             for indice, opcoes in opcoesBusca {
-                if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], opcoes)
+                if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], opcoes) {
+                    RegistrarObservacaoTecnica("imagem", Map("arquivo", nomes[indice]
+                        , "desfecho", "achou", "indice", indice
+                        , "prova", "imagem:" nomes[indice]), janela, inicio)
                     return indice
+                }
             }
-            if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs)
+            if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs) {
+                ; Comparacao estrita: a sonda que voltou dentro de um poll nao
+                ; deixou linha em lugar nenhum, entao nada a gravar.
+                if (((A_TickCount - inicio) & 0xFFFFFFFF) > Configuracao.PollImagemMs)
+                    RegistrarObservacaoTecnica("imagem", Map("arquivo", listaNomes
+                        , "desfecho", "prazo", "prova", "nenhuma"), janela, inicio)
                 return 0
+            }
             Sleep(Configuracao.PollImagemMs)
         }
     } finally {
@@ -140,6 +169,12 @@ AguardarImagem(janela, caminhos, timeoutMs) {
 ; junto, porque ficara órfã — gerada, sem nenhum consumidor, com um teste
 ; `configuracao.ahk` verde em cima provando um valor que não mudava nada.
 ; `tests/checks/configuracao_orfa.py` impede que a próxima ocorra.
+;
+; Este helper não grava linha própria: as duas linhas do fato já saem das
+; primitivas que ele compõe — o clique como `MV: clique.` (ou `atalho`,
+; `clique_celula`) e a confirmação como `MV: imagem. desfecho=achou`. Uma
+; terceira linha repetiria o mesmo desfecho. Efeito aceito: a linha `imagem`
+; não nomeia o botão, porque `acionar` é uma lambda sem texto.
 ClicarEConferir(janela, acionar, caminhos, prazoMs) {
     VerificarParada()
     acionar()
