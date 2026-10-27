@@ -2304,4 +2304,6 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[você, decisão em 2026-10-27]** Política ausente ou assinatura inválida também encerra a abertura com a mesma mensagem genérica. O motivo técnico fica somente em `OutputDebug`.
 - **[você, decisão em 2026-10-27]** A verificação criptográfica genérica pertence a `lib/infra/integridade.ahk`; `lib/infra/partida.ahk` lê a política e decide o acesso, depois do despacho da CLI e antes do mutex e da UI.
 - **[você, limitação aceita em 2026-10-27]** A assinatura detecta edição sem chave privada, mas não impede restaurar um par JSON/assinatura antigo e válido nem substituir o executável. Proteção contra rollback ou substituição exige controle confiável fora deste mecanismo, como ACL ou política gerenciada do Windows, indisponível neste ambiente.
-- **[pendente]** Implementação, validação mecânica e conferência visual ainda não foram feitas.
+- **[implementação, 2026-10-27]** `praxis.runtime.json` e `praxis.runtime.sig` são copiados para a distribuição e excluídos da allowlist embutida, mas continuam no manifesto do build. A ferramenta `tools/assinar-praxis-runtime.ps1` assina atualizações com a chave privada não exportável.
+- **[validação, 2026-10-27]** Probes de política e integridade passaram; o build empacotou os dois arquivos sem incluí-los na allowlist; `Praxis.exe --integrity-check` terminou com código 0.
+- **[pendente]** Conferência visual da mensagem de bloqueio não foi feita.

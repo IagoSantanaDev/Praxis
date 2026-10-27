@@ -25,6 +25,7 @@ $ErrorActionPreference = 'Stop'
 
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $BuildManifestName = 'Praxis-build-manifest.json'
+$RuntimePolicyFiles = @('praxis.runtime.json', 'praxis.runtime.sig')
 # O manifesto e lido por ferramentas que nao aceitam BOM, e Set-Content -Encoding
 # UTF8 no Windows PowerShell 5.1 escreve BOM. O gravador sem BOM e um so, aqui.
 $Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
@@ -125,9 +126,11 @@ function New-RuntimeIntegrityModule {
     # uma segunda varredura da pasta: duas listas divergiriam sem aviso e a
     # divergencia so apareceria como integridade_ok em um pacote quebrado.
     # O proprio manifesto fica de fora pelo nome, porque ele e escrito na pasta
-    # depois da varredura e se ele entrasse a allowlist passaria a exigir o
-    # proprio arquivo que a descreve.
-    $entradas = @($Files | Where-Object { $_.path -ne $BuildManifestName })
+    # depois da varredura. A politica externa tambem fica fora: a assinatura RSA
+    # protege esses bytes e permite atualizar a lista sem recompilar o executavel.
+    $entradas = @($Files | Where-Object {
+        $_.path -ne $BuildManifestName -and $_.path -notin $RuntimePolicyFiles
+    })
     if ($entradas.Count -eq 0) {
         throw "Allowlist de integridade ficou vazia: nenhum arquivo de runtime em $DistributionDir"
     }
@@ -369,6 +372,14 @@ foreach ($legalFile in @('COPYRIGHT', 'LICENSE', 'NOTICE.md')) {
     $sourcePath = Join-Path $ProjectRoot $legalFile
     if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
         throw "Documento obrigatório da distribuição não encontrado: $sourcePath"
+    }
+    Copy-Item -LiteralPath $sourcePath -Destination $DistributionDir
+}
+
+foreach ($policyFile in $RuntimePolicyFiles) {
+    $sourcePath = Join-Path $ProjectRoot $policyFile
+    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+        throw "Arquivo obrigatório da política de acesso não encontrado: $sourcePath"
     }
     Copy-Item -LiteralPath $sourcePath -Destination $DistributionDir
 }

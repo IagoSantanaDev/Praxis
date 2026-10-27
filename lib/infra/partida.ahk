@@ -17,6 +17,11 @@ IniciarPraxis() {
         return
     }
 
+    if !VerificarAcessoUsuarioPartida(A_UserName, A_ScriptDir) {
+        MsgBox("Acesso negado.", "Praxis", "Iconx")
+        ExitApp(Configuracao.CodigoSaidaFalhaPartida)
+    }
+
     ; Instancia unica por mutex nomeado, e nao por titulo de janela: a
     ; checagem por WinExist so acontece depois que a janela existe, e duas
     ; partidas simultaneas passavam antes desse ponto. O mutex e criado
@@ -70,6 +75,54 @@ IniciarPraxis() {
     }
 
     Persistent()
+}
+
+VerificarAcessoUsuarioPartida(usuario, base := A_ScriptDir) {
+    static expoentePublico := "010001"
+    static moduloPublico := "A0D4E6159724F8CA7F57217FD69B5D35D5279921AA596A7E01E573C492E61CD3ACB0ED0F1DAE6723365FFD9B32983A09957BF02FB013A3783B166CEADA454F5909406847E354AC7D03E04D2F13DB092D4849E337A9E7FA22712F980513AE63B4F07180500EECE6331E5B40C8B4FC006FA52CB74227E408739F2E9F2F2177B35F0F68143E806AB78D6B7D0F72D026AFEC889DA03B8048AAC3894FC31331F7E8AA45F5836FFB3140987E2B996015CCF23F0B4F79D7BBE5AC0F36C2D10362EC9584EDD5E8E5E1B88462CA59AC60A94C4FC5B531FF6DC9AA3B280A670CAD14A38BAE2001C122FE04E2D12A6FA3526347726D8AE7326978AF4A32979D839F92617701"
+
+    try {
+        if (Type(usuario) != "String" || usuario = "")
+            throw ValueError("Nome de usuário inválido", "VerificarAcessoUsuarioPartida")
+        if (Type(base) != "String" || base = "")
+            throw ValueError("Diretório da política inválido", "VerificarAcessoUsuarioPartida")
+
+        caminhoPolitica := base "\praxis.runtime.json"
+        caminhoAssinatura := base "\praxis.runtime.sig"
+        if !FileExist(caminhoPolitica) || !FileExist(caminhoAssinatura) {
+            OutputDebug("Praxis: política de acesso ou assinatura ausente.")
+            return false
+        }
+
+        conteudo := FileRead(caminhoPolitica, "RAW")
+        assinatura := FileRead(caminhoAssinatura, "RAW")
+        if !VerificarAssinaturaRsa2048(conteudo, assinatura, expoentePublico, moduloPublico) {
+            OutputDebug("Praxis: assinatura da política de acesso inválida.")
+            return false
+        }
+
+        politica := JSON.parse(StrGet(conteudo, conteudo.Size, Configuracao.CodificacaoUtf8))
+        if !(politica is Map) || politica.Count != 1 || !politica.Has("usuarios_bloqueados")
+            throw ValueError("Formato da política de acesso inválido", "VerificarAcessoUsuarioPartida")
+
+        usuariosBloqueados := politica["usuarios_bloqueados"]
+        if !(usuariosBloqueados is Array)
+            throw ValueError("Lista de usuários bloqueados inválida", "VerificarAcessoUsuarioPartida")
+
+        for usuarioBloqueado in usuariosBloqueados {
+            if (Type(usuarioBloqueado) != "String" || usuarioBloqueado = ""
+                || Trim(usuarioBloqueado) != usuarioBloqueado)
+                throw ValueError("Nome de usuário bloqueado inválido", "VerificarAcessoUsuarioPartida")
+            if (usuario = usuarioBloqueado) {
+                OutputDebug("Praxis: usuário bloqueado pela política de acesso.")
+                return false
+            }
+        }
+        return true
+    } catch as erro {
+        OutputDebug("Praxis: política de acesso recusada: " erro.Message)
+        return false
+    }
 }
 
 ; ─── CLI ──────────────────────────────────────────────────────────────────

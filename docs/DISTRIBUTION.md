@@ -89,6 +89,31 @@ Recomendação:
 
 O build gera `dist/Praxis-X.Y.Z/distribution/`, `Praxis-build-manifest.json` e `Praxis-Portable-X.Y.Z.zip`. O executável contém a versão do build e o ícone de `assets/icon.ico`. A assinatura é opcional; para assinar, informe `-CertificateThumbprint` e, se necessário, `-SignToolPath` ao build ou ao script de publicação. Builds de release exigem uma árvore Git limpa.
 
+### Política de acesso por usuário Windows
+
+`praxis.runtime.json` contém a lista `usuarios_bloqueados`; `praxis.runtime.sig`
+assina os bytes exatos do JSON com RSA-2048/SHA-256. A partida normal valida a
+assinatura antes de criar a instância ou abrir a interface. Usuário bloqueado,
+arquivo ausente ou política inválida recebem somente `Acesso negado.`. O modo
+`--integrity-check` continua disponível sem consultar essa política.
+O atributo do Git fixa o JSON em CRLF; a ferramenta assina essa representação
+estável, enquanto a assinatura binária fica fora de conversões de texto.
+
+Para alterar a lista, edite o JSON em UTF-8 sem BOM e assine-o com a identidade
+autorizada:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\assinar-praxis-runtime.ps1
+```
+
+O script usa a chave privada não exportável no repositório
+`Cert:\CurrentUser\My` da conta signatária. Não copie nem versione essa chave.
+Para assinar uma política já copiada para outra pasta, informe `-PolicyPath`.
+O build copia os dois arquivos para a pasta ao lado de `Praxis.exe`; eles ficam
+fora da allowlist de integridade embutida porque a assinatura própria permite
+atualizar a política sem recompilar. O manifesto do build ainda registra os
+hashes presentes na compilação.
+
 ### Configuração compartilhada
 
 `lib/base/configuracao.json` é a fonte de configuração operacional e do vocabulário
