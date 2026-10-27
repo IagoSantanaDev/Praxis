@@ -47,6 +47,56 @@ try {
     if (SHA256Buffer(FileRead(caminho, "RAW")) != hashReal)
         throw Error("SHA256Buffer divergiu de SHA256Arquivo")
 
+    ; Vetor RSA-2048/SHA-256 criado independentemente com .NET. A chave privada
+    ; foi descartada; este teste depende apenas da chave publica e assinatura.
+    vetor_assinatura := "Praxis RSA signature probe v1"
+    vetor_expoente := "010001"
+    vetor_modulo := "C5B1D7D9170FF33823501F88201CE1071752C318DA48BDC090486B01C7BD09E213395D0A734E82218C9FCECB080D4A8C209BC3B12D0BBA4AC495FA342FAFD4F8A35E9A7C2AFE1CF45870E97E080E707CF0BC6E4E4A09E39E0496278EBD2280113F1A2AB10D8FE2F7A6507BD821D846A82EA3F9652E19F059C6E0541002A3A7435EB7C40B2EA568F2AFA50F7BFC5DA5DF77E98909E01A6A51FFD1C3A8FF1D06A844013BE805769A7365246B8A088BEC0F15BD03F67BAE5FE2B4937F3B453478EAB17ECB48EC56DF2110FE6FA9A44CAEF3D3E10F35826CE98933727238A891FDE8CB112DB1CA2EA6DBCCE6765AAAEF0CA814C0AF75CACC09DD917F142C4B47F07D"
+    vetor_assinatura_hex := "BA0BE34EF0E93A127A77CE49C9F68C4573FEA4AD78474C9590812F37279379D73573E6E1FBC758C32C108B685EC24B2A0F1FDBB1D06DC819097D707B6F2C60AB798EDDC1847BCB70F952E5318965B9296124BC6B09330001189FB4977F1AC7472B975165288E54838C66BACDD6EB4FE5CEFB3FC2CA90892844ACD6263359F59D3E9D54F5441C9B18303F0ABEB2E5875A81786EC785D7FA3F5027B84D37FCA4520650637EF88E0280062051AD80869578378C6F1F8D591E96415445ABB68B8A1E780692DDD3AE647F00303623A394A482D54FEA7F65B83D605604F554CC782BBF13C70254AB1EC22CC8683EA537148F54E16B8779FC00951435BC82624AD869A0"
+    vetor_conteudo := Buffer(StrLen(vetor_assinatura), 0)
+    Loop StrLen(vetor_assinatura)
+        NumPut("UChar", Ord(SubStr(vetor_assinatura, A_Index, 1)),
+            vetor_conteudo, A_Index - 1)
+
+    assinaturaValida := VerificarAssinaturaRsa2048(
+        vetor_conteudo,
+        ConverterHexParaBuffer(vetor_assinatura_hex, "assinatura de teste"),
+        vetor_expoente,
+        vetor_modulo
+    )
+    if !assinaturaValida
+        throw Error("Assinatura RSA valida foi reprovada")
+
+    primeiroByte := NumGet(vetor_conteudo, 0, "UChar")
+    NumPut("UChar", primeiroByte ^ 1, vetor_conteudo, 0)
+    if VerificarAssinaturaRsa2048(
+        vetor_conteudo,
+        ConverterHexParaBuffer(vetor_assinatura_hex, "assinatura de teste"),
+        vetor_expoente,
+        vetor_modulo
+    )
+        throw Error("Conteudo alterado foi aceito pela assinatura RSA")
+
+    NumPut("UChar", primeiroByte, vetor_conteudo, 0)
+    assinaturaCorrompida := ConverterHexParaBuffer(vetor_assinatura_hex, "assinatura de teste")
+    NumPut("UChar", NumGet(assinaturaCorrompida, 0, "UChar") ^ 1,
+        assinaturaCorrompida, 0)
+    if VerificarAssinaturaRsa2048(
+        vetor_conteudo,
+        assinaturaCorrompida,
+        vetor_expoente,
+        vetor_modulo
+    )
+        throw Error("Assinatura RSA alterada foi aceita")
+
+    if VerificarAssinaturaRsa2048(
+        vetor_conteudo,
+        Buffer(1),
+        vetor_expoente,
+        vetor_modulo
+    )
+        throw Error("Assinatura RSA de tamanho invalido foi aceita")
+
     ; Mudar o conteudo muda o hash: prova que o arquivo lido e o do disco.
     ; O manifesto usa caminho relativo; a base vem separada (1.7).
     FileAppend("conteudo alterado", caminho, "UTF-8")
