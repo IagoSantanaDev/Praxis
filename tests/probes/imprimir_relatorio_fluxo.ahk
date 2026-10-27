@@ -6,6 +6,7 @@
 #Include ..\..\lib\base\execucao\identificadores.ahk
 #Include ..\..\lib\base\mv\constantes.ahk
 #Include ..\..\lib\base\utilitarios.ahk
+#Include ..\..\lib\telas\janela_impressao\constantes.ahk
 #Include ..\..\lib\telas\imprimir_relatorio\constantes.ahk
 #Include ..\..\lib\telas\imprimir_relatorio\partes.ahk
 #Include ..\..\lib\telas\imprimir_relatorio\fluxo.ahk
@@ -39,7 +40,7 @@ try {
     resultadoConfirmado := ConsultarEImprimirRelatorioDaRemessa("654321")
     if resultadoNaoConfirmado["confirmada"] || !resultadoConfirmado["confirmada"]
         throw Error("O fluxo não preservou o resultado da impressão")
-    if (probe_ordem.Length != 26)
+    if (probe_ordem.Length != 30)
         throw Error("Quantidade inesperada de ações: " probe_ordem.Length)
 
     esperado := [
@@ -54,6 +55,8 @@ try {
         "imagem:mv:consulta",
         "clique:" IMPRIMIR_RELATORIO_BOTAO_RELATORIO,
         "imprimir",
+        "espera_fora:" IMPRESSAO_JANELA_RELATORIO,
+        "espera:" IMPRIMIR_RELATORIO_TITULO_CONSULTA,
         "saida:" IMPRIMIR_RELATORIO_BOTAO_SAIR,
         "fim:Imprimir Relatório da Remessa",
         "inicio:Imprimir Relatório da Remessa",
@@ -64,19 +67,19 @@ try {
         "imagem:mv:consulta_habilitada",
         "texto:Edit27=654321",
         "clique:" IMPRIMIR_RELATORIO_BOTAO_CONSULTA,
-        "imagem:mv:consulta"
+        "imagem:mv:consulta",
+        "clique:" IMPRIMIR_RELATORIO_BOTAO_RELATORIO,
+        "imprimir",
+        "espera_fora:" IMPRESSAO_JANELA_RELATORIO,
+        "espera:" IMPRIMIR_RELATORIO_TITULO_CONSULTA,
+        "saida:" IMPRIMIR_RELATORIO_BOTAO_SAIR,
+        "fim:Imprimir Relatório da Remessa"
     ]
     for indice, item in esperado {
         if (probe_ordem[indice] != item)
             throw Error("Ordem divergente no passo " indice ": "
                 probe_ordem[indice] " != " item)
     }
-    if (probe_ordem[23] != "clique:" IMPRIMIR_RELATORIO_BOTAO_RELATORIO
-        || probe_ordem[24] != "imprimir"
-        || probe_ordem[25] != "saida:" IMPRIMIR_RELATORIO_BOTAO_SAIR
-        || probe_ordem[26] != "fim:Imprimir Relatório da Remessa")
-        throw Error("A segunda remessa não abriu, imprimiu e saiu na ordem esperada")
-
     FileAppend("OK: imprimir_relatorio_fluxo`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
@@ -125,6 +128,14 @@ EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs) {
     if !chegou()
         throw Error("A espera não reconheceu a tela de consulta no título variável")
     probe_ordem.Push("espera:" IMPRIMIR_RELATORIO_TITULO_CONSULTA)
+}
+
+EsperarTelaVoltar(janela, criterioDeFora, chegou, estavelMs, timeoutMs) {
+    global probe_ordem
+    if (criterioDeFora != IMPRESSAO_JANELA_RELATORIO)
+        throw Error("A espera não usou a janela do relatório como critério de fora")
+    probe_ordem.Push("espera_fora:" criterioDeFora)
+    EsperarTelaPronta(chegou, janela, estavelMs, timeoutMs)
 }
 
 CaminhoImagemMv(nome) {

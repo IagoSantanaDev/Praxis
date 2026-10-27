@@ -18,6 +18,9 @@ ConsultarEImprimirRelatorioDaRemessa(remessa) {
     AbrirConsultaRemessa(janela)
     InformarRemessaNaConsulta(janela, remessa)
     resultado := AbrirRelatorioDaRemessa(janela)
+    EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
+        , () => InStr(WinGetTitle(janela), IMPRIMIR_RELATORIO_TITULO_CONSULTA) != 0
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     FecharTelaDoMv(janela, IMPRIMIR_RELATORIO_BOTAO_SAIR, assinaturaAntes
         , IMPRIMIR_RELATORIO_TITULO_CONSULTA, "ConsultarEImprimirRelatorioDaRemessa")
 
