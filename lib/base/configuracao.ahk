@@ -49,6 +49,21 @@ class Configuracao {
         "ffcv_popup_aberto.png", "C0C0C0",
         "log_erro.png", "C0C0C0"
     )
+    ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base
+    ; significa que o retangulo e montado a partir da medida do client.
+    static RegiaoImagem := Map(
+        "mv_consulta.png", Map("ancora", "base", "altura", 34),
+        "mv_salvo.png", Map("ancora", "base", "altura", 34),
+        "mv_consulta_habilitada.png", Map("ancora", "base", "altura", 34),
+        "envio_setor_atual.png", Map("ancora", "base", "altura", 34),
+        "envio_setor_envio.png", Map("ancora", "base", "altura", 34),
+        "envio_campo_conta.png", Map("ancora", "base", "altura", 34),
+        "ffcv_foco_grid.png", Map("ancora", "base", "altura", 34),
+        "ffcv_campo_tipo.png", Map("ancora", "base", "altura", 34),
+        "ffcv_campo_conta.png", Map("ancora", "base", "altura", 34),
+        "ffcv_consulta_sem_registros.png", Map("ancora", "base", "altura", 34),
+        "ffcv_remessa_sinal.png", Map("retangulo", [13, 170, 362, 242])
+    )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
     static PastaXml => Configuracao.PastaTrabalho "\" "XML"

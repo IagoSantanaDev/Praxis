@@ -224,6 +224,65 @@ foreach ($fileName in $imageTransparencies.Keys) {
         throw "Configuracao invalida: 'imagem.transparencias.$fileName' nao corresponde a nenhuma imagem declarada."
     }
 }
+# Regiao de busca declarada por imagem. A tabela nomeada evita repetir o
+# retangulo em cada arquivo; `ancora = base` monta o retangulo a partir da
+# medida do client, e `retangulo` e coordenada client fixa.
+$temRegioes = $configuration.imagem.PSObject.Properties.Name -contains 'regioes'
+$temRegioesPorImagem = $configuration.imagem.PSObject.Properties.Name -contains 'regioes_por_imagem'
+if ($temRegioes -ne $temRegioesPorImagem) {
+    $ausente = if ($temRegioes) { 'imagem.regioes_por_imagem' } else { 'imagem.regioes' }
+    throw "Configuracao invalida: '$ausente' ausente."
+}
+$imageRegionRules = [ordered]@{}
+$imageRegionByFile = [ordered]@{}
+if ($temRegioes) {
+    foreach ($nomeRegiao in $configuration.imagem.regioes.PSObject.Properties.Name) {
+        $regra = $configuration.imagem.regioes.$nomeRegiao
+        $temAncora = $regra.PSObject.Properties.Name -contains 'ancora'
+        $temRetangulo = $regra.PSObject.Properties.Name -contains 'retangulo'
+        if ($temAncora -eq $temRetangulo) {
+            throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao' deve ter 'ancora' ou 'retangulo'."
+        }
+        if ($temAncora) {
+            $ancora = Require-String $regra.ancora ("imagem.regioes.$nomeRegiao.ancora")
+            if ($ancora -ne 'base') {
+                throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.ancora' desconhecida (recebido: $ancora)."
+            }
+            $altura = Require-PositiveInteger $regra.altura ("imagem.regioes.$nomeRegiao.altura")
+            $imageRegionRules[$nomeRegiao] = [ordered]@{ Ancora = 'base'; Altura = $altura }
+        } else {
+            $retangulo = @($regra.retangulo)
+            if ($retangulo.Count -ne 4) {
+                throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.retangulo' deve ter quatro inteiros nao negativos."
+            }
+            $valores = @()
+            foreach ($indice in 0..3) {
+                $valores += Require-NonnegativeInteger $retangulo[$indice] ("imagem.regioes.$nomeRegiao.retangulo[$indice]")
+            }
+            if (($valores[0] -ge $valores[2]) -or ($valores[1] -ge $valores[3])) {
+                throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.retangulo' deve ter x1<x2 e y1<y2."
+            }
+            $imageRegionRules[$nomeRegiao] = [ordered]@{ Retangulo = $valores }
+        }
+    }
+    $regioesUsadas = @{}
+    foreach ($arquivoImagem in $configuration.imagem.regioes_por_imagem.PSObject.Properties.Name) {
+        $nomeRegiao = Require-String $configuration.imagem.regioes_por_imagem.$arquivoImagem ("imagem.regioes_por_imagem.$arquivoImagem")
+        if (-not $imageRegionRules.Contains($nomeRegiao)) {
+            throw "Configuracao invalida: 'imagem.regioes_por_imagem.$arquivoImagem' referencia regiao inexistente."
+        }
+        if (-not $declaredImageFiles.ContainsKey($arquivoImagem)) {
+            throw "Configuracao invalida: 'imagem.regioes_por_imagem.$arquivoImagem' nao corresponde a nenhuma imagem declarada."
+        }
+        $regioesUsadas[$nomeRegiao] = $true
+        $imageRegionByFile[$arquivoImagem] = $imageRegionRules[$nomeRegiao]
+    }
+    foreach ($nomeRegiao in $imageRegionRules.Keys) {
+        if (-not $regioesUsadas.ContainsKey($nomeRegiao)) {
+            throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao' nao e usada por nenhuma imagem."
+        }
+    }
+}
 $baixaTimes = [ordered]@{}
 foreach ($name in $configuration.baixa.tempos_ms.PSObject.Properties.Name) {
     $baixaTimes[$name] = Require-PositiveInteger $configuration.baixa.tempos_ms.$name ("baixa.tempos_ms.$name")
@@ -377,6 +436,17 @@ $ahkTransparencyEntries = @(
         '{0}, {1}' -f (ConvertTo-AhkLiteral $entry.Key), (ConvertTo-AhkLiteral $entry.Value)
     }
 ) -join ",`r`n        "
+$ahkImageRegionEntries = @(
+    foreach ($entry in $imageRegionByFile.GetEnumerator()) {
+        if ($entry.Value.Contains('Retangulo')) {
+            '{0}, Map("retangulo", [{1}])' -f (ConvertTo-AhkLiteral $entry.Key),
+                ($entry.Value.Retangulo -join ', ')
+        } else {
+            '{0}, Map("ancora", "base", "altura", {1})' -f (ConvertTo-AhkLiteral $entry.Key),
+                $entry.Value.Altura
+        }
+    }
+) -join ",`r`n        "
 
 $ahkLines = @(
     '; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.'
@@ -393,6 +463,15 @@ $ahkLines = @(
         '    )'
     } else {
         '    static TransparenciaImagem := Map()'
+    }
+    if ($ahkImageRegionEntries) {
+        '    ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base'
+        '    ; significa que o retangulo e montado a partir da medida do client.'
+        '    static RegiaoImagem := Map('
+        ('        ' + $ahkImageRegionEntries)
+        '    )'
+    } else {
+        '    static RegiaoImagem := Map()'
     }
     foreach ($path in $ahkPaths.GetEnumerator()) {
         '    static {0} => {1}' -f $path.Key, $path.Value

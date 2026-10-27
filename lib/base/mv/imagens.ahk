@@ -47,6 +47,19 @@ OpcoesBuscaImagem(caminho) {
     return opcoes " " caminho
 }
 
+; Retangulo de busca da imagem em coordenadas client, ou 0 quando ela nao
+; declara regiao. A regra ancorada na base usa a medida que AreaCliente ja le:
+; x1 = 0, x2 = largura, y2 = altura, y1 = altura - faixa.
+RegiaoBuscaImagem(nomeArquivo, areaCliente) {
+    regras := Configuracao.RegiaoImagem
+    if !regras.Has(nomeArquivo)
+        return 0
+    regra := regras[nomeArquivo]
+    if regra.Has("retangulo")
+        return regra["retangulo"]
+    return [0, Max(0, areaCliente[4] - regra["altura"]), areaCliente[3], areaCliente[4]]
+}
+
 ; A imagem e procurada na area client da janela **ativa**: uma tela que saiu
 ; da frente nao tem imagem a procurar. Antes, essa situacao era lida como
 ; "sem foco" e matava o lote — e era o que acontecia: um `Save` que o MV
@@ -114,7 +127,10 @@ AguardarImagem(janela, caminhos, timeoutMs) {
             }
             area := AreaCliente(janela)
             for indice, opcoes in opcoesBusca {
-                if ImageSearch(&x, &y, area[1], area[2], area[3], area[4], opcoes) {
+                regiao := RegiaoBuscaImagem(nomes[indice], area)
+                if !regiao
+                    regiao := area
+                if ImageSearch(&x, &y, regiao[1], regiao[2], regiao[3], regiao[4], opcoes) {
                     RegistrarObservacaoTecnica("imagem", Map("arquivo", nomes[indice]
                         , "desfecho", "achou", "indice", indice
                         , "prova", "imagem:" nomes[indice]), janela, inicio)

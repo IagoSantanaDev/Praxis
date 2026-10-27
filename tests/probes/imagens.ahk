@@ -37,6 +37,12 @@ imagemEvento := ResolverCaminhoImagem([raiz "\assets\tiss_xml\tiss_log_evento.pn
 imagemPaletaDeslocada := ResolverCaminhoImagem([raiz "\tests\probes\fixtures\tiss_log_evento_paleta_deslocada.png"])
 janelaFixture := Gui("+ToolWindow", "Praxis Probe Paleta Deslocada")
 janelaFixture.AddPicture("x0 y0", imagemPaletaDeslocada)
+; C3/C4: imagem no topo (fora da faixa) e imagem sem regiao na base. A primeira
+; prova que a faixa restringe a busca; a segunda, que a lista usa uma regiao por
+; imagem.
+janelaForaFaixa := Gui("+ToolWindow", "Praxis Probe Fora da Faixa")
+janelaForaFaixa.AddPicture("x20 y20", imagemConsulta)
+janelaForaFaixa.AddPicture("x0 y0", imagemEvento)
 
 try {
     janelaTeste.Show("w400 h100")
@@ -148,6 +154,41 @@ try {
         if (AguardarImagem(idFixture, [imagemEvento], 1000) != 1)
             throw Error("AguardarImagem nao tolerou o deslocamento de paleta que a fixture simula")
     } finally CoordMode("Pixel", "Screen")
+
+    ; ─── Regiao de busca declarada ───────────────────────────────────────────
+    ; A altura vem da configuracao, nao de um numero do probe: o que se prova
+    ; aqui e o mecanismo (x1=0, x2=W, y2=H, y1=H-altura e a guarda).
+    alturaFaixa := Configuracao.RegiaoImagem["mv_consulta.png"]["altura"]
+    faixa := RegiaoBuscaImagem("mv_consulta.png", [0, 0, 1000, 300])
+    if !MesmoRetangulo(faixa, [0, 300 - alturaFaixa, 1000, 300])
+        throw Error("RegiaoBuscaImagem nao ancorou a faixa na base: " JoinTextos(faixa, ","))
+    faixaCurta := RegiaoBuscaImagem("mv_consulta.png", [0, 0, 200, 10])
+    if !MesmoRetangulo(faixaCurta, [0, 0, 200, 10])
+        throw Error("RegiaoBuscaImagem deixou o topo negativo: " JoinTextos(faixaCurta, ","))
+    sinal := RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 1000, 300])
+    if !MesmoRetangulo(sinal, [13, 170, 362, 242])
+        throw Error("RegiaoBuscaImagem nao devolveu o retangulo fixo do sinal: " JoinTextos(sinal, ","))
+    if !MesmoRetangulo(sinal, RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 500, 500]))
+        throw Error("O retangulo fixo do sinal mudou com a area do client")
+    if (RegiaoBuscaImagem("tiss_log_evento.png", [0, 0, 500, 500]) != 0)
+        throw Error("Imagem sem regiao nao devolveu 0")
+
+    ; A imagem no topo do client nao esta na faixa: a busca restrita nao a acha.
+    janelaForaFaixa.Show("w400 h300")
+    idForaFaixa := "ahk_id " janelaForaFaixa.Hwnd
+    if !TrazerAFrente(idForaFaixa, Configuracao.TimeoutControleMs)
+        throw Error("A janela fora da faixa nao pode ir para frente")
+    if (AguardarImagem(idForaFaixa, [imagemConsulta], 300) != 0)
+        throw Error("AguardarImagem achou imagem fora da faixa declarada")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+        , "arquivo=mv_consulta.png.*desfecho=prazo.*prova=nenhuma")
+        throw Error("A busca restrita que venceu o prazo nao gravou desfecho=prazo")
+
+    ; Na mesma janela, a lista usa a regiao de cada imagem: mv_consulta continua
+    ; restrita a faixa (nao achada) e tiss_log_evento, sem regiao, cai na area
+    ; toda e e achada no topo.
+    if (AguardarImagem(idForaFaixa, [imagemConsulta, imagemEvento], 1000) != 2)
+        throw Error("A busca por lista nao usou a regiao de cada imagem")
 
     erroCapturado := false
     try ResolverCaminhoImagem([A_Temp "\Praxis\imagem_inexistente.png"])
@@ -270,6 +311,7 @@ try {
         EncerrarExecucao("ociosa")
     janelaImagem.Destroy()
     janelaFixture.Destroy()
+    janelaForaFaixa.Destroy()
     janelaTeste.Destroy()
     if DirExist(probe_pasta)
         DirDelete(probe_pasta, true)
@@ -318,6 +360,10 @@ ContarLinhasTecnicas(conteudo, tipo) {
         posicao := achado.Pos + StrLen(achado[0])
     }
     return total
+}
+
+MesmoRetangulo(a, b) {
+    return a.Length = b.Length && a[1] = b[1] && a[2] = b[2] && a[3] = b[3] && a[4] = b[4]
 }
 
 RegistrarFalhaProbe(erro, *) {

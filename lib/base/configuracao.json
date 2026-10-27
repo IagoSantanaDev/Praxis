@@ -224,6 +224,28 @@
             "tiss_xml_gerado.png": "C0C0C0",
             "ffcv_popup_aberto.png": "C0C0C0",
             "log_erro.png": "C0C0C0"
+        },
+        "regioes": {
+            "faixa_status": {
+                "ancora": "base",
+                "altura": 34
+            },
+            "sinal_ffcv": {
+                "retangulo": [13, 170, 362, 242]
+            }
+        },
+        "regioes_por_imagem": {
+            "mv_consulta.png": "faixa_status",
+            "mv_salvo.png": "faixa_status",
+            "mv_consulta_habilitada.png": "faixa_status",
+            "envio_setor_atual.png": "faixa_status",
+            "envio_setor_envio.png": "faixa_status",
+            "envio_campo_conta.png": "faixa_status",
+            "ffcv_foco_grid.png": "faixa_status",
+            "ffcv_campo_tipo.png": "faixa_status",
+            "ffcv_campo_conta.png": "faixa_status",
+            "ffcv_consulta_sem_registros.png": "faixa_status",
+            "ffcv_remessa_sinal.png": "sinal_ffcv"
         }
     },
     "baixa": {
