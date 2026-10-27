@@ -89,7 +89,7 @@ class Configuracao {
         "xml_substituir.png", Map("ancora", "client")
     )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
-    static PastaLogs => Configuracao.PastaTrabalho "\" "logs"
+    static PastaLogs => Configuracao.PastaTrabalho "\" "Logs"
     static PastaXml => Configuracao.PastaTrabalho "\" "XML"
     static PastaPlanilhas => Configuracao.PastaTrabalho "\" "Planilhas"
     static PastaAplicacao => A_ScriptDir

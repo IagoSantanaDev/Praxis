@@ -46,7 +46,7 @@ IniciarPraxis() {
         ; OnExit e registrado depois da integridade e antes de criar recursos.
         RegistrarEncerramentoPraxis()
 
-        ; 3. Pastas: so Documentos\Praxis e falha de partida. A pasta logs e
+        ; 3. Pastas: so Documentos\Praxis e falha de partida. A pasta Logs e
         ; criada por IniciarRegistro, que ja tem o caminho de aviso próprio.
         CriarPastaTrabalhoPartida()
 

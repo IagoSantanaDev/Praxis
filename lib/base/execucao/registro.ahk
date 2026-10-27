@@ -526,7 +526,7 @@ ContarLogsMacro(pastaMacro, id) {
     return total
 }
 
-; Versoes anteriores guardavam o arquivo atual e os backups diretamente em logs/.
+; Versoes anteriores guardavam o arquivo atual e os backups diretamente em Logs/.
 MigrarLogsLegados(raiz, id, pastaMacro) {
     MigrarArquivoLogLegado(raiz "\" id ".txt", pastaMacro, id)
     MigrarArquivoLogLegado(pastaMacro "\" id ".txt", pastaMacro, id)

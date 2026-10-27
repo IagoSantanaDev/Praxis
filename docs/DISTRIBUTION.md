@@ -107,7 +107,7 @@ O `Praxis-build-manifest.json` é gerado e traz, além da lista de arquivos com 
 
 A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. Consequência prática: esses dois sidecars continuam sem proteção de runtime, e o `Praxis-build-manifest.json` deve ser tratado como registro de build — inclusive para conferência manual — e não como arquivo protegido.
 
-Fora do pacote, nada é verificado: a pasta `logs/` de `Documents\Praxis` e qualquer arquivo que o usuário crie ao lado do executável são ignorados pela allowlist.
+Fora do pacote, nada é verificado: a pasta `Logs/` de `Documents\Praxis` e qualquer arquivo que o usuário crie ao lado do executável são ignorados pela allowlist.
 
 A cobertura é exercitada por `tests/probes/integridade_pacote.ahk`, que roda contra o pacote realmente gerado: confere o **formato** da allowlist (as chaves esperadas presentes, o EXE e o manifesto ausentes, hashes de 64 hexadecimais, caminhos dentro da base) e o **comportamento** (cópia íntegra passa; remoção ou alteração de cada imagem gera a falha correspondente; arquivo removido e byte acrescentado também são detectados). Feche a validação de release com esse probe e com `Praxis.exe --integrity-check`.
 
@@ -164,7 +164,7 @@ Não abre interface. Devolve o resultado pelo código de saída:
 | Código | Significado |
 |---|---|
 | `0` | Integridade intacta. |
-| `70` | Recurso ausente, alterado ou ilegível. Registra a falha em `Documentos\Praxis\logs\integridade.txt` e não mostra caixa de diálogo. |
+| `70` | Recurso ausente, alterado ou ilegível. Registra a falha em `Documentos\Praxis\Logs\integridade.txt` e não mostra caixa de diálogo. |
 | `2` | Modo não suportado (executado a partir do código-fonte) **ou** argumento desconhecido. No caso de fonte, nada é gravado. |
 
 A pasta do log é criada **apenas** no ramo de falha. Quando o `--integrity-check` é executado a
@@ -188,7 +188,7 @@ executável que pode ter sido adulterado.
 
 ### 6.3 Como ler o log de falha
 
-O arquivo `Documentos\Praxis\logs\integridade.txt` é anexado a cada falha (append), com cabeçalho
+O arquivo `Documentos\Praxis\Logs\integridade.txt` é anexado a cada falha (append), com cabeçalho
 datado. Cada linha usa o mesmo formato do log por macro:
 
 ```text

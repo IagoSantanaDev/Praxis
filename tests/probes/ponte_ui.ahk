@@ -253,7 +253,7 @@ Conferir(notificacoes_estado.Length = 2
 ; A escrita do log e conferida pelo nucleo, com raiz temporaria explicita:
 ; Configuracao.PastaLogs e propriedade estatica read-only (medido), e o probe
 ; nao sobrescreve destino de producao. O fluxo acima gravou em
-; Documentos\Praxis\logs\probe_ok\probe_ok_<timestamp>.txt, apagado no relato.
+; Documentos\Praxis\Logs\probe_ok\probe_ok_<timestamp>.txt, apagado no relato.
 IniciarExecucao("probe_ok")
 IniciarRegistroNaPasta(probe_pasta_trabalho "\logs")
 ProbeEntradaOk(Map())
@@ -529,7 +529,7 @@ Conferir(InStr(logParadaInicio, "Execucao parada a pedido") > 0,
 
 ; ─── Relato ───────────────────────────────────────────────────────────────
 
-; O fluxo exercita IniciarRegistro(), que grava em Documentos\Praxis\logs\<id>
+; O fluxo exercita IniciarRegistro(), que grava em Documentos\Praxis\Logs\<id>
 ; com os ids deste probe; as pastas sao apagadas no fim. Configuracao.PastaLogs
 ; e propriedade estatica read-only, e os ids probe_* sao exclusivos deste teste.
 for probe_id in ["probe_ok", "probe_erro", "probe_parada"] {
