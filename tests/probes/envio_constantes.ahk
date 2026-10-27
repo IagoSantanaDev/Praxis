@@ -19,14 +19,10 @@ try {
         || ENVIO_BOTAO_FECHAR != "ui60Viewcore_W323"
         || ENVIO_BOTAO_IMPRIMIR != "Button3")
         throw Error("Seletores da tela Envio divergem dos valores aprovados")
-    if (ENVIO_OCR_X != 76 || ENVIO_OCR_Y != 20
-        || ENVIO_OCR_LARGURA != 310 || ENVIO_OCR_ALTURA != 33
-        || ENVIO_OCR_ESCALA != 2
-        || ENVIO_OCR_ESCALA_ALTERNATIVA != 3
-        || (ENVIO_OCR_ESCALA = ENVIO_OCR_ESCALA_ALTERNATIVA)
-        || ENVIO_OCR_INTERVALO_CONFIRMACAO_MS != 150
+    if (ENVIO_OCR_INTERVALO_CONFIRMACAO_MS != 150
         || ENVIO_OCR_COMPLEMENTAR_X != 61 || ENVIO_OCR_COMPLEMENTAR_Y != 32
         || ENVIO_OCR_COMPLEMENTAR_LARGURA != 325 || ENVIO_OCR_COMPLEMENTAR_ALTURA != 25
+        || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         throw Error("Regiao OCR do popup diverge dos cantos Client informados")
     if (ENVIO_PROTOCOLO_X != 60 || ENVIO_PROTOCOLO_Y != 115)

@@ -29,7 +29,7 @@ try {
         || FECHAMENTO_BOTAO_FECHAR != "ui60Viewcore_W326")
         throw Error("Botoes divergem dos valores aprovados")
 
-    if (Configuracao.AusenciaEstavelMs != 1000)
+    if (Configuracao.AusenciaEstavelMs != 200)
         throw Error("Ausencia estavel diverge do valor aprovado")
 
     FileAppend("OK: fechamento_constantes`n", probe_marcador, "UTF-8")

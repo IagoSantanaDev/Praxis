@@ -5,6 +5,7 @@
 ; ClassNN trocado aqui muda o que o MV recebe sem erro visivel, e o probe e o
 ; unico lugar que denuncia.
 
+#Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
 
 probe_marcador := A_Temp "\Praxis\ffcv_remessa_constantes-" A_ScriptHwnd ".txt"
@@ -81,7 +82,7 @@ try {
         throw Error("Celula do numero da remessa diverge do valor aprovado")
 
 
-    if (AusenciaEstavelMs != 200
+    if (Configuracao.AusenciaEstavelMs != 200
         || FFCV_REMESSA_REENVIO_CAMPO_VAZIO != 1)
         throw Error("Ausencia estavel e reenvio divergem dos valores aprovados")
 

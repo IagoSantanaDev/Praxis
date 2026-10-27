@@ -25,7 +25,7 @@ try {
         throw Error("Configuracao.PastaPlanilhas nao resolve para Planilhas sob a pasta de trabalho")
     if (Configuracao.LimiteRelatoriosUnirRemessasRetidos != 5)
         throw Error("O limite de relatorios retidos de Unir Remessas diverge do valor aprovado")
-    if (Configuracao.AusenciaEstavelMs != 1000)
+    if (Configuracao.AusenciaEstavelMs != 200)
         throw Error("A duracao comum de ausencia estavel diverge do valor aprovado")
     if (Configuracao.TimeoutTelaMs != timeoutTelaAprovado
         || Configuracao.TimeoutControleMs != timeoutControleAprovado
@@ -46,7 +46,7 @@ try {
         || Configuracao.TextoRemessaProtocoloDevolvidaConta != "Conta {conta} devolvida; não segue para remessa."
         || Configuracao.TextoRemessaPoupada != "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."
         || Configuracao.TextoRemessaFechada != "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
-        || Configuracao.TextoRemessaXmlGerado != "XML gravado em {caminho}.")
+        || Configuracao.TextoRemessaXmlGerado != "XML salvo em {caminho}.")
         throw Error("Textos compartilhados de remessa divergem dos valores aprovados")
     imagens := Configuracao.CaminhosImagem
     if (imagens["mv.consulta"][1] != "assets\mv\mv_consulta.png"

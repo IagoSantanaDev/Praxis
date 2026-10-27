@@ -46,7 +46,10 @@ try {
     inicioEspera := A_TickCount
     AguardarAusenciaEstavel(() => WinExist(criterioLento), Configuracao.AusenciaEstavelMs)
     duracaoEspera := A_TickCount - inicioEspera
-    if (duracaoEspera < 2000)
+    ; O filho sintetico some de vez so em 1500 ms: devolver antes disso significa
+    ; ter aceitado o sumico transitorio de 100 ms (400 a 500 ms), que e menor que
+    ; a janela de estabilidade de 200 ms e por isso nao pode contar como ausencia.
+    if (duracaoEspera < 1500)
         throw Error("A espera aceitou o desaparecimento transitorio, antes do reaparecimento da janela")
     if WinExist(criterioLento)
         throw Error("AguardarAusenciaEstavel devolveu com a janela de andamento presente")
@@ -74,8 +77,8 @@ EscreverFilhoSintetico(caminho) {
         '(g := Gui("+AlwaysOnTop", "ProbeJanelaImpressao"))'
         , 'g.Add("Text", , "filho")'
         , 'g.Show()'
-        , 'SetTimer((*) => g.Destroy(), -500)'
-        , 'SetTimer(CriarJanela, -750)'
+        , 'SetTimer((*) => g.Destroy(), -400)'
+        , 'SetTimer(CriarJanela, -500)'
         , 'SetTimer((*) => g.Destroy(), -1500)'
         , 'SetTimer((*) => ExitApp(), 30000)'
         , 'CriarJanela() {'

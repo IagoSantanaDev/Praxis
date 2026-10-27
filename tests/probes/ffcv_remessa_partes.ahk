@@ -741,7 +741,7 @@ ProvarFechamentoPopupComControlesOcultos() {
         inicioFechamento := A_TickCount
         FecharPopupConta(janelaPopup)
         decorridoFechamento := A_TickCount - inicioFechamento
-        if (decorridoFechamento < AusenciaEstavelMs + 150)
+        if (decorridoFechamento < Configuracao.AusenciaEstavelMs + 150)
             throw Error("O fechamento nao aguardou a ausencia estavel depois do redraw")
         if !PopupTemOsQuatroControles(janelaPopup)
             throw Error("O fixture deveria manter os HWNDs dos controles depois de Retorna")
