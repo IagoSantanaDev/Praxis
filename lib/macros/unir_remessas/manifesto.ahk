@@ -9,7 +9,7 @@
 ManifestoMacroUnirRemessas() {
     return Map(
         "id", "unir_remessas",
-        "nome", "Unir remessas",
+        "nome", "Unir Remessas",
         "categoria", "Faturamento",
         "descricao", "Desvincular as contas das remessas, montar uma remessa única com todas, fechá com as datas e gerar o XML.",
         "entrada", ExecutarMacroUnirRemessas,

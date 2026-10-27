@@ -2,7 +2,7 @@
 ManifestoMacroProtocolacaoDocumentos() {
     return Map(
         "id", "protocolacao_documentos",
-        "nome", "Protocolação de documentos",
+        "nome", "Protocolação de Documentos",
         "categoria", "Movimentação",
         "descricao", "Gera o relatório de contas no FFCV e envia ao protocolo as contas do MOV DOC das remessas informadas.",
         "entrada", ExecutarMacroProtocolacaoDocumentos,

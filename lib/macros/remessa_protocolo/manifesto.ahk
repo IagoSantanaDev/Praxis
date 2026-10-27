@@ -9,7 +9,7 @@
 ManifestoMacroRemessaProtocolo() {
     return Map(
         "id", "remessa_protocolo",
-        "nome", "Remessa por protocolo",
+        "nome", "Remessa por Protocolo",
         "categoria", "Faturamento",
         "descricao", "Baixar as contas dos protocolos, montar a remessa no FFCV e, com data de entrega, fecha a remessa e gera o XML.",
         "entrada", ExecutarMacroRemessaProtocolo,

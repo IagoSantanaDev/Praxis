@@ -232,6 +232,7 @@ Pedidos seus depois do #12. Cada item abaixo só entra quando você confirma.
 - **[você]** A UI usa o `index.html` da V1 (KAN-03), mas os contratos são decididos, não herdados.
 - **[você]** Todos os nomes do contrato e os novos nomes em português (pt-BR), sem acento. Tabela aprovada no anexo C. `status` se separa em estado da execução (vem do dono do estado) e etapa atual (texto do macro); `done`/`error`/`status` viram `fim`; `Notify` vira `Registrar(nivel, texto)`.
 - **[você]** A versão vem do próprio `.exe`, aparece na UI e (confirmado) também vai na primeira linha do log.
+- **[você, decisão em 2026-10-27]** A segunda palavra significativa dos nomes de macro leva inicial maiúscula no manifesto; ignorar preposições e símbolos como `&`.
 
 ### 1.7 Build e distribuição
 - **[você]** Distribuição por zip portátil, sem instalador. O Praxis fica numa pasta de rede usada por todos do setor, aberto por atalho para o `.exe` na rede. Ignorar como a V1 e a V2 instalam.

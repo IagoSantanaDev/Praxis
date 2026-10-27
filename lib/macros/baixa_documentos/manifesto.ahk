@@ -2,7 +2,7 @@
 ManifestoMacroBaixaDocumentos() {
     return Map(
         "id", "baixa_documentos",
-        "nome", "Baixa de documentos",
+        "nome", "Baixa de Documentos",
         "categoria", "Movimentação",
         "descricao", "Marca como Recebidas as contas pendentes dos protocolos informados no MOV DOC.",
         "entrada", ExecutarMacroBaixaDocumentos,
