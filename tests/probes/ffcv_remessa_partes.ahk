@@ -100,7 +100,7 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
         imagemDropdownTipo := telaPopup.AddPicture("x0 y643 Hidden", caminhoImagemDropdownTipo)
         telaPopup.AddPicture("x10 y600", caminhoImagemPopup)
-        imagemCampoConta := telaPopup.AddPicture("x0 y643 Hidden", caminhoImagemCampoConta)
+        imagemCampoConta := telaPopup.AddPicture("x0 y666 Hidden", caminhoImagemCampoConta)
         telaPopup.Show("w420 h680")
         janelaPopup := "ahk_id " telaPopup.Hwnd
 
@@ -410,10 +410,11 @@ try {
         telaComPopup.AddButton(, "Botao " A_Index)
     telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
     ; As tres imagens de estado ficam separadas para que cada espera reconheca
-    ; somente a transicao correspondente, embora a busca percorra o Client todo.
+    ; somente a transicao correspondente. `ffcv_campo_conta` fica na faixa da
+    ; base porque e ali que a busca restrita procura; as demais seguem livres.
     telaComPopup.AddPicture("x10 y600", pastaImagemProbe "\ffcv_popup_aberto.png")
     telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_dropdown_tipo.png")
-    telaComPopup.AddPicture("x240 y643", pastaImagemProbe "\ffcv_campo_conta.png")
+    telaComPopup.AddPicture("x240 y666", pastaImagemProbe "\ffcv_campo_conta.png")
     telaComPopup.Show("w420 h700")
     janelaComPopup := "ahk_id " telaComPopup.Hwnd
     janelasAbertas.Push(janelaComPopup)

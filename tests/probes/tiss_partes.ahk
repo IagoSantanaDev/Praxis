@@ -265,5 +265,5 @@ MostrarConsultaHabilitada() {
     global tissProntoGui, tissProntoJanela, tissProntoImagem
     global consultaHabilitadaAntesDosTabs
     consultaHabilitadaAntesDosTabs := LerTexto(tissProntoJanela, TISS_CAMPO_REMESSA) = ""
-    tissProntoGui.AddPicture("x0 y643", tissProntoImagem)
+    tissProntoGui.AddPicture("x0 y666", tissProntoImagem)
 }

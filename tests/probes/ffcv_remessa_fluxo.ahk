@@ -167,8 +167,8 @@ try {
     imagemPopup := tela.AddPicture("x10 y260", imagemPopupProbe)
     ; `ffcv_campo_conta` e `ffcv_dropdown_tipo` ficam separadas no fixture para
     ; que cada espera reconheca somente a transicao correspondente.
-    tela.AddPicture("x0 y643", imagemDropdownTipoProbe)
-    tela.AddPicture("x240 y643", imagemCampoContaProbe)
+    tela.AddPicture("x0 y666", imagemDropdownTipoProbe)
+    tela.AddPicture("x240 y666", imagemCampoContaProbe)
     tela.Show("w460 h700")
     botaoRetorna.OnEvent("Click", (*) => imagemPopup.Visible := false)
     janelaSintetica := "ahk_id " tela.Hwnd
@@ -202,7 +202,7 @@ try {
     ; que o teto segura.
     telaSemRegistros := Gui("+ToolWindow", "Praxis Probe Desvincula Vazia")
     telaSemRegistros.BackColor := "0xFFFFFF"
-    telaSemRegistros.AddPicture("x0 y643", imagemProbe)
+    telaSemRegistros.AddPicture("x0 y666", imagemProbe)
     for numeroBotao in [1, 2, 3, 4, 5, 6, 7, 8]
         telaSemRegistros.AddButton(, "Botao " numeroBotao)
     telaSemRegistros.AddButton(, "Desvincular Cta")
@@ -228,7 +228,7 @@ try {
         telaComContas.AddButton(, "Botao " numeroBotao)
     telaComContas.AddButton(, "Desvincular Cta")
     ; Mesma altura do fixture anterior: a consulta sem registros e procurada na
-    ; faixa y643 da tela, e uma janela de 300 px nao tem essa regiao.
+    ; faixa y666 da tela, e uma janela de 300 px nao tem essa regiao.
     telaComContas.Show("w460 h700")
     janelaComContas := "ahk_id " telaComContas.Hwnd
     TrazerAFrente(janelaComContas, Configuracao.TimeoutControleMs)
