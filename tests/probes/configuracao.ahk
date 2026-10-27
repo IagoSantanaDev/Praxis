@@ -56,19 +56,24 @@ try {
         || Configuracao.TimeoutModalEnvioMs != 200)
         throw Error("Caminhos de imagem divergem dos layouts aprovados")
     regioes := Configuracao.RegiaoImagem
-    arquivosComRegiao := ["mv_consulta.png", "mv_salvo.png", "mv_consulta_habilitada.png"
-        , "envio_setor_atual.png", "envio_setor_envio.png", "envio_campo_conta.png"
-        , "ffcv_foco_grid.png", "ffcv_campo_tipo.png", "ffcv_campo_conta.png"
-        , "ffcv_consulta_sem_registros.png", "ffcv_remessa_sinal.png"]
-    if (regioes.Count != arquivosComRegiao.Length)
-        throw Error("RegiaoImagem tem " regioes.Count " imagem(ns); o esperado e " arquivosComRegiao.Length)
-    for arquivo in arquivosComRegiao {
-        if !regioes.Has(arquivo)
-            throw Error("RegiaoImagem nao declara a regiao de " arquivo)
+    ; Toda imagem declarada em arquivos.imagens_* precisa de regiao; o gerador
+    ; exige o mesmo na V9. Aqui a conferencia e pelo contrato gerado.
+    arquivosDeclarados := Map()
+    for chave, caminhos in Configuracao.CaminhosImagem {
+        SplitPath(caminhos[2], &arquivoImagem)
+        arquivosDeclarados[arquivoImagem] := true
+        if !regioes.Has(arquivoImagem)
+            throw Error("RegiaoImagem nao declara a regiao de " arquivoImagem)
     }
+    if (regioes.Count != arquivosDeclarados.Count)
+        throw Error("RegiaoImagem tem " regioes.Count " imagem(ns); o esperado e " arquivosDeclarados.Count)
     faixa := regioes["mv_consulta.png"]
     if (!faixa.Has("ancora") || faixa["ancora"] != "base" || faixa["altura"] != 34)
         throw Error("A regiao faixa_status nao esta ancorada na base com altura 34")
+    if (regioes["ffcv_f10_sem_alteracao.png"]["ancora"] != "base")
+        throw Error("A imagem da linha de totais saiu da faixa de status")
+    if (regioes["tiss_log_evento.png"]["ancora"] != "client")
+        throw Error("A imagem do log do TISS deveria usar a tela inteira")
     sinal := regioes["ffcv_remessa_sinal.png"]["retangulo"]
     if (sinal.Length != 4 || sinal[1] != 13 || sinal[2] != 170
         || sinal[3] != 362 || sinal[4] != 242)

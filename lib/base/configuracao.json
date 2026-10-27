@@ -232,6 +232,9 @@
             },
             "sinal_ffcv": {
                 "retangulo": [13, 170, 362, 242]
+            },
+            "tela_inteira": {
+                "ancora": "client"
             }
         },
         "regioes_por_imagem": {
@@ -245,7 +248,31 @@
             "ffcv_campo_tipo.png": "faixa_status",
             "ffcv_campo_conta.png": "faixa_status",
             "ffcv_consulta_sem_registros.png": "faixa_status",
-            "ffcv_remessa_sinal.png": "sinal_ffcv"
+            "ffcv_f10_sem_alteracao.png": "faixa_status",
+            "ffcv_remessa_sinal.png": "sinal_ffcv",
+            "erro_campo_obrigatorio.png": "tela_inteira",
+            "erro_conta_aberta.png": "tela_inteira",
+            "erro_conta_ja_inclusa.png": "tela_inteira",
+            "erro_conta_outra_remessa.png": "tela_inteira",
+            "erro_conta_remessa_conflitante.png": "tela_inteira",
+            "erro_fora_do_filtro.png": "tela_inteira",
+            "fechamento_campo_remessa.png": "tela_inteira",
+            "fechamento_data_entrega.png": "tela_inteira",
+            "fechamento_data_vencimento.png": "tela_inteira",
+            "fechamento_lote_referencia.png": "tela_inteira",
+            "ffcv_dropdown_tipo.png": "tela_inteira",
+            "ffcv_popup_aberto.png": "tela_inteira",
+            "log_erro.png": "tela_inteira",
+            "mv_modal_aviso.png": "tela_inteira",
+            "mv_modal_erro.png": "tela_inteira",
+            "mv_modal_info.png": "tela_inteira",
+            "tela_tiss.png": "tela_inteira",
+            "tiss_lista_valores.png": "tela_inteira",
+            "tiss_log_evento.png": "tela_inteira",
+            "tiss_regerar_lotes.png": "tela_inteira",
+            "tiss_xml_gerado.png": "tela_inteira",
+            "xml_gerado_sucesso.png": "tela_inteira",
+            "xml_substituir.png": "tela_inteira"
         }
     },
     "baixa": {

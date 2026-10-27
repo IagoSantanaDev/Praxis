@@ -226,7 +226,8 @@ foreach ($fileName in $imageTransparencies.Keys) {
 }
 # Regiao de busca declarada por imagem. A tabela nomeada evita repetir o
 # retangulo em cada arquivo; `ancora = base` monta o retangulo a partir da
-# medida do client, e `retangulo` e coordenada client fixa.
+# medida do client, `ancora = client` mantem a area toda e `retangulo` e
+# coordenada client fixa.
 $temRegioes = $configuration.imagem.PSObject.Properties.Name -contains 'regioes'
 $temRegioesPorImagem = $configuration.imagem.PSObject.Properties.Name -contains 'regioes_por_imagem'
 if ($temRegioes -ne $temRegioesPorImagem) {
@@ -245,11 +246,15 @@ if ($temRegioes) {
         }
         if ($temAncora) {
             $ancora = Require-String $regra.ancora ("imagem.regioes.$nomeRegiao.ancora")
-            if ($ancora -ne 'base') {
+            if ($ancora -notin @('base', 'client')) {
                 throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.ancora' desconhecida (recebido: $ancora)."
             }
-            $altura = Require-PositiveInteger $regra.altura ("imagem.regioes.$nomeRegiao.altura")
-            $imageRegionRules[$nomeRegiao] = [ordered]@{ Ancora = 'base'; Altura = $altura }
+            if ($ancora -eq 'client') {
+                $imageRegionRules[$nomeRegiao] = [ordered]@{ Ancora = 'client' }
+            } else {
+                $altura = Require-PositiveInteger $regra.altura ("imagem.regioes.$nomeRegiao.altura")
+                $imageRegionRules[$nomeRegiao] = [ordered]@{ Ancora = 'base'; Altura = $altura }
+            }
         } else {
             $retangulo = @($regra.retangulo)
             if ($retangulo.Count -ne 4) {
@@ -276,6 +281,11 @@ if ($temRegioes) {
         }
         $regioesUsadas[$nomeRegiao] = $true
         $imageRegionByFile[$arquivoImagem] = $imageRegionRules[$nomeRegiao]
+    }
+    foreach ($arquivoImagem in $declaredImageFiles.Keys) {
+        if (-not $imageRegionByFile.Contains($arquivoImagem)) {
+            throw "Configuracao invalida: 'imagem.regioes_por_imagem' nao declara regiao para $arquivoImagem."
+        }
     }
     foreach ($nomeRegiao in $imageRegionRules.Keys) {
         if (-not $regioesUsadas.ContainsKey($nomeRegiao)) {
@@ -441,6 +451,8 @@ $ahkImageRegionEntries = @(
         if ($entry.Value.Contains('Retangulo')) {
             '{0}, Map("retangulo", [{1}])' -f (ConvertTo-AhkLiteral $entry.Key),
                 ($entry.Value.Retangulo -join ', ')
+        } elseif ($entry.Value.Ancora -eq 'client') {
+            '{0}, Map("ancora", "client")' -f (ConvertTo-AhkLiteral $entry.Key)
         } else {
             '{0}, Map("ancora", "base", "altura", {1})' -f (ConvertTo-AhkLiteral $entry.Key),
                 $entry.Value.Altura
@@ -466,7 +478,7 @@ $ahkLines = @(
     }
     if ($ahkImageRegionEntries) {
         '    ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base'
-        '    ; significa que o retangulo e montado a partir da medida do client.'
+        '    ; significa retangulo montado da medida do client; "client" e a area toda.'
         '    static RegiaoImagem := Map('
         ('        ' + $ahkImageRegionEntries)
         '    )'

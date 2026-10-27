@@ -50,7 +50,7 @@ class Configuracao {
         "log_erro.png", "C0C0C0"
     )
     ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base
-    ; significa que o retangulo e montado a partir da medida do client.
+    ; significa retangulo montado da medida do client; "client" e a area toda.
     static RegiaoImagem := Map(
         "mv_consulta.png", Map("ancora", "base", "altura", 34),
         "mv_salvo.png", Map("ancora", "base", "altura", 34),
@@ -62,7 +62,31 @@ class Configuracao {
         "ffcv_campo_tipo.png", Map("ancora", "base", "altura", 34),
         "ffcv_campo_conta.png", Map("ancora", "base", "altura", 34),
         "ffcv_consulta_sem_registros.png", Map("ancora", "base", "altura", 34),
-        "ffcv_remessa_sinal.png", Map("retangulo", [13, 170, 362, 242])
+        "ffcv_f10_sem_alteracao.png", Map("ancora", "base", "altura", 34),
+        "ffcv_remessa_sinal.png", Map("retangulo", [13, 170, 362, 242]),
+        "erro_campo_obrigatorio.png", Map("ancora", "client"),
+        "erro_conta_aberta.png", Map("ancora", "client"),
+        "erro_conta_ja_inclusa.png", Map("ancora", "client"),
+        "erro_conta_outra_remessa.png", Map("ancora", "client"),
+        "erro_conta_remessa_conflitante.png", Map("ancora", "client"),
+        "erro_fora_do_filtro.png", Map("ancora", "client"),
+        "fechamento_campo_remessa.png", Map("ancora", "client"),
+        "fechamento_data_entrega.png", Map("ancora", "client"),
+        "fechamento_data_vencimento.png", Map("ancora", "client"),
+        "fechamento_lote_referencia.png", Map("ancora", "client"),
+        "ffcv_dropdown_tipo.png", Map("ancora", "client"),
+        "ffcv_popup_aberto.png", Map("ancora", "client"),
+        "log_erro.png", Map("ancora", "client"),
+        "mv_modal_aviso.png", Map("ancora", "client"),
+        "mv_modal_erro.png", Map("ancora", "client"),
+        "mv_modal_info.png", Map("ancora", "client"),
+        "tela_tiss.png", Map("ancora", "client"),
+        "tiss_lista_valores.png", Map("ancora", "client"),
+        "tiss_log_evento.png", Map("ancora", "client"),
+        "tiss_regerar_lotes.png", Map("ancora", "client"),
+        "tiss_xml_gerado.png", Map("ancora", "client"),
+        "xml_gerado_sucesso.png", Map("ancora", "client"),
+        "xml_substituir.png", Map("ancora", "client")
     )
     static PastaTrabalho => A_MyDocuments "\" "Praxis"
     static PastaLogs => Configuracao.PastaTrabalho "\" "logs"

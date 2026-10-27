@@ -47,9 +47,10 @@ OpcoesBuscaImagem(caminho) {
     return opcoes " " caminho
 }
 
-; Retangulo de busca da imagem em coordenadas client, ou 0 quando ela nao
-; declara regiao. A regra ancorada na base usa a medida que AreaCliente ja le:
-; x1 = 0, x2 = largura, y2 = altura, y1 = altura - faixa.
+; Retangulo de busca da imagem em coordenadas client, ou 0 quando a busca e a
+; area toda (`ancora = client`) ou quando a imagem nao declara regiao. A regra
+; ancorada na base usa a medida que AreaCliente ja le: x1 = 0, x2 = largura,
+; y2 = altura, y1 = altura - faixa.
 RegiaoBuscaImagem(nomeArquivo, areaCliente) {
     regras := Configuracao.RegiaoImagem
     if !regras.Has(nomeArquivo)
@@ -57,6 +58,8 @@ RegiaoBuscaImagem(nomeArquivo, areaCliente) {
     regra := regras[nomeArquivo]
     if regra.Has("retangulo")
         return regra["retangulo"]
+    if (regra["ancora"] = "client")
+        return 0
     return [0, Max(0, areaCliente[4] - regra["altura"]), areaCliente[3], areaCliente[4]]
 }
 

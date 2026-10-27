@@ -37,14 +37,14 @@ imagemEvento := ResolverCaminhoImagem([raiz "\assets\tiss_xml\tiss_log_evento.pn
 imagemPaletaDeslocada := ResolverCaminhoImagem([raiz "\tests\probes\fixtures\tiss_log_evento_paleta_deslocada.png"])
 janelaFixture := Gui("+ToolWindow", "Praxis Probe Paleta Deslocada")
 janelaFixture.AddPicture("x0 y0", imagemPaletaDeslocada)
-; C3/C4: imagem no topo (fora da faixa) e imagem sem regiao na base. A primeira
-; prova que a faixa restringe a busca; a segunda, que a lista usa uma regiao por
-; imagem.
+; C3/C4: imagem no topo (fora da faixa) e imagem com ancora client na base. A
+; primeira prova que a faixa restringe a busca; a segunda, que a lista usa uma
+; regiao por imagem.
 janelaForaFaixa := Gui("+ToolWindow", "Praxis Probe Fora da Faixa")
 janelaForaFaixa.AddPicture("x20 y20", imagemConsulta)
 janelaForaFaixa.AddPicture("x0 y0", imagemEvento)
 ; C13: nenhuma das duas imagens aparece, e a linha de prazo precisa nomear a
-; regiao de cada uma: a primeira restrita, a segunda sem regiao (client).
+; regiao de cada uma: a primeira restrita, a segunda com ancora client.
 janelaListaSemImagem := Gui("+ToolWindow", "Praxis Probe Lista Sem Imagem")
 
 try {
@@ -164,7 +164,7 @@ try {
             throw Error("AguardarImagem nao tolerou o deslocamento de paleta que a fixture simula")
         if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
             , "arquivo=tiss_log_evento.png.*desfecho=achou.*regiao=client")
-            throw Error("Imagem sem regiao nao gravou regiao=client")
+            throw Error("Imagem com ancora client nao gravou regiao=client")
     } finally CoordMode("Pixel", "Screen")
 
     ; ─── Regiao de busca declarada ───────────────────────────────────────────
@@ -183,6 +183,8 @@ try {
     if !MesmoRetangulo(sinal, RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 500, 500]))
         throw Error("O retangulo fixo do sinal mudou com a area do client")
     if (RegiaoBuscaImagem("tiss_log_evento.png", [0, 0, 500, 500]) != 0)
+        throw Error("Imagem com ancora client nao devolveu 0")
+    if (RegiaoBuscaImagem("arquivo_sem_regiao.png", [0, 0, 500, 500]) != 0)
         throw Error("Imagem sem regiao nao devolveu 0")
 
     ; A imagem no topo do client nao esta na faixa: a busca restrita nao a acha.
@@ -197,8 +199,8 @@ try {
         throw Error("A busca restrita que venceu o prazo nao gravou desfecho=prazo")
 
     ; Na mesma janela, a lista usa a regiao de cada imagem: mv_consulta continua
-    ; restrita a faixa (nao achada) e tiss_log_evento, sem regiao, cai na area
-    ; toda e e achada no topo.
+    ; restrita a faixa (nao achada) e tiss_log_evento, com ancora client, cai na
+    ; area toda e e achada no topo.
     if (AguardarImagem(idForaFaixa, [imagemConsulta, imagemEvento], 1000) != 2)
         throw Error("A busca por lista nao usou a regiao de cada imagem")
 
