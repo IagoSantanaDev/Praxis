@@ -56,7 +56,8 @@ IniciarPraxis() {
             , ManifestoMacroProtocolacaoDocumentos()
             , ManifestoMacroRemessaProtocolo()
             , ManifestoMacroUnirRemessas()
-            , ManifestoMacroFecharEGerarXml()])
+            , ManifestoMacroFecharEGerarXml()
+            , ManifestoMacroImprimirRelatorioRemessa()])
 
         ; A base na conhece envelope nem WebView2: quem entrega o
         ; destino da UI e a partida.

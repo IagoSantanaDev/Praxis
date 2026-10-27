@@ -80,6 +80,9 @@
 #Include telas\ffcv_remessa\auxiliares.ahk
 #Include telas\ffcv_remessa\partes.ahk
 #Include telas\ffcv_remessa\fluxo.ahk
+#Include telas\imprimir_relatorio\constantes.ahk
+#Include telas\imprimir_relatorio\partes.ahk
+#Include telas\imprimir_relatorio\fluxo.ahk
 
 ; ─── macros ──────────────────────────────────────────────────────────────
 #Include macros\relatorios_ffcv.ahk
@@ -100,6 +103,8 @@
 #include macros\fechar_e_xml\regras.ahk
 #include macros\fechar_e_xml\macro.ahk
 #include macros\fechar_e_xml\manifesto.ahk
+#include macros\imprimir_relatorio_remessa\macro.ahk
+#include macros\imprimir_relatorio_remessa\manifesto.ahk
 
 ; ─── infra ────────────────────────────────────────────────────────────────
 ; Única camada que conhece os macros e a ponte. A partida fica por último:

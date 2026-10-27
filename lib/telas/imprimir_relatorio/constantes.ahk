@@ -1,0 +1,8 @@
+; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
+
+IMPRIMIR_RELATORIO_TITULO_CONSULTA := "Consulta: Faturas e Remessas"
+IMPRIMIR_RELATORIO_ATALHO_CONSULTA := "{Alt down}cc{Enter}f{Alt up}"
+IMPRIMIR_RELATORIO_CAMPO_REMESSA := "Edit27"
+IMPRIMIR_RELATORIO_BOTAO_CONSULTA := "ui60Viewcore_W3234"
+IMPRIMIR_RELATORIO_BOTAO_RELATORIO := "Button1"
+IMPRIMIR_RELATORIO_BOTAO_SAIR := "ui60Viewcore_W3219"
