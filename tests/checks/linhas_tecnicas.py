@@ -4,8 +4,9 @@ Confere, por leitura textual dos cinco modulos de primitivas:
 
   1. o tipo de cada linha pertence ao vocabulario fechado de 14;
   2. todo tipo do vocabulario tem primitiva que o emite;
-  3. `desfecho`, `prova`, `comando`, `motivo` e `tela_mudou` usam o
-     vocabulario fechado;
+  3. `desfecho`, `prova`, `comando`, `motivo`, `tela_mudou` e `regiao` usam o
+     vocabulario fechado (a regiao tambem aceita o retorno de
+     `DescreverRegiao`/`DescreverRegioes`);
   4. observacao nao carrega campo de acao (`comando`, `tela_mudou`,
      `controles_antes`);
   5. `MV: ` e as funcoes de gravacao existem so em `lib/base/mv` e em
@@ -48,6 +49,7 @@ MOTIVOS = {"foco_recusado", "comando_recusado", "botao_ausente",
 COMANDOS = {"ok", "falha"}
 TELA_MUDOU = {"sim", "nao", "indefinido"}
 PROIBIDOS_NA_OBSERVACAO = {"comando", "tela_mudou", "controles_antes"}
+REGIAO = re.compile(r"^(client|\d+,\d+,\d+,\d+)$")
 GRAVADORES = ("RegistrarTecnico", "RegistrarAcaoTecnica",
               "RegistrarObservacaoTecnica", "ConcluirAcaoTecnica")
 CHAMADA = re.compile(r"\b(ConcluirAcaoTecnica|RegistrarObservacaoTecnica|RegistrarAcaoTecnica)\s*\(")
@@ -113,6 +115,31 @@ def pares_do_map(argumento):
     return pares
 
 
+def pares_do_map_variavel(texto, argumento, posicao):
+    """Map guardado numa variavel, com os campos condicionais que ela recebe.
+
+    `dados := Map(...)` seguido de `dados["regiao"] := ...` e o mesmo que o Map
+    literal do ponto de chamada, so que o campo condicional nao pode ser escrito
+    num literal. Resolve so o nome simples; qualquer outra expressao continua
+    sendo recusada.
+    """
+    nome = argumento.strip()
+    if not re.fullmatch(r"[A-Za-z_]\w*", nome):
+        return None
+    contexto = funcao_de(texto, posicao)
+    achado = re.search(r"\b" + re.escape(nome) + r"\s*:=\s*Map\(", contexto)
+    if not achado:
+        return None
+    pares = pares_do_map("Map(" + contexto[achado.end():])
+    if pares is None:
+        return None
+    atribuicoes = re.finditer(
+        r"\b" + re.escape(nome) + r'\["([a-z_]+)"\]\s*:=\s*([^\n]+)', contexto)
+    for atribuicao in atribuicoes:
+        pares.append((atribuicao.group(1), atribuicao.group(2).strip()))
+    return pares
+
+
 def funcao_de(texto, posicao):
     """Trecho da funcao que contem `posicao` (para resolver variaveis)."""
     inicio = texto.rfind("\n}", 0, posicao)
@@ -153,6 +180,21 @@ def conferir_prova(tipo, valor, arquivo):
             continue
         erros.append(f'{arquivo}: prova "{achado}" fora do vocabulario')
     return erros
+
+
+def conferir_regiao(valor, arquivo):
+    """A regiao so nasce de literal aceito ou de DescreverRegiao/DescreverRegioes."""
+    achados = literais(valor)
+    if achados:
+        erros = []
+        for achado in achados:
+            if not REGIAO.fullmatch(achado):
+                erros.append(
+                    f'{arquivo}: regiao "{achado}" nao e client nem x1,y1,x2,y2')
+        return erros
+    if "DescreverRegiao(" in valor or "DescreverRegioes(" in valor:
+        return []
+    return [f"{arquivo}: regiao nao vem de literal nem de DescreverRegiao"]
 
 
 def conferir_chamadas(erros, emitidos):
@@ -197,6 +239,8 @@ def conferir_chamadas(erros, emitidos):
                 continue
             pares = pares_do_map(args[1])
             if pares is None:
+                pares = pares_do_map_variavel(texto, args[1], achado.start())
+            if pares is None:
                 erros.append(f"{relativo}: dados de {tipo} nao sao Map literal")
                 continue
             chaves = [chave for chave, _ in pares]
@@ -207,12 +251,17 @@ def conferir_chamadas(erros, emitidos):
             if "desfecho" in chaves:
                 valor = dict(pares)["desfecho"]
                 erros.extend(conferir_desfecho(tipo, valor, contexto, relativo))
+                if "regiao" in chaves and literais(valor) == ["arquivo_ausente"]:
+                    erros.append(
+                        f"{relativo}: imagem arquivo_ausente nao pode ter regiao")
             else:
                 erros.append(f"{relativo}: observacao {tipo} sem desfecho")
             if "prova" in chaves:
                 erros.extend(conferir_prova(tipo, dict(pares)["prova"], relativo))
             else:
                 erros.append(f"{relativo}: observacao {tipo} sem prova")
+            if "regiao" in chaves:
+                erros.extend(conferir_regiao(dict(pares)["regiao"], relativo))
 
 
 def conferir_vocabulario_fixo(erros):
@@ -265,6 +314,9 @@ def main():
     conferir_chamadas(erros, emitidos)
     conferir_vocabulario_fixo(erros)
     conferir_fronteira(erros)
+    imagens = (BASE_MV / "imagens.ahk").read_text(encoding="utf-8-sig")
+    if "DescreverRegiao(" not in imagens:
+        erros.append("imagens.ahk: DescreverRegiao nao existe")
     for tipo in sorted(TIPOS - emitidos):
         erros.append(f"tipo {tipo} do vocabulario nao tem primitiva que o emita")
     for erro in erros:

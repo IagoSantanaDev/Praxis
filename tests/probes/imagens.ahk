@@ -43,6 +43,9 @@ janelaFixture.AddPicture("x0 y0", imagemPaletaDeslocada)
 janelaForaFaixa := Gui("+ToolWindow", "Praxis Probe Fora da Faixa")
 janelaForaFaixa.AddPicture("x20 y20", imagemConsulta)
 janelaForaFaixa.AddPicture("x0 y0", imagemEvento)
+; C13: nenhuma das duas imagens aparece, e a linha de prazo precisa nomear a
+; regiao de cada uma: a primeira restrita, a segunda sem regiao (client).
+janelaListaSemImagem := Gui("+ToolWindow", "Praxis Probe Lista Sem Imagem")
 
 try {
     janelaTeste.Show("w400 h100")
@@ -82,6 +85,9 @@ try {
     if !LinhaTecnica(conteudo, "imagem"
         , "arquivo=mv_consulta.png.*desfecho=achou.*indice=1.*prova=imagem:mv_consulta.png")
         throw Error("Imagem achada nao gravou arquivo, indice e prova: " conteudo)
+    if !LinhaTecnica(conteudo, "imagem"
+        , "arquivo=mv_consulta.png.*desfecho=achou.*regiao=0,66,400,100")
+        throw Error("Imagem achada nao gravou a regiao usada: " conteudo)
 
     if (AguardarImagem(janela, [imagemSalvou], 60) != 0)
         throw Error("AguardarImagem deveria retornar 0 no timeout sem correspondencia")
@@ -114,6 +120,9 @@ try {
     if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
         , "arquivo=imagem_inexistente.png.*desfecho=arquivo_ausente.*prova=nenhuma")
         throw Error("Arquivo de imagem ausente nao gravou desfecho")
+    if RegExMatch(FileRead(CaminhoLogAtual(), "UTF-8")
+        , "m)^\[\d{2}:\d{2}:\d{2}\] MV: imagem\..*arquivo=imagem_inexistente\.png.*regiao=")
+        throw Error("Arquivo de imagem ausente gravou regiao, mas a busca nao aconteceu")
 
     ; ─── Opcoes de busca: variacao de cor ────────────────────────────────────
     ; A fixture e a mesma captura de tela com a paleta deslocada como a de um
@@ -153,6 +162,9 @@ try {
             throw Error("A busca exata casou a fixture com a paleta deslocada; o caso nao prova nada")
         if (AguardarImagem(idFixture, [imagemEvento], 1000) != 1)
             throw Error("AguardarImagem nao tolerou o deslocamento de paleta que a fixture simula")
+        if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+            , "arquivo=tiss_log_evento.png.*desfecho=achou.*regiao=client")
+            throw Error("Imagem sem regiao nao gravou regiao=client")
     } finally CoordMode("Pixel", "Screen")
 
     ; ─── Regiao de busca declarada ───────────────────────────────────────────
@@ -189,6 +201,18 @@ try {
     ; toda e e achada no topo.
     if (AguardarImagem(idForaFaixa, [imagemConsulta, imagemEvento], 1000) != 2)
         throw Error("A busca por lista nao usou a regiao de cada imagem")
+
+    ; Lista sem nenhuma imagem achada: o prazo grava uma regiao por imagem, na
+    ; ordem de `arquivo`, separadas por ";".
+    janelaListaSemImagem.Show("w400 h300")
+    idListaSemImagem := "ahk_id " janelaListaSemImagem.Hwnd
+    if !TrazerAFrente(idListaSemImagem, Configuracao.TimeoutControleMs)
+        throw Error("A janela da lista sem imagem nao pode ir para frente")
+    if (AguardarImagem(idListaSemImagem, [imagemConsulta, imagemEvento], 300) != 0)
+        throw Error("A lista sem imagem nao devolveu 0")
+    if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
+        , "arquivo=mv_consulta.png,tiss_log_evento.png.*desfecho=prazo.*regiao=0,266,400,300;client")
+        throw Error("A linha de prazo em lista nao separou as regioes com ponto e virgula")
 
     erroCapturado := false
     try ResolverCaminhoImagem([A_Temp "\Praxis\imagem_inexistente.png"])
@@ -272,6 +296,9 @@ try {
     if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
         , "arquivo=mv_consulta.png.*desfecho=sumiu.*prova=nenhuma")
         throw Error("Janela que sumiu nao gravou desfecho=sumiu")
+    if RegExMatch(FileRead(CaminhoLogAtual(), "UTF-8")
+        , "m)^\[\d{2}:\d{2}:\d{2}\] MV: imagem\..*arquivo=mv_consulta\.png.*desfecho=sumiu.*regiao=")
+        throw Error("Janela que sumiu antes da medida inventou uma regiao")
 
     ; Um HWND de controle existe, mas nao pode ser ativado. AguardarImagem
     ; deve continuar tentando recuperar o foco ate o prazo antes de falhar.
@@ -300,6 +327,9 @@ try {
     if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
         , "arquivo=mv_consulta.png.*desfecho=sem_foco.*prova=nenhuma")
         throw Error("Foco recusado nao gravou desfecho=sem_foco")
+    if RegExMatch(FileRead(CaminhoLogAtual(), "UTF-8")
+        , "m)^\[\d{2}:\d{2}:\d{2}\] MV: imagem\..*arquivo=mv_consulta\.png.*desfecho=sem_foco.*regiao=")
+        throw Error("Foco recusado antes da medida inventou uma regiao")
     janelaRecusa.Destroy()
 
     FileAppend("OK: imagens`n", probe_marcador, "UTF-8")
@@ -312,6 +342,7 @@ try {
     janelaImagem.Destroy()
     janelaFixture.Destroy()
     janelaForaFaixa.Destroy()
+    janelaListaSemImagem.Destroy()
     janelaTeste.Destroy()
     if DirExist(probe_pasta)
         DirDelete(probe_pasta, true)

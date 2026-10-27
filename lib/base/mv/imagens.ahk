@@ -60,6 +60,23 @@ RegiaoBuscaImagem(nomeArquivo, areaCliente) {
     return [0, Max(0, areaCliente[4] - regra["altura"]), areaCliente[3], areaCliente[4]]
 }
 
+; Como a regiao foi usada, para a linha tecnica: "client" quando a busca foi a
+; area toda, "x1,y1,x2,y2" quando ela foi restrita.
+DescreverRegiao(regiao) {
+    return regiao ? JoinTextos(regiao, ",") : "client"
+}
+
+; Uma descricao por imagem, na ordem de `nomes`, separadas por ";". Vazio
+; quando ainda nao houve medida do client: a linha nao afirma o que nao mediu.
+DescreverRegioes(nomes, areaCliente) {
+    if !areaCliente
+        return ""
+    descricoes := []
+    for nomeArquivo in nomes
+        descricoes.Push(DescreverRegiao(RegiaoBuscaImagem(nomeArquivo, areaCliente)))
+    return JoinTextos(descricoes, ";")
+}
+
 ; A imagem e procurada na area client da janela **ativa**: uma tela que saiu
 ; da frente nao tem imagem a procurar. Antes, essa situacao era lida como
 ; "sem foco" e matava o lote — e era o que acontecia: um `Save` que o MV
@@ -102,11 +119,18 @@ AguardarImagem(janela, caminhos, timeoutMs) {
     for caminho in caminhos
         opcoesBusca.Push(OpcoesBuscaImagem(caminho))
     try {
+        ; Ultima medida do client, 0 enquanto nenhuma leitura aconteceu. A linha
+        ; de falha antes da primeira medida nao inventa "client": o campo fica
+        ; ausente, como em DadosTecnicosTela.
+        areaMedida := 0
         Loop {
             VerificarParada()
             if !WinExist(janela) {
-                RegistrarObservacaoTecnica("imagem", Map("arquivo", listaNomes
-                    , "desfecho", "sumiu", "prova", "nenhuma"), janela, inicio)
+                dadosSumiu := Map("arquivo", listaNomes
+                    , "desfecho", "sumiu", "prova", "nenhuma")
+                if areaMedida
+                    dadosSumiu["regiao"] := DescreverRegioes(nomes, areaMedida)
+                RegistrarObservacaoTecnica("imagem", dadosSumiu, janela, inicio)
                 return 0
             }
             decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
@@ -116,8 +140,11 @@ AguardarImagem(janela, caminhos, timeoutMs) {
             if !TrazerAFrente(janela, Min(Configuracao.EstabilidadeTelaMs, restante)) {
                 decorrido := (A_TickCount - inicio) & 0xFFFFFFFF
                 if (decorrido >= timeoutMs) {
-                    RegistrarObservacaoTecnica("imagem", Map("arquivo", listaNomes
-                        , "desfecho", "sem_foco", "prova", "nenhuma"), janela, inicio)
+                    dadosSemFoco := Map("arquivo", listaNomes
+                        , "desfecho", "sem_foco", "prova", "nenhuma")
+                    if areaMedida
+                        dadosSemFoco["regiao"] := DescreverRegioes(nomes, areaMedida)
+                    RegistrarObservacaoTecnica("imagem", dadosSemFoco, janela, inicio)
                     throw ErroFatal(Configuracao.TextoMvImagemEsperaSemFoco, "AguardarImagem")
                 }
                 restante := timeoutMs - decorrido
@@ -126,23 +153,28 @@ AguardarImagem(janela, caminhos, timeoutMs) {
                 continue
             }
             area := AreaCliente(janela)
+            areaMedida := area
             for indice, opcoes in opcoesBusca {
                 regiao := RegiaoBuscaImagem(nomes[indice], area)
-                if !regiao
-                    regiao := area
-                if ImageSearch(&x, &y, regiao[1], regiao[2], regiao[3], regiao[4], opcoes) {
+                busca := regiao ? regiao : area
+                if ImageSearch(&x, &y, busca[1], busca[2], busca[3], busca[4], opcoes) {
                     RegistrarObservacaoTecnica("imagem", Map("arquivo", nomes[indice]
                         , "desfecho", "achou", "indice", indice
-                        , "prova", "imagem:" nomes[indice]), janela, inicio)
+                        , "prova", "imagem:" nomes[indice]
+                        , "regiao", DescreverRegiao(regiao)), janela, inicio)
                     return indice
                 }
             }
             if (((A_TickCount - inicio) & 0xFFFFFFFF) >= timeoutMs) {
                 ; Comparacao estrita: a sonda que voltou dentro de um poll nao
                 ; deixou linha em lugar nenhum, entao nada a gravar.
-                if (((A_TickCount - inicio) & 0xFFFFFFFF) > Configuracao.PollImagemMs)
-                    RegistrarObservacaoTecnica("imagem", Map("arquivo", listaNomes
-                        , "desfecho", "prazo", "prova", "nenhuma"), janela, inicio)
+                if (((A_TickCount - inicio) & 0xFFFFFFFF) > Configuracao.PollImagemMs) {
+                    dadosPrazo := Map("arquivo", listaNomes
+                        , "desfecho", "prazo", "prova", "nenhuma")
+                    if areaMedida
+                        dadosPrazo["regiao"] := DescreverRegioes(nomes, areaMedida)
+                    RegistrarObservacaoTecnica("imagem", dadosPrazo, janela, inicio)
+                }
                 return 0
             }
             Sleep(Configuracao.PollImagemMs)
