@@ -17,6 +17,7 @@
 #Include ..\..\lib\macros\protocolacao_documentos\manifesto.ahk
 #Include ..\..\lib\macros\fechar_e_xml\manifesto.ahk
 #Include ..\..\lib\macros\unir_remessas\manifesto.ahk
+#Include ..\..\lib\macros\imprimir_relatorio_remessa\manifesto.ahk
 
 probe_marcador := A_Temp "\Praxis\manifesto_dicas_minimos-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
@@ -37,6 +38,9 @@ try {
         Configuracao.DigitosRemessaMin, "remessa")
     ConferirDicaConfigurada(
         ManifestoMacroUnirRemessas(), "remessas",
+        Configuracao.DigitosRemessaMin, "remessa")
+    ConferirDicaConfigurada(
+        ManifestoMacroImprimirRelatorioRemessa(), "remessas",
         Configuracao.DigitosRemessaMin, "remessa")
     ConferirParametrosCompartilhados()
 
@@ -201,6 +205,9 @@ ExecutarMacroFecharEGerarXml(parametros) {
 }
 
 ExecutarMacroUnirRemessas(parametros) {
+}
+
+ExecutarMacroImprimirRelatorioRemessa(parametros) {
 }
 
 RegistrarFalhaProbe(erro, *) {
