@@ -12,25 +12,26 @@ só é revisável num lugar. Inline em `partes.ahk`, ela passa despercebida em c
 review porque parece um número de negócio, e a correção passa a ter de ser caçada
 em vez de feita no lugar certo.
 
-**Estado medido em 2026-10-18 (item 17 da auditoria, "coordenadas fixas").** O
-`lib/` está **limpo**: os três retângulos (`MV_AREA_FAIXA_STATUS`,
-`BAIXA_GRID_LINHAS_Y`, `FFCV_REMESSA_SINAL_IMG_AREA`) e todos os pares
-`_X`/`_Y` estão em `constantes.ahk`. O único array de quatro números fora deles é
-`janelas.ahk:33`, `[0, 0, largura, altura]`, que é **calculado** da janela e por
-isso não conta. O gate entrou verde e serve de trava de regressão.
+**Estado medido em 2026-10-26 (revisão da decisão 2.18).** O `lib/` está
+**limpo**: os retângulos de busca que restam vivem no `configuracao.json`
+(`imagem.regioes`, emitido em `configuracao.ahk`, que este gate não lê) e a
+faixa da base é calculada a partir de `AreaCliente`. O único array de quatro
+números fora de `constantes.ahk` é `janelas.ahk:35`,
+`[0, 0, largura, altura]`, que é **calculado** da janela e por isso não conta.
+O gate entrou verde e serve de trava de regressão.
 
 **Por que isto não é o mesmo que "resolver coordenadas fixas".** As coordenadas
 continuam fixas, e continuam sem prova fora da estação de referência: não há
 nenhum tratamento de DPI em `lib/` (medido: zero ocorrência de `DPI`, `Awareness`
-ou `SetProcessDpi` em `lib/` e `main.ahk`), e o próprio `MV_AREA_FAIXA_STATUS`
-declara no comentário que "não foi medido nesta máquina: área fora dele e resolução
-ou DPI de outra estação continuam sem prova". **Deixar o literal inline não é a
-causa dessa exposição** — mover o mesmo número de arquivo não a muda. O gate
-cobra onde o número mora, não o quanto ele é frágil.
+ou `SetProcessDpi` em `lib/` e `main.ahk`), e a 2.18 registra que os números da
+faixa e do sinal não foram medidos no MV. **Deixar o literal no JSON em vez de
+inline não é a causa dessa exposição** — mover o mesmo número de arquivo não a
+muda. O gate cobra onde o número mora, não o quanto ele é frágil.
 
-**O que este gate não prova.** Ele não diz se a geometria está certa, e não
-acusa a constante: `MV_AREA_FAIXA_STATUS` é um literal de quatro números em
-`constantes.ahk` e passa. Quem prova a geometria é a rodada no MV com o roteiro
+**O que este gate não prova.** Ele não diz se a geometria está certa, e não lê
+os retângulos do `configuracao.json` nem do `configuracao.ahk` gerado:
+`sinal_ffcv` é um literal de quatro números e passa por morar fora de `lib/`.
+Quem prova a geometria é a rodada no MV com o roteiro
 visual, e nenhuma validação no MV foi feita. As quatro regras listadas são os
 únicos formatos de coordenada conferidos: uma coordenada que apareça como soma,
 `xBase + 15`, não é vista — o ponto é pegar o literal solto, não recalcular a

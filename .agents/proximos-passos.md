@@ -2,6 +2,17 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Região de busca do `ImageSearch` declarada na configuração (2026-10-26)
+
+- PRD: `C:\Users\Administrator\.opencode\plan\PRD-regiao-busca-imagem-2026-10-26.md`, seção 2.18 do registro. A região deixa de ser o Client inteiro por padrão e passa a ser declarada por arquivo de imagem em `configuracao.json`; a faixa de status é calculada da medida do Client e o retângulo do sinal do FFCV continua fixo.
+- Quatro commits: `8960bfb` (`test: posicionar as imagens do probe na faixa da base`), `708923d` (`feat: buscar imagem na regiao declarada`), `1fd7631` (`feat: registrar a regiao usada na busca por imagem`) e o de registro.
+- Decisões confirmadas por você: um mapa gerado com descritor (`RegiaoImagem`), `altura: 34` e `[13,170,362,242]` como valores de partida, separador `;` na linha de lista. O roteiro visual ficou pendente.
+- Filtros do lote, todos verdes: `gerar-configuracao.ps1 -Check`, `configuracao_orfa.py` (141 membros, 0 órfã efetiva), `distribuicao_imagens.py` (35 imagens), `coordenadas_tela.py` (0 literais), `probe_includes.py` (68 probes), `rodar_probes.py --probe imagens`, `--probe configuracao` e `--probe registro`; `linhas_tecnicas.py` verde (14 tipos).
+- Prova negativa do mecanismo: com `regiao := 0` no lugar da consulta em `AguardarImagem`, o probe `imagens` reprovou em "AguardarImagem achou imagem fora da faixa declarada"; revertida a linha, voltou verde. Prova negativa do gate: `regiao` literal `0,66` reprovou `linhas_tecnicas.py`; revertida, voltou verde.
+- Medição registrada: `ImageSearch` com retângulo fora do Client não lança; a parte fora é ignorada. Janela 200×100 menor que o retângulo do sinal devolveu 0. Vale para a janela sintética, não para o MV.
+- **Nada verificado no MV.** Sem roteiro visual escrito, o que se prova é o mecanismo e o log com janela sintética. A rodada precisa cobrir as 11 imagens nas telas de Baixa, Envio, FFCV e TISS, o desenho real da faixa em outra estação/DPI e o caso dos arquivos compartilhados por telas com layouts diferentes (`mv_consulta.png`, `mv_salvo.png`).
+- Pendência de comportamento: o número `34` e o retângulo do sinal foram confirmados como partida, não medidos; se a primeira rodada falhar por região, o `regiao=` do log mostra o retângulo usado antes de qualquer mudança de código.
+
 ## Log técnico do MV nas primitivas (2026-10-26)
 
 - PRD: `C:\Users\Administrator\.opencode\plan\PRD-log-tecnico-mv-2026-10-26.md`, seção 2.17 do registro. Escopo: as 14 primitivas de `lib/base/mv` passam a gravar uma linha `MV: <tipo>. chave=valor …` por ação lógica. Zero mudança em `lib/telas`, `lib/macros`, `lib/ui` e `lib/base/configuracao.json` — conferido com `git diff --stat` contra o base do lote: nenhum arquivo.
