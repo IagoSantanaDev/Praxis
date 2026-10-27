@@ -68,16 +68,42 @@ try {
     if (regioes.Count != arquivosDeclarados.Count)
         throw Error("RegiaoImagem tem " regioes.Count " imagem(ns); o esperado e " arquivosDeclarados.Count)
     faixa := regioes["mv_consulta.png"]
-    if (!faixa.Has("ancora") || faixa["ancora"] != "base" || faixa["altura"] != 34)
-        throw Error("A regiao faixa_status nao esta ancorada na base com altura 34")
+    if (!faixa.Has("ancora") || faixa["ancora"] != "base" || faixa["altura"] != 38
+        || faixa["direita"] != 404)
+        throw Error("A regiao faixa_status diverge da altura e do limite horizontal aprovados")
     if (regioes["ffcv_f10_sem_alteracao.png"]["ancora"] != "base")
         throw Error("A imagem da linha de totais saiu da faixa de status")
-    if (regioes["tiss_log_evento.png"]["ancora"] != "client")
-        throw Error("A imagem do log do TISS deveria usar a tela inteira")
-    sinal := regioes["ffcv_remessa_sinal.png"]["retangulo"]
-    if (sinal.Length != 4 || sinal[1] != 13 || sinal[2] != 170
-        || sinal[3] != 362 || sinal[4] != 242)
-        throw Error("A regiao sinal_ffcv nao tem o retangulo aprovado")
+    areaMaior := regioes["tiss_log_evento.png"]
+    if (areaMaior["ancora"] != "topo" || areaMaior["topo"] != 33
+        || areaMaior["altura"] != 220 || areaMaior["direita"] != 989)
+        throw Error("A imagem do log do TISS deveria usar a regiao area_maior")
+    for arquivoImagem in Configuracao.TransparenciaImagem {
+        regiaoImagem := regioes[arquivoImagem]
+        if (regiaoImagem["ancora"] != "topo" || regiaoImagem["topo"] != areaMaior["topo"]
+            || regiaoImagem["altura"] != areaMaior["altura"]
+            || regiaoImagem.Get("esquerda", 0) != areaMaior.Get("esquerda", 0)
+            || regiaoImagem.Get("direita", 0) != areaMaior.Get("direita", 0))
+            throw Error("A imagem com fundo curinga " arquivoImagem " saiu da regiao area_maior")
+    }
+    if (regioes["mv_modal_erro.png"]["ancora"] != "client")
+        throw Error("O modal de erro do MV deveria usar a tela inteira")
+    sinal := regioes["ffcv_remessa_sinal.png"]
+    if (sinal["ancora"] != "topo" || sinal["topo"] != 134 || sinal["altura"] != 114
+        || sinal["esquerda"] != 8 || sinal["direita"] != 386)
+        throw Error("A regiao sinal_ffcv nao tem a medida aprovada do grid de remessas")
+    for arquivoImagem in [
+        "fechamento_campo_remessa.png",
+        "fechamento_data_entrega.png",
+        "fechamento_data_vencimento.png",
+        "fechamento_lote_referencia.png",
+        "ffcv_dropdown_tipo.png",
+        "tiss_codigo_convenio.png"
+    ] {
+        regiaoImagem := regioes[arquivoImagem]
+        if (regiaoImagem["ancora"] != "base" || regiaoImagem["altura"] != 38
+            || regiaoImagem["direita"] != 404)
+            throw Error("A imagem " arquivoImagem " deveria usar a faixa inferior")
+    }
     if (Configuracao.TextoImpressaoAndamentoNaoApareceu
         != "A janela de andamento da impressão não apareceu em {timeout}s; a impressão pode ter ocorrido.")
         throw Error("Texto da impressao diverge do valor aprovado")

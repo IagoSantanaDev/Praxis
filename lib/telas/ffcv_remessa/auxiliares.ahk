@@ -191,12 +191,10 @@ ChegadaDaTelaRemessa(janela, controlesAntes) {
 ; pontos que o consultam: abriu, continua aberto depois da conta aceita, e sumiu
 ; depois de Retorna.
 ;
-; A imagem declara a região `tela_inteira` (`ancora`: `client`) no
-; `configuracao.json`, então a busca cai no
-; Client inteiro da tela, que é o que "tela inteira" quer dizer quando o
-; `ImageSearch` roda em `CoordMode Pixel, Client`: as coordenadas de tela
-; deslocariam a região pelo canto da janela. A posição dessa imagem dentro do
-; popup não foi medida.
+; A imagem declara a região `area_maior` no `configuracao.json`: a busca fica
+; entre x0 e x989, y33 e y253 do Client. O `ImageSearch` roda em
+; `CoordMode Pixel, Client`, então a região parte do canto do Client e não da
+; tela. A posição exata dessa imagem dentro do popup não foi medida.
 PopupContaAberto(janela) {
     return AguardarImagem(janela, [CaminhoImagemFfcvRemessa("popup_aberto")]
         , 0) != 0

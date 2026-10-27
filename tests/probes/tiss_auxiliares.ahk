@@ -90,7 +90,7 @@ try {
     ; aponta para tests\probes. Quem prova que os assets existem e o build,
     ; que aborta quando um asset obrigatorio falta.
     esperadoImagens := Map(
-        "lista_valores", ["tiss_lista_valores.png", "tiss_lista_valores.png"],
+        "codigo_convenio", ["tiss_codigo_convenio.png", "tiss_codigo_convenio.png"],
         "log_evento", ["tiss_log_evento.png", "tiss_log_evento.png"],
         "painel_gerado", ["tiss_xml_gerado.png", "tiss_xml_gerado.png"],
         "substituir", ["xml_substituir.png", "xml_substituir.png"],

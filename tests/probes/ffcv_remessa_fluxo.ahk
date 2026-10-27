@@ -44,9 +44,13 @@ imagemProbe := pastaImagemProbe "\ffcv_consulta_sem_registros.png"
 imagemPopupProbe := pastaImagemProbe "\ffcv_popup_aberto.png"
 imagemCampoContaProbe := pastaImagemProbe "\ffcv_campo_conta.png"
 imagemDropdownTipoProbe := pastaImagemProbe "\ffcv_dropdown_tipo.png"
+imagemConsultaProbe := pastaImagemProbe "\mv_consulta.png"
+imagemConsultaHabilitadaProbe := pastaImagemProbe "\mv_consulta_habilitada.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
     , imagemProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta.png", imagemConsultaProbe, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png", imagemConsultaHabilitadaProbe, 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_popup_aberto.png"
     , imagemPopupProbe, 1)
 FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_campo_conta.png"
@@ -164,7 +168,7 @@ try {
     tela.AddButton(, "Inserir Conta")
     ; O popup e reconhecido pela imagem. Retorna precisa esconder a imagem, senao
     ; FecharPopupConta espera uma ausencia que nunca chega.
-    imagemPopup := tela.AddPicture("x10 y260", imagemPopupProbe)
+    imagemPopup := tela.AddPicture("x10 y100", imagemPopupProbe)
     ; `ffcv_campo_conta` e `ffcv_dropdown_tipo` ficam separadas no fixture para
     ; que cada espera reconheca somente a transicao correspondente.
     tela.AddPicture("x0 y666", imagemDropdownTipoProbe)

@@ -69,7 +69,7 @@ try {
     for indice, tipo in ["tela_tiss", "log_evento", "regerar_lotes"] {
         imagem := CaminhoImagemTiss(tipo)
         janelaGui := Gui("+ToolWindow", "Praxis Probe TISS " tipo)
-        janelaGui.AddPicture("", imagem)
+        janelaGui.AddPicture("x10 y40", imagem)
         janelaGui.Show("w420 h300")
         janela := "ahk_id " janelaGui.Hwnd
         if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)

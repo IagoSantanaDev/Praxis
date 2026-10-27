@@ -224,10 +224,10 @@ foreach ($fileName in $imageTransparencies.Keys) {
         throw "Configuracao invalida: 'imagem.transparencias.$fileName' nao corresponde a nenhuma imagem declarada."
     }
 }
-# Regiao de busca declarada por imagem. A tabela nomeada evita repetir o
-# retangulo em cada arquivo; `ancora = base` monta o retangulo a partir da
-# medida do client, `ancora = client` mantem a area toda e `retangulo` e
-# coordenada client fixa.
+# Regiao de busca declarada por imagem. A tabela nomeada evita repetir a regra
+# em cada arquivo. A medida do client e lida na hora: `client` e a area
+# toda; `base` ancora pela altura; `topo` usa topo e altura. `esquerda` e
+# `direita` opcionais sao limites X absolutos no Client.
 $temRegioes = $configuration.imagem.PSObject.Properties.Name -contains 'regioes'
 $temRegioesPorImagem = $configuration.imagem.PSObject.Properties.Name -contains 'regioes_por_imagem'
 if ($temRegioes -ne $temRegioesPorImagem) {
@@ -244,18 +244,7 @@ if ($temRegioes) {
         if ($temAncora -eq $temRetangulo) {
             throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao' deve ter 'ancora' ou 'retangulo'."
         }
-        if ($temAncora) {
-            $ancora = Require-String $regra.ancora ("imagem.regioes.$nomeRegiao.ancora")
-            if ($ancora -notin @('base', 'client')) {
-                throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.ancora' desconhecida (recebido: $ancora)."
-            }
-            if ($ancora -eq 'client') {
-                $imageRegionRules[$nomeRegiao] = [ordered]@{ Ancora = 'client' }
-            } else {
-                $altura = Require-PositiveInteger $regra.altura ("imagem.regioes.$nomeRegiao.altura")
-                $imageRegionRules[$nomeRegiao] = [ordered]@{ Ancora = 'base'; Altura = $altura }
-            }
-        } else {
+        if ($temRetangulo) {
             $retangulo = @($regra.retangulo)
             if ($retangulo.Count -ne 4) {
                 throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.retangulo' deve ter quatro inteiros nao negativos."
@@ -268,7 +257,32 @@ if ($temRegioes) {
                 throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.retangulo' deve ter x1<x2 e y1<y2."
             }
             $imageRegionRules[$nomeRegiao] = [ordered]@{ Retangulo = $valores }
+            continue
         }
+
+        $ancora = Require-String $regra.ancora ("imagem.regioes.$nomeRegiao.ancora")
+        if ($ancora -notin @('base', 'client', 'topo')) {
+            throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao.ancora' desconhecida (recebido: $ancora)."
+        }
+        $descritor = [ordered]@{ Ancora = $ancora }
+        if ($ancora -ne 'client') {
+            if ($ancora -eq 'topo') {
+                $descritor.Topo = Require-NonnegativeInteger $regra.topo ("imagem.regioes.$nomeRegiao.topo")
+            }
+            $descritor.Altura = Require-PositiveInteger $regra.altura ("imagem.regioes.$nomeRegiao.altura")
+            if ($regra.PSObject.Properties.Name -contains 'esquerda') {
+                $descritor.Esquerda = Require-NonnegativeInteger $regra.esquerda ("imagem.regioes.$nomeRegiao.esquerda")
+            }
+            if ($regra.PSObject.Properties.Name -contains 'direita') {
+                $descritor.Direita = Require-PositiveInteger $regra.direita ("imagem.regioes.$nomeRegiao.direita")
+            }
+            $x1 = if ($descritor.Contains('Esquerda')) { $descritor.Esquerda } else { 0 }
+            $x2 = if ($descritor.Contains('Direita')) { $descritor.Direita } else { [int]::MaxValue }
+            if ($x1 -ge $x2) {
+                throw "Configuracao invalida: 'imagem.regioes.$nomeRegiao' deve ter esquerda menor que direita."
+            }
+        }
+        $imageRegionRules[$nomeRegiao] = $descritor
     }
     $regioesUsadas = @{}
     foreach ($arquivoImagem in $configuration.imagem.regioes_por_imagem.PSObject.Properties.Name) {
@@ -448,14 +462,18 @@ $ahkTransparencyEntries = @(
 ) -join ",`r`n        "
 $ahkImageRegionEntries = @(
     foreach ($entry in $imageRegionByFile.GetEnumerator()) {
-        if ($entry.Value.Contains('Retangulo')) {
+        $regra = $entry.Value
+        if ($regra.Contains('Retangulo')) {
             '{0}, Map("retangulo", [{1}])' -f (ConvertTo-AhkLiteral $entry.Key),
-                ($entry.Value.Retangulo -join ', ')
-        } elseif ($entry.Value.Ancora -eq 'client') {
-            '{0}, Map("ancora", "client")' -f (ConvertTo-AhkLiteral $entry.Key)
+                ($regra.Retangulo -join ', ')
         } else {
-            '{0}, Map("ancora", "base", "altura", {1})' -f (ConvertTo-AhkLiteral $entry.Key),
-                $entry.Value.Altura
+            $pares = @('"ancora", "{0}"' -f $regra.Ancora)
+            foreach ($chave in @('Topo', 'Altura', 'Esquerda', 'Direita')) {
+                if ($regra.Contains($chave)) {
+                    $pares += '"{0}", {1}' -f $chave.ToLowerInvariant(), $regra[$chave]
+                }
+            }
+            '{0}, Map({1})' -f (ConvertTo-AhkLiteral $entry.Key), ($pares -join ', ')
         }
     }
 ) -join ",`r`n        "
@@ -477,8 +495,8 @@ $ahkLines = @(
         '    static TransparenciaImagem := Map()'
     }
     if ($ahkImageRegionEntries) {
-        '    ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base'
-        '    ; significa retangulo montado da medida do client; "client" e a area toda.'
+        '    ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base ou'
+        '    ; topo monta o retangulo da medida do client; "client" e a area toda.'
         '    static RegiaoImagem := Map('
         ('        ' + $ahkImageRegionEntries)
         '    )'

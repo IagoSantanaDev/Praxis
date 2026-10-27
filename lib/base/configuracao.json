@@ -78,9 +78,9 @@
             }
         },
         "imagens_tiss_xml": {
-            "lista_valores": {
-                "distribuicao": "ImageSearch\\tiss_lista_valores.png",
-                "source": "assets\\tiss_xml\\tiss_lista_valores.png"
+            "codigo_convenio": {
+                "distribuicao": "ImageSearch\\tiss_codigo_convenio.png",
+                "source": "assets\\tiss_xml\\tiss_codigo_convenio.png"
             },
             "regerar_lotes": {
                 "distribuicao": "ImageSearch\\tiss_regerar_lotes.png",
@@ -228,10 +228,21 @@
         "regioes": {
             "faixa_status": {
                 "ancora": "base",
-                "altura": 34
+                "altura": 38,
+                "direita": 404
             },
             "sinal_ffcv": {
-                "retangulo": [13, 170, 362, 242]
+                "ancora": "topo",
+                "topo": 134,
+                "altura": 114,
+                "esquerda": 8,
+                "direita": 386
+            },
+            "area_maior": {
+                "ancora": "topo",
+                "topo": 33,
+                "altura": 220,
+                "direita": 989
             },
             "tela_inteira": {
                 "ancora": "client"
@@ -256,21 +267,21 @@
             "erro_conta_outra_remessa.png": "tela_inteira",
             "erro_conta_remessa_conflitante.png": "tela_inteira",
             "erro_fora_do_filtro.png": "tela_inteira",
-            "fechamento_campo_remessa.png": "tela_inteira",
-            "fechamento_data_entrega.png": "tela_inteira",
-            "fechamento_data_vencimento.png": "tela_inteira",
-            "fechamento_lote_referencia.png": "tela_inteira",
-            "ffcv_dropdown_tipo.png": "tela_inteira",
-            "ffcv_popup_aberto.png": "tela_inteira",
-            "log_erro.png": "tela_inteira",
+            "fechamento_campo_remessa.png": "faixa_status",
+            "fechamento_data_entrega.png": "faixa_status",
+            "fechamento_data_vencimento.png": "faixa_status",
+            "fechamento_lote_referencia.png": "faixa_status",
+            "ffcv_dropdown_tipo.png": "faixa_status",
+            "ffcv_popup_aberto.png": "area_maior",
+            "log_erro.png": "area_maior",
             "mv_modal_aviso.png": "tela_inteira",
             "mv_modal_erro.png": "tela_inteira",
             "mv_modal_info.png": "tela_inteira",
-            "tela_tiss.png": "tela_inteira",
-            "tiss_lista_valores.png": "tela_inteira",
-            "tiss_log_evento.png": "tela_inteira",
+            "tela_tiss.png": "area_maior",
+            "tiss_codigo_convenio.png": "faixa_status",
+            "tiss_log_evento.png": "area_maior",
             "tiss_regerar_lotes.png": "tela_inteira",
-            "tiss_xml_gerado.png": "tela_inteira",
+            "tiss_xml_gerado.png": "area_maior",
             "xml_gerado_sucesso.png": "tela_inteira",
             "xml_substituir.png": "tela_inteira"
         }

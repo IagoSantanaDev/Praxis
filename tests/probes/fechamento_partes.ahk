@@ -155,7 +155,7 @@ try {
     ; Quando o log aparece, Retorna precisa ser clicado e a imagem deve sumir
     ; antes de o fluxo consultar o estado de Button3.
     telaComLog := Gui("+ToolWindow", "Praxis Probe Log Erro")
-    imagemLogRetornaProbe := telaComLog.AddPicture("", imagemProbe)
+    imagemLogRetornaProbe := telaComLog.AddPicture("x10 y40", imagemProbe)
     telaComLog.AddButton(, "Retorna").OnEvent("Click", OcultarLogErroProbe)
     telaComLog.AddButton(, "2")
     telaComLog.AddButton(, "Atendimentos").Enabled := false
@@ -188,7 +188,7 @@ try {
     ; Prova que a imagem do log continua sendo encontrada na tela do MV.
     telaComImagem := Gui("+ToolWindow", "Praxis Probe Fechamento Imagem")
     telaComImagem.BackColor := "0xFFFFFF"
-    telaComImagem.AddPicture("", imagemProbe)
+    telaComImagem.AddPicture("x10 y40", imagemProbe)
     telaComImagem.AddButton(, "Retorna")
     telaComImagem.Show("w400 h300")
     janelaComImagem := "ahk_id " telaComImagem.Hwnd

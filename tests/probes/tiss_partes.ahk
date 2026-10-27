@@ -31,11 +31,11 @@ DirCreate(A_Temp "\Praxis")
 
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
 imagemPainel := pastaImagemProbe "\tiss_xml_gerado.png"
-imagemLista := pastaImagemProbe "\tiss_lista_valores.png"
+imagemCodigoConvenio := pastaImagemProbe "\tiss_codigo_convenio.png"
 imagemConsultaHabilitada := pastaImagemProbe "\mv_consulta_habilitada.png"
 DirCreate(pastaImagemProbe)
 FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_xml_gerado.png", imagemPainel, 1)
-FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_lista_valores.png", imagemLista, 1)
+FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_codigo_convenio.png", imagemCodigoConvenio, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png", imagemConsultaHabilitada, 1)
 telaAusente := "ahk_id 999999"
 falhou := false
@@ -118,7 +118,7 @@ try {
     ; ImageSearch na area Client inteira, que e a area que o fluxo usa.
     telaComPainel := Gui("+ToolWindow", "Praxis Probe TISS Painel")
     telaComPainel.BackColor := "0xFFFFFF"
-    telaComPainel.AddPicture("", imagemPainel)
+    telaComPainel.AddPicture("x250 y40", imagemPainel)
     Loop 7
         telaComPainel.AddButton(, "B" A_Index)
     telaComPainel.Show("w420 h300")
@@ -128,29 +128,33 @@ try {
     if (AguardarImagem(janelaComPainel, [imagemPainel], 0) = 0)
         throw Error("A imagem do painel exibida na janela sintetica nao foi encontrada")
 
-    ; O dispatch da imagem nova: o passo do F8 espera "lista_valores", e um caso
+    ; O dispatch da imagem nova: o passo do F8 espera "codigo_convenio", e um caso
     ; trocado em CaminhoImagemTiss so apareceria na rodada no MV. O arquivo vem
     ; do mesmo asset que o fluxo usa, copiado para o lado do probe porque o
     ; caminho de runtime e resolvido sob A_ScriptDir.
-    if !InStr(CaminhoImagemTiss("lista_valores"), "tiss_lista_valores.png")
-        throw Error("CaminhoImagemTiss nao devolveu a imagem da lista de valores")
-    telaComLista := Gui("+ToolWindow", "Praxis Probe TISS Lista")
-    telaComLista.BackColor := "0xFFFFFF"
-    telaComLista.AddPicture("", imagemLista)
-    telaComLista.Show("w420 h300")
-    janelaComLista := "ahk_id " telaComLista.Hwnd
-    if !TrazerAFrente(janelaComLista, Configuracao.TimeoutControleMs)
-        throw Error("Nao consegui ativar a janela com a imagem da lista")
-    if (AguardarImagem(janelaComLista, [CaminhoImagemTiss("lista_valores")]
+    if !InStr(CaminhoImagemTiss("codigo_convenio"), "tiss_codigo_convenio.png")
+        throw Error("CaminhoImagemTiss nao devolveu a imagem do codigo do convenio")
+    telaComCodigoConvenio := Gui("+ToolWindow", "Praxis Probe TISS Codigo do Convenio")
+    telaComCodigoConvenio.BackColor := "0xFFFFFF"
+    telaComCodigoConvenio.Show("w420 h700")
+    janelaComCodigoConvenio := "ahk_id " telaComCodigoConvenio.Hwnd
+    WinGetClientPos(,, &_, &alturaCodigoConvenio, janelaComCodigoConvenio)
+    telaComCodigoConvenio.AddPicture("x0 y" (alturaCodigoConvenio - 20), imagemCodigoConvenio)
+    if !TrazerAFrente(janelaComCodigoConvenio, Configuracao.TimeoutControleMs)
+        throw Error("Nao consegui ativar a janela com o codigo do convenio")
+    if (AguardarImagem(janelaComCodigoConvenio, [CaminhoImagemTiss("codigo_convenio")]
         , 0) = 0)
-        throw Error("A imagem da lista de valores exibida na janela sintetica nao foi encontrada")
-    telaComLista.Destroy()
+        throw Error("A imagem do codigo do convenio nao foi encontrada na faixa inferior")
+    telaComCodigoConvenio.Destroy()
 
     ; Com o painel na tela, o Voltar nao conclui: e o que separa "voltou" de
     ; "ainda esta aqui". AguardarImagem recusa a espera quando a janela perde o
     ; foco (imagens.ahk:52), e nesta maquina semMV o foco e roubado de tempos em
     ; tempos; por isso o passo e tentado de novo quando a falha e essa, e nao
     ; quando e a ausencia do painel.
+    ; A janela sintética expõe Button1; o MV real usa o ClassNN medido.
+    botaoFecharAntes := TISS_BOTAO_FECHAR
+    TISS_BOTAO_FECHAR := "Button1"
     painelPresenteRecusado := false
     tentativas := 0
     while (tentativas < 3 && !painelPresenteRecusado) {
@@ -205,6 +209,7 @@ try {
     if (decorrido < Configuracao.AusenciaEstavelMs)
         throw Error("O Voltar concluiu antes da ausencia estavel: " decorrido " ms")
     telaSemPainel.Destroy()
+    TISS_BOTAO_FECHAR := botaoFecharAntes
 
     ; A prova de gravacao: arquivo ausente nao conta, arquivo reescrito conta.
     caminhoProbe := A_Temp "\Praxis\tiss_partes-" A_ScriptHwnd ".xml"

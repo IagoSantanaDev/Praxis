@@ -32,9 +32,8 @@ PrepararPastaXmlEm(pasta) {
         DescreverValorRecusado(pasta) ")", "PrepararPastaXmlEm", pasta)
 }
 
-; Cada imagem nomeia o que prova, não a tela em que aparece. A área de busca é
-; o Client inteiro em todas elas: a posição de nenhuma delas foi medida, e a
-; faixa estreita das outras telas seria inferência.
+; Cada imagem nomeia o que prova, não a tela em que aparece. A região de busca
+; vem da configuração por arquivo e é calculada do Client na hora da busca.
 CaminhoImagemTiss(tipo) {
     return CaminhoImagemConfigurada("tiss_xml", tipo
         , "Imagem da tela de XML desconhecida", "CaminhoImagemTiss")

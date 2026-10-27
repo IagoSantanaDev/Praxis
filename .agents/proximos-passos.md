@@ -2,6 +2,17 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Regiões do `ImageSearch` medidas e calculadas de W e H (2026-10-27)
+
+- Seção 2.19 do registro. Barra usa `y1=H-38`, `y2=H` e X `0..404`; grid usa topo 134–248 e X `8..386`; área maior usa topo 33–253 e X `0..989`. Cinco imagens transparentes usam área maior; seis imagens adicionais explicitamente escolhidas usam a barra inferior.
+- Filtro local verde: `gerar-configuracao.ps1 -Check`; gates `coordenadas_tela.py`, `configuracao_orfa.py`, `distribuicao_imagens.py`, `linhas_tecnicas.py`; probes `configuracao`, `imagens`, `tiss_auxiliares`, `tiss_partes`, `ffcv_remessa_fluxo`, `ffcv_remessa_partes`, `tiss_faturamento`; sintaxe do utilitário AutoHotkey.
+- Neste Windows, `python` resolve para o alias da Microsoft Store; usar `.venv\Scripts\python.exe` nos checks.
+- A política local bloqueia `.ps1` direto; executar o gerador com `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\gerar-configuracao.ps1 -Check`.
+- `fechamento_partes` não concluiu: perde foco durante a espera do popup sem imagem, antes de chegar à fixture de imagem alterada; não usar esse resultado como prova da geometria.
+- Em fixtures GUI, a altura de `Gui.Show` não é a altura do Client. Derivar posições da área inferior de `WinGetClientPos`; `y=H-20` colocou a imagem TISS dentro da faixa e o probe passou.
+- A imagem TISS de código do convênio foi renomeada para `tiss_codigo_convenio.png` (chave `codigo_convenio`); script manual criado em `Downloads\ChecarAreasImageSearch.ahk`, separado do repositório, para testar as três regiões.
+- Nada verificado no MV. A rodada visual segue pendente de roteiro escrito pelo usuário.
+
 ## Região de busca do `ImageSearch` declarada na configuração (2026-10-26)
 
 - PRD: `C:\Users\Administrator\.opencode\plan\PRD-regiao-busca-imagem-2026-10-26.md`, seção 2.18 do registro. A região deixa de ser o Client inteiro por padrão e passa a ser declarada por arquivo de imagem em `configuracao.json`; a faixa de status é calculada da medida do Client e o retângulo do sinal do FFCV continua fixo.

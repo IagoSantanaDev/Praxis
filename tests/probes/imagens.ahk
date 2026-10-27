@@ -36,13 +36,14 @@ controleImagemAposCliqueIncerto.Visible := false
 imagemEvento := ResolverCaminhoImagem([raiz "\assets\tiss_xml\tiss_log_evento.png"])
 imagemPaletaDeslocada := ResolverCaminhoImagem([raiz "\tests\probes\fixtures\tiss_log_evento_paleta_deslocada.png"])
 janelaFixture := Gui("+ToolWindow", "Praxis Probe Paleta Deslocada")
-janelaFixture.AddPicture("x0 y0", imagemPaletaDeslocada)
-; C3/C4: imagem no topo (fora da faixa) e imagem com ancora client na base. A
+; A imagem mora na area maior (y33 a y253): a regra de busca so procura ali.
+janelaFixture.AddPicture("x0 y40", imagemPaletaDeslocada)
+; C3/C4: imagem no topo (fora da faixa) e imagem dentro da area maior (y40). A
 ; primeira prova que a faixa restringe a busca; a segunda, que a lista usa uma
 ; regiao por imagem.
 janelaForaFaixa := Gui("+ToolWindow", "Praxis Probe Fora da Faixa")
 janelaForaFaixa.AddPicture("x20 y20", imagemConsulta)
-janelaForaFaixa.AddPicture("x0 y0", imagemEvento)
+janelaForaFaixa.AddPicture("x0 y40", imagemEvento)
 ; C13: nenhuma das duas imagens aparece, e a linha de prazo precisa nomear a
 ; regiao de cada uma: a primeira restrita, a segunda com ancora client.
 janelaListaSemImagem := Gui("+ToolWindow", "Praxis Probe Lista Sem Imagem")
@@ -86,7 +87,7 @@ try {
         , "arquivo=mv_consulta.png.*desfecho=achou.*indice=1.*prova=imagem:mv_consulta.png")
         throw Error("Imagem achada nao gravou arquivo, indice e prova: " conteudo)
     if !LinhaTecnica(conteudo, "imagem"
-        , "arquivo=mv_consulta.png.*desfecho=achou.*regiao=0,66,400,100")
+        , "arquivo=mv_consulta.png.*desfecho=achou.*regiao=0,62,404,100")
         throw Error("Imagem achada nao gravou a regiao usada: " conteudo)
 
     if (AguardarImagem(janela, [imagemSalvou], 60) != 0)
@@ -151,7 +152,7 @@ try {
     if InStr(OpcoesBuscaImagem(imagemConsulta), "*Trans")
         throw Error("OpcoesBuscaImagem aplicou fundo curinga a imagem que nao declara um")
 
-    janelaFixture.Show("w200 h40")
+    janelaFixture.Show("w200 h60")
     idFixture := "ahk_id " janelaFixture.Hwnd
     CoordMode("Pixel", "Client")
     try {
@@ -163,26 +164,40 @@ try {
         if (AguardarImagem(idFixture, [imagemEvento], 1000) != 1)
             throw Error("AguardarImagem nao tolerou o deslocamento de paleta que a fixture simula")
         if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
-            , "arquivo=tiss_log_evento.png.*desfecho=achou.*regiao=client")
-            throw Error("Imagem com ancora client nao gravou regiao=client")
+            , "arquivo=tiss_log_evento.png.*desfecho=achou.*regiao=0,33,989,253")
+            throw Error("Imagem da area maior nao gravou regiao=0,33,989,253")
     } finally CoordMode("Pixel", "Screen")
 
     ; ─── Regiao de busca declarada ───────────────────────────────────────────
-    ; A altura vem da configuracao, nao de um numero do probe: o que se prova
-    ; aqui e o mecanismo (x1=0, x2=W, y2=H, y1=H-altura e a guarda).
+    ; A altura e os limites X vem da configuracao: base usa H-altura ate H,
+    ; topo usa y ate y+altura, e limites X declarados sao absolutos.
     alturaFaixa := Configuracao.RegiaoImagem["mv_consulta.png"]["altura"]
     faixa := RegiaoBuscaImagem("mv_consulta.png", [0, 0, 1000, 300])
-    if !MesmoRetangulo(faixa, [0, 300 - alturaFaixa, 1000, 300])
+    if !MesmoRetangulo(faixa, [0, 300 - alturaFaixa, 404, 300])
         throw Error("RegiaoBuscaImagem nao ancorou a faixa na base: " JoinTextos(faixa, ","))
     faixaCurta := RegiaoBuscaImagem("mv_consulta.png", [0, 0, 200, 10])
-    if !MesmoRetangulo(faixaCurta, [0, 0, 200, 10])
+    if !MesmoRetangulo(faixaCurta, [0, 0, 404, 10])
         throw Error("RegiaoBuscaImagem deixou o topo negativo: " JoinTextos(faixaCurta, ","))
-    sinal := RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 1000, 300])
-    if !MesmoRetangulo(sinal, [13, 170, 362, 242])
-        throw Error("RegiaoBuscaImagem nao devolveu o retangulo fixo do sinal: " JoinTextos(sinal, ","))
-    if !MesmoRetangulo(sinal, RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 500, 500]))
-        throw Error("O retangulo fixo do sinal mudou com a area do client")
-    if (RegiaoBuscaImagem("tiss_log_evento.png", [0, 0, 500, 500]) != 0)
+    ; X finais mantem as medidas aprovadas mesmo quando o Client e mais largo.
+    barra := RegiaoBuscaImagem("mv_consulta.png", [0, 0, 1366, 677])
+    if !MesmoRetangulo(barra, [0, 639, 404, 677])
+        throw Error("RegiaoBuscaImagem nao reproduziu a barra inferior medida: " JoinTextos(barra, ","))
+    sinal := RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 1366, 677])
+    if !MesmoRetangulo(sinal, [8, 134, 386, 248])
+        throw Error("RegiaoBuscaImagem nao reproduziu o grid de remessas medido: " JoinTextos(sinal, ","))
+    sinalLargo := RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 500, 500])
+    if !MesmoRetangulo(sinalLargo, [8, 134, 386, 248])
+        throw Error("O limite horizontal absoluto do grid mudou com a largura do Client: " JoinTextos(sinalLargo, ","))
+    areaMaior := RegiaoBuscaImagem("tiss_log_evento.png", [0, 0, 1366, 677])
+    if !MesmoRetangulo(areaMaior, [0, 33, 989, 253])
+        throw Error("RegiaoBuscaImagem nao reproduziu a area maior medida: " JoinTextos(areaMaior, ","))
+    regraSinalAnterior := Configuracao.RegiaoImagem["ffcv_remessa_sinal.png"]
+    Configuracao.RegiaoImagem["ffcv_remessa_sinal.png"] := Map("retangulo", [13, 170, 362, 242])
+    retanguloLegado := RegiaoBuscaImagem("ffcv_remessa_sinal.png", [0, 0, 1366, 677])
+    Configuracao.RegiaoImagem["ffcv_remessa_sinal.png"] := regraSinalAnterior
+    if !MesmoRetangulo(retanguloLegado, [13, 170, 362, 242])
+        throw Error("RegiaoBuscaImagem deixou de aceitar o descritor legado retangulo")
+    if (RegiaoBuscaImagem("mv_modal_erro.png", [0, 0, 500, 500]) != 0)
         throw Error("Imagem com ancora client nao devolveu 0")
     if (RegiaoBuscaImagem("arquivo_sem_regiao.png", [0, 0, 500, 500]) != 0)
         throw Error("Imagem sem regiao nao devolveu 0")
@@ -199,8 +214,8 @@ try {
         throw Error("A busca restrita que venceu o prazo nao gravou desfecho=prazo")
 
     ; Na mesma janela, a lista usa a regiao de cada imagem: mv_consulta continua
-    ; restrita a faixa (nao achada) e tiss_log_evento, com ancora client, cai na
-    ; area toda e e achada no topo.
+    ; restrita a faixa (nao achada) e tiss_log_evento procura na area maior e e
+    ; achada em y40.
     if (AguardarImagem(idForaFaixa, [imagemConsulta, imagemEvento], 1000) != 2)
         throw Error("A busca por lista nao usou a regiao de cada imagem")
 
@@ -213,7 +228,7 @@ try {
     if (AguardarImagem(idListaSemImagem, [imagemConsulta, imagemEvento], 300) != 0)
         throw Error("A lista sem imagem nao devolveu 0")
     if !LinhaTecnica(FileRead(CaminhoLogAtual(), "UTF-8"), "imagem"
-        , "arquivo=mv_consulta.png,tiss_log_evento.png.*desfecho=prazo.*regiao=0,266,400,300;client")
+        , "arquivo=mv_consulta.png,tiss_log_evento.png.*desfecho=prazo.*regiao=0,262,404,300;0,33,989,253")
         throw Error("A linha de prazo em lista nao separou as regioes com ponto e virgula")
 
     erroCapturado := false

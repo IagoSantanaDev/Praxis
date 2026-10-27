@@ -99,7 +99,7 @@ if (A_Args.Length && A_Args[1] = "popup-controls-only") {
             telaPopup.AddButton(, "Botao " A_Index)
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
         imagemDropdownTipo := telaPopup.AddPicture("x0 y643 Hidden", caminhoImagemDropdownTipo)
-        telaPopup.AddPicture("x10 y600", caminhoImagemPopup)
+        telaPopup.AddPicture("x250 y100", caminhoImagemPopup)
         imagemCampoConta := telaPopup.AddPicture("x0 y666 Hidden", caminhoImagemCampoConta)
         telaPopup.Show("w420 h680")
         janelaPopup := "ahk_id " telaPopup.Hwnd
@@ -411,8 +411,9 @@ try {
     telaComPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
     ; As tres imagens de estado ficam separadas para que cada espera reconheca
     ; somente a transicao correspondente. `ffcv_campo_conta` fica na faixa da
-    ; base porque e ali que a busca restrita procura; as demais seguem livres.
-    telaComPopup.AddPicture("x10 y600", pastaImagemProbe "\ffcv_popup_aberto.png")
+    ; base e `ffcv_popup_aberto` na area maior (y33 a y253), porque e ali que a
+    ; busca restrita procura; `ffcv_dropdown_tipo` segue livre.
+    telaComPopup.AddPicture("x250 y100", pastaImagemProbe "\ffcv_popup_aberto.png")
     telaComPopup.AddPicture("x0 y643", pastaImagemProbe "\ffcv_dropdown_tipo.png")
     telaComPopup.AddPicture("x240 y666", pastaImagemProbe "\ffcv_campo_conta.png")
     telaComPopup.Show("w420 h700")
@@ -730,7 +731,7 @@ ProvarFechamentoPopupComControlesOcultos() {
         Loop 9
             telaPopup.AddButton(, "Botao " A_Index)
         telaPopup.AddButton(, FFCV_REMESSA_BOTAO_INSERIR_TEXTO)
-        imagemPopup := telaPopup.AddPicture("x0 y643", caminhoImagemPopup)
+        imagemPopup := telaPopup.AddPicture("x250 y100", caminhoImagemPopup)
         janelaPopup := "ahk_id " telaPopup.Hwnd
         botaoRetorna.OnEvent("Click", (*) => SimularRedrawAoFecharPopupProbe(janelaPopup, imagemPopup))
         telaPopup.Show("w420 h700")

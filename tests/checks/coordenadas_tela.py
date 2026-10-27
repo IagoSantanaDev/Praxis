@@ -13,9 +13,9 @@ review porque parece um número de negócio, e a correção passa a ter de ser c
 em vez de feita no lugar certo.
 
 **Estado medido em 2026-10-26 (revisão da decisão 2.18).** O `lib/` está
-**limpo**: os retângulos de busca que restam vivem no `configuracao.json`
-(`imagem.regioes`, emitido em `configuracao.ahk`, que este gate não lê) e a
-faixa da base é calculada a partir de `AreaCliente`. O único array de quatro
+**limpo**: as regiões de busca vivem no `configuracao.json`
+(`imagem.regioes`, emitido em `configuracao.ahk`, que este gate não lê) e são
+calculadas da medida de `AreaCliente`. O único array de quatro
 números fora de `constantes.ahk` é `janelas.ahk:35`,
 `[0, 0, largura, altura]`, que é **calculado** da janela e por isso não conta.
 O gate entrou verde e serve de trava de regressão.
@@ -30,7 +30,8 @@ muda. O gate cobra onde o número mora, não o quanto ele é frágil.
 
 **O que este gate não prova.** Ele não diz se a geometria está certa, e não lê
 os retângulos do `configuracao.json` nem do `configuracao.ahk` gerado:
-`sinal_ffcv` é um literal de quatro números e passa por morar fora de `lib/`.
+`sinal_ffcv` e `area_maior` declaram limites absolutos do Client e passam por
+morar fora de `lib/`.
 Quem prova a geometria é a rodada no MV com o roteiro
 visual, e nenhuma validação no MV foi feita. As quatro regras listadas são os
 únicos formatos de coordenada conferidos: uma coordenada que apareça como soma,

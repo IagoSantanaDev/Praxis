@@ -49,7 +49,7 @@ ImageSearch/mv_modal_erro.png
 ImageSearch/mv_modal_info.png
 ImageSearch/mv_salvo.png
 ImageSearch/tela_tiss.png
-ImageSearch/tiss_lista_valores.png
+ImageSearch/tiss_codigo_convenio.png
 ImageSearch/tiss_regerar_lotes.png
 ImageSearch/tiss_xml_gerado.png
 ImageSearch/xml_gerado_sucesso.png

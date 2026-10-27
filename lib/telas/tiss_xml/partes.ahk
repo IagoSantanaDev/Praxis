@@ -32,8 +32,8 @@ InformarRemessaTiss(janela, remessa) {
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: remessa " remessa " informada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
 
-; A lista de valores do MV é a prova de que a consulta terminou: sem ela o
-; passo seguinte acionaria "&1 Faturamento" com a remessa ainda carregando, e
+; O código do convênio é a prova de que a consulta terminou: sem ele o passo
+; seguinte acionaria "&1 Faturamento" com a remessa ainda carregando, e
 ; um XML de outra remessa poderia nascer sem nenhum sinal na tela. O prazo é o
 ; mesmo da tela embarcada porque ninguém mediu quanto a consulta demora, e um
 ; prazo curto aqui viraria erro falso no meio do fluxo.
@@ -43,9 +43,9 @@ ConsultarRemessa(janela) {
     if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar a consulta da remessa.", "ConsultarRemessa")
 
-    if (AguardarImagem(janela, [CaminhoImagemTiss("lista_valores")]
+    if (AguardarImagem(janela, [CaminhoImagemTiss("codigo_convenio")]
         , Configuracao.TimeoutTissXmlMs) = 0)
-        throw ErroFatal("A tela de XML não mostrou a lista de valores depois de consultar a remessa."
+        throw ErroFatal("A tela de XML não mostrou o código do convênio depois de consultar a remessa."
             , "ConsultarRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }
