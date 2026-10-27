@@ -1492,6 +1492,17 @@ Escopo confirmado pelo usuário: só o macro de Baixa de Documentos, isto é, `B
 - **[você, decisão em 2026-10-22]** A regra mora na tela, não sobe para `base/mv`.
 - **[não verificado]** Nada disto rodou no MV; não houve baseline.
 
+## 1.100 Macro para imprimir relatório de remessa (2026-10-27)
+
+- **[você, decisão em 2026-10-27]** O fluxo é um macro independente no catálogo e atende qualquer hospital; o nome do hospital no título da janela não é fixo. A janela informada é `ui60MDIroot_W32` / `ifrun60.EXE`.
+- **[você, decisão em 2026-10-27]** O campo obrigatório é uma lista de remessas separadas por vírgula. Aparar espaços em volta de cada item, ignorar itens vazios, exigir ao menos uma remessa, aceitar somente dígitos com o mínimo configurado (hoje 6) e rejeitar duplicadas. Espaço interno segue o parser compartilhado e invalida o item.
+- **[você, decisão em 2026-10-27]** Processar a lista em ordem. Se a janela de andamento da impressão não aparecer, sair da consulta, registrar o aviso e continuar com a próxima remessa. Falhas fatais de tela continuam interrompendo o macro.
+- **[usuário, atualização em 2026-10-27]** O relatório é aberto por `Button1` (`ClassNN`) informado pelo Window Spy; isso substitui a proposta inicial de localizar pelo rótulo `&Rel. Atendim. Remessa`.
+- **[código]** O módulo da tela chama-se `lib/telas/imprimir_relatorio`; ele consulta `Edit27`, navega com `{Alt down}cc{Enter}f{Alt up}`, clica `ui60Viewcore_W3234`, espera `mv_consulta.png`, abre pelo `Button1`, reutiliza `ImprimirRelatorioAtendimentos()` e sai por `ui60Viewcore_W3219`. O hospital não entra no critério de chegada; a tela é reconhecida pelo título variável “Consulta: Faturas e Remessas” dentro da janela FFCV.
+- **[código]** Reutilizados `ListaDeRemessas` (`lib/base/execucao/identificadores.ahk`), `ParametroListaNumericaManifesto`, `AdicionarItensDeImpressao`, `ImprimirRelatorioAtendimentos` e `FecharTelaDoMv`; não reutilizadas cegamente as rotas da manutenção nem do fechamento de remessa, que chegam a telas diferentes.
+- **[código, validação local]** Probes `imprimir_relatorio_fluxo`, `macro_imprimir_relatorio_remessa`, `manifesto_dicas_minimos`, gates `probe_includes.py`, `estrutura_telas.py`, `critical_macro.py`, `contrato_relacoes.py`, `estado_global.py` e `prazos_decorrido.py` passaram. `ponte_ui` foi pulado por falta de artefatos do build. `ui_contrato.py` não concluiu porque Node não está instalado; os testes de contrato Python executados antes da checagem JS passaram.
+- **[pendente, não verificado no MV]** A automação não foi rodada no MV. Antes da rodada, falta roteiro visual do usuário com valores de teste, resultado esperado na tela MV e no Praxis e como desfazer.
+
 ## 2. Fatos observados (não são decisões
 
 ### 2.1 Login e código morto

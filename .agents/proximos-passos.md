@@ -2,6 +2,15 @@
 
 Este arquivo registra o retrato do código e a sequência de trabalho. Decisões confirmadas ficam em `.agents/decisoes-arquitetura.md`; propostas ainda não confirmadas seguem marcadas como **[IA]**.
 
+## Macro para imprimir relatório de remessa (2026-10-27)
+
+- Macro de catálogo `imprimir_relatorio_remessa`: recebe lista obrigatória de remessas por vírgula; aparar espaços laterais, ignorar valores vazios, rejeitar duplicadas e validar somente dígitos com mínimo de 6 por item.
+- Novo fluxo `lib/telas/imprimir_relatorio`: garante FFCV, navega para consulta, preenche `Edit27`, abre por `Button1`, reutiliza `ImprimirRelatorioAtendimentos()` e sai com `ui60Viewcore_W3219`.
+- Aviso de andamento ausente encerra tela, vira aviso por remessa e não impede as seguintes. Erro fatal interrompe a lista.
+- Validação local verde: probes `imprimir_relatorio_fluxo`, `macro_imprimir_relatorio_remessa`, `manifesto_dicas_minimos`; gates `probe_includes.py`, `estrutura_telas.py`, `critical_macro.py`, `contrato_relacoes.py`, `estado_global.py`, `prazos_decorrido.py`; `git diff --check`.
+- `ponte_ui` foi pulado por falta de artefatos do build. `ui_contrato.py` não concluiu porque Node não está instalado; os checks de contrato executados antes da verificação JS passaram. Nesta sessão, `.venv` não existe; os checks Python foram rodados com `py -3.13`.
+- Nada foi executado no MV. Antes de qualquer rodada, pedir roteiro visual do usuário: entradas, aparência esperada no MV e no Praxis, e como desfazer.
+
 ## Regiões do `ImageSearch` medidas e calculadas de W e H (2026-10-27)
 
 - Seção 2.19 do registro. Barra usa `y1=H-38`, `y2=H` e X `0..404`; grid usa topo 134–248 e X `8..386`; área maior usa topo 33–253 e X `0..989`. Cinco imagens transparentes usam área maior; seis imagens adicionais explicitamente escolhidas usam a barra inferior.
@@ -226,12 +235,12 @@ Legenda: **[código]** fato observado, com `arquivo:linha` · **[IA]** proposta,
 | `lib/incluir.ahk` | **[código] Fecha desde `9f090d1`**: artefatos gerados → `vendor\` → `base\execucao\` → `infra\`. Inclui `partida.ahk` por último. As camadas `base\mv`, `telas` e `macros` entram quando o passo que cria cada uma entrar, sem linha morta. |
 | `lib/base/mv/` | **Parcial**: OCR compartilhado existe em `lib/base/mv/ocr/ocr.ahk`; os outros módulos MV ainda faltam. |
 | `lib/base/execucao/processos.ahk` | **[código]** Existe desde `ffa9309`, com `tests/probes/processos.ahk`. |
-| `lib/telas/` | **Existe com três telas** desde 2026-10-12: `baixa_documentos`, `janela_impressao` e `relatorio_personalizado`. Faltam `ffcv_remessa`, `ffcv_entrega` e `tiss_xml`. |
-| `lib/macros/` | **Existe com `baixa_documentos`** (manifesto, macro, regras) desde 2026-10-12. Nenhum macro de FFCV. |
+| `lib/telas/` | Contém fluxos de Baixa, impressão, relatório personalizado, envio, fechamento, TISS, manutenção de remessa e impressão de relatório da remessa. |
+| `lib/macros/` | Contém macros de Baixa, Protocolação, Remessa por Protocolo, Unir Remessas, Fechar & Gerar XML e Imprimir Relatório da Remessa. |
 | Probe permanente da Baixa | Ainda não existe como arquivo. O roteiro está no documento de fluxo, seção 4.14. `tests/probes/` já existe e contém os quatro probes de execução. |
 | `build/`, `dist/` | Gerados e ignorados pelo `.gitignore`. **[código] `build\generated\` tem os três artefatos; `dist\Praxis-0.1.0\` existe com `stage\`, `distribution\`, ZIP e manifesto.** O build limpa `stage` e `distribution` no começo, então o pacote precisa ser refeito para ser inspecionado — e um `.exe` aberto trava o build seguinte com `UnauthorizedAccess`. |
 
-**Consequência:** **[código] a aplicação sobe nos dois modos desde 2026-10-07** — `main.ahk` chama a partida, o handshake acontece, `catalogo` e `estado` chegam à tela e o catálogo vazio mostra "Nenhum macro disponível ainda."; no compilado a UI vem da base64 embutida, provada por probe. O #12 está implementado e validado offline; o que ainda falta para executar um macro é o primeiro manifesto real (#14), que não existe no repositório.
+**Consequência:** **[código]** O catálogo de partida declara seis macros, incluindo `imprimir_relatorio_remessa`; a existência da chamada no catálogo e no include é coberta por `probe_includes.py`. A inclusão desse macro não foi rodada no MV.
 
 ---
 
