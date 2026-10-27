@@ -2295,3 +2295,13 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[não verificado]** `fechamento_partes` não concluiu: perde foco durante a espera do popup sem imagem, antes de chegar à fixture da imagem de log. Esse probe não prova nem refuta a geometria medida.
 - **[pendente, não verificado no MV]** A rodada visual segue pendente de roteiro escrito pelo usuário. A largura 989 e o encaixe das imagens na tela real ainda precisam ser conferidos.
 - **[você, decisão em 2026-10-27]** `TimeoutTelaMs` passa a 180.000 ms e vira o prazo compartilhado da espera de código do convênio TISS; remover o timeout específico TISS. `TimeoutControleMs` passa a 60.000 ms.
+
+## 2.20 Bloqueio de acesso por usuário Windows (2026-10-27)
+
+- **[você, decisão em 2026-10-27]** Na abertura normal, bloquear o usuário Windows `carlosp.ferreira`, comparando o nome simples sem diferenciar maiúsculas/minúsculas. Mostrar somente `Acesso negado.` e encerrar; o modo técnico `--integrity-check` permanece disponível.
+- **[você, decisão em 2026-10-27]** A política fica em `praxis.runtime.json`, ao lado do executável, com assinatura destacada `praxis.runtime.sig`. O JSON UTF-8 contém `usuarios_bloqueados` como lista; a assinatura cobre os bytes exatos. Mudanças assinadas entram na próxima abertura.
+- **[você, decisão em 2026-10-27]** Usar assinatura RSA-2048/SHA-256. A chave privada dedicada, não exportável, fica em `Cert:\CurrentUser\My` da conta atual, distinta da conta bloqueada; a chave pública fica embutida no Praxis. Uma ferramenta PowerShell no repositório assina atualizações sem exportar a chave privada.
+- **[você, decisão em 2026-10-27]** Política ausente ou assinatura inválida também encerra a abertura com a mesma mensagem genérica. O motivo técnico fica somente em `OutputDebug`.
+- **[você, decisão em 2026-10-27]** A verificação criptográfica genérica pertence a `lib/infra/integridade.ahk`; `lib/infra/partida.ahk` lê a política e decide o acesso, depois do despacho da CLI e antes do mutex e da UI.
+- **[você, limitação aceita em 2026-10-27]** A assinatura detecta edição sem chave privada, mas não impede restaurar um par JSON/assinatura antigo e válido nem substituir o executável. Proteção contra rollback ou substituição exige controle confiável fora deste mecanismo, como ACL ou política gerenciada do Windows, indisponível neste ambiente.
+- **[pendente]** Implementação, validação mecânica e conferência visual ainda não foram feitas.
