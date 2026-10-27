@@ -3,7 +3,7 @@
 ManifestoMacroImprimirRelatorioRemessa() {
     return Map(
         "id", "imprimir_relatorio_remessa",
-        "nome", "Imprimir Relatório da Remessa",
+        "nome", "Imprimir Relatório de Remessa",
         "categoria", "Faturamento",
         "descricao", "Consulta remessas no FFCV e imprime os relatórios de atendimentos.",
         "entrada", ExecutarMacroImprimirRelatorioRemessa,
