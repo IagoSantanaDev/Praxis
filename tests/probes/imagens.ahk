@@ -20,13 +20,16 @@ raiz := ObterCaminhoCompleto(A_ScriptDir "\..\..")
 janelaTeste := Gui("+ToolWindow", "Praxis Probe Imagens")
 imagemConsulta := ResolverCaminhoImagem([raiz "\assets\mv\mv_consulta.png"])
 imagemSalvou := ResolverCaminhoImagem([raiz "\assets\mv\mv_salvo.png"])
-controleImagem := janelaTeste.AddPicture("x20 y20", imagemConsulta)
+; A imagem mora na faixa da base da janela (h100): a regra de busca que este
+; probe antecipa so procura ali.
+controleImagem := janelaTeste.AddPicture("x20 y66", imagemConsulta)
 ; Janela separada para os testes de confirmacao atrasada: a janela do
-; AguardarImagem acima ja esta em uso.
+; AguardarImagem acima ja esta em uso. As duas imagens ficam na faixa da base
+; de uma janela de 200 px (y >= 166), pela mesma razao.
 janelaImagem := Gui("+ToolWindow", "Praxis Probe Clique Engolido")
-controleImagemEngolido := janelaImagem.AddPicture("x20 y20", imagemConsulta)
+controleImagemEngolido := janelaImagem.AddPicture("x20 y166", imagemConsulta)
 controleImagemEngolido.Visible := false
-controleImagemAposCliqueIncerto := janelaImagem.AddPicture("x20 y50", imagemSalvou)
+controleImagemAposCliqueIncerto := janelaImagem.AddPicture("x20 y182", imagemSalvou)
 controleImagemAposCliqueIncerto.Visible := false
 ; Fixture da busca com paleta deslocada: a mesma captura em um PC com luz
 ; noturna. O layout nao mudou; so a cor.
@@ -168,7 +171,7 @@ try {
     ; tentativa dentro de um prazo maior; hoje nao ha janela, o prazo do
     ; chamador e a espera unica pela imagem. Com prazo de 1500 ms, ela clicava
     ; duas vezes; aqui tem de clicar uma so.
-    janelaImagem.Show("w400 h100")
+    janelaImagem.Show("w400 h200")
     janelaImagemId := "ahk_id " janelaImagem.Hwnd
 
     ; A imagem nunca aparece: o passo para no prazo do chamador, e nao no prazo
