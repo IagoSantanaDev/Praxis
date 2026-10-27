@@ -44,7 +44,7 @@ ConsultarRemessa(janela) {
         throw ErroFatal("Não consegui acionar a consulta da remessa.", "ConsultarRemessa")
 
     if (AguardarImagem(janela, [CaminhoImagemTiss("codigo_convenio")]
-        , Configuracao.TimeoutTissXmlMs) = 0)
+        , Configuracao.TimeoutTelaMs) = 0)
         throw ErroFatal("A tela de XML não mostrou o código do convênio depois de consultar a remessa."
             , "ConsultarRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")

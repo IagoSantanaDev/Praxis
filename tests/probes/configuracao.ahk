@@ -7,11 +7,10 @@ probe_marcador := A_Temp "\Praxis\configuracao-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
-; Valores aprovados (D-1, 2026-10-20; commit f184916):
-timeoutTelaAprovado := 60000
-timeoutControleAprovado := 30000
+; Valores aprovados em 2026-10-27:
+timeoutTelaAprovado := 180000
+timeoutControleAprovado := 60000
 estabilidadeTelaAprovada := 300
-timeoutTissXmlAprovado := 180000
 baixaBlocosGridAprovado := 50
 digitosProtocoloMinAprovado := 7
 digitosContaMinAprovado := 6
@@ -30,7 +29,6 @@ try {
     if (Configuracao.TimeoutTelaMs != timeoutTelaAprovado
         || Configuracao.TimeoutControleMs != timeoutControleAprovado
         || Configuracao.EstabilidadeTelaMs != estabilidadeTelaAprovada
-        || Configuracao.TimeoutTissXmlMs != timeoutTissXmlAprovado
         || Configuracao.BaixaBlocosGrid != baixaBlocosGridAprovado
         || Configuracao.DigitosProtocoloMin != digitosProtocoloMinAprovado
         || Configuracao.DigitosContaMin != digitosContaMinAprovado

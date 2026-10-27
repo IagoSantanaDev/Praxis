@@ -1281,7 +1281,7 @@ Varredura: **45 de 52**. Nenhuma das 7 reprovações foi causada pela renomeaç�
 
 ## 1.77 Prazo TISS configurável e compartilhado até medição (2026-10-17)
 
-- **[você, decisão em 2026-10-17]** O timeout TISS próprio da tela fica em `tempos_ms.timeout_tiss_xml`, com padrão de 180.000 ms. Uma configuração atende F8 e abertura do painel XML até medir o prazo real do F8; não separar agora.
+- **[você, decisão em 2026-10-17; superada em 2026-10-27]** O timeout TISS próprio da tela ficava em `tempos_ms.timeout_tiss_xml`, com padrão de 180.000 ms. Uma configuração atendia F8 e abertura do painel XML até medir o prazo real do F8; a decisão posterior removeu o timeout específico e compartilha `TimeoutTelaMs`.
 - **[código, implementado e verificado em 2026-10-17]** O gerador expõe `Configuracao.TimeoutTissXmlMs`; consulta F8 e painel usam essa propriedade, e a constante local saiu. `gerar-configuracao.ps1 -Check`, `configuracao` e `tiss_constantes` passaram. `tests/probes/tiss_partes.ahk:144` falhou em `VoltarDoPainelXml` ao não detectar imagem sintética ainda exibida, fora das linhas alteradas e da configuração nova. **Não verificado no MV.**
 
 ## 1.78 Remover slot de imagem sem consumidor (2026-10-17)
@@ -2279,3 +2279,4 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[código, validação local]** `gerar-configuracao.ps1 -Check`, gates `coordenadas_tela.py`, `configuracao_orfa.py`, `distribuicao_imagens.py`, `linhas_tecnicas.py`, probes `configuracao`, `imagens`, `tiss_auxiliares`, `tiss_partes` e `tiss_faturamento` passaram. O script auxiliar passou pelo carregamento sintático do AutoHotkey.
 - **[não verificado]** `fechamento_partes` não concluiu: perde foco durante a espera do popup sem imagem, antes de chegar à fixture da imagem de log. Esse probe não prova nem refuta a geometria medida.
 - **[pendente, não verificado no MV]** A rodada visual segue pendente de roteiro escrito pelo usuário. A largura 989 e o encaixe das imagens na tela real ainda precisam ser conferidos.
+- **[você, decisão em 2026-10-27]** `TimeoutTelaMs` passa a 180.000 ms e vira o prazo compartilhado da espera de código do convênio TISS; remover o timeout específico TISS. `TimeoutControleMs` passa a 60.000 ms.

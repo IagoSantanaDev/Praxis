@@ -123,12 +123,11 @@ class Configuracao {
     static TimeoutControllerWebviewMs => 60000
     static PollHandshakeMs => 20
     static TimeoutModalEnvioMs => 200
-    static TimeoutTissXmlMs => 180000
     static VerificacaoControleMs => 500
-    static TimeoutTelaMs => 60000
+    static TimeoutTelaMs => 180000
     static EstabilidadeTelaMs => 300
     static PollEsperaMs => 50
-    static TimeoutControleMs => 30000
+    static TimeoutControleMs => 60000
     static PollControleMs => 50
     static PollImagemMs => 50
     static AssentamentoTeclaMs => 50

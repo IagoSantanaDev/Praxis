@@ -180,7 +180,6 @@
         "timeout_controller_webview": 60000,
         "poll_handshake": 20,
         "timeout_modal_envio": 200,
-        "timeout_tiss_xml": 180000,
         "verificacao_controle": 500
     },
     "log_ui": {
@@ -299,10 +298,10 @@
             ]
         },
         "tempos_ms": {
-            "timeout_tela": 60000,
+            "timeout_tela": 180000,
             "estabilidade_tela": 300,
             "poll_espera": 50,
-            "timeout_controle": 30000,
+            "timeout_controle": 60000,
             "poll_controle": 50,
             "poll_imagem": 50,
             "assentamento_tecla": 50,
