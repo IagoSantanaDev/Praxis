@@ -983,6 +983,19 @@
       `linhas=${area.childElementCount} marcadores=${area.querySelectorAll('.l-marcador').length}`);
   }
 
+  function verificarAppendLogSempreVaiAoFim() {
+    const area = document.getElementById('log');
+    for (let i = 1; i <= 100; i++) appendLog(`historico ${i}`, 'i');
+    area.scrollTop = 0;
+    const estavaNoHistorico = area.scrollHeight > area.clientHeight && area.scrollTop === 0;
+
+    appendLog('linha mais recente', 'i');
+    const distanciaDoFim = area.scrollHeight - area.clientHeight - area.scrollTop;
+    ok('appendLog: rola ao fim mesmo quando operador esta no historico',
+      estavaNoHistorico && distanciaDoFim <= 1,
+      `distancia=${distanciaDoFim} scrollHeight=${area.scrollHeight} clientHeight=${area.clientHeight}`);
+  }
+
   function verificarRotuloComListaLonga() {
     const info = CONTRATO.niveis_item.informativo;
     const desde = contaLog();
@@ -1049,9 +1062,11 @@
         verificarOrdemDeSeveridade();
         verificarCabecalhoDosItens();
         verificarSeparadoresTextuais();
-        verificarTetoDeLinhas();
+        verificarAppendLogSempreVaiAoFim();
         verificarRotuloComListaLonga();
         verificarSidebarToleraItemMalformado();
+        // Deve rodar por último: ao atingir o teto, log deixa de crescer.
+        verificarTetoDeLinhas();
       } catch (erro) {
         resultado.passos.push({
           nome: 'harness: excecao',

@@ -1323,9 +1323,6 @@ function setRunning(val) {
   if (!val) aplicarCamposCondicionados();
 }
 
-// `scrollTop` é fracionário em telas com escala; comparar com zero exato erraria.
-const MARGEM_FIM_DO_LOG = 4;
-
 function ajustarLarguraLinhaLog(linha) {
   if (linha.classList.contains('ll-fatal')) return;
 
@@ -1346,8 +1343,6 @@ observadorLarguraLog.observe(areaLog);
 
 function appendLog(msg, type, fatal = false) {
   const area = document.getElementById('log');
-  // Medido antes de acrescentar a linha: depois dela o log sempre parece longe do fim.
-  const noFim = area.scrollHeight - area.clientHeight - area.scrollTop <= MARGEM_FIM_DO_LOG;
   const now  = new Date().toLocaleTimeString(CONTRATO.idioma);
   // A origem e o arquivo do erro ficam no log em arquivo; na UI o erro aparece
   // como qualquer outro texto, sem a referencia tecnica.
@@ -1364,11 +1359,10 @@ function appendLog(msg, type, fatal = false) {
   area.appendChild(el);
   ajustarLarguraLinhaLog(el);
   descartarLinhasAntigas(area);
-  if (noFim) area.scrollTop = area.scrollHeight;
+  area.scrollTop = area.scrollHeight;
 }
 
-// O log rola sozinho até o fim, então o topo só aparece quando o operador rola
-// para cima. Por isso o aviso é uma linha fixa, que nunca é descartada.
+// O marcador permanece no topo da lista e nunca é descartado.
 function descartarLinhasAntigas(area) {
   if (area.childElementCount <= TETO_LINHAS + 1) return;
 
