@@ -229,7 +229,12 @@ SHA256Arquivo(caminho) {
     if (Type(caminho) != "String" || caminho == "")
         throw ValueError("Caminho do arquivo deve ser texto nao vazio", "SHA256Arquivo", caminho)
 
-    dados := FileRead(caminho, "RAW")
+    return SHA256Buffer(FileRead(caminho, "RAW"))
+}
+
+SHA256Buffer(dados) {
+    if !(dados is Buffer)
+        throw TypeError("Dados SHA-256 devem ser Buffer", "SHA256Buffer", Type(dados))
 
     algoritmo := 0
     hash := 0

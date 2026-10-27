@@ -24,6 +24,8 @@ try {
     FileAppend("", probe_vazio)
     if (SHA256Arquivo(probe_vazio) != "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
         throw Error("SHA256 de arquivo vazio nao bateu com o vetor conhecido")
+    if (SHA256Buffer(FileRead(probe_vazio, "RAW")) != "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        throw Error("SHA256Buffer de arquivo vazio nao bateu com o vetor conhecido")
 
     resultadoCng := HashArquivoIntegridade(probe_vazio, ProbeHashErroCng)
     if resultadoCng["ok"] || resultadoCng["motivo"] != "ilegivel"
@@ -42,6 +44,8 @@ try {
     hashReal := SHA256Arquivo(caminho)
     if !RegExMatch(hashReal, "^[0-9a-f]{64}$")
         throw Error("SHA256Arquivo nao devolveu hex de 64 caracteres: " hashReal)
+    if (SHA256Buffer(FileRead(caminho, "RAW")) != hashReal)
+        throw Error("SHA256Buffer divergiu de SHA256Arquivo")
 
     ; Mudar o conteudo muda o hash: prova que o arquivo lido e o do disco.
     ; O manifesto usa caminho relativo; a base vem separada (1.7).
