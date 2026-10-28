@@ -89,7 +89,7 @@ try {
     ; callback do primeiro OK, como ocorre no protocolo do MV.
     popupAvisoInicial := CriarPopupFechamentoProbe("aviso", FecharPrimeiroAvisoProbe)
     popupAvisoRepetido := 0
-    if !AguardarConclusaoFechamento(janelaFechamento)
+    if (AguardarConclusaoFechamento(janelaFechamento) != "aviso")
         throw Error("O popup de aviso nao concluiu o protocolo")
     if WinExist(MV_MODAL_FECHAMENTO)
         throw Error("O segundo popup de aviso permaneceu aberto")
@@ -100,7 +100,7 @@ try {
     telaFechamentoInfo.Show("w400 h200")
     janelaFechamentoInfo := "ahk_id " telaFechamentoInfo.Hwnd
     popupInfo := CriarPopupFechamentoProbe("info", FecharPopupInfoComRelatorioAdiadoProbe)
-    if !AguardarConclusaoFechamento(janelaFechamentoInfo)
+    if (AguardarConclusaoFechamento(janelaFechamentoInfo) != "info")
         throw Error("O popup de informacao nao concluiu o protocolo")
     if WinExist(MV_MODAL_FECHAMENTO)
         throw Error("O popup de informacao permaneceu aberto")
@@ -117,7 +117,7 @@ try {
     janelaConcorrenteProbe := Gui("+ToolWindow", "Praxis Probe Janela Concorrente")
     focoConcorrenteProbe := false
     popupInfo := CriarPopupFechamentoProbe("info", FecharPopupInfoComJanelaConcorrenteProbe)
-    if !AguardarConclusaoFechamento(janelaFechamentoFoco)
+    if (AguardarConclusaoFechamento(janelaFechamentoFoco) != "info")
         throw Error("O popup nao concluiu quando outra janela tomou o foco")
     if !focoConcorrenteProbe
         throw Error("A janela concorrente nao tomou o foco durante a estabilizacao")
@@ -126,11 +126,17 @@ try {
     telaFechamentoFoco.Destroy()
     janelaConcorrenteProbe.Destroy()
 
-    ; No estado apos Button10, Button3 e Atendimentos. Desabilitado significa
-    ; que a remessa ja estava fechada, sem tentar abrir o relatorio.
+    ; Com popup de informação, Button3 precisa estar habilitado para abrir
+    ; Atendimentos; estado desabilitado não substitui o aviso do popup.
     telaAtendimentosDesabilitado := CriarTelaAtendimentosProbe(false)
-    if AbrirAtendimentos("ahk_id " telaAtendimentosDesabilitado.Hwnd)
-        throw Error("Atendimentos desabilitado foi tratado como habilitado")
+    desabilitadoFatal := false
+    try {
+        AbrirAtendimentos("ahk_id " telaAtendimentosDesabilitado.Hwnd)
+    } catch ErroFatal as erro {
+        desabilitadoFatal := erro.What = "AbrirAtendimentos"
+    }
+    if !desabilitadoFatal
+        throw Error("Atendimentos desabilitado sem popup de aviso nao foi fatal")
     telaAtendimentosDesabilitado.Destroy()
 
     ; Habilitado permite o clique e o fluxo espera a janela do relatório.
@@ -142,8 +148,8 @@ try {
     WinClose(IMPRESSAO_JANELA_RELATORIO)
     telaAtendimentosHabilitado.Destroy()
 
-    ; Um estado desabilitado transitório não pode virar o aviso de remessa
-    ; fechada; o fluxo espera Button3 estabilizar e clica pelo rótulo correto.
+    ; Um estado desabilitado transitório após popup de informação não pode ser
+    ; confundido com remessa já fechada; o fluxo espera Button3 estabilizar.
     telaAtendimentosTransitorio := CriarTelaAtendimentosProbe(false)
     janelaAtendimentosTransitorioProbe := "ahk_id " telaAtendimentosTransitorio.Hwnd
     SetTimer(AtivarAtendimentosTransitorioProbe, -100)
@@ -164,8 +170,10 @@ try {
     cliquesRetornaProbe := 0
     if !Aguardar(() => LogDeErroVisivel(janelaComLog, imagemProbe), 2000)
         throw Error("A imagem de log nao apareceu na tela sintetica")
-    if AbrirAtendimentos(janelaComLog) || cliquesRetornaProbe != 1
-        throw Error("O fluxo nao clicou uma vez em Retorna depois do log")
+    if AbrirAtendimentos(janelaComLog, false)
+        throw Error("A verificacao da imagem abriu Atendimentos")
+    if (cliquesRetornaProbe != 1 || LogDeErroVisivel(janelaComLog, imagemProbe))
+        throw Error("Retorna nao removeu a imagem de erro antes do proximo passo")
     telaComLog.Destroy()
 
     ; A tela que o fluxo abre precisa do MV: com uma janela sintetica o atalho
@@ -207,12 +215,14 @@ try {
     telaSemImagem := Gui("+ToolWindow", "Praxis Probe Fechamento Ausencia")
     telaSemImagem.AddButton(, "1")
     telaSemImagem.AddButton(, "2")
-    telaSemImagem.AddButton(, "Atendimentos").Enabled := false
+    telaSemImagem.AddButton(, FECHAMENTO_ROTULO_ATENDIMENTOS).Enabled := false
     telaSemImagem.BackColor := "0xFFFFFF"
     telaSemImagem.Show("w400 h300")
     janelaSemImagem := "ahk_id " telaSemImagem.Hwnd
     if !TrazerAFrente(janelaSemImagem, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela sem a imagem")
+    if AbrirAtendimentos(janelaSemImagem, false)
+        throw Error("A verificacao sem imagem abriu Atendimentos")
     if (EstadoBotaoAtendimentos(janelaSemImagem) != "desabilitado")
         throw Error("Button3 desabilitado nao foi identificado")
     telaSemImagem.Destroy()
@@ -328,8 +338,13 @@ OcultarLogErroProbe(*) {
     imagemLogRetornaProbe.Visible := false
 }
 
-; Dublê: `FecharRemessaNaTela` imprime o relatório de atendimentos, e este
-; probe não exercita o fechamento completo.
+; Dublês: o fechamento usa a impressão existente ou o fluxo dedicado da
+; remessa já fechada; este probe não executa o ramo dedicado.
 ImprimirRelatorioAtendimentos() {
     throw Error("ImprimirRelatorioAtendimentos nao exercitado neste probe", "ImprimirRelatorioAtendimentos")
+}
+
+ConsultarEImprimirRelatorioDaRemessa(remessa) {
+    throw Error("ConsultarEImprimirRelatorioDaRemessa nao exercitado neste probe"
+        , "ConsultarEImprimirRelatorioDaRemessa")
 }

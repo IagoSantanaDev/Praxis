@@ -51,8 +51,14 @@ try {
         throw Error("ClicarBotaoPorTexto aceitou o botao desabilitado")
     if (cliques != 0)
         throw Error("ClicarBotaoPorTexto acionou o botao desabilitado")
-    if AbrirAtendimentos(janela)
-        throw Error("AbrirAtendimentos clicou no botao desabilitado")
+    desabilitadoFatal := false
+    try {
+        AbrirAtendimentos(janela)
+    } catch ErroFatal as erro {
+        desabilitadoFatal := erro.What = "AbrirAtendimentos"
+    }
+    if !desabilitadoFatal
+        throw Error("Popup de informação com Atendimentos desabilitado nao foi recusado")
     if (cliques != 0)
         throw Error("AbrirAtendimentos acionou Click no botao desabilitado")
 
@@ -93,4 +99,9 @@ RegistrarFalhaProbe(erro, *) {
 ; probe não exercita o fechamento completo.
 ImprimirRelatorioAtendimentos() {
     throw Error("ImprimirRelatorioAtendimentos nao exercitado neste probe", "ImprimirRelatorioAtendimentos")
+}
+
+ConsultarEImprimirRelatorioDaRemessa(remessa) {
+    throw Error("ConsultarEImprimirRelatorioDaRemessa nao exercitado neste probe"
+        , "ConsultarEImprimirRelatorioDaRemessa")
 }

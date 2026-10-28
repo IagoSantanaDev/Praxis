@@ -95,7 +95,7 @@ FecharPopupFechamento(hwnd) {
 }
 
 ; Confirmar a entrega sempre abre o popup do fechamento. Aviso exige dois OKs;
-; informação exige um. Depois dele, o MV abre o relatório ou volta à tela.
+; informação exige um. O tipo do popup identifica o resultado do fechamento.
 AguardarConclusaoFechamento(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: aguardando conclusao do fechamento.")
@@ -120,21 +120,23 @@ AguardarConclusaoFechamento(janela) {
         , Configuracao.TimeoutTelaMs)
         throw ErroFatal("A tela de fechamento não voltou depois do popup.", "AguardarConclusaoFechamento")
     if WinExist(IMPRESSAO_JANELA_RELATORIO)
-        return true
+        return resultado
     if !AguardarTelaEstavel(janela, Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
         throw ErroFatal("A tela de fechamento não estabilizou depois do popup.", "AguardarConclusaoFechamento")
     if WinExist(IMPRESSAO_JANELA_RELATORIO)
-        return true
+        return resultado
     if !TrazerAFrente(janela, Configuracao.TimeoutTelaMs)
         throw ErroFatal("Não consegui trazer a tela de fechamento para frente depois do popup.", "AguardarConclusaoFechamento")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: popup tratado; retorno aguardado em "
         ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
-    return true
+    return resultado
 }
 
-AbrirAtendimentos(janela) {
-    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: abrindo atendimentos da remessa.")
-    if WinExist(IMPRESSAO_JANELA_RELATORIO) {
+AbrirAtendimentos(janela, abrirRelatorio := true) {
+    Registrar(Configuracao.NivelRegistroEtapa, abrirRelatorio
+        ? "Fechamento: abrindo atendimentos da remessa."
+        : "Fechamento: verificando o retorno da tela.")
+    if (abrirRelatorio && WinExist(IMPRESSAO_JANELA_RELATORIO)) {
         Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: relatorio de atendimentos ja estava aberto.")
         return true
     }
@@ -153,6 +155,9 @@ AbrirAtendimentos(janela) {
             throw ErroFatal("A tela de fechamento não voltou depois de Retorna.", "AbrirAtendimentos")
     }
 
+    if !abrirRelatorio
+        return false
+
     if WinExist(IMPRESSAO_JANELA_RELATORIO)
         return true
     estadoBotao := EstadoBotaoAtendimentosEstavel(janela)
@@ -161,17 +166,14 @@ AbrirAtendimentos(janela) {
     if WinExist(IMPRESSAO_JANELA_RELATORIO)
         return true
     if (estadoBotao = "desabilitado") {
-        Registrar(Configuracao.NivelRegistroDetalhe
-            , "Fechamento: remessa já fechada; Atendimentos da Remessa indisponível.")
-        return false
+        throw ErroFatal("Atendimentos da Remessa está desabilitado após um popup de informação."
+            , "AbrirAtendimentos")
     }
     if !ClicarBotaoPorTexto(janela, FECHAMENTO_ROTULO_ATENDIMENTOS) {
         estadoBotao := EstadoBotaoAtendimentosEstavel(janela)
-        if (estadoBotao = "desabilitado") {
-            Registrar(Configuracao.NivelRegistroDetalhe
-                , "Fechamento: remessa já fechada; Atendimentos da Remessa indisponível.")
-            return false
-        }
+        if (estadoBotao = "desabilitado")
+            throw ErroFatal("Atendimentos da Remessa ficou desabilitado antes de abrir o relatório."
+                , "AbrirAtendimentos")
         throw ErroFatal("Não consegui abrir Atendimentos da Remessa.", "AbrirAtendimentos")
     }
     if !Aguardar(() => WinExist(IMPRESSAO_JANELA_RELATORIO) || WinExist(MV_MODAL_FECHAMENTO)
@@ -189,24 +191,29 @@ FecharTelaFechamento(janela, assinaturaAntes) {
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: tela de fechamento fechada.")
 }
 
-; O caminho da entrada, passo a passo. O que muda por execução — as duas datas —
-; vem do macro. A impressão só entra quando Atendimentos da Remessa está
-; habilitado; se não estiver, o macro recebe o fato para compor um aviso.
-FecharRemessaNaTela(janela, dataEntrega, dataVencimento, assinaturaAntes, eventos) {
+; O caminho da entrada, passo a passo. O que muda por execução — remessa e
+; datas — vem do macro. O popup de aviso identifica remessa já fechada e leva
+; à consulta dedicada; o popup de informação mantém a impressão por Atendimentos.
+FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAntes, eventos) {
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: informando datas, marcando sem faturas e confirmando entrega.")
     InformarDatas(janela, dataEntrega, dataVencimento)
     MarcarSemFaturas(janela)
     ConfirmarEntrega(janela)
-    AguardarConclusaoFechamento(janela)
+    resultadoFechamento := AguardarConclusaoFechamento(janela)
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: conclusao do fechamento confirmada.")
-    if AbrirAtendimentos(janela) {
+    if (resultadoFechamento = "aviso") {
+        RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
+        AbrirAtendimentos(janela, false)
+        impressao := ConsultarEImprimirRelatorioDaRemessa(remessa)
+        for evento in impressao["eventos"]
+            eventos.Push(evento)
+    } else {
+        AbrirAtendimentos(janela)
         ; A confirmação da impressão e o aviso de andamento ausente são do
         ; fluxo de impressão, que já trata tela, instância de fundo e processo.
         impressao := ImprimirRelatorioAtendimentos()
         for evento in impressao["eventos"]
             eventos.Push(evento)
-    } else {
-        RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
     }
 
     ; A impressão abre uma janela separada; esperar a tela de fechamento voltar

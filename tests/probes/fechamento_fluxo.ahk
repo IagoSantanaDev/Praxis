@@ -95,3 +95,8 @@ GravarFalhaProbe(erro, *) {
         detalhe .= " " erro
     FileAppend("FAIL: fechamento_fluxo`n" detalhe "`n", probe_marcador, "UTF-8")
 }
+
+ConsultarEImprimirRelatorioDaRemessa(remessa) {
+    throw Error("ConsultarEImprimirRelatorioDaRemessa nao exercitado neste probe"
+        , "ConsultarEImprimirRelatorioDaRemessa")
+}
