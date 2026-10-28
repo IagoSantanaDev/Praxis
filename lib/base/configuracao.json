@@ -391,7 +391,7 @@
             "conta_inserida": "Conta {conta} inserida na remessa.",
             "conta_recusada": "Conta {conta} recusada pela tela: {motivo}.",
             "poupada": "Remessa não fechada e sem XML: houve aviso ou conta que exige ação.",
-            "ja_fechada_antes_da_tentativa": "Remessa já estava fechada; relatório de atendimentos não foi aberto.",
+            "ja_fechada_antes_da_tentativa": "Remessa já estava fechada.",
             "fechada": "Remessa fechada; entrega {entrega}, vencimento {vencimento}.",
             "xml_gerado": "XML salvo em {caminho}.",
             "xml_regerado": "XML regerado salvo em {caminho}.",

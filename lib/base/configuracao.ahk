@@ -184,7 +184,7 @@ class Configuracao {
     static TextoRemessaContaInserida => "Conta {conta} inserida na remessa."
     static TextoRemessaContaRecusada => "Conta {conta} recusada pela tela: {motivo}."
     static TextoRemessaPoupada => "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."
-    static TextoRemessaJaFechadaAntesDaTentativa => "Remessa já estava fechada; relatório de atendimentos não foi aberto."
+    static TextoRemessaJaFechadaAntesDaTentativa => "Remessa já estava fechada."
     static TextoRemessaFechada => "Remessa fechada; entrega {entrega}, vencimento {vencimento}."
     static TextoRemessaXmlGerado => "XML salvo em {caminho}."
     static TextoRemessaXmlRegerado => "XML regerado salvo em {caminho}."
