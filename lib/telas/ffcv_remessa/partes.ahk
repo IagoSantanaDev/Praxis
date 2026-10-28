@@ -477,6 +477,19 @@ FecharTelaRemessa(janela, assinaturaAntes) {
     return resultado
 }
 
+; Remessa informada: seleciona e devolve o mesmo numero, sem le-lo da tela.
+; Vazia: o F6 cria uma remessa nova e o numero dela e lido da grade. Copiar o
+; numero sem criar devolveria uma remessa que ja existia, e as contas entrariam
+; nela.
+SelecionarOuCriarRemessa(janela, remessa, tipo, campos) {
+    if (remessa != "") {
+        SelecionarRemessaExistente(janela, remessa)
+        return remessa
+    }
+    CriarRemessaNova(janela, tipo, campos)
+    return CopiarNumeroRemessa(janela)
+}
+
 ; Dois caminhos, uma saida: o numero da remessa. Quando o macro mandou o numero,
 ; ele volta sem ser lido da tela — quem chamou ja o conhece.
 ;
@@ -491,20 +504,14 @@ PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos) {
     if (competencia = "") {
         ExecutarConsulta(janela)
         AvancarBloco(janela)
-        if (remessa != "")
-            SelecionarRemessaExistente(janela, remessa)
-        else
-            remessa := CopiarNumeroRemessa(janela)
-        return Map("remessa", remessa, "competencia_criada", false)
+        return Map("remessa", SelecionarOuCriarRemessa(janela, remessa, tipo, campos)
+            , "competencia_criada", false)
     }
 
     if (ConsultarCompetencia(janela) = "com_registros") {
         AvancarBloco(janela)
-        if (remessa != "")
-            SelecionarRemessaExistente(janela, remessa)
-        else
-            remessa := CopiarNumeroRemessa(janela)
-        return Map("remessa", remessa, "competencia_criada", false)
+        return Map("remessa", SelecionarOuCriarRemessa(janela, remessa, tipo, campos)
+            , "competencia_criada", false)
     }
 
     CriarCompetenciaNova(janela, convenio, competencia)

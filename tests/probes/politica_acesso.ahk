@@ -46,6 +46,19 @@ try {
     if VerificarAcessoUsuarioPartida(StrUpper(usuariosBloqueados[1]), probe_pasta)
         throw Error("Usuário bloqueado com diferença de caixa foi autorizado")
 
+    ; O prazo é estendido no JSON sem refazer a assinatura. O texto continua JSON
+    ; válido: um erro de parse também negaria o acesso e esconderia a ausência da
+    ; verificação, então só a assinatura pode recusar este caso.
+    validadeOriginal := manifestoParseado["accessPolicy"]["validUntil"]
+    textoAdulterado := StrReplace(textoManifestoLido, validadeOriginal, "2099-12-31")
+    if (textoAdulterado = textoManifestoLido)
+        throw Error("Manifesto adulterado igual ao original; o caso não provaria nada")
+    JSON.parse(textoAdulterado)
+    ProbeEscreverTexto(caminhoManifesto, textoAdulterado)
+    if VerificarAcessoUsuarioPartida("PraxisProbePermitido", probe_pasta)
+        throw Error("Manifesto adulterado com a assinatura original foi aceito")
+    FileCopy(pacote "\Praxis-build-manifest.json", caminhoManifesto, true)
+
     assinatura := FileRead(caminhoAssinatura, "RAW")
     assinaturaCorrompida := Buffer(assinatura.Size, 0)
     DllCall("RtlMoveMemory", "Ptr", assinaturaCorrompida.Ptr, "Ptr", assinatura.Ptr, "UPtr", assinatura.Size)
@@ -97,5 +110,11 @@ ExitApp()
 ProbeEscreverBuffer(caminho, dados) {
     arquivo := FileOpen(caminho, "w")
     try arquivo.RawWrite(dados)
+    finally arquivo.Close()
+}
+
+ProbeEscreverTexto(caminho, texto) {
+    arquivo := FileOpen(caminho, "w", "UTF-8-RAW")
+    try arquivo.Write(texto)
     finally arquivo.Close()
 }
