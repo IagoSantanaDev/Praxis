@@ -20,6 +20,7 @@ param(
     [ValidateSet('CurrentUser', 'LocalMachine')]
     [string]$CertificateStoreLocation = 'CurrentUser',
     [string]$CertificateStoreName = 'My',
+    [string]$AccessPolicyPfxPath,
     [switch]$SkipBuild,
     [switch]$Draft,
     [switch]$Prerelease,
@@ -31,6 +32,9 @@ $ErrorActionPreference = 'Stop'
 
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $BuildScript = Join-Path $ProjectRoot 'tools\build-praxis.ps1'
+$SigningHelpersPath = Join-Path $PSScriptRoot 'praxis-manifest-signing.ps1'
+$AccessPolicyPublicKeyPath = Join-Path $ProjectRoot 'lib\infra\partida.ahk'
+. $SigningHelpersPath
 
 if ([string]::IsNullOrWhiteSpace($TagName)) {
     $TagName = "v$Version"
@@ -48,6 +52,7 @@ if (-not $SkipBuild) {
         CertificateThumbprint = $CertificateThumbprint
         CertificateStoreLocation = $CertificateStoreLocation
         CertificateStoreName = $CertificateStoreName
+        AccessPolicyPfxPath = $AccessPolicyPfxPath
     }
     foreach ($entry in $forwardedArguments.GetEnumerator()) {
         if (-not [string]::IsNullOrWhiteSpace($entry.Value)) {
@@ -116,23 +121,71 @@ try {
     if ($manifestEntries.Count -ne 1) {
         throw 'O ZIP deve conter exatamente um Praxis-build-manifest.json na raiz.'
     }
+    $signatureEntries = @(
+        $archive.Entries | Where-Object {
+            [string]::Equals(
+                $_.FullName,
+                'Praxis-build-manifest.sig',
+                [StringComparison]::Ordinal
+            )
+        }
+    )
+    if ($signatureEntries.Count -ne 1) {
+        throw 'O ZIP deve conter uma assinatura RSA-2048 (Praxis-build-manifest.sig) na raiz.'
+    }
+    if ($signatureEntries[0].Length -ne 256) {
+        throw 'A assinatura do manifesto no ZIP deve ter 256 bytes (RSA-2048).'
+    }
 
+    $manifestBytesStream = New-Object System.IO.MemoryStream
     $manifestStream = $manifestEntries[0].Open()
     try {
-        $manifestReader = New-Object System.IO.StreamReader(
-            $manifestStream,
-            [System.Text.Encoding]::UTF8,
-            $true
-        )
-        try {
-            $manifestJson = $manifestReader.ReadToEnd()
-        }
-        finally {
-            $manifestReader.Dispose()
-        }
+        $manifestStream.CopyTo($manifestBytesStream)
+        $manifestBytes = $manifestBytesStream.ToArray()
     }
     finally {
         $manifestStream.Dispose()
+        $manifestBytesStream.Dispose()
+    }
+    $manifestJson = [System.Text.Encoding]::UTF8.GetString($manifestBytes)
+
+    $signatureBytes = New-Object byte[] 256
+    $signatureStream = $signatureEntries[0].Open()
+    try {
+        $signatureBytesRead = 0
+        while ($signatureBytesRead -lt $signatureBytes.Length) {
+            $read = $signatureStream.Read(
+                $signatureBytes,
+                $signatureBytesRead,
+                $signatureBytes.Length - $signatureBytesRead
+            )
+            if ($read -eq 0) {
+                break
+            }
+            $signatureBytesRead += $read
+        }
+    }
+    finally {
+        $signatureStream.Dispose()
+    }
+    if ($signatureBytesRead -ne $signatureBytes.Length) {
+        throw 'A assinatura do manifesto no ZIP está truncada.'
+    }
+
+    $policyPublicKey = New-PraxisManifestPublicRsa -PublicKeyPath $AccessPolicyPublicKeyPath
+    try {
+        $signatureValid = $policyPublicKey.VerifyData(
+            $manifestBytes,
+            $signatureBytes,
+            [System.Security.Cryptography.HashAlgorithmName]::SHA256,
+            [System.Security.Cryptography.RSASignaturePadding]::Pkcs1
+        )
+    }
+    finally {
+        $policyPublicKey.Dispose()
+    }
+    if (-not $signatureValid) {
+        throw 'A assinatura RSA-SHA256 do manifesto no ZIP é inválida.'
     }
 
     try {
@@ -145,10 +198,28 @@ try {
     if ($manifest -isnot [System.Management.Automation.PSCustomObject]) {
         throw 'O manifesto do ZIP deve ser um objeto JSON.'
     }
-    foreach ($propertyName in @('version', 'sourceCommit', 'sourceDirty')) {
+    foreach ($propertyName in @('version', 'sourceCommit', 'sourceDirty', 'accessPolicy')) {
         if (-not $manifest.PSObject.Properties[$propertyName]) {
             throw "O manifesto do ZIP não contém a propriedade obrigatória '$propertyName'."
         }
+    }
+    if (
+        $manifest.accessPolicy -isnot [System.Management.Automation.PSCustomObject] -or
+        $manifest.accessPolicy.blockedWindowsUsers -isnot [System.Array] -or
+        $manifest.accessPolicy.validUntil -isnot [string] -or
+        $manifest.accessPolicy.validUntil -notmatch '^\d{4}-\d{2}-\d{2}$'
+    ) {
+        throw 'A política de acesso do manifesto do ZIP está ausente ou inválida.'
+    }
+    try {
+        [void][datetime]::ParseExact(
+            $manifest.accessPolicy.validUntil,
+            'yyyy-MM-dd',
+            [System.Globalization.CultureInfo]::InvariantCulture
+        )
+    }
+    catch {
+        throw 'A data de validade do manifesto do ZIP não existe no calendário.'
     }
     if ($manifest.version -isnot [string] -or $manifest.version -cne $Version) {
         throw "A versão do manifesto do ZIP não corresponde à versão solicitada ($Version)."

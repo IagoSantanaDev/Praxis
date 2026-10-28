@@ -28,7 +28,6 @@ __pycache__/
 *.crt
 *.key
 *.sig
-!/praxis.runtime.sig
 *.snk
 
 # IDE and OS noise

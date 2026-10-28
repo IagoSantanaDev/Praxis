@@ -1,3 +1,1 @@
 lib/**/*.ahk text eol=crlf
-praxis.runtime.json text eol=crlf
-praxis.runtime.sig -text

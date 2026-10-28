@@ -83,7 +83,7 @@ try {
             throw Error("Allowlist nao cobre a imagem runtime " imagem)
     }
 
-    for excluido in ["Praxis.exe", "Praxis-build-manifest.json"] {
+    for excluido in ["Praxis.exe", "Praxis-build-manifest.json", "Praxis-build-manifest.sig"] {
         if TemChave(manifesto_integridade_runtime, excluido)
             throw Error("Allowlist nao deveria conter " excluido)
     }

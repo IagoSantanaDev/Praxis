@@ -7,6 +7,9 @@
 ; encerramento.ahk registra OnExit logo depois da integridade, antes de criar
 ; pasta, catalogo, janela ou qualquer outro recurso que exija limpeza.
 
+global praxis_politica_expoente_publico := "010001"
+global praxis_politica_modulo_publico := "C084D17DD74D93C4D342361ECD3D70B66E5FDA26A59F30015DDB9B2763DC0D968B3467BB667C10E562AEA6611BC583473F1A0410580E6B6A93658213004A900F3A00BC89F7C1D7FA46835FC813667F8837E8E37877090FB42116385A222A82D2613D925C0F05CD91FB60CE637863F35CD696BF1D6AE94A61B4B8A65396F26D2B6C0FEDDA3CC7812CB867C1207345B749F43AE85AD9CFEB401E5FA9275C6BE4F18D17F71BCB8DF66D17FED1DE288A77C82CADC786B5573CB3E664BB5FD1C334B3A99243ABB9F0A802E3CD60E277EA71D94BC13D6F111D71639B58F755A5BDF019BC8A22935D5301B5222B588B3C332B22F82867F003FCCB0D13F7B1D00EF27AB1"
+
 ; Handle do mutex de instancia unica. Fica vivo enquanto o processo rodar;
 ; ao encerrar, o Windows libera o mutex automaticamente.
 global praxis_mutex_instancia := 0
@@ -17,7 +20,7 @@ IniciarPraxis() {
         return
     }
 
-    if !VerificarAcessoUsuarioPartida(A_UserName, A_ScriptDir) {
+    if (A_IsCompiled && !VerificarAcessoUsuarioPartida(A_UserName, A_ScriptDir)) {
         MsgBox("Acesso negado.", "Praxis", "Iconx")
         ExitApp(Configuracao.CodigoSaidaFalhaPartida)
     }
@@ -78,8 +81,7 @@ IniciarPraxis() {
 }
 
 VerificarAcessoUsuarioPartida(usuario, base := A_ScriptDir) {
-    static expoentePublico := "010001"
-    static moduloPublico := "A0D4E6159724F8CA7F57217FD69B5D35D5279921AA596A7E01E573C492E61CD3ACB0ED0F1DAE6723365FFD9B32983A09957BF02FB013A3783B166CEADA454F5909406847E354AC7D03E04D2F13DB092D4849E337A9E7FA22712F980513AE63B4F07180500EECE6331E5B40C8B4FC006FA52CB74227E408739F2E9F2F2177B35F0F68143E806AB78D6B7D0F72D026AFEC889DA03B8048AAC3894FC31331F7E8AA45F5836FFB3140987E2B996015CCF23F0B4F79D7BBE5AC0F36C2D10362EC9584EDD5E8E5E1B88462CA59AC60A94C4FC5B531FF6DC9AA3B280A670CAD14A38BAE2001C122FE04E2D12A6FA3526347726D8AE7326978AF4A32979D839F92617701"
+    global praxis_politica_expoente_publico, praxis_politica_modulo_publico
 
     try {
         if (Type(usuario) != "String" || usuario = "")
@@ -87,42 +89,70 @@ VerificarAcessoUsuarioPartida(usuario, base := A_ScriptDir) {
         if (Type(base) != "String" || base = "")
             throw ValueError("Diretório da política inválido", "VerificarAcessoUsuarioPartida")
 
-        caminhoPolitica := base "\praxis.runtime.json"
-        caminhoAssinatura := base "\praxis.runtime.sig"
-        if !FileExist(caminhoPolitica) || !FileExist(caminhoAssinatura) {
-            OutputDebug("Praxis: política de acesso ou assinatura ausente.")
+        caminhoManifesto := base "\Praxis-build-manifest.json"
+        caminhoAssinatura := base "\Praxis-build-manifest.sig"
+        if !FileExist(caminhoManifesto) || !FileExist(caminhoAssinatura) {
+            OutputDebug("Praxis: manifesto de build ou assinatura de acesso ausente.")
             return false
         }
 
-        conteudo := FileRead(caminhoPolitica, "RAW")
+        conteudo := FileRead(caminhoManifesto, "RAW")
         assinatura := FileRead(caminhoAssinatura, "RAW")
-        if !VerificarAssinaturaRsa2048(conteudo, assinatura, expoentePublico, moduloPublico) {
-            OutputDebug("Praxis: assinatura da política de acesso inválida.")
+        if !VerificarAssinaturaRsa2048(conteudo, assinatura,
+            praxis_politica_expoente_publico, praxis_politica_modulo_publico) {
+            OutputDebug("Praxis: assinatura do manifesto de build inválida.")
             return false
         }
 
         politica := JSON.parse(StrGet(conteudo, conteudo.Size, Configuracao.CodificacaoUtf8))
-        if !(politica is Map) || politica.Count != 1 || !politica.Has("usuarios_bloqueados")
-            throw ValueError("Formato da política de acesso inválido", "VerificarAcessoUsuarioPartida")
+        if !(politica is Map) || !politica.Has("accessPolicy")
+            throw ValueError("Manifesto sem política de acesso", "VerificarAcessoUsuarioPartida")
 
-        usuariosBloqueados := politica["usuarios_bloqueados"]
-        if !(usuariosBloqueados is Array)
-            throw ValueError("Lista de usuários bloqueados inválida", "VerificarAcessoUsuarioPartida")
-
-        for usuarioBloqueado in usuariosBloqueados {
-            if (Type(usuarioBloqueado) != "String" || usuarioBloqueado = ""
-                || Trim(usuarioBloqueado) != usuarioBloqueado)
-                throw ValueError("Nome de usuário bloqueado inválido", "VerificarAcessoUsuarioPartida")
-            if (usuario = usuarioBloqueado) {
-                OutputDebug("Praxis: usuário bloqueado pela política de acesso.")
-                return false
-            }
-        }
-        return true
+        return AutorizarPoliticaAcessoPartida(
+            politica,
+            usuario,
+            FormatTime(, "yyyy-MM-dd")
+        )
     } catch as erro {
         OutputDebug("Praxis: política de acesso recusada: " erro.Message)
         return false
     }
+}
+
+AutorizarPoliticaAcessoPartida(politica, usuario, dataAtual) {
+    if !(politica is Map) || !politica.Has("accessPolicy")
+        throw ValueError("Manifesto sem política de acesso", "VerificarAcessoUsuarioPartida")
+
+    configuracaoAcesso := politica["accessPolicy"]
+    if !(configuracaoAcesso is Map) || configuracaoAcesso.Count != 2
+        throw ValueError("Formato da política de acesso inválido", "VerificarAcessoUsuarioPartida")
+    if !configuracaoAcesso.Has("blockedWindowsUsers")
+        throw ValueError("Lista de usuários bloqueados ausente", "VerificarAcessoUsuarioPartida")
+    if !configuracaoAcesso.Has("validUntil")
+        throw ValueError("Data de validade ausente", "VerificarAcessoUsuarioPartida")
+
+    usuariosBloqueados := configuracaoAcesso["blockedWindowsUsers"]
+    if !(usuariosBloqueados is Array)
+        throw ValueError("Lista de usuários bloqueados inválida", "VerificarAcessoUsuarioPartida")
+
+    validade := configuracaoAcesso["validUntil"]
+    if (Type(validade) != "String" || !RegExMatch(validade, "^\d{4}-\d{2}-\d{2}$"))
+        throw ValueError("Data de validade inválida", "VerificarAcessoUsuarioPartida")
+    if (StrCompare(dataAtual, validade) >= 0) {
+        OutputDebug("Praxis: política de acesso vencida.")
+        return false
+    }
+
+    for usuarioBloqueado in usuariosBloqueados {
+        if (Type(usuarioBloqueado) != "String" || usuarioBloqueado = ""
+            || Trim(usuarioBloqueado) != usuarioBloqueado)
+            throw ValueError("Nome de usuário bloqueado inválido", "VerificarAcessoUsuarioPartida")
+        if (usuario = usuarioBloqueado) {
+            OutputDebug("Praxis: usuário bloqueado pela política de acesso.")
+            return false
+        }
+    }
+    return true
 }
 
 ; ─── CLI ──────────────────────────────────────────────────────────────────

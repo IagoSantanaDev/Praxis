@@ -87,32 +87,53 @@ Recomendação:
 - para publicar um ZIP já gerado, usar `tools/publish-release.ps1 -Version X.Y.Z -SkipBuild -AssetPath <arquivo.zip>`. O script confere o `Praxis-build-manifest.json` na raiz do ZIP: a versão deve corresponder ao parâmetro, o commit de origem ao `HEAD` e `sourceDirty` deve ser `false`;
 - usar uma tag por versão (`vX.Y.Z`) e não reaproveitar a release para acumular zips antigos.
 
-O build gera `dist/Praxis-X.Y.Z/distribution/`, `Praxis-build-manifest.json` e `Praxis-Portable-X.Y.Z.zip`. O executável contém a versão do build e o ícone de `assets/icon.ico`. A assinatura é opcional; para assinar, informe `-CertificateThumbprint` e, se necessário, `-SignToolPath` ao build ou ao script de publicação. Builds de release exigem uma árvore Git limpa.
+O build gera `dist/Praxis-X.Y.Z/distribution/`, `Praxis-build-manifest.json` e `Praxis-Portable-X.Y.Z.zip`. O executável contém a versão do build e o ícone de `assets/icon.ico`. A assinatura Authenticode do executável é opcional; para ela, informe `-CertificateThumbprint` e, se necessário, `-SignToolPath` ao build ou ao script de publicação. A assinatura RSA da política sempre é obrigatória. Builds de release exigem uma árvore Git limpa.
 
-### Política de acesso por usuário Windows
+### Política de acesso e validade
 
-`praxis.runtime.json` contém a lista `usuarios_bloqueados`; `praxis.runtime.sig`
-assina os bytes exatos do JSON com RSA-2048/SHA-256. A partida normal valida a
-assinatura antes de criar a instância ou abrir a interface. Usuário bloqueado,
-arquivo ausente ou política inválida recebem somente `Acesso negado.`. O modo
-`--integrity-check` continua disponível sem consultar essa política.
-O atributo do Git fixa o JSON em CRLF; a ferramenta assina essa representação
-estável, enquanto a assinatura binária fica fora de conversões de texto.
+`Praxis-build-manifest.json` inclui o objeto explícito `accessPolicy`, com
+`blockedWindowsUsers` e `validUntil`. O manifesto inteiro é assinado com
+RSA-2048/SHA-256; `Praxis-build-manifest.sig` acompanha o executável. Na partida
+normal do EXE, manifesto ausente, assinatura inválida, usuário bloqueado ou
+validade atingida resultam somente em `Acesso negado.`. Source segue disponível
+para desenvolvimento, e `--integrity-check` continua disponível sem consultar
+a política.
 
-Para alterar a lista, edite o JSON em UTF-8 sem BOM e assine-o com a identidade
-autorizada:
+A validade é inclusiva no bloqueio: a partir de 00:00 de `validUntil`, segundo
+o relógio local do Windows, o EXE não abre. Atrasar o relógio local pode
+contornar o prazo; proteção forte requer serviço de tempo confiável ou política
+gerenciada. A assinatura também não impede rollback para um manifesto antigo
+assinado nem substituição do executável.
+
+Para criar a chave portátil uma vez, rode o gerador local:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\assinar-praxis-runtime.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\criar-chave-assinatura-manifesto.ps1
 ```
 
-O script usa a chave privada não exportável no repositório
-`Cert:\CurrentUser\My` da conta signatária. Não copie nem versione essa chave.
-Para assinar uma política já copiada para outra pasta, informe `-PolicyPath`.
-O build copia os dois arquivos para a pasta ao lado de `Praxis.exe`; eles ficam
-fora da allowlist de integridade embutida porque a assinatura própria permite
-atualizar a política sem recompilar. O manifesto do build ainda registra os
-hashes presentes na compilação.
+O script cria `Downloads\Praxis-policy-signing.pfx` protegido por senha
+(mínimo 16 caracteres) e atualiza somente as constantes da chave pública em
+`lib/infra/partida.ahk`, que o executável incorpora. O PFX é privado:
+não o versione;
+`.gitignore` ignora `*.pfx`. Você pode enviar o PFX à sua nuvem, mas mantenha a
+senha fora dela e compartilhe-a somente com signatários autorizados. A senha é
+digitada localmente no momento de gerar ou usar o PFX; não fica em código,
+histórico de comandos nem no manifesto. Para usar outro caminho, informe
+`-PfxPath` ao gerador, build ou assinador.
+
+Para atualizar lista ou data sem recompilar, edite somente `accessPolicy` no
+manifesto ao lado do EXE, preserve o restante do JSON e assine os bytes exatos:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\assinar-praxis-manifest.ps1 `
+  -ManifestPath .\dist\Praxis-X.Y.Z\distribution\Praxis-build-manifest.json
+```
+
+O assinador pede a senha e grava `Praxis-build-manifest.sig` ao lado do
+manifesto. O build também assina automaticamente. Manifesto e assinatura
+precisam sempre ser distribuídos juntos; a chave pública precisa corresponder
+ao PFX usado. Um PFX/senha incorretos fazem assinatura ou build falhar
+explicitamente.
 
 ### Configuração compartilhada
 
@@ -130,7 +151,7 @@ O `Praxis-build-manifest.json` é gerado e traz, além da lista de arquivos com 
 
 **Cobertura atual da integridade (2026-10-22):** o manifesto embutido no executável verifica os **41 arquivos estáticos** que o build monta no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as 34 imagens em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
 
-A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. Consequência prática: esses dois sidecars continuam sem proteção de runtime, e o `Praxis-build-manifest.json` deve ser tratado como registro de build — inclusive para conferência manual — e não como arquivo protegido.
+A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. O manifesto tem proteção separada por assinatura RSA; a assinatura destacada também fica fora da allowlist. Isso valida origem e integridade dos bytes, não impede rollback para par antigo válido.
 
 Fora do pacote, nada é verificado: a pasta `Logs/` de `Documents\Praxis` e qualquer arquivo que o usuário crie ao lado do executável são ignorados pela allowlist.
 

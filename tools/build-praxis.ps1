@@ -17,6 +17,8 @@ param(
     [string]$CertificateStoreLocation = 'CurrentUser',
     [string]$CertificateStoreName = 'My',
     [string]$TimestampUrl = 'http://timestamp.digicert.com',
+    [string]$AccessPolicyPfxPath,
+    [System.Security.SecureString]$AccessPolicyPfxPassword,
     [switch]$Release
 )
 
@@ -25,7 +27,11 @@ $ErrorActionPreference = 'Stop'
 
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $BuildManifestName = 'Praxis-build-manifest.json'
-$RuntimePolicyFiles = @('praxis.runtime.json', 'praxis.runtime.sig')
+$BuildManifestSignatureName = 'Praxis-build-manifest.sig'
+$AccessPolicyPublicKeyPath = Join-Path $ProjectRoot 'lib\infra\partida.ahk'
+$SigningHelpersPath = Join-Path $PSScriptRoot 'praxis-manifest-signing.ps1'
+$AccessPolicyBlockedUsers = @('carlosp.ferreira')
+$AccessPolicyValidUntil = '2027-01-14'
 # O manifesto e lido por ferramentas que nao aceitam BOM, e Set-Content -Encoding
 # UTF8 no Windows PowerShell 5.1 escreve BOM. O gravador sem BOM e um so, aqui.
 $Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
@@ -53,6 +59,24 @@ $VendoredAhk2ExePath = Join-Path $ProjectRoot 'vendor\Ahk2Exe.exe'
 $VendoredBasePath = Join-Path $ProjectRoot 'vendor\AutoHotkey64.exe'
 $RuntimeDependencySource = Join-Path $ProjectRoot $Configuration.arquivos.webview_loader.source
 $RuntimeDependencyRelative = $Configuration.arquivos.webview_loader.distribuicao
+if ([string]::IsNullOrWhiteSpace($AccessPolicyPfxPath)) {
+    $AccessPolicyPfxPath = Join-Path $env:USERPROFILE 'Downloads\Praxis-policy-signing.pfx'
+}
+. $SigningHelpersPath
+$policyPassword = $AccessPolicyPfxPassword
+try {
+    $accessPolicyDate = [datetime]::ParseExact(
+        $AccessPolicyValidUntil,
+        'yyyy-MM-dd',
+        [System.Globalization.CultureInfo]::InvariantCulture
+    )
+}
+catch [System.FormatException] {
+    throw "AccessPolicyValidUntil deve usar a data real no formato yyyy-MM-dd: $AccessPolicyValidUntil"
+}
+if ($accessPolicyDate -le [datetime]::Today) {
+    throw "A data de validade da política deve ser futura: $AccessPolicyValidUntil"
+}
 
 # Acima deste tamanho de linha o Ahk2Exe deste projeto nao embute o literal:
 # compila com exit 0 e gera um executavel que trava em runtime. Medido em
@@ -126,11 +150,8 @@ function New-RuntimeIntegrityModule {
     # uma segunda varredura da pasta: duas listas divergiriam sem aviso e a
     # divergencia so apareceria como integridade_ok em um pacote quebrado.
     # O proprio manifesto fica de fora pelo nome, porque ele e escrito na pasta
-    # depois da varredura. A politica externa tambem fica fora: a assinatura RSA
-    # protege esses bytes e permite atualizar a lista sem recompilar o executavel.
-    $entradas = @($Files | Where-Object {
-        $_.path -ne $BuildManifestName -and $_.path -notin $RuntimePolicyFiles
-    })
+    # depois da varredura e recebe assinatura destacada.
+    $entradas = @($Files | Where-Object { $_.path -ne $BuildManifestName })
     if ($entradas.Count -eq 0) {
         throw "Allowlist de integridade ficou vazia: nenhum arquivo de runtime em $DistributionDir"
     }
@@ -327,6 +348,19 @@ if ($CertificateThumbprint) {
             $signTool = $signToolCommand.Source
         }
     }
+
+    $policyPassword = Read-PraxisManifestPfxPassword -Password $AccessPolicyPfxPassword
+    $policySigningCertificate = Import-PraxisManifestSigningCertificate `
+        -PfxPath $AccessPolicyPfxPath `
+        -Password $policyPassword
+    try {
+        Assert-PraxisManifestSigningCertificate `
+            -Certificate $policySigningCertificate `
+            -PublicKeyPath $AccessPolicyPublicKeyPath
+    }
+    finally {
+        $policySigningCertificate.Dispose()
+    }
     if (-not $signTool) {
         throw 'signtool.exe não foi encontrado. Instale o Windows SDK ou informe -SignToolPath para assinar o executável.'
     }
@@ -372,14 +406,6 @@ foreach ($legalFile in @('COPYRIGHT', 'LICENSE', 'NOTICE.md')) {
     $sourcePath = Join-Path $ProjectRoot $legalFile
     if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
         throw "Documento obrigatório da distribuição não encontrado: $sourcePath"
-    }
-    Copy-Item -LiteralPath $sourcePath -Destination $DistributionDir
-}
-
-foreach ($policyFile in $RuntimePolicyFiles) {
-    $sourcePath = Join-Path $ProjectRoot $policyFile
-    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
-        throw "Arquivo obrigatório da política de acesso não encontrado: $sourcePath"
     }
     Copy-Item -LiteralPath $sourcePath -Destination $DistributionDir
 }
@@ -572,6 +598,10 @@ $manifest = [ordered]@{
         }
     }
     runtimeManifest = $runtimeManifest
+    accessPolicy = [ordered]@{
+        blockedWindowsUsers = $AccessPolicyBlockedUsers
+        validUntil = $AccessPolicyValidUntil
+    }
     signing = [ordered]@{
         signed = [bool]$thumbprint
         method = $signingMethod
@@ -583,6 +613,15 @@ $manifestJson = $manifest | ConvertTo-Json -Depth 6
 $distributionManifestPath = Join-Path $DistributionDir $BuildManifestName
 [System.IO.File]::WriteAllText($distributionManifestPath, $manifestJson, $Utf8NoBom)
 [System.IO.File]::WriteAllText($ManifestPath, $manifestJson, $Utf8NoBom)
+$policyPassword = Read-PraxisManifestPfxPassword -Password $policyPassword
+$signerPath = Join-Path $ProjectRoot 'tools\assinar-praxis-manifest.ps1'
+& $signerPath -ManifestPath $distributionManifestPath `
+    -PfxPath $AccessPolicyPfxPath `
+    -Password $policyPassword `
+    -PublicKeyPath $AccessPolicyPublicKeyPath
+$distributionSignaturePath = [System.IO.Path]::ChangeExtension($distributionManifestPath, '.sig')
+$releaseSignaturePath = Join-Path $ReleaseRoot $BuildManifestSignatureName
+Copy-Item -LiteralPath $distributionSignaturePath -Destination $releaseSignaturePath
 
 # So agora o executavel pode entrar no pacote: ja foi compilado e assinado, e
 # ele nunca entrou em $files nem na allowlist. Copiado antes do compile, ele

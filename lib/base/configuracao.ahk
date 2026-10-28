@@ -17,6 +17,7 @@ class Configuracao {
         "fechamento.data_vencimento", ["assets\fechar_remessa\fechamento_data_vencimento.png", "ImageSearch\fechamento_data_vencimento.png"],
         "fechamento.lote_referencia", ["assets\fechar_remessa\fechamento_lote_referencia.png", "ImageSearch\fechamento_lote_referencia.png"],
         "fechamento.campo_remessa", ["assets\fechar_remessa\fechamento_campo_remessa.png", "ImageSearch\fechamento_campo_remessa.png"],
+        "fechamento.entrega_remessas", ["assets\fechar_remessa\fechamento_entrega_remessas.png", "ImageSearch\fechamento_entrega_remessas.png"],
         "tiss_xml.codigo_convenio", ["assets\tiss_xml\tiss_codigo_convenio.png", "ImageSearch\tiss_codigo_convenio.png"],
         "tiss_xml.regerar_lotes", ["assets\tiss_xml\tiss_regerar_lotes.png", "ImageSearch\tiss_regerar_lotes.png"],
         "tiss_xml.tela_tiss", ["assets\tiss_xml\tela_tiss.png", "ImageSearch\tela_tiss.png"],
@@ -47,7 +48,8 @@ class Configuracao {
         "tela_tiss.png", "C0C0C0",
         "tiss_xml_gerado.png", "C0C0C0",
         "ffcv_popup_aberto.png", "C0C0C0",
-        "log_erro.png", "C0C0C0"
+        "log_erro.png", "C0C0C0",
+        "fechamento_entrega_remessas.png", "C0C0C0"
     )
     ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base ou
     ; topo monta o retangulo da medida do client; "client" e a area toda.
@@ -81,6 +83,7 @@ class Configuracao {
         "mv_modal_erro.png", Map("ancora", "client"),
         "mv_modal_info.png", Map("ancora", "client"),
         "tela_tiss.png", Map("ancora", "topo", "topo", 33, "altura", 220, "direita", 989),
+        "fechamento_entrega_remessas.png", Map("ancora", "topo", "topo", 33, "altura", 220, "direita", 989),
         "tiss_codigo_convenio.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "tiss_log_evento.png", Map("ancora", "topo", "topo", 33, "altura", 220, "direita", 989),
         "tiss_regerar_lotes.png", Map("ancora", "client"),

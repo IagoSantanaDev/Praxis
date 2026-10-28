@@ -207,6 +207,12 @@ FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAnte
         impressao := ConsultarEImprimirRelatorioDaRemessa(remessa)
         for evento in impressao["eventos"]
             eventos.Push(evento)
+        ; A consulta fecha a propria tela pela assinatura anterior; neste ramo,
+        ; a imagem confirma que a tela de fechamento voltou antes de fechar.
+        EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
+            , () => AguardarImagem(janela
+                , [CaminhoImagemFechamento("entrega_remessas")], 0) != 0
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     } else {
         AbrirAtendimentos(janela)
         ; A confirmação da impressão e o aviso de andamento ausente são do
@@ -214,13 +220,13 @@ FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAnte
         impressao := ImprimirRelatorioAtendimentos()
         for evento in impressao["eventos"]
             eventos.Push(evento)
+        ; O título da tela atual é estável neste caminho, então a volta mantém
+        ; a conferência de tela já usada pelo fluxo.
+        EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
+            , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     }
 
-    ; A impressão abre uma janela separada; esperar a tela de fechamento voltar
-    ; para a frente evita enviar o fechamento para a janela errada.
-    EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
-        , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
-        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     FecharTelaFechamento(janela, assinaturaAntes)
     return true
 }
