@@ -2308,3 +2308,13 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[implementação, 2026-10-27]** `praxis.runtime.json` e `praxis.runtime.sig` são copiados para a distribuição e excluídos da allowlist embutida, mas continuam no manifesto do build. A ferramenta `tools/assinar-praxis-runtime.ps1` assina atualizações com a chave privada não exportável.
 - **[validação, 2026-10-27]** Probes de política e integridade passaram; o build empacotou os dois arquivos sem incluí-los na allowlist; `Praxis.exe --integrity-check` terminou com código 0.
 - **[pendente]** Conferência visual da mensagem de bloqueio não foi feita.
+
+## 2.21 Política de acesso e validade no manifesto do build (2026-10-28)
+
+- **[você, decisão em 2026-10-28]** Substituir `praxis.runtime.json` por uma seção explícita `accessPolicy` em `Praxis-build-manifest.json`, contendo a lista de usuários bloqueados e a data de validade; não ocultar os campos.
+- **[você, decisão em 2026-10-28]** Assinar o manifesto completo em arquivo destacado `Praxis-build-manifest.sig`, usando RSA-2048/SHA-256 e a chave privada não exportável já provisionada. Manifesto ausente, assinatura inválida ou política inválida negam acesso.
+- **[você, decisão em 2026-10-28]** Manter `carlosp.ferreira` bloqueado; validade até `2027-01-14`, negando a partir de 00:00 dessa data pelo relógio local do Windows.
+- **[você, decisão em 2026-10-28]** Aplicar a política somente ao executável compilado, após o despacho da CLI e antes do mutex/UI. Source segue disponível para desenvolvimento; `--integrity-check` continua independente da política.
+- **[você, decisão em 2026-10-28]** Ao bloquear por usuário ou vencimento, manter o executável e mostrar somente `Acesso negado.`; não implementar autoexclusão.
+- **[você, limitação aceita em 2026-10-28]** A validade depende do relógio local, que pode ser atrasado; sem serviço de tempo confiável ou política administrada, não há garantia forte contra contorno. A assinatura também não impede rollback para manifesto antigo assinado nem substituição do executável.
+- **[pendente]** Implementação, validação mecânica e conferência da mensagem de vencimento ainda não foram feitas.
