@@ -132,31 +132,36 @@ AguardarConclusaoFechamento(janela) {
     return resultado
 }
 
-AbrirAtendimentos(janela, abrirRelatorio := true) {
-    Registrar(Configuracao.NivelRegistroEtapa, abrirRelatorio
-        ? "Fechamento: abrindo atendimentos da remessa."
-        : "Fechamento: verificando o retorno da tela.")
-    if (abrirRelatorio && WinExist(IMPRESSAO_JANELA_RELATORIO)) {
+; A imagem de log aparece na tela de fechamento quando o MV recusa a operação
+; anterior. O Retorna limpa o estado antes de Atendimentos ou da consulta.
+; `nomeFuncao` mantém o `Error.What` do passo que chamou, como em FecharTelaDoMv.
+TratarLogDeErroFechamento(janela, nomeFuncao := "TratarLogDeErroFechamento") {
+    inicio := A_TickCount
+    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
+        throw ErroFatal("Não consegui trazer a tela de fechamento para frente.", nomeFuncao)
+    imagem := CaminhoImagemLogErro()
+    if !LogDeErroVisivel(janela, imagem)
+        return false
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: log de erro visivel; acionando Retorna.")
+    if !ClicarBotao(janela, FECHAMENTO_BOTAO_RETORNA)
+        throw ErroFatal("Não consegui acionar Retorna na tela de fechamento.", nomeFuncao)
+    if !AguardarAusenciaEstavel(() => LogDeErroVisivel(janela, imagem)
+        , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
+        throw ErroFatal("A tela de fechamento não voltou depois de Retorna.", nomeFuncao)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: log de erro tratado em "
+        ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return true
+}
+
+AbrirAtendimentos(janela) {
+    Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: abrindo atendimentos da remessa.")
+    if WinExist(IMPRESSAO_JANELA_RELATORIO) {
         Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: relatorio de atendimentos ja estava aberto.")
         return true
     }
     if WinExist(MV_MODAL_FECHAMENTO)
         throw ErroFatal("O popup do fechamento ainda está aberto antes de Atendimentos da Remessa.", "AbrirAtendimentos")
-    if !TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-        throw ErroFatal("Não consegui trazer a tela de fechamento para frente.", "AbrirAtendimentos")
-
-    imagem := CaminhoImagemLogErro()
-    if LogDeErroVisivel(janela, imagem) {
-        Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: log de erro visivel; acionando Retorna.")
-        if !ClicarBotao(janela, FECHAMENTO_BOTAO_RETORNA)
-            throw ErroFatal("Não consegui acionar Retorna na tela de fechamento.", "AbrirAtendimentos")
-        if !AguardarAusenciaEstavel(() => LogDeErroVisivel(janela, imagem)
-            , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
-            throw ErroFatal("A tela de fechamento não voltou depois de Retorna.", "AbrirAtendimentos")
-    }
-
-    if !abrirRelatorio
-        return false
+    TratarLogDeErroFechamento(janela, "AbrirAtendimentos")
 
     if WinExist(IMPRESSAO_JANELA_RELATORIO)
         return true
@@ -203,16 +208,14 @@ FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAnte
     Registrar(Configuracao.NivelRegistroEtapa, "Fechamento: conclusao do fechamento confirmada.")
     if (resultadoFechamento = "aviso") {
         RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
-        AbrirAtendimentos(janela, false)
-        impressao := ConsultarEImprimirRelatorioDaRemessa(remessa)
-        for evento in impressao["eventos"]
+        TratarLogDeErroFechamento(janela)
+        consulta := ConsultarEImprimirRelatorioDaRemessa(remessa)
+        for evento in consulta["eventos"]
             eventos.Push(evento)
         ; A consulta fecha a propria tela pela assinatura anterior; neste ramo,
         ; a imagem confirma que a tela de fechamento voltou antes de fechar.
-        EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
-            , () => AguardarImagem(janela
-                , [CaminhoImagemFechamento("entrega_remessas")], 0) != 0
-            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+        chegou := () => AguardarImagem(janela
+            , [CaminhoImagemFechamento("entrega_remessa")], 0) != 0
     } else {
         AbrirAtendimentos(janela)
         ; A confirmação da impressão e o aviso de andamento ausente são do
@@ -222,11 +225,11 @@ FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAnte
             eventos.Push(evento)
         ; O título da tela atual é estável neste caminho, então a volta mantém
         ; a conferência de tela já usada pelo fluxo.
-        EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
-            , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
-            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+        chegou := () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
     }
 
+    EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO, chegou
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
     FecharTelaFechamento(janela, assinaturaAntes)
     return true
 }

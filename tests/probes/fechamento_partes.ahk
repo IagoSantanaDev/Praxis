@@ -170,8 +170,8 @@ try {
     cliquesRetornaProbe := 0
     if !Aguardar(() => LogDeErroVisivel(janelaComLog, imagemProbe), 2000)
         throw Error("A imagem de log nao apareceu na tela sintetica")
-    if AbrirAtendimentos(janelaComLog, false)
-        throw Error("A verificacao da imagem abriu Atendimentos")
+    if !TratarLogDeErroFechamento(janelaComLog)
+        throw Error("O log de erro visivel nao foi tratado")
     if (cliquesRetornaProbe != 1 || LogDeErroVisivel(janelaComLog, imagemProbe))
         throw Error("Retorna nao removeu a imagem de erro antes do proximo passo")
     telaComLog.Destroy()
@@ -210,8 +210,7 @@ try {
         throw Error("A imagem exibida na janela sintetica nao foi encontrada pelo ImageSearch")
     telaComImagem.Destroy()
 
-    ; A ausencia inicial leva direto à consulta de Button3, sem inferir que o
-    ; fechamento concluiu apenas por uma espera.
+    ; A ausência inicial não aciona Retorna nem infere o fim do fechamento.
     telaSemImagem := Gui("+ToolWindow", "Praxis Probe Fechamento Ausencia")
     telaSemImagem.AddButton(, "1")
     telaSemImagem.AddButton(, "2")
@@ -221,8 +220,8 @@ try {
     janelaSemImagem := "ahk_id " telaSemImagem.Hwnd
     if !TrazerAFrente(janelaSemImagem, Configuracao.TimeoutControleMs)
         throw Error("Nao consegui ativar a janela sem a imagem")
-    if AbrirAtendimentos(janelaSemImagem, false)
-        throw Error("A verificacao sem imagem abriu Atendimentos")
+    if TratarLogDeErroFechamento(janelaSemImagem)
+        throw Error("A verificacao sem imagem tratou um log inexistente")
     if (EstadoBotaoAtendimentos(janelaSemImagem) != "desabilitado")
         throw Error("Button3 desabilitado nao foi identificado")
     telaSemImagem.Destroy()
