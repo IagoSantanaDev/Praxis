@@ -1,9 +1,9 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezesseis
-; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta e
-; o significado dos seis popups de erro.
+; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezenove
+; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta,
+; o nome do mes por extenso e o significado dos seis popups de erro.
 ;
 ; O caminho de runtime das imagens e resolvido sob A_ScriptDir, e aqui isso e
 ; tests\probes, entao o probe copia os assets reais para o lado dele pelo nome de
@@ -56,6 +56,9 @@ imagensFfcv := Map(
     "erro_conta_outra_remessa", "ffcv_remessa\erro_conta_outra_remessa.png",
     "erro_conta_remessa_conflitante", "ffcv_remessa\erro_conta_remessa_conflitante.png",
     "ffcv_consulta_sem_registros", "ffcv_remessa\ffcv_consulta_sem_registros.png",
+    "ffcv_competencia_formulario", "ffcv_remessa\ffcv_competencia_formulario.png",
+    "ffcv_competencia_descricao", "ffcv_remessa\ffcv_competencia_descricao.png",
+    "ffcv_competencia_campo", "ffcv_remessa\ffcv_competencia_campo.png",
     "ffcv_remessa_sinal", "ffcv_remessa\ffcv_remessa_sinal.png",
     "ffcv_campo_conta", "ffcv_remessa\ffcv_campo_conta.png",
     "ffcv_popup_aberto", "ffcv_remessa\ffcv_popup_aberto.png",
@@ -78,7 +81,8 @@ try {
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
         "erro_conta_remessa_conflitante",
         "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto",
-        "dropdown_tipo"
+        "dropdown_tipo",
+        "competencia_formulario", "competencia_descricao", "competencia_campo"
     ]
     FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png"
         , pastaImagemProbe "\mv_consulta_habilitada.png", 1)
@@ -165,6 +169,20 @@ try {
         throw Error("Campo de data divergente da combinacao de competencia")
     if (novaRemessa["tipo"] != "Edit3" || novaCompetencia["tipo"] != "Edit4")
         throw Error("Campo de tipo divergente da combinacao de competencia")
+
+    ; O mes por extenso sai da competencia: 11/2026 vira NOVEMBRO, e o acento
+    ; vai como esta, que e o que a Descricao da Fatura espera.
+    if (NomeDoMesDaCompetencia("11/2026") != "NOVEMBRO")
+        throw Error("Competencia 11/2026 nao virou NOVEMBRO")
+    if (NomeDoMesDaCompetencia("03/2027") != "MARÇO")
+        throw Error("Competencia 03/2027 nao virou MARÇO")
+    if (NomeDoMesDaCompetencia("01/2026") != "JANEIRO"
+        || NomeDoMesDaCompetencia("12/2026") != "DEZEMBRO")
+        throw Error("Primeiro ou ultimo mes do ano divergiu do nome por extenso")
+    ; Mes 00 e 13 nao tem nome: o MV aceitaria a descricao errada em silencio.
+    for competenciaInvalida in ["00/2026", "13/2026"]
+        EsperarValueErrorContexto(() => NomeDoMesDaCompetencia(competenciaInvalida)
+            , "Competência sem mês de 01 a 12", "NomeDoMesDaCompetencia", competenciaInvalida)
 
     ; As seis recusas conhecidas, cada uma com o arquivo que a prova.
     reconhecimento := ImagensErroConta()

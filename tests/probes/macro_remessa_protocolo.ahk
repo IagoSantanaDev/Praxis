@@ -37,6 +37,7 @@ probe_eventos_impressao_insercao := []
 probe_eventos_impressao_fechamento := []
 probe_xmls := []
 probe_ordem := []
+probe_competencia_criada := false
 probe_raiz_log := A_Temp "\Praxis\macro-remessa-log-" A_ScriptHwnd
 
 ; A baixa devolve o que a rodada montou. `probe_baixadas` mapeia protocolo para
@@ -54,6 +55,7 @@ BaixarProtocolo(protocolo, coletarContas := true) {
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     , podeFechar := "", suprimirImpressao := "") {
     global probe_insercoes, probe_ordem, probe_eventos_impressao_insercao
+    global probe_competencia_criada
     numero := probe_insercoes.Length + 1
     remessaCriada := "55" numero
     probe_ordem.Push("montar:" remessaCriada)
@@ -66,7 +68,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
         "imprimir", imprimir,
         "remessa_devolvida", remessaCriada
     ))
-    if (remessa = "")
+    if (remessa = "" || probe_competencia_criada)
         RegistrarFato("remessa_criada", Map("remessa", remessaCriada))
     RegistrarFato("remessa_salva", Map("remessa", remessaCriada))
     ; Contas iniciadas por 8 exigem acao; as iniciadas por 9 ja estao inclusas.
@@ -81,7 +83,8 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
             aceitas.Push(conta)
     }
     resultado := Map("aceitas", aceitas, "recusadas", recusadas
-        , "remessa", remessaCriada, "eventos", probe_eventos_impressao_insercao.Clone())
+        , "remessa", remessaCriada, "eventos", probe_eventos_impressao_insercao.Clone()
+        , "competencia_criada", probe_competencia_criada)
     probe_insercoes[probe_insercoes.Length]["suprimir_impressao"] :=
         IsObject(suprimirImpressao) && suprimirImpressao(resultado)
     ; O probe nao fecha a tela; o que interessa e que a politica foi recebida.
@@ -145,6 +148,7 @@ PrepararColeta(coleta) {
     global probe_baixadas, probe_insercoes, probe_fechamentos, probe_xmls, probe_ordem
     global probe_eventos_baixa, probe_raiz_log
     global probe_eventos_impressao_insercao, probe_eventos_impressao_fechamento
+    global probe_competencia_criada
     if (EstadoAtual() = Configuracao.EstadoRodando)
         EncerrarExecucao(Configuracao.EstadoOciosa)
     if !IniciarExecucao("macro_remessa_protocolo")
@@ -161,6 +165,7 @@ PrepararColeta(coleta) {
     probe_eventos_impressao_fechamento := []
     probe_xmls := []
     probe_ordem := []
+    probe_competencia_criada := false
 }
 
 itensComRotulo(rotulo) {
@@ -604,6 +609,51 @@ try {
     ConferirIgual(probe_fechamentos.Length, 1
         , "o aviso do protocolo nao impede o fechamento da remessa")
     ConferirIgual(probe_xmls.Length, 1, "e o XML sai do mesmo jeito")
+
+    ; ─── Competência criada: a remessa pedida não foi usada ─────────────────
+    ; Quando a competência não existia, a tela cria a competência e a remessa
+    ; nova, e a remessa informada não pode ser usada. O macro avisa em vez de
+    ; deixar a diferença passar calada.
+    PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
+    probe_competencia_criada := true
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "518974",
+        "competencia", "11/2026",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    itens := itensComRotulo("551 | 99887766")
+    ConferirIgual(itens.Length, 2, "o aviso da competência nova vem antes do resumo")
+    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemAviso, "e aviso")
+    ConferirIgual(itens[1]["mensagem"]
+        , "A competência 11/2026 não existia e foi criada. A remessa 518974 não foi usada; a remessa 551 foi criada."
+        , "o aviso nomeia a competência, a remessa ignorada e a remessa criada")
+
+    ; Sem remessa informada nada foi ignorado, e o aviso não sai: ele existe para
+    ; dizer qual remessa deixou de ser usada.
+    PrepararColeta(Map("99887766", [Linha("99887766", "55667788", "7788")]))
+    probe_competencia_criada := true
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "11/2026",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "false"
+    ))
+
+    itens := itensComRotulo("551 | 99887766")
+    ConferirIgual(itens.Length, 1, "sem remessa informada não há aviso de remessa ignorada")
+    ConferirIgual(itens[1]["nivel"], Configuracao.NivelItemInformativo, "só o resumo da remessa")
 
     FileAppend("OK: macro_remessa_protocolo`n", probe_marcador, "UTF-8")
 } catch Any as erro {

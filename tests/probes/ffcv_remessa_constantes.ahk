@@ -59,6 +59,28 @@ try {
         || FFCV_REMESSA_TABS_TIPO != 3)
         throw Error("Quantidade de Tabs divergem dos valores aprovados")
 
+    ; O formulario de fatura nova reaproveita o mesmo Edit3 em cada pergunta
+    ; (Para criar nova competencia:13-19).
+    if (FFCV_REMESSA_CAMPO_FATURA != "Edit3"
+        || FFCV_REMESSA_TABS_INICIO_FATURA != 2
+        || FFCV_REMESSA_TABS_FATURA != 1)
+        throw Error("Campos do formulario de fatura nova divergem dos valores aprovados")
+
+    ; A remessa que nasce com a competencia nova e a primeira da grade: mesma
+    ; coluna da celula conhecida, altura menor (Para criar nova competencia:27).
+    if (FFCV_REMESSA_CELULA_REMESSA_NOVA_X != 16
+        || FFCV_REMESSA_CELULA_REMESSA_NOVA_Y != 173)
+        throw Error("Celula da remessa nova diverge do valor aprovado")
+
+    ; O mes por extenso vai com acento para a Descricao da Fatura, e os doze
+    ; meses precisam estar todos la: mes sem nome nao vira descricao vazia.
+    if (FFCV_REMESSA_MESES.Count != 12
+        || FFCV_REMESSA_MESES["03"] != "MARÇO"
+        || FFCV_REMESSA_MESES["11"] != "NOVEMBRO"
+        || FFCV_REMESSA_MESES["01"] != "JANEIRO"
+        || FFCV_REMESSA_MESES["12"] != "DEZEMBRO")
+        throw Error("Meses por extenso divergem dos valores aprovados")
+
     if (FFCV_REMESSA_COMBO_BARCODE != "ComboBox2"
         || FFCV_REMESSA_COMBO_TIPO != "ComboBox1"
         || FFCV_REMESSA_POPUP_CONFIRMAR != "Button2"
