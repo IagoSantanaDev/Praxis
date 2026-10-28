@@ -75,10 +75,6 @@
             "campo_remessa": {
                 "distribuicao": "ImageSearch\\fechamento_campo_remessa.png",
                 "source": "assets\\fechar_remessa\\fechamento_campo_remessa.png"
-            },
-            "entrega_remessa": {
-                "distribuicao": "ImageSearch\\fechamento_entrega_remessa.png",
-                "source": "assets\\fechar_remessa\\fechamento_entrega_remessa.png"
             }
         },
         "imagens_tiss_xml": {
@@ -238,8 +234,7 @@
             "tela_tiss.png": "C0C0C0",
             "tiss_xml_gerado.png": "C0C0C0",
             "ffcv_popup_aberto.png": "C0C0C0",
-            "log_erro.png": "C0C0C0",
-            "fechamento_entrega_remessa.png": "C0C0C0"
+            "log_erro.png": "C0C0C0"
         },
         "regioes": {
             "faixa_status": {
@@ -297,7 +292,6 @@
             "mv_modal_erro.png": "tela_inteira",
             "mv_modal_info.png": "tela_inteira",
             "tela_tiss.png": "area_maior",
-            "fechamento_entrega_remessa.png": "area_maior",
             "tiss_codigo_convenio.png": "faixa_status",
             "tiss_log_evento.png": "area_maior",
             "tiss_regerar_lotes.png": "tela_inteira",

@@ -209,13 +209,13 @@ FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAnte
     if (resultadoFechamento = "aviso") {
         RegistrarEvento(eventos, "Fechamento", "remessa_ja_fechada")
         TratarLogDeErroFechamento(janela)
+        ; A consulta abre a tela de consulta a partir da tela principal do FFCV
+        ; e usa a assinatura dela como retorno. Com o fechamento aberto, o
+        ; retorno seria a própria tela de fechamento.
+        FecharTelaFechamento(janela, assinaturaAntes)
         consulta := ConsultarEImprimirRelatorioDaRemessa(remessa)
         for evento in consulta["eventos"]
             eventos.Push(evento)
-        ; A consulta fecha a propria tela pela assinatura anterior; neste ramo,
-        ; a imagem confirma que a tela de fechamento voltou antes de fechar.
-        chegou := () => AguardarImagem(janela
-            , [CaminhoImagemFechamento("entrega_remessa")], 0) != 0
     } else {
         AbrirAtendimentos(janela)
         ; A confirmação da impressão e o aviso de andamento ausente são do
@@ -225,11 +225,10 @@ FecharRemessaNaTela(janela, remessa, dataEntrega, dataVencimento, assinaturaAnte
             eventos.Push(evento)
         ; O título da tela atual é estável neste caminho, então a volta mantém
         ; a conferência de tela já usada pelo fluxo.
-        chegou := () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
+        EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO
+            , () => InStr(WinGetTitle(janela), FECHAMENTO_TITULO)
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+        FecharTelaFechamento(janela, assinaturaAntes)
     }
-
-    EsperarTelaVoltar(janela, IMPRESSAO_JANELA_RELATORIO, chegou
-        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-    FecharTelaFechamento(janela, assinaturaAntes)
     return true
 }
