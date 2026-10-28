@@ -62,14 +62,14 @@ try {
     ; O formulario de fatura nova reaproveita o mesmo Edit3 em cada pergunta
     ; (Para criar nova competencia:13-19).
     if (FFCV_REMESSA_CAMPO_FATURA != "Edit3"
-        || FFCV_REMESSA_TABS_INICIO_FATURA != 2
+        || FFCV_REMESSA_TABS_COMPETENCIA != 2
         || FFCV_REMESSA_TABS_FATURA != 1)
         throw Error("Campos do formulario de fatura nova divergem dos valores aprovados")
 
     ; A remessa que nasce com a competencia nova e a primeira da grade: mesma
     ; coluna da celula conhecida, altura menor (Para criar nova competencia:27).
-    if (FFCV_REMESSA_CELULA_REMESSA_NOVA_X != 16
-        || FFCV_REMESSA_CELULA_REMESSA_NOVA_Y != 173)
+    if (FFCV_REMESSA_CELULA_COMPETENCIA_CRIADA_X != 16
+        || FFCV_REMESSA_CELULA_COMPETENCIA_CRIADA_Y != 173)
         throw Error("Celula da remessa nova diverge do valor aprovado")
 
     ; O mes por extenso vai com acento para a Descricao da Fatura, e os doze

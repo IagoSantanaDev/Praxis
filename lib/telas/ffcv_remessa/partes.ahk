@@ -143,8 +143,8 @@ SelecionarRemessaExistente(janela, remessa) {
 ; Quando a competência acabou de ser criada, o formulário de remessa já está na
 ; tela: o F6 é pulado e o que prova o formulário é a imagem `sinal`, a mesma que
 ; o F6 mostra.
-CriarRemessaNova(janela, tipo, campos, formularioAberto := false) {
-    if formularioAberto {
+CriarRemessaNova(janela, tipo, campos, competenciaCriada := false) {
+    if competenciaCriada {
         Registrar(Configuracao.NivelRegistroEtapa, "FFCV: formulário de remessa já aberto pela competência nova; F6 pulado.")
         if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("sinal")]
             , Configuracao.TimeoutTelaMs)
@@ -183,9 +183,9 @@ CriarRemessaNova(janela, tipo, campos, formularioAberto := false) {
 ; O número da remessa criada fica na célula (16,196) da grade — ou em (16,173)
 ; quando ela nasceu junto com a competência nova e é a primeira linha. A
 ; coordenada é bruta: LerCampoPorClique aplica o deslocamento de grid.
-CopiarNumeroRemessa(janela, linhaNova := false) {
-    x := linhaNova ? FFCV_REMESSA_CELULA_REMESSA_NOVA_X : FFCV_REMESSA_CELULA_REMESSA_X
-    y := linhaNova ? FFCV_REMESSA_CELULA_REMESSA_NOVA_Y : FFCV_REMESSA_CELULA_REMESSA_Y
+CopiarNumeroRemessa(janela, competenciaCriada := false) {
+    x := competenciaCriada ? FFCV_REMESSA_CELULA_COMPETENCIA_CRIADA_X : FFCV_REMESSA_CELULA_REMESSA_X
+    y := competenciaCriada ? FFCV_REMESSA_CELULA_COMPETENCIA_CRIADA_Y : FFCV_REMESSA_CELULA_REMESSA_Y
     remessa := LerCampoPorClique(janela, x, y, RemessaValida)
     if (remessa = "")
         throw ErroFatal("Não consegui ler o número da remessa criada na célula "
@@ -207,7 +207,7 @@ CriarCompetenciaNova(janela, convenio, competencia) {
     ; mes fora de 01..12 tem de recusar aqui, e nao depois do formulario aberto.
     mes := NomeDoMesDaCompetencia(competencia)
     Registrar(Configuracao.NivelRegistroEtapa, "FFCV: criando a competência " competencia " (fatura nova).")
-    if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_INICIO_FATURA "}")
+    if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_COMPETENCIA "}")
         throw ErroFatal("Não consegui avançar até o campo de competência depois do aviso de nenhum registro."
             , "CriarCompetenciaNova")
     if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_COMPETENCIA, "")
