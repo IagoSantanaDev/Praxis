@@ -37,6 +37,9 @@ class Configuracao {
         "ffcv_remessa.erro_conta_outra_remessa", ["assets\ffcv_remessa\erro_conta_outra_remessa.png", "ImageSearch\erro_conta_outra_remessa.png"],
         "ffcv_remessa.erro_conta_remessa_conflitante", ["assets\ffcv_remessa\erro_conta_remessa_conflitante.png", "ImageSearch\erro_conta_remessa_conflitante.png"],
         "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
+        "ffcv_remessa.competencia_formulario", ["assets\ffcv_remessa\ffcv_competencia_formulario.png", "ImageSearch\ffcv_competencia_formulario.png"],
+        "ffcv_remessa.competencia_descricao", ["assets\ffcv_remessa\ffcv_competencia_descricao.png", "ImageSearch\ffcv_competencia_descricao.png"],
+        "ffcv_remessa.competencia_campo", ["assets\ffcv_remessa\ffcv_competencia_campo.png", "ImageSearch\ffcv_competencia_campo.png"],
         "ffcv_remessa.sinal", ["assets\ffcv_remessa\ffcv_remessa_sinal.png", "ImageSearch\ffcv_remessa_sinal.png"],
         "ffcv_remessa.campo_conta", ["assets\ffcv_remessa\ffcv_campo_conta.png", "ImageSearch\ffcv_campo_conta.png"],
         "ffcv_remessa.popup_aberto", ["assets\ffcv_remessa\ffcv_popup_aberto.png", "ImageSearch\ffcv_popup_aberto.png"],
@@ -64,6 +67,9 @@ class Configuracao {
         "ffcv_campo_tipo.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_campo_conta.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_consulta_sem_registros.png", Map("ancora", "base", "altura", 38, "direita", 404),
+        "ffcv_competencia_formulario.png", Map("ancora", "topo", "topo", 33, "altura", 220, "direita", 989),
+        "ffcv_competencia_descricao.png", Map("ancora", "base", "altura", 38, "direita", 404),
+        "ffcv_competencia_campo.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_f10_sem_alteracao.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_remessa_sinal.png", Map("ancora", "topo", "topo", 134, "altura", 114, "esquerda", 8, "direita", 386),
         "erro_campo_obrigatorio.png", Map("ancora", "client"),
@@ -191,6 +197,7 @@ class Configuracao {
     static TextoRemessaProtocoloDevolvidaConta => "Conta {conta} devolvida; não segue para remessa."
     static TextoRemessaProtocoloResumoRemessa => "{quantidade} conta(s) do convênio {convenio}."
     static TextoRemessaProtocoloProtocoloSemContas => "Nenhuma conta a receber deste protocolo."
+    static TextoRemessaProtocoloCompetenciaCriada => "A competência {competencia} não existia e foi criada. A remessa {informada} não foi usada; a remessa {nova} foi criada."
     static TextoRemessaProtocoloResumoMacro => "Remessa concluída para {quantidade} protocolo(s)."
     static TextoUnirRemessasRemessaSemContas => "A remessa informada não tem conta no relatório; nada foi desvinculado dela."
     static TextoUnirRemessasResumoRemessa => "{quantidade} conta(s) na remessa unida."
