@@ -211,6 +211,17 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
     numeroRemessa := resultado["remessa"]
     rotulo := RotuloDaRemessa(numeroRemessa, grupo["protocolos"])
 
+    ; A competencia nova e a remessa nova nascem juntas, e a remessa que o
+    ; operador pediu nao pode ser usada: nao existia competencia para ela. O
+    ; aviso so faz sentido quando houve remessa pedida; sem ela, nada foi
+    ; ignorado.
+    if (remessa != "" && resultado.Get("competencia_criada", false))
+        AdicionarItem(Configuracao.NivelItemAviso, rotulo
+            , TextoDaRemessa(Configuracao.TextoRemessaProtocoloCompetenciaCriada
+                , ["{competencia}", competencia
+                , "{informada}", remessa
+                , "{nova}", numeroRemessa]))
+
     ; Avisos do protocolo, agora com o numero da remessa no rotulo: quem tem
     ; remessa nao fica orfao na tela.
     for info in grupo["protocolosInfo"]
