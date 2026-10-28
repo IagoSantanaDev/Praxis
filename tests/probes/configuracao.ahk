@@ -53,11 +53,11 @@ try {
         || imagens["baixa.salvou"][2] != "ImageSearch\mv_salvo.png"
         || Configuracao.TimeoutModalEnvioMs != 200)
         throw Error("Caminhos de imagem divergem dos layouts aprovados")
-    if (imagens["fechamento.entrega_remessas"][1]
-            != "assets\fechar_remessa\fechamento_entrega_remessas.png"
-        || imagens["fechamento.entrega_remessas"][2]
-            != "ImageSearch\fechamento_entrega_remessas.png"
-        || Configuracao.TransparenciaImagem["fechamento_entrega_remessas.png"] != "C0C0C0")
+    if (imagens["fechamento.entrega_remessa"][1]
+            != "assets\fechar_remessa\fechamento_entrega_remessa.png"
+        || imagens["fechamento.entrega_remessa"][2]
+            != "ImageSearch\fechamento_entrega_remessa.png"
+        || Configuracao.TransparenciaImagem["fechamento_entrega_remessa.png"] != "C0C0C0")
         throw Error("Imagem de retorno do fechamento diverge do caminho ou transparencia aprovada")
     regioes := Configuracao.RegiaoImagem
     ; Toda imagem declarada em arquivos.imagens_* precisa de regiao; o gerador
@@ -81,7 +81,7 @@ try {
     if (areaMaior["ancora"] != "topo" || areaMaior["topo"] != 33
         || areaMaior["altura"] != 220 || areaMaior["direita"] != 989)
         throw Error("A imagem do log do TISS deveria usar a regiao area_maior")
-    regiaoRetornoFechamento := regioes["fechamento_entrega_remessas.png"]
+    regiaoRetornoFechamento := regioes["fechamento_entrega_remessa.png"]
     if (regiaoRetornoFechamento["ancora"] != areaMaior["ancora"]
         || regiaoRetornoFechamento["topo"] != areaMaior["topo"]
         || regiaoRetornoFechamento["altura"] != areaMaior["altura"]
