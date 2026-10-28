@@ -59,7 +59,13 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
         ", competencia=" (competencia = "" ? "<vazia>" : competencia)
         ", remessa=" (remessa = "" ? "<nova>" : remessa) ".")
     inicioPreparo := A_TickCount
-    numeroRemessa := PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos)
+    preparo := PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos)
+    numeroRemessa := preparo["remessa"]
+    ; A remessa que nasceu com a competência nova é nova nesta execução, mesmo
+    ; que o macro tenha pedido uma existente: o campo de conta segue o estado
+    ; real da tela, e não o número que foi pedido.
+    if preparo.Get("competencia_criada", false)
+        campos["conta"] := ContaDaRemessa("", competencia)
     Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: remessa preparada em "
         ((A_TickCount - inicioPreparo) & 0xFFFFFFFF) " ms. numero=" numeroRemessa ".")
 
@@ -82,6 +88,7 @@ InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
         VoltarParaTelaRemessa(janela, assinaturaTelaRemessa, IMPRESSAO_JANELA_RELATORIO)
 
     resultado["remessa"] := numeroRemessa
+    resultado["competencia_criada"] := preparo.Get("competencia_criada", false)
     resultado["eventos"] := impressao["eventos"]
     ; Quem decide se a tela fecha e o macro que chamou (politica podeFechar).
     ; Default = fecha sempre, para nao mudar o comportamento dos chamadores

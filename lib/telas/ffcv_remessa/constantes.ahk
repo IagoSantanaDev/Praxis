@@ -43,8 +43,20 @@ FFCV_REMESSA_CAMPO_CONTA_EXISTENTE_COM_COMPETENCIA := "Edit3"
 FFCV_REMESSA_CAMPO_CONTA_NOVA_SEM_COMPETENCIA := "Edit3"
 FFCV_REMESSA_CAMPO_CONTA_NOVA_COM_COMPETENCIA := "Edit4"
 
+; O formulario de fatura nova reaproveita o mesmo Edit3 em cada pergunta: o
+; texto anterior e confirmado pelo Tab, e a pergunta seguinte aparece no
+; rodape da mesma janela. Por isso o campo e um so, e nao um por passo.
+FFCV_REMESSA_CAMPO_FATURA := "Edit3"
+
 FFCV_REMESSA_TABS_COMPETENCIA := 2
 FFCV_REMESSA_TABS_TIPO := 3
+FFCV_REMESSA_TABS_INICIO_FATURA := 2
+FFCV_REMESSA_TABS_FATURA := 1
+
+FFCV_REMESSA_MESES := Map(
+    "01", "JANEIRO", "02", "FEVEREIRO", "03", "MARÇO", "04", "ABRIL",
+    "05", "MAIO", "06", "JUNHO", "07", "JULHO", "08", "AGOSTO",
+    "09", "SETEMBRO", "10", "OUTUBRO", "11", "NOVEMBRO", "12", "DEZEMBRO")
 
 FFCV_REMESSA_COMBO_BARCODE := "ComboBox2"
 FFCV_REMESSA_COMBO_TIPO := "ComboBox1"
@@ -56,6 +68,12 @@ FFCV_REMESSA_TIPO_COMBO := Map("emergencia", "Ambulatorial", "internamento", "Ho
 
 FFCV_REMESSA_CELULA_REMESSA_X := 16
 FFCV_REMESSA_CELULA_REMESSA_Y := 196
+
+; A remessa que nasce junto com a competencia nova e a unica da grade e cai na
+; primeira linha; a remessa criada sobre uma competencia que ja existia fica na
+; segunda. Mesma coluna, altura diferente.
+FFCV_REMESSA_CELULA_REMESSA_NOVA_X := 16
+FFCV_REMESSA_CELULA_REMESSA_NOVA_Y := 173
 
 FFCV_REMESSA_CELULA_CONTA_X := 350
 FFCV_REMESSA_CELULA_CONTA_Y := 154

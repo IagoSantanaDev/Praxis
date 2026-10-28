@@ -79,6 +79,33 @@ ExecutarConsulta(janela) {
     return true
 }
 
+; A consulta tem dois desfechos legítimos, e a faixa de status mostra um ou
+; outro: a lista de valores (há remessa para o filtro) ou o aviso de que nenhum
+; registro foi recuperado (não há). As duas imagens são esperadas juntas porque
+; são mutuamente exclusivas; esperar só a primeira mataria o fluxo no caso em que
+; o roteiro manda criar a competência.
+ConsultarCompetencia(janela) {
+    inicio := A_TickCount
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: consultando (F8) e esperando a lista de valores ou o aviso de nenhum registro.")
+    if !ClicarBotao(janela, FFCV_REMESSA_TECLA_EXECUTA)
+        throw ErroFatal("Não consegui acionar a consulta (F8) da competência."
+            , "ConsultarCompetencia")
+    indice := AguardarImagem(janela, [
+        CaminhoImagemFfcvRemessa("lista_valores"),
+        CaminhoImagemFfcvRemessa("consulta_sem_registros")]
+        , Configuracao.TimeoutTelaMs)
+    if (indice = 1) {
+        Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: a consulta recuperou registro; concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+        return "com_registros"
+    }
+    if (indice = 2) {
+        Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: a consulta não recuperou registro; concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+        return "sem_registros"
+    }
+    throw ErroFatal("A consulta não mostrou nem a lista de valores nem o aviso de nenhum registro."
+        , "ConsultarCompetencia")
+}
+
 ; O bloco seguinte da grade. A linha "Dados - Controles - Peticão Convênio" e o
 ; que prova que o bloco carregou.
 AvancarBloco(janela) {
@@ -113,12 +140,23 @@ SelecionarRemessaExistente(janela, remessa) {
 }
 
 ; Remessa nova: F6, a data de hoje, três Tabs até o tipo, o tipo, F10.
-CriarRemessaNova(janela, tipo, campos) {
-    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: criando remessa nova (F6).")
-    if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
-        , [CaminhoImagemFfcvRemessa("sinal")]
-        , Configuracao.TimeoutTelaMs)
-        throw ErroFatal("O formulário de remessa nova não abriu.", "CriarRemessaNova")
+; Quando a competência acabou de ser criada, o formulário de remessa já está na
+; tela: o F6 é pulado e o que prova o formulário é a imagem `sinal`, a mesma que
+; o F6 mostra.
+CriarRemessaNova(janela, tipo, campos, formularioAberto := false) {
+    if formularioAberto {
+        Registrar(Configuracao.NivelRegistroEtapa, "FFCV: formulário de remessa já aberto pela competência nova; F6 pulado.")
+        if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("sinal")]
+            , Configuracao.TimeoutTelaMs)
+            throw ErroFatal("O formulário de remessa nova não apareceu depois de avançar o bloco."
+                , "CriarRemessaNova")
+    } else {
+        Registrar(Configuracao.NivelRegistroEtapa, "FFCV: criando remessa nova (F6).")
+        if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
+            , [CaminhoImagemFfcvRemessa("sinal")]
+            , Configuracao.TimeoutTelaMs)
+            throw ErroFatal("O formulário de remessa nova não abriu.", "CriarRemessaNova")
+    }
 
     hoje := FormatTime(, "dd/MM/yyyy")
     if !EscreverTexto(janela, campos["data"], hoje)
@@ -142,17 +180,78 @@ CriarRemessaNova(janela, tipo, campos) {
     return true
 }
 
-; O número da remessa criada fica na célula (16,196) da grade. A coordenada é
-; bruta: LerCampoPorClique aplica o deslocamento de grid.
-CopiarNumeroRemessa(janela) {
-    remessa := LerCampoPorClique(janela, FFCV_REMESSA_CELULA_REMESSA_X
-        , FFCV_REMESSA_CELULA_REMESSA_Y, RemessaValida)
+; O número da remessa criada fica na célula (16,196) da grade — ou em (16,173)
+; quando ela nasceu junto com a competência nova e é a primeira linha. A
+; coordenada é bruta: LerCampoPorClique aplica o deslocamento de grid.
+CopiarNumeroRemessa(janela, linhaNova := false) {
+    x := linhaNova ? FFCV_REMESSA_CELULA_REMESSA_NOVA_X : FFCV_REMESSA_CELULA_REMESSA_X
+    y := linhaNova ? FFCV_REMESSA_CELULA_REMESSA_NOVA_Y : FFCV_REMESSA_CELULA_REMESSA_Y
+    remessa := LerCampoPorClique(janela, x, y, RemessaValida)
     if (remessa = "")
         throw ErroFatal("Não consegui ler o número da remessa criada na célula "
-            FFCV_REMESSA_CELULA_REMESSA_X "," FFCV_REMESSA_CELULA_REMESSA_Y ".", "CopiarNumeroRemessa")
+            x "," y ".", "CopiarNumeroRemessa")
     Registrar(Configuracao.NivelRegistroDetalhe, "Número da remessa lido: " remessa ".")
     RegistrarFato("remessa_criada", Map("remessa", remessa))
     return remessa
+}
+
+; Competencia que nao existia: o MV oferece o cadastro da fatura nova. O
+; formulario reaproveita o mesmo Edit3 em cada pergunta, entao o avanco e por
+; Tab e a prova de cada passo e a imagem da pergunta seguinte.
+; A competencia volta vazia no primeiro campo: sem competencia a consulta mostra
+; as faturas que ja existem, e se nem assim houver registro a criacao da fatura
+; nova esta fora do roteiro, entao ela e fatal.
+CriarCompetenciaNova(janela, convenio, competencia) {
+    inicio := A_TickCount
+    ; O mes por extenso e resolvido antes de tocar a tela: uma competencia com
+    ; mes fora de 01..12 tem de recusar aqui, e nao depois do formulario aberto.
+    mes := NomeDoMesDaCompetencia(competencia)
+    Registrar(Configuracao.NivelRegistroEtapa, "FFCV: criando a competência " competencia " (fatura nova).")
+    if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_INICIO_FATURA "}")
+        throw ErroFatal("Não consegui avançar até o campo de competência depois do aviso de nenhum registro."
+            , "CriarCompetenciaNova")
+    if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_COMPETENCIA, "")
+        throw ErroFatal("Não consegui limpar o campo de competência para abrir a fatura nova."
+            , "CriarCompetenciaNova")
+    if (ConsultarCompetencia(janela) = "sem_registros")
+        throw ErroFatal("A consulta sem competência também não recuperou registro; a fatura nova não pode ser aberta."
+            , "CriarCompetenciaNova")
+
+    if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_NOVA_REMESSA)
+        , [CaminhoImagemFfcvRemessa("competencia_formulario")]
+        , Configuracao.TimeoutTelaMs)
+        throw ErroFatal("O formulário de competência nova não abriu.", "CriarCompetenciaNova")
+
+    if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_FATURA, convenio)
+        throw ErroFatal("Não consegui escrever o convênio " convenio " no formulário de fatura nova."
+            , "CriarCompetenciaNova")
+    if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_FATURA "}")
+        throw ErroFatal("Não consegui avançar até a descrição da fatura.", "CriarCompetenciaNova")
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("competencia_descricao")]
+        , Configuracao.TimeoutControleMs)
+        throw ErroFatal("O campo de descrição da fatura não apareceu.", "CriarCompetenciaNova")
+
+    if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_FATURA, mes)
+        throw ErroFatal("Não consegui escrever a descrição " mes " na fatura nova."
+            , "CriarCompetenciaNova")
+    if !EnviarAtalho(janela, "{Tab " FFCV_REMESSA_TABS_FATURA "}")
+        throw ErroFatal("Não consegui avançar até a competência da fatura.", "CriarCompetenciaNova")
+    if !AguardarImagem(janela, [CaminhoImagemFfcvRemessa("competencia_campo")]
+        , Configuracao.TimeoutControleMs)
+        throw ErroFatal("O campo de competência da fatura não apareceu.", "CriarCompetenciaNova")
+
+    if !EscreverTexto(janela, FFCV_REMESSA_CAMPO_FATURA, competencia)
+        throw ErroFatal("Não consegui escrever a competência " competencia " na fatura nova."
+            , "CriarCompetenciaNova")
+
+    if !ClicarEConferir(janela, () => ClicarBotao(janela, FFCV_REMESSA_TECLA_SALVAR)
+        , [CaminhoImagemFfcvRemessa("remessa_criada")]
+        , Configuracao.TimeoutTelaMs)
+        throw ErroFatal("Não consegui salvar a competência nova nem ver a gravação dela."
+            , "CriarCompetenciaNova")
+    Registrar(Configuracao.NivelRegistroDetalhe, "Competência " competencia " criada em "
+        ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return true
 }
 
 AbrirPopupConta(janela) {
@@ -380,19 +479,38 @@ FecharTelaRemessa(janela, assinaturaAntes) {
 
 ; Dois caminhos, uma saida: o numero da remessa. Quando o macro mandou o numero,
 ; ele volta sem ser lido da tela — quem chamou ja o conhece.
+;
+; A competencia informada muda o caminho: a consulta pode nao recuperar registro,
+; e ai a competencia e criada antes da remessa. A remessa que nasce junto com a
+; competencia nova e a primeira da grade, e a tela diz que a criou para o macro
+; avisar que a remessa pedida nao foi usada.
 PrepararRemessa(janela, convenio, competencia, remessa, tipo, campos) {
     HabilitarConsulta(janela)
     InformarConvenio(janela, convenio, competencia)
-    ExecutarConsulta(janela)
-    AvancarBloco(janela)
 
-    if (remessa != "") {
-        SelecionarRemessaExistente(janela, remessa)
-        return remessa
+    if (competencia = "") {
+        ExecutarConsulta(janela)
+        AvancarBloco(janela)
+        if (remessa != "")
+            SelecionarRemessaExistente(janela, remessa)
+        else
+            remessa := CopiarNumeroRemessa(janela)
+        return Map("remessa", remessa, "competencia_criada", false)
     }
 
-    CriarRemessaNova(janela, tipo, campos)
-    return CopiarNumeroRemessa(janela)
+    if (ConsultarCompetencia(janela) = "com_registros") {
+        AvancarBloco(janela)
+        if (remessa != "")
+            SelecionarRemessaExistente(janela, remessa)
+        else
+            remessa := CopiarNumeroRemessa(janela)
+        return Map("remessa", remessa, "competencia_criada", false)
+    }
+
+    CriarCompetenciaNova(janela, convenio, competencia)
+    AvancarBloco(janela)
+    CriarRemessaNova(janela, tipo, campos, true)
+    return Map("remessa", CopiarNumeroRemessa(janela, true), "competencia_criada", true)
 }
 
 ; O popup de conta fica aberto durante o lote: reabrir por conta custaria um

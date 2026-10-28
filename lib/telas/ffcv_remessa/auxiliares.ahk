@@ -79,6 +79,18 @@ CompetenciaValida(competencia) {
     return RegExMatch(competencia, "^\d{2}/\d{4}$")
 }
 
+; A Descricao da Fatura recebe o mes por extenso, e o mes sai da competencia
+; `mm/aaaa` que ja passou por CompetenciaValida. Mes fora de 01..12 nao tem nome:
+; o MV aceitaria a descricao errada, entao a recusa e nomeada aqui, antes de
+; qualquer escrita na tela.
+NomeDoMesDaCompetencia(competencia) {
+    mes := SubStr(competencia, 1, 2)
+    if !FFCV_REMESSA_MESES.Has(mes)
+        throw ValueError("Competência sem mês de 01 a 12 (recebido: "
+            DescreverValorRecusado(competencia) ")", "NomeDoMesDaCompetencia", competencia)
+    return FFCV_REMESSA_MESES[mes]
+}
+
 ; Os tres ClassNN que dependem do estado da remessa. A competencia nao entra
 ; aqui: ela e sempre Edit3 e mora em constante propria. A data de hoje da
 ; remessa nova e o tipo mudam conforme exista competencia, e o campo de conta
