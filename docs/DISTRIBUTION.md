@@ -28,6 +28,7 @@ ImageSearch/erro_conta_ja_inclusa.png
 ImageSearch/erro_conta_outra_remessa.png
 ImageSearch/erro_conta_remessa_conflitante.png
 ImageSearch/erro_fora_do_filtro.png
+ImageSearch/erro_tipo_diferente_remessa.png
 ImageSearch/fechamento_campo_remessa.png
 ImageSearch/fechamento_data_entrega.png
 ImageSearch/fechamento_data_vencimento.png

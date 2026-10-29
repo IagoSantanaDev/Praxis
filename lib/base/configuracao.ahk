@@ -35,6 +35,7 @@ class Configuracao {
         "ffcv_remessa.erro_fora_do_filtro", ["assets\ffcv_remessa\erro_fora_do_filtro.png", "ImageSearch\erro_fora_do_filtro.png"],
         "ffcv_remessa.erro_conta_outra_remessa", ["assets\ffcv_remessa\erro_conta_outra_remessa.png", "ImageSearch\erro_conta_outra_remessa.png"],
         "ffcv_remessa.erro_conta_remessa_conflitante", ["assets\ffcv_remessa\erro_conta_remessa_conflitante.png", "ImageSearch\erro_conta_remessa_conflitante.png"],
+        "ffcv_remessa.erro_tipo_diferente_remessa", ["assets\ffcv_remessa\erro_tipo_diferente_remessa.png", "ImageSearch\erro_tipo_diferente_remessa.png"],
         "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
         "ffcv_remessa.competencia_formulario", ["assets\ffcv_remessa\ffcv_competencia_formulario.png", "ImageSearch\ffcv_competencia_formulario.png"],
         "ffcv_remessa.competencia_descricao", ["assets\ffcv_remessa\ffcv_competencia_descricao.png", "ImageSearch\ffcv_competencia_descricao.png"],
@@ -76,6 +77,7 @@ class Configuracao {
         "erro_conta_outra_remessa.png", Map("ancora", "client"),
         "erro_conta_remessa_conflitante.png", Map("ancora", "client"),
         "erro_fora_do_filtro.png", Map("ancora", "client"),
+        "erro_tipo_diferente_remessa.png", Map("ancora", "client"),
         "fechamento_campo_remessa.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "fechamento_data_entrega.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "fechamento_data_vencimento.png", Map("ancora", "base", "altura", 38, "direita", 404),
@@ -181,6 +183,7 @@ class Configuracao {
     static TextoFfcvRemessaMotivoForaDoFiltro => "a conta está fora do filtro da remessa"
     static TextoFfcvRemessaMotivoOutraRemessa => "a conta está em outra remessa"
     static TextoFfcvRemessaMotivoRemessaConflitante => "a conta já consta nesta remessa ou em outra remessa"
+    static TextoFfcvRemessaMotivoTipoDiferente => "a conta tem tipo diferente do tipo da remessa"
     static TextoRemessaContaInserida => "Conta {conta} inserida na remessa."
     static TextoRemessaContaRecusada => "Conta {conta} recusada pela tela: {motivo}."
     static TextoRemessaPoupada => "Remessa não fechada e sem XML: houve aviso ou conta que exige ação."

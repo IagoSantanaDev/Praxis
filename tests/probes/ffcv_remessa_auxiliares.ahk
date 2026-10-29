@@ -1,9 +1,9 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezenove
+; Prova os auxiliares da tela de manutencao de remessa: resolucao das vinte
 ; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta,
-; o nome do mes por extenso e o significado dos seis popups de erro.
+; o nome do mes por extenso e o significado dos sete popups de erro.
 ;
 ; O caminho de runtime das imagens e resolvido sob A_ScriptDir, e aqui isso e
 ; tests\probes, entao o probe copia os assets reais para o lado dele pelo nome de
@@ -55,6 +55,7 @@ imagensFfcv := Map(
     "erro_fora_do_filtro", "ffcv_remessa\erro_fora_do_filtro.png",
     "erro_conta_outra_remessa", "ffcv_remessa\erro_conta_outra_remessa.png",
     "erro_conta_remessa_conflitante", "ffcv_remessa\erro_conta_remessa_conflitante.png",
+    "erro_tipo_diferente_remessa", "ffcv_remessa\erro_tipo_diferente_remessa.png",
     "ffcv_consulta_sem_registros", "ffcv_remessa\ffcv_consulta_sem_registros.png",
     "ffcv_competencia_formulario", "ffcv_remessa\ffcv_competencia_formulario.png",
     "ffcv_competencia_descricao", "ffcv_remessa\ffcv_competencia_descricao.png",
@@ -79,7 +80,7 @@ try {
         "remessa_criada", "conta_inserida",
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
-        "erro_conta_remessa_conflitante",
+        "erro_conta_remessa_conflitante", "erro_tipo_diferente_remessa",
         "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto",
         "dropdown_tipo",
         "competencia_formulario", "competencia_descricao", "competencia_campo"
@@ -184,10 +185,10 @@ try {
         EsperarValueErrorContexto(() => NomeDoMesDaCompetencia(competenciaInvalida)
             , "Competência sem mês de 01 a 12", "NomeDoMesDaCompetencia", competenciaInvalida)
 
-    ; As seis recusas conhecidas, cada uma com o arquivo que a prova.
+    ; As sete recusas conhecidas, cada uma com o arquivo que a prova.
     reconhecimento := ImagensErroConta()
-    if (reconhecimento.Count != 6)
-        throw Error("Quantidade de recusas conhecidas diverge de seis")
+    if (reconhecimento.Count != 7)
+        throw Error("Quantidade de recusas conhecidas diverge de sete")
     for chaveErro, caminhoErro in reconhecimento {
         if !FileExist(caminhoErro)
             throw Error("Recusa sem imagem resolvida: " chaveErro)
@@ -216,18 +217,29 @@ try {
     tela.Destroy()
     telaPopup := ""
 
+    tela := Gui("+ToolWindow", "Praxis Probe Erro FFCV Tipo Diferente")
+    tela.BackColor := "0xFFFFFF"
+    tela.AddPicture("", pastaImagemProbe "\erro_tipo_diferente_remessa.png")
+    tela.Show("w420 h220")
+    telaPopup := "ahk_id " tela.Hwnd
+    TrazerAFrente(telaPopup, Configuracao.TimeoutControleMs)
+    if (ClassificarErroConta(telaPopup) != "tipo_diferente")
+        throw Error("A imagem do tipo diferente nao foi classificada")
+    tela.Destroy()
+    telaPopup := ""
+
     ; O que cada recusa significa: o popup de erro exige acao, o aviso so avisa, e
     ; os dois levels existen. A tabela mora aqui e nao no macro porque a chave e o
     ; vocabulario da tela — e o nivel nao e escolha de quem consome o resultado.
     if (RecusaDaConta("ja_inclusa")["nivel"] != Configuracao.NivelItemAviso)
         throw Error("A recusa ja_inclusa deveria ser aviso")
-    for chaveErro in ["conta_aberta", "fora_do_filtro", "outra_remessa", "remessa_conflitante"] {
+    for chaveErro in ["conta_aberta", "fora_do_filtro", "outra_remessa", "remessa_conflitante", "tipo_diferente"] {
         if (RecusaDaConta(chaveErro)["nivel"] != Configuracao.NivelItemExigeAcao)
             throw Error("A recusa " chaveErro " deveria exigir acao")
     }
     ; Toda recusa da tabela precisa ter imagem, e o texto nao pode vir vazio: e o
     ; que o operador le.
-    for chaveErro in ["ja_inclusa", "conta_aberta", "fora_do_filtro", "outra_remessa", "remessa_conflitante"] {
+    for chaveErro in ["ja_inclusa", "conta_aberta", "fora_do_filtro", "outra_remessa", "remessa_conflitante", "tipo_diferente"] {
         recusa := RecusaDaConta(chaveErro)
         if !reconhecimento.Has(chaveErro)
             throw Error("Recusa sem imagem: " chaveErro)
@@ -256,7 +268,7 @@ try {
     if !recusaInexistenteRecusada
         throw Error("Recusa fora do contrato passou sem erro")
 
-    ; Popup sem nenhuma das seis imagens e modal inesperado: fatal (1.3).
+    ; Popup sem nenhuma das sete imagens e modal inesperado: fatal (1.3).
     telaVazia := Gui("+ToolWindow", "Praxis Probe Erro FFCV Vazio")
     telaVazia.BackColor := "0xFFFFFF"
     telaVazia.Show("w420 h220")
