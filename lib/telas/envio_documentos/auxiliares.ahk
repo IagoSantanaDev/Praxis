@@ -365,10 +365,34 @@ ClassificarModalEnvio(timeoutMs) {
 ; Recorte usado nas tres leituras independentes do popup.
 LeituraComplementarConfigurada() {
     return Map("nome", "complementar"
-        , "x", ENVIO_OCR_COMPLEMENTAR_X, "y", ENVIO_OCR_COMPLEMENTAR_Y
-        , "largura", ENVIO_OCR_COMPLEMENTAR_LARGURA, "altura", ENVIO_OCR_COMPLEMENTAR_ALTURA
+        , "x", ENVIO_OCR_POPUP_ESQUERDA, "y", ENVIO_OCR_POPUP_TOPO
+        , "largura", ENVIO_OCR_POPUP_DIREITA - ENVIO_OCR_POPUP_ESQUERDA
+        , "altura", ENVIO_OCR_POPUP_BASE - ENVIO_OCR_POPUP_TOPO
         , "escala", ENVIO_OCR_ESCALA_COMPLEMENTAR
         , "monocromatico", ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO)
+}
+
+; Retangulo x1,y1,x2,y2 no Client, no mesmo formato que DescreverRegiao usa
+; para a busca de imagem, para a mensagem de erro e o log dizerem onde o OCR leu.
+RegiaoOcrPopup() {
+    return [ENVIO_OCR_POPUP_ESQUERDA, ENVIO_OCR_POPUP_TOPO
+        , ENVIO_OCR_POPUP_DIREITA, ENVIO_OCR_POPUP_BASE]
+}
+
+; Linha sem o numero do setor ("para conta: N") ou com sinais de pendencia mas
+; sem o protocolo e leitura falha, nao mensagem desconhecida: o texto diz o que
+; faltou e traz a regiao lida, para o operador conferir o popup na tela. Nenhum
+; setor e inventado a partir da conta e nenhum protocolo, de outro numero.
+DescreverFalhaPopupNaoReconhecido(conta, texto) {
+    regiao := " Regiao OCR (Client): " DescreverRegiao(RegiaoOcrPopup()) "."
+    normalizado := NormalizarParaCasarOcr(texto)
+    if InStr(normalizado, "para conta")
+        return "O setor recebido nao foi lido no popup de erro ao enviar a conta " conta
+            . ": a linha veio sem o numero do setor. Texto lido: " texto "." regiao
+    if (InStr(normalizado, "protoc") || InStr(normalizado, "pendente") || InStr(normalizado, "devolu"))
+        return "O protocolo pendente nao foi lido no popup de erro ao enviar a conta " conta
+            . ": a linha indica documento pendente sem o numero do protocolo. Texto lido: " texto "." regiao
+    return "Popup não reconhecido ao enviar a conta " conta ". Texto lido: " texto "." regiao
 }
 
 ; A linha complementar corre sempre (Q4): com numero errado e plausivel no texto
@@ -382,7 +406,8 @@ LerLinhaComplementarPopup(hwnd) {
         , leituraComplementar["monocromatico"]).Text)
     Registrar(Configuracao.NivelRegistroDetalhe, "Envio: OCR bruto complementar"
         " escala=" leituraComplementar["escala"] " monocromatico=" leituraComplementar["monocromatico"]
-        " tempo=" ((A_TickCount - inicio) & 0xFFFFFFFF) "ms texto=" linha ".")
+        " regiao=" DescreverRegiao(RegiaoOcrPopup())
+        . " tempo=" ((A_TickCount - inicio) & 0xFFFFFFFF) "ms texto=" linha ".")
     return linha
 }
 

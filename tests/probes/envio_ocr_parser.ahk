@@ -53,9 +53,8 @@ try {
     linhaPendente := "devolusãa/recebimenta. Protocola n.e: 3342211"
     mensagemProtocoloCurto := "Documento pendente de devolucao. Protocolo n. 1234"
 
-    if (ENVIO_OCR_COMPLEMENTAR_X != 61 || ENVIO_OCR_COMPLEMENTAR_Y != 32
-        || ENVIO_OCR_COMPLEMENTAR_LARGURA != 325
-        || ENVIO_OCR_COMPLEMENTAR_ALTURA != 25
+    if (ENVIO_OCR_POPUP_ESQUERDA != 68 || ENVIO_OCR_POPUP_TOPO != 36
+        || ENVIO_OCR_POPUP_DIREITA != 351 || ENVIO_OCR_POPUP_BASE != 75
         || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         falhas.Push("Os parametros da leitura complementar mudaram")
@@ -64,6 +63,31 @@ try {
     if (configuracaoComplementar["escala"] != 3
         || configuracaoComplementar["monocromatico"] != 128)
         falhas.Push("A leitura complementar deveria usar escala 3 monocromatica 128")
+    if (configuracaoComplementar["x"] != 68 || configuracaoComplementar["y"] != 36
+        || configuracaoComplementar["largura"] != 283 || configuracaoComplementar["altura"] != 39)
+        falhas.Push("A regiao complementar nao saiu dos cantos Client medidos")
+
+    ; Medido em 2026-10-28: "1008 para conta" foi lido como "para canta" tres vezes.
+    ; Sem o setor, a leitura e confirmada como "outro" e o erro nomeia o setor ausente.
+    linhaSemSetor := "para canta: 13320774"
+    leituraSemSetor := ConfirmarLeiturasComplementaresPopup([linhaSemSetor, linhaSemSetor, linhaSemSetor])
+    if (!IsObject(leituraSemSetor) || leituraSemSetor["setorRecebido"] != "")
+        falhas.Push("Linha sem setor nao pode produzir setor recebido")
+    descricaoSemSetor := DescreverFalhaPopupNaoReconhecido("13320774", linhaSemSetor)
+    if (!InStr(descricaoSemSetor, "setor recebido nao foi lido")
+        || !InStr(descricaoSemSetor, "68,36,351,75"))
+        falhas.Push("A falha sem setor nao nomeou o setor ausente e a regiao OCR")
+    ; Pendencia sem protocolo legivel: classe "outro", erro nomeia o protocolo ausente.
+    linhaPendenteSemProtocolo := "devolução/recebimento. Protocolo n.º:"
+    descricaoPendente := DescreverFalhaPopupNaoReconhecido("13320774", linhaPendenteSemProtocolo)
+    if (!InStr(descricaoPendente, "protocolo pendente nao foi lido")
+        || !InStr(descricaoPendente, "68,36,351,75"))
+        falhas.Push("A falha de pendencia sem protocolo nao nomeou o protocolo ausente e a regiao OCR")
+    if InStr(DescreverFalhaPopupNaoReconhecido("13320774", linhaSemSetor), "protocolo pendente")
+        falhas.Push("A linha sem setor foi descrita como pendencia")
+    descricaoOutro := DescreverFalhaPopupNaoReconhecido("13320774", "mensagem qualquer")
+    if (!InStr(descricaoOutro, "Popup não reconhecido") || !InStr(descricaoOutro, "68,36,351,75"))
+        falhas.Push("A falha generica perdeu o texto original ou a regiao OCR")
 
     linhaPendenteComplementar := "devolução/recehimenta. Protocola n.e: 3350867"
     leituraPendenteComplementar := ConfirmarLeiturasComplementaresPopup([

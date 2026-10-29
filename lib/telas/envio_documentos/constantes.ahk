@@ -23,10 +23,12 @@ ENVIO_PROTOCOLO_X := 60
 ENVIO_PROTOCOLO_Y := 115
 
 ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
-ENVIO_OCR_COMPLEMENTAR_X := 61
-ENVIO_OCR_COMPLEMENTAR_Y := 32
-ENVIO_OCR_COMPLEMENTAR_LARGURA := 325
-ENVIO_OCR_COMPLEMENTAR_ALTURA := 25
+; Cantos Client medidos em 2026-10-29: da segunda linha da mensagem ate logo
+; antes do botao OK. Largura e altura saem dos cantos, nao o contrario.
+ENVIO_OCR_POPUP_ESQUERDA := 68
+ENVIO_OCR_POPUP_TOPO := 36
+ENVIO_OCR_POPUP_DIREITA := 351
+ENVIO_OCR_POPUP_BASE := 75
 ; No popup medido em 2026-10-19, escala 2 perdeu um digito do protocolo;
 ; escala 3 recuperou o numero, sem alterar a escala da leitura principal.
 ENVIO_OCR_ESCALA_COMPLEMENTAR := 3

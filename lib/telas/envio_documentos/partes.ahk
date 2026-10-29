@@ -257,6 +257,5 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, e
         return true
     }
 
-    throw ErroFatal("Popup não reconhecido ao enviar a conta " conta ". Texto lido: "
-        mensagem, "CorrigirPopupDeErro")
+    throw ErroFatal(DescreverFalhaPopupNaoReconhecido(conta, mensagem), "CorrigirPopupDeErro")
 }

@@ -20,8 +20,8 @@ try {
         || ENVIO_BOTAO_IMPRIMIR != "Button3")
         throw Error("Seletores da tela Envio divergem dos valores aprovados")
     if (ENVIO_OCR_INTERVALO_CONFIRMACAO_MS != 150
-        || ENVIO_OCR_COMPLEMENTAR_X != 61 || ENVIO_OCR_COMPLEMENTAR_Y != 32
-        || ENVIO_OCR_COMPLEMENTAR_LARGURA != 325 || ENVIO_OCR_COMPLEMENTAR_ALTURA != 25
+        || ENVIO_OCR_POPUP_ESQUERDA != 68 || ENVIO_OCR_POPUP_TOPO != 36
+        || ENVIO_OCR_POPUP_DIREITA != 351 || ENVIO_OCR_POPUP_BASE != 75
         || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 128)
         throw Error("Regiao OCR do popup diverge dos cantos Client informados")
