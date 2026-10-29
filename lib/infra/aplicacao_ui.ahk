@@ -44,7 +44,11 @@ AplicarExecucaoMensagemUI(acao) {
     macroId := acao["macro_id"]
     parametros := acao["parametros"]
     manifesto := acao["manifesto"]
-    if !AcessoPraxisPermitido()
+    ; Macro em andamento nunca e interrompido pela politica (decisao 2.23):
+    ; com execucao ativa, IniciarExecucao recusa o pedido sem fechar o Praxis.
+    emAndamento := EstadoAtual() = Configuracao.EstadoRodando
+        || EstadoAtual() = Configuracao.EstadoParando
+    if !emAndamento && !AcessoPraxisPermitido()
         NegarAcessoPraxis()
 
     try {
