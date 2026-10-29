@@ -30,7 +30,7 @@ $BuildManifestName = 'Praxis-build-manifest.json'
 $BuildManifestSignatureName = 'Praxis-build-manifest.sig'
 $AccessPolicyPublicKeyPath = Join-Path $ProjectRoot 'lib\infra\partida.ahk'
 $SigningHelpersPath = Join-Path $PSScriptRoot 'praxis-manifest-signing.ps1'
-$AccessPolicyBlockedUsers = @('carlosp.ferreira')
+$AccessPolicyBlockedUsers = @()
 $AccessPolicyValidUntil = '2027-01-14'
 # O manifesto e lido por ferramentas que nao aceitam BOM, e Set-Content -Encoding
 # UTF8 no Windows PowerShell 5.1 escreve BOM. O gravador sem BOM e um so, aqui.
