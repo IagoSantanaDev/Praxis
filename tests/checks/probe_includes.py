@@ -209,7 +209,12 @@ def main():
         # stub que o projeto usa para exercitar um modulo sem a dependencia
         # (`registro.ahk` substitui AdicionarItem e MacroAtual).
         contexto = alcancados | {own.as_posix()}
-        definidos_probe = simbolos_definidos(probe, PROBES)
+        # O stub tambem pode morar num helper de probe incluido (`manifestos_duble.ahk`),
+        # para nao repetir a mesma lista de dubles em cada probe que inclui partida.ahk.
+        definidos_probe = set()
+        for arquivo in contexto:
+            if Path(arquivo).parent == PROBES:
+                definidos_probe |= simbolos_definidos(Path(arquivo), PROBES)
 
         # 1b. biblioteca de terceiro usada por MEMBRO. `simbolos_do_corpo` só
         #     enxerga chamada (`nome(`), e `JSON.true` é acesso a membro: o

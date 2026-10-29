@@ -44,6 +44,9 @@ AplicarExecucaoMensagemUI(acao) {
     macroId := acao["macro_id"]
     parametros := acao["parametros"]
     manifesto := acao["manifesto"]
+    if !AcessoPraxisPermitido()
+        NegarAcessoPraxis()
+
     try {
         if !IniciarExecucao(macroId)
             return [

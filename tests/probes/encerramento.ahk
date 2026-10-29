@@ -15,6 +15,7 @@
 
 #Include ..\..\lib\infra\validacao_catalogo.ahk
 #Include ..\..\lib\infra\catalogo.ahk
+#Include ..\..\lib\infra\integridade.ahk
 #Include ..\..\lib\infra\janela_ui.ahk
 #Include ..\..\lib\infra\encerramento.ahk
 #Include ..\..\lib\infra\erros.ahk
@@ -24,6 +25,8 @@
 #Include ..\..\lib\infra\aplicacao_ui.ahk
 #Include ..\..\lib\infra\recepcao_ui.ahk
 #Include ..\..\lib\infra\ponte_ui.ahk
+#Include ..\..\lib\infra\partida.ahk
+#Include manifestos_duble.ahk
 
 probe_marcador := A_Temp "\Praxis\encerramento-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)

@@ -102,6 +102,11 @@ validade atingida resultam somente em `Acesso negado.`. Source segue disponível
 para desenvolvimento, e `--integrity-check` continua disponível sem consultar
 a política.
 
+A política também é relida antes de cada execução de macro (EXE compilado). Se a
+releitura falhar ou negar, o Praxis mostra `Acesso negado.` e fecha; macro em
+andamento não é interrompido. Uma política reassinada passa a valer sem fechar o
+Praxis.
+
 A validade é inclusiva no bloqueio: a partir de 00:00 de `validUntil`, segundo
 o relógio local do Windows, o EXE não abre. Atrasar o relógio local pode
 contornar o prazo; proteção forte requer serviço de tempo confiável ou política

@@ -20,10 +20,8 @@ IniciarPraxis() {
         return
     }
 
-    if (A_IsCompiled && !VerificarAcessoUsuarioPartida(A_UserName, A_ScriptDir)) {
-        MsgBox("Acesso negado.", "Praxis", "Iconx")
-        ExitApp(Configuracao.CodigoSaidaFalhaPartida)
-    }
+    if !AcessoPraxisPermitido()
+        NegarAcessoPraxis()
 
     ; Instancia unica por mutex nomeado, e nao por titulo de janela: a
     ; checagem por WinExist so acontece depois que a janela existe, e duas
@@ -78,6 +76,19 @@ IniciarPraxis() {
     }
 
     Persistent()
+}
+
+; Em source a politica nao se aplica (decisao 2.21). Fora da partida, quem
+; chama e aplicacao_ui.ahk, antes de cada macro: o Praxis fica aberto no
+; compartilhamento de rede, e uma politica reassinada ou vencida precisa valer
+; sem esperar o operador fechar a janela.
+AcessoPraxisPermitido() {
+    return !A_IsCompiled || VerificarAcessoUsuarioPartida(A_UserName, A_ScriptDir)
+}
+
+NegarAcessoPraxis() {
+    MsgBox("Acesso negado.", "Praxis", "Iconx")
+    ExitApp(Configuracao.CodigoSaidaFalhaPartida)
 }
 
 VerificarAcessoUsuarioPartida(usuario, base := A_ScriptDir) {

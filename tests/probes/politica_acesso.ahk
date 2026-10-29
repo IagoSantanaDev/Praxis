@@ -95,6 +95,8 @@ try {
 
     if VerificarAcessoUsuarioPartida("OutraConta", probe_pasta "\ausente")
         throw Error("Manifesto de build ausente deveria negar acesso")
+    if !AcessoPraxisPermitido()
+        throw Error("Execução em source deveria ignorar a política de acesso")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)
 } finally {

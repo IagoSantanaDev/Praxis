@@ -2328,3 +2328,14 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[você, decisão em 2026-10-28]** Criar ferramenta local que gera o PFX protegido por senha.
 - **[você, decisão em 2026-10-28]** Manter expoente e módulo públicos diretamente em `lib/infra/partida.ahk`; o gerador substitui apenas as duas constantes, sem sobrescrever o restante da lógica do arquivo.
 - **[pendente]** Implementar geração/uso do PFX, validar build e assinatura com a nova chave, fazer teste visual e publicar os commits.
+
+## 2.23 Verificação da política de acesso antes de cada macro (2026-10-29)
+
+- **[você, decisão em 2026-10-29]** Além da partida, verificar a política (usuário bloqueado e validade) antes de cada execução de macro, com o EXE compilado. Não há timer; macro em andamento nunca é interrompido, porque a checagem é só no início.
+- **[você, decisão em 2026-10-29]** Releitura que falha por qualquer motivo (rede, arquivo ausente, assinatura inválida) nega o macro, igual à partida (fail-closed). Uma política reassinada passa a valer sem fechar o Praxis.
+- **[você, decisão em 2026-10-29]** Ao negar por política, mostrar `Acesso negado.` e fechar o Praxis, o mesmo caminho da partida.
+- **[você, decisão em 2026-10-29]** A função de verificação continua em `lib/infra/partida.ahk`; os probes que incluem `aplicacao_ui.ahk` passam a incluir `partida.ahk`. A atualização da política segue manual: editar `accessPolicy` no manifesto de `distribution\` e assinar com `assinar-praxis-manifest.ps1`.
+- **[implementação, 2026-10-29]** `AcessoPraxisPermitido()` (`!A_IsCompiled` ou `VerificarAcessoUsuarioPartida`) e `NegarAcessoPraxis()` em `partida.ahk`, usados pela partida e por `AplicarExecucaoMensagemUI` antes de `IniciarExecucao`. Os dubles de manifesto saíram de `ponte_ui.ahk` para `tests/probes/manifestos_duble.ahk`, incluído por `ponte_ui` e `encerramento`; `probe_includes.py` passou a aceitar stub definido em helper de probe.
+- **[validação mecânica, 2026-10-29]** `probe_includes.py` verde (72 arquivos); reprova ao tirar o include do helper em `encerramento.ahk`. AutoHotkey e PowerShell não estavam disponíveis neste ambiente: nenhum probe AHK foi executado.
+- **[pendente]** Rodar `politica_acesso`, `ponte_ui` e `encerramento` no Windows; build novo; rodada visual compilada com o Praxis aberto (editar o manifesto de `distribution\` e assinar/adulterar, depois executar um macro). Roteiro visual escrito pelo usuário. Nada verificado no MV.
+

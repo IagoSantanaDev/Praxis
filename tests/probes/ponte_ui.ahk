@@ -31,41 +31,7 @@
 #Include ..\..\lib\infra\recepcao_ui.ahk
 #Include ..\..\lib\infra\ponte_ui.ahk
 #Include ..\..\lib\infra\partida.ahk
-
-; A partida monta o catalogo com os manifestos. Esta probe mede a ponte,
-; nao os manifestos, entao as entradas nao relacionadas a partida real entram
-; como duble. Os manifestos reais sao medidos nas probes proprias.
-ManifestoMacroRemessaProtocolo() {
-    return Map("id", "remessa_protocolo", "nome", "Remessa por protocolo"
-        , "categoria", "Movimentação", "descricao", "duble"
-        , "entrada", ExecutarMacroRemessaProtocoloProbe
-        , "parametros", [])
-}
-
-ManifestoMacroUnirRemessas() {
-    return Map("id", "unir_remessas", "nome", "Unir remessas"
-        , "categoria", "Faturamento", "descricao", "duble"
-        , "entrada", ExecutarMacroRemessaProtocoloProbe
-        , "parametros", [])
-}
-
-ManifestoMacroFecharEGerarXml() {
-    return Map("id", "fechar_e_xml", "nome", "Fechar & Gerar XML"
-        , "categoria", "Faturamento", "descricao", "duble"
-        , "entrada", ExecutarMacroRemessaProtocoloProbe
-        , "parametros", [])
-}
-
-ManifestoMacroImprimirRelatorioRemessa() {
-    return Map("id", "imprimir_relatorio_remessa", "nome", "Imprimir Relatório da Remessa"
-        , "categoria", "Faturamento", "descricao", "duble"
-        , "entrada", ExecutarMacroRemessaProtocoloProbe
-        , "parametros", [])
-}
-
-ExecutarMacroRemessaProtocoloProbe(parametros) {
-    return Map("categoria", "", "resumo", "")
-}
+#Include manifestos_duble.ahk
 
 probe_itens := []
 falhas := []
@@ -77,14 +43,6 @@ probe_pasta_trabalho := A_Temp "\PraxisV3-ponte-ui-" DllCall("GetCurrentProcessI
 probe_marcador := A_Temp "\Praxis\ponte_ui-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
-
-ManifestoMacroBaixaDocumentos() {
-    return Map()
-}
-
-ManifestoMacroProtocolacaoDocumentos() {
-    return Map()
-}
 
 class ProbeCore {
     __New() {
