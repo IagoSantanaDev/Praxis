@@ -227,6 +227,9 @@ EnviarContaAteConcluir(janela, conta, setorAtual, setorEnvio, tipo, eventos) {
 ; modal inesperado e sempre fatal.
 CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, eventos) {
     mensagem := leituraPopup["texto"]
+    caminhoPrint := ""
+    if (leituraPopup["protocoloPendente"] = "" && leituraPopup["setorRecebido"] = "")
+        caminhoPrint := SalvarCapturaDoPopup(MV_MODAL_MENSAGEM, "envio_popup_nao_reconhecido")
     FecharModalEnvio()
 
     ; O popup do MV responde à última conta enviada; a conta lida por OCR não é
@@ -257,5 +260,5 @@ CorrigirPopupDeErro(janela, conta, leituraPopup, setorAtual, setorEnvio, tipo, e
         return true
     }
 
-    throw ErroFatal(DescreverFalhaPopupNaoReconhecido(conta, mensagem), "CorrigirPopupDeErro")
+    throw ErroFatal(DescreverFalhaPopupNaoReconhecido(conta, mensagem, caminhoPrint), "CorrigirPopupDeErro")
 }

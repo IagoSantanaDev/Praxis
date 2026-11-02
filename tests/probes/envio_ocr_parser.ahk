@@ -12,6 +12,7 @@
 #Include ..\..\lib\base\mv\esperas.ahk
 #Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\base\mv\controles.ahk
+#Include ..\..\lib\base\mv\captura.ahk
 #Include ..\..\vendor\OCR.ahk
 #Include ..\..\lib\base\mv\ocr\ocr.ahk
 #Include ..\..\lib\base\utilitarios.ahk
@@ -85,6 +86,11 @@ try {
         falhas.Push("A falha de pendencia sem protocolo nao nomeou o protocolo ausente e a regiao OCR")
     if InStr(DescreverFalhaPopupNaoReconhecido("13320774", linhaSemSetor), "protocolo pendente")
         falhas.Push("A linha sem setor foi descrita como pendencia")
+    descricaoComPrint := DescreverFalhaPopupNaoReconhecido("13320774", "mensagem qualquer", "C:\logs\imagens\a.png")
+    if !InStr(descricaoComPrint, "Print do popup: C:\logs\imagens\a.png")
+        falhas.Push("A falha nao trouxe o caminho do print quando ele foi salvo")
+    if InStr(DescreverFalhaPopupNaoReconhecido("13320774", "mensagem qualquer"), "Print do popup")
+        falhas.Push("A falha citou print que nao foi salvo")
     descricaoOutro := DescreverFalhaPopupNaoReconhecido("13320774", "mensagem qualquer")
     if (!InStr(descricaoOutro, "Popup não reconhecido") || !InStr(descricaoOutro, "68,36,351,75"))
         falhas.Push("A falha generica perdeu o texto original ou a regiao OCR")

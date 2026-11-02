@@ -34,6 +34,7 @@ AJUDANTES = {"ajudantes.ahk"}
 # Probes que exigem MV aberto ou desktop interativo: fora do MV sao PULADO,
 # nao FALHA. Declaracao explicita; manter esta lista curta.
 REQUER_MV_OU_DESKTOP = {
+    "captura",
     "ocr",
     "ocr_degradacao",
     "envio_ocr_parser",

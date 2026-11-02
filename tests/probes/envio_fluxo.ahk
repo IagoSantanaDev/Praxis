@@ -17,6 +17,7 @@
 #Include ..\..\lib\base\mv\controles.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\base\mv\popups.ahk
+#Include ..\..\lib\base\mv\captura.ahk
 #Include ..\..\lib\telas\baixa_documentos\constantes.ahk
 #Include ..\..\lib\telas\baixa_documentos\auxiliares.ahk
 #Include ..\..\lib\telas\baixa_documentos\partes.ahk

@@ -13,6 +13,7 @@
 #Include ..\..\lib\base\mv\janelas.ahk
 #Include ..\..\lib\base\mv\controles.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
+#Include ..\..\lib\base\mv\captura.ahk
 #Include ..\..\vendor\OCR.ahk
 #Include ..\..\lib\base\mv\ocr\ocr.ahk
 #Include ..\..\lib\telas\envio_documentos\constantes.ahk

@@ -50,6 +50,7 @@
 #Include base\mv\controles.ahk
 #Include base\mv\imagens.ahk
 #Include base\mv\popups.ahk
+#Include base\mv\captura.ahk
 
 ; ─── telas ───────────────────────────────────────────────────────────────
 #Include telas\baixa_documentos\constantes.ahk

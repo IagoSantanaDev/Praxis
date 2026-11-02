@@ -22,6 +22,8 @@
 #Include ..\..\lib\base\mv\esperas.ahk
 #Include ..\..\lib\base\mv\imagens.ahk
 #Include ..\..\lib\base\mv\janelas.ahk
+#Include ..\..\vendor\OCR.ahk
+#Include ..\..\lib\base\mv\captura.ahk
 #Include ..\..\lib\telas\ffcv_remessa\constantes.ahk
 #Include ..\..\lib\telas\ffcv_remessa\auxiliares.ahk
 #Include ..\..\lib\macros\regras_ffcv.ahk

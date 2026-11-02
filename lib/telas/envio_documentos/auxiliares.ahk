@@ -383,8 +383,10 @@ RegiaoOcrPopup() {
 ; sem o protocolo e leitura falha, nao mensagem desconhecida: o texto diz o que
 ; faltou e traz a regiao lida, para o operador conferir o popup na tela. Nenhum
 ; setor e inventado a partir da conta e nenhum protocolo, de outro numero.
-DescreverFalhaPopupNaoReconhecido(conta, texto) {
+DescreverFalhaPopupNaoReconhecido(conta, texto, caminhoPrint := "") {
     regiao := " Regiao OCR (Client): " DescreverRegiao(RegiaoOcrPopup()) "."
+    if (caminhoPrint != "")
+        regiao .= " Print do popup: " caminhoPrint "."
     normalizado := NormalizarParaCasarOcr(texto)
     if InStr(normalizado, "para conta")
         return "O setor recebido nao foi lido no popup de erro ao enviar a conta " conta

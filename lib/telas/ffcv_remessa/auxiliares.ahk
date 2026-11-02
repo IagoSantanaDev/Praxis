@@ -175,9 +175,12 @@ ClassificarErroConta(modal) {
     }
 
     indice := AguardarImagem(modal, caminhos, Configuracao.TimeoutControleMs)
-    if (indice = 0)
+    if (indice = 0) {
+        caminhoPrint := SalvarCapturaDoPopup(modal, "ffcv_popup_desconhecido")
         throw ErroFatal("O FFCV recusou a conta com um aviso que não é um dos sete conhecidos: "
-            chaves.Length " imagens verificadas.", "ClassificarErroConta")
+            chaves.Length " imagens verificadas."
+            (caminhoPrint != "" ? " Print do popup: " caminhoPrint "." : ""), "ClassificarErroConta")
+    }
     return chaves[indice]
 }
 

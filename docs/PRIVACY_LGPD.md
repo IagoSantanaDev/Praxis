@@ -33,11 +33,12 @@ Regra principal:
 
 ### 4.1 Logs que o Praxis grava
 
-O Praxis grava dois tipos de arquivo nessa pasta, com finalidades distintas:
+O Praxis grava três tipos de arquivo nessa pasta, com finalidades distintas:
 
 | Arquivo | Quando é criado | O que contém |
 |---|---|---|
 | `<id-do-macro>_<data-hora>[_NN].txt` dentro de `Logs/<id-do-macro>/` | No início de cada execução de macro, quando o macro é aceito. | Cada execução cria um arquivo próprio com timestamp no nome; arquivos anteriores não são alterados. São mantidos os cinco logs mais recentes por macro. O conteúdo inclui versão, cabeçalho com id e data/hora, e uma linha por mensagem nos níveis `detalhe`, `etapa`, `aviso` e `erro`. Esses arquivos podem conter números de conta, protocolo ou remessa. |
+| `<id-do-macro>_<data-hora>_<motivo>[_NN].png` dentro de `Logs/<id-do-macro>/imagens/` | Só quando o MV mostra um popup que o Praxis não reconhece: popup de erro do envio de documentos sem setor nem protocolo legível, ou popup de recusa do FFCV que não é uma das recusas conhecidas. O print é gravado antes de o popup ser fechado. | Imagem PNG da janela do popup, com a barra de título. **Pode conter número de conta, protocolo ou remessa.** O nome leva o do log da execução, para ligar o print ao log que o explica. **Não há poda automática:** a pasta cresce até o operador apagá-la. Se o print não puder ser salvo, a execução segue com o erro original e um aviso no log. |
 | `integridade.txt` | **Apenas** quando a verificação de integridade do pacote falha. Nunca é criado quando o Praxis está íntegro. | Hora (`HH:mm:ss`) e uma linha por arquivo com problema, no formato `<caminho relativo ao pacote> | <motivo>`, sendo o motivo `ausente`, `divergente` ou `ilegivel`. Quando divergente, traz os dois hashes SHA-256. |
 
 O `integridade.txt` **não contém dados de operação**: nenhum número de conta, protocolo, remessa
@@ -59,6 +60,7 @@ Não devem ser compartilhados:
 
 A retenção de logs deve seguir a política do ambiente corporativo. Em regra:
 - manter apenas o log atual do macro em execução;
+- apagar a pasta `Logs/<id-do-macro>/imagens/` depois do diagnóstico: os prints de popup não têm poda automática;
 - limpar arquivos temporários após uso;
 - remover artefatos locais quando a operação não exigir mais a informação.
 
