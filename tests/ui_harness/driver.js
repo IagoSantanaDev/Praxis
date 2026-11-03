@@ -996,6 +996,38 @@
       `distancia=${distanciaDoFim} scrollHeight=${area.scrollHeight} clientHeight=${area.clientHeight}`);
   }
 
+  function verificarFimRolaAposInserirGrupo() {
+    const area = document.getElementById('log');
+    const categorias = [
+      CONTRATO.categorias_fim.ok,
+      CONTRATO.categorias_fim.ok_com_avisos,
+      CONTRATO.categorias_fim.erro,
+      CONTRATO.categorias_fim.parado
+    ];
+
+    for (const categoria of categorias) {
+      clearLog();
+      alimenta(CATALOGO);
+      selectScript('exemplo_com_cabecalho');
+      for (let i = 1; i <= 40; i++) appendLog(`historico ${i}`, 'i');
+
+      alimenta({
+        tipo: CONTRATO.mensagens.fim,
+        categoria,
+        resumo: `fim ${categoria}`,
+        itens: [
+          { rotulo: 'Grupo inicial | 100', mensagem: 'item inicial', nivel: CONTRATO.niveis_item.informativo },
+          { rotulo: 'Grupo final | 200', mensagem: 'ultima linha', nivel: CONTRATO.niveis_item.informativo }
+        ]
+      });
+
+      const distanciaDoFim = area.scrollHeight - area.clientHeight - area.scrollTop;
+      ok(`onFim ${categoria}: rola ao fim depois de inserir cabecalho do ultimo grupo`,
+        area.lastElementChild?.textContent.includes('ultima linha') && distanciaDoFim <= 1,
+        `distancia=${distanciaDoFim} scrollHeight=${area.scrollHeight} clientHeight=${area.clientHeight}`);
+    }
+  }
+
   function verificarRotuloComListaLonga() {
     const info = CONTRATO.niveis_item.informativo;
     const desde = contaLog();
@@ -1063,6 +1095,7 @@
         verificarCabecalhoDosItens();
         verificarSeparadoresTextuais();
         verificarAppendLogSempreVaiAoFim();
+        verificarFimRolaAposInserirGrupo();
         verificarRotuloComListaLonga();
         verificarSidebarToleraItemMalformado();
         // Deve rodar por último: ao atingir o teto, log deixa de crescer.
