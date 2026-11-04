@@ -2358,6 +2358,7 @@ Textos do XML passaram para XML salvo e XML regerado salvo. TratarPopupFaturamen
 - **[você, decisão em 2026-10-29]** Não salvar print do popup não reconhecido; o usuário captura manualmente.
 - **[validação mecânica pré-triagem, 2026-11-04]** Antes da triagem, passaram `envio_constantes`, `envio_ocr_parser`, `envio_popup_ocr`, `probe_includes` (73 probes), `coordenadas_tela` (72 arquivos) e `linhas_tecnicas` (14 tipos).
 - **[probes e leitura isolada, 2026-11-04]** `envio_constantes`, `envio_ocr_parser`, `envio_popup_ocr`, `probe_includes`, `coordenadas_tela` e `linhas_tecnicas` passaram. No popup real de pendência, a triagem 3/128 e as três confirmações 3/128 devolveram protocolo `2679040`, igual ao número visível na captura. Isso não valida o macro transacional completo; o popup permaneceu aberto.
+- **[rodada no MV informada pelo usuário, 2026-11-04]** No popup real de setor, o probe isolado devolveu setor `1016` após três leituras; o usuário confirmou que coincide com o número visível. Isso verifica a leitura OCR, não o macro transacional completo.
 - **[não verificado]** O popup de 2026-10-28 com setor `1008` não foi reproduzido; a medição real de 2026-11-04 usou outra mensagem (setor `1016`). Não concluir que o mesmo resultado vale para o caso antigo.
 - **[pendente]** Validar o macro completo de protocolação no MV com setor de quatro dígitos. O probe isolado confirmou OCR no popup, mas não percorreu o fluxo transacional.
 
