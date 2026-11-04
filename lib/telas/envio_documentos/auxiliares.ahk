@@ -416,15 +416,15 @@ LerLinhaComplementarPopup(hwnd) {
 ; Recorte errado nao da erro silencioso: da tres leituras vazias e fatal. Aqui a
 ; janela fora do tamanho esperado vira erro nomeado, com as medidas na mensagem.
 ConfirmarTamanhoPopupParaOcr(hwnd) {
-    WinGetClientPos(, , &clientWidth, &clientHeight, "ahk_id " hwnd)
+    dimensoesCliente := AreaCliente("ahk_id " hwnd)
     leituraComplementar := LeituraComplementarConfigurada()
-    if (leituraComplementar["x"] + leituraComplementar["largura"] > clientWidth
-        || leituraComplementar["y"] + leituraComplementar["altura"] > clientHeight)
+    if (leituraComplementar["x"] + leituraComplementar["largura"] > dimensoesCliente[3]
+        || leituraComplementar["y"] + leituraComplementar["altura"] > dimensoesCliente[4])
         throw ErroFatal("O popup do MV esta menor que a regiao de OCR."
             . " Recorte complementar: x=" leituraComplementar["x"]
             . ", y=" leituraComplementar["y"] ", largura=" leituraComplementar["largura"]
             . ", altura=" leituraComplementar["altura"] "; area Client: "
-            . clientWidth "x" clientHeight ".", "ConfirmarTamanhoPopupParaOcr")
+            . dimensoesCliente[3] "x" dimensoesCliente[4] ".", "ConfirmarTamanhoPopupParaOcr")
 }
 
 ; As tres leituras independentes usam apenas o recorte complementar para evitar

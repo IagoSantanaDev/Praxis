@@ -23,16 +23,16 @@ ENVIO_PROTOCOLO_X := 60
 ENVIO_PROTOCOLO_Y := 115
 
 ENVIO_OCR_INTERVALO_CONFIRMACAO_MS := 150
-; Cantos Client medidos em 2026-10-29: da segunda linha da mensagem ate logo
-; antes do botao OK. Largura e altura saem dos cantos, nao o contrario.
+; Recorte Client da segunda linha, medido pelo usuario em 2026-11-04.
+; Usa a ancora topo do ImageSearch: os cantos sao relativos ao Client do popup.
 ENVIO_OCR_POPUP_ESQUERDA := 68
-ENVIO_OCR_POPUP_TOPO := 36
+ENVIO_OCR_POPUP_TOPO := 35
 ENVIO_OCR_POPUP_DIREITA := 351
-ENVIO_OCR_POPUP_BASE := 75
+ENVIO_OCR_POPUP_BASE := 78
 ; No popup medido em 2026-10-19, escala 2 perdeu um digito do protocolo;
 ; escala 3 recuperou o numero, sem alterar a escala da leitura principal.
 ENVIO_OCR_ESCALA_COMPLEMENTAR := 3
-ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO := 128
+ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO := 160
 
 ; Tentativas de correção do popup de erro para a mesma conta. Sem teto, o laço
 ; de erro nunca termina: cada volta reenvia a conta e cria protocolo de verdade

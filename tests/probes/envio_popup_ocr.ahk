@@ -48,7 +48,7 @@ try {
         throw Error("A leitura confirmada nao recuperou o valor esperado: "
             . RONDADA_ESPERADO)
 } catch as erro {
-    falha := erro.Message
+    falha := erro.Message "`n" erro.What " @ " erro.File ":" erro.Line
 }
 
 FileAppend(relatorio (falha = "" ? "" : "FALHA=" falha "`n"), probe_saida, "UTF-8")
