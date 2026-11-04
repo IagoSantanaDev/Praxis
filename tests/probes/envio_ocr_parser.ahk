@@ -59,8 +59,8 @@ try {
     if (ENVIO_OCR_POPUP_ESQUERDA != 68 || ENVIO_OCR_POPUP_TOPO != 35
         || ENVIO_OCR_POPUP_DIREITA != 351 || ENVIO_OCR_POPUP_BASE != 78
         || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
-        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA != 128
-        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 160)
+        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA != 128
+        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR != 160)
         falhas.Push("Os parametros da leitura complementar mudaram")
 
     configuracaoComplementar := LeituraComplementarConfigurada()
@@ -68,7 +68,7 @@ try {
         || configuracaoComplementar["monocromatico"] != 160)
         falhas.Push("A leitura complementar deveria usar escala 3 monocromatica 160")
     configuracaoPendente := LeituraComplementarConfigurada(
-        ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA)
+        ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA)
     if (configuracaoPendente["escala"] != 3
         || configuracaoPendente["monocromatico"] != 128)
         falhas.Push("A triagem/leitura de pendencia deveria usar escala 3 monocromatica 128")

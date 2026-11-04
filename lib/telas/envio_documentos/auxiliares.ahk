@@ -375,7 +375,7 @@ ClassificarModalEnvio(timeoutMs) {
 
 ; A triagem seleciona o limiar pelo rótulo da mensagem. As leituras finais usam
 ; o mesmo recorte e confirmam classe e número antes de devolver o resultado.
-LeituraComplementarConfigurada(monocromatico := ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO) {
+LeituraComplementarConfigurada(monocromatico := ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR) {
     return Map("nome", "complementar"
         , "x", ENVIO_OCR_POPUP_ESQUERDA, "y", ENVIO_OCR_POPUP_TOPO
         , "largura", ENVIO_OCR_POPUP_DIREITA - ENVIO_OCR_POPUP_ESQUERDA
@@ -412,7 +412,7 @@ DescreverFalhaPopupNaoReconhecido(conta, texto, caminhoPrint := "") {
 ; A linha complementar corre sempre (Q4): com numero errado e plausivel no texto
 ; completo, a condicao antiga (classificar pendencia ou divergencia) nao dispara
 ; nada e nao ha contra o que comparar.
-LerLinhaComplementarPopup(hwnd, monocromatico := ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO) {
+LerLinhaComplementarPopup(hwnd, monocromatico := ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR) {
     leituraComplementar := LeituraComplementarConfigurada(monocromatico)
     inicio := A_TickCount
     linha := Trim(LerRegiaoOcr(hwnd, leituraComplementar["x"], leituraComplementar["y"]
@@ -451,15 +451,15 @@ LerMensagemDeErro() {
 
     VerificarParada()
     linhaTriagem := LerLinhaComplementarPopup(hwnd
-        , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA)
+        , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA)
     tipoTriagem := ClassificarTipoPopupPelaLinha(linhaTriagem)
     if (tipoTriagem = "")
         throw ErroFatal("A triagem OCR nao distinguiu pendencia de setor. Texto lido: "
             . linhaTriagem ".", "LerMensagemDeErro")
 
     monocromatico := tipoTriagem = "pendente"
-        ? ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA
-        : ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO
+        ? ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA
+        : ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: triagem OCR identificou "
         tipoTriagem " no popup; limiar de confirmacao=" monocromatico ".")
     leituras := []
