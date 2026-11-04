@@ -52,11 +52,14 @@ try {
     mensagemPendente := "Atençâad Existe documento pendente de devoluçâo/recebimento. "
         . "Protocolo n.3 1"
     linhaPendente := "devolusãa/recebimenta. Protocola n.e: 3342211"
+    linhaTriagemPendente := "devolução/recehimenta. Protocola n.e: 2679040"
+    linhaTriagemSetor := "1 Dl 6 para canta: 10923526"
     mensagemProtocoloCurto := "Documento pendente de devolucao. Protocolo n. 1234"
 
     if (ENVIO_OCR_POPUP_ESQUERDA != 68 || ENVIO_OCR_POPUP_TOPO != 35
         || ENVIO_OCR_POPUP_DIREITA != 351 || ENVIO_OCR_POPUP_BASE != 78
         || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
+        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA != 128
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 160)
         falhas.Push("Os parametros da leitura complementar mudaram")
 
@@ -64,9 +67,26 @@ try {
     if (configuracaoComplementar["escala"] != 3
         || configuracaoComplementar["monocromatico"] != 160)
         falhas.Push("A leitura complementar deveria usar escala 3 monocromatica 160")
+    configuracaoPendente := LeituraComplementarConfigurada(
+        ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA)
+    if (configuracaoPendente["escala"] != 3
+        || configuracaoPendente["monocromatico"] != 128)
+        falhas.Push("A triagem/leitura de pendencia deveria usar escala 3 monocromatica 128")
     if (configuracaoComplementar["x"] != 68 || configuracaoComplementar["y"] != 35
         || configuracaoComplementar["largura"] != 283 || configuracaoComplementar["altura"] != 43)
         falhas.Push("A regiao complementar nao saiu dos cantos Client medidos")
+    if (ClassificarTipoPopupPelaLinha(linhaTriagemPendente) != "pendente")
+        falhas.Push("A triagem nao identificou a linha OCR de pendencia")
+    if (ClassificarTipoPopupPelaLinha("devolução/recebimento. Protocola n.e:") != "pendente")
+        falhas.Push("A triagem de pendencia usou os digitos para identificar o tipo")
+    if (ClassificarTipoPopupPelaLinha(linhaTriagemSetor) != "setor")
+        falhas.Push("A triagem nao identificou a linha OCR de setor")
+    if (ClassificarTipoPopupPelaLinha("para canta") != "setor")
+        falhas.Push("A triagem de setor exigiu ou usou os digitos")
+    if (ClassificarTipoPopupPelaLinha("devolução para conta: protocolo") != "")
+        falhas.Push("A triagem aceitou linha ambigua como um tipo")
+    if (ClassificarTipoPopupPelaLinha("mensagem inesperada") != "")
+        falhas.Push("A triagem aceitou linha sem rotulo conhecido")
 
     ; Medido em 2026-10-28: "1008 para conta" foi lido como "para canta" tres vezes.
     ; Sem o setor, a leitura e confirmada como "outro" e o erro nomeia o setor ausente.

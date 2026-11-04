@@ -32,6 +32,8 @@ ENVIO_OCR_POPUP_BASE := 78
 ; No popup medido em 2026-10-19, escala 2 perdeu um digito do protocolo;
 ; escala 3 recuperou o numero, sem alterar a escala da leitura principal.
 ENVIO_OCR_ESCALA_COMPLEMENTAR := 3
+; A triagem e a confirmacao de pendencia usam 128; setor usa 160.
+ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA := 128
 ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO := 160
 
 ; Tentativas de correção do popup de erro para a mesma conta. Sem teto, o laço

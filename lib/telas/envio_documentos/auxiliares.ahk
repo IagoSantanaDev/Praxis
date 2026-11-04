@@ -118,6 +118,19 @@ ExtrairProtocoloPendenteDaLeituraComplementar(linha) {
     return ""
 }
 
+ClassificarTipoPopupPelaLinha(linha) {
+    texto := NormalizarParaCasarOcr(linha)
+    pendente := (InStr(texto, "devolu") || InStr(texto, "receb") || InStr(texto, "receh"))
+        && RegExMatch(texto, "protoc[a-z0-9]*")
+    setor := RegExMatch(texto, "\bpara\s+conta\b")
+
+    if (pendente && !setor)
+        return "pendente"
+    if (setor && !pendente)
+        return "setor"
+    return ""
+}
+
 VotarLeituraComplementarPopup(linha) {
     protocolo := ExtrairProtocoloPendenteDaLeituraComplementar(linha)
     if (protocolo != "")
@@ -360,16 +373,15 @@ ClassificarModalEnvio(timeoutMs) {
     throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
 }
 
-; Plano das leituras do popup de erro: uma volta = mensagem + linha. As
-; configuracoes sao diferentes de proposito (Q7, Q9).
-; Recorte usado nas tres leituras independentes do popup.
-LeituraComplementarConfigurada() {
+; A triagem seleciona o limiar pelo rótulo da mensagem. As leituras finais usam
+; o mesmo recorte e confirmam classe e número antes de devolver o resultado.
+LeituraComplementarConfigurada(monocromatico := ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO) {
     return Map("nome", "complementar"
         , "x", ENVIO_OCR_POPUP_ESQUERDA, "y", ENVIO_OCR_POPUP_TOPO
         , "largura", ENVIO_OCR_POPUP_DIREITA - ENVIO_OCR_POPUP_ESQUERDA
         , "altura", ENVIO_OCR_POPUP_BASE - ENVIO_OCR_POPUP_TOPO
         , "escala", ENVIO_OCR_ESCALA_COMPLEMENTAR
-        , "monocromatico", ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO)
+        , "monocromatico", monocromatico)
 }
 
 ; Retangulo x1,y1,x2,y2 no Client, no mesmo formato que DescreverRegiao usa
@@ -400,8 +412,8 @@ DescreverFalhaPopupNaoReconhecido(conta, texto, caminhoPrint := "") {
 ; A linha complementar corre sempre (Q4): com numero errado e plausivel no texto
 ; completo, a condicao antiga (classificar pendencia ou divergencia) nao dispara
 ; nada e nao ha contra o que comparar.
-LerLinhaComplementarPopup(hwnd) {
-    leituraComplementar := LeituraComplementarConfigurada()
+LerLinhaComplementarPopup(hwnd, monocromatico := ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO) {
+    leituraComplementar := LeituraComplementarConfigurada(monocromatico)
     inicio := A_TickCount
     linha := Trim(LerRegiaoOcr(hwnd, leituraComplementar["x"], leituraComplementar["y"]
         , leituraComplementar["largura"], leituraComplementar["altura"], leituraComplementar["escala"]
@@ -427,8 +439,8 @@ ConfirmarTamanhoPopupParaOcr(hwnd) {
             . dimensoesCliente[3] "x" dimensoesCliente[4] ".", "ConfirmarTamanhoPopupParaOcr")
 }
 
-; As tres leituras independentes usam apenas o recorte complementar para evitar
-; que escalas e areas diferentes concorram pelo mesmo voto.
+; A triagem usa apenas o rotulo da linha para selecionar o limiar; seus digitos
+; nunca entram no resultado. As tres leituras seguintes confirmam classe e numero.
 LerMensagemDeErro() {
     inicio := A_TickCount
     hwnd := WinExist(MV_MODAL_MENSAGEM)
@@ -437,7 +449,19 @@ LerMensagemDeErro() {
 
     ConfirmarTamanhoPopupParaOcr(hwnd)
 
-    Registrar(Configuracao.NivelRegistroEtapa, "Envio: iniciando leitura OCR do popup de erro. hwnd=" hwnd ".")
+    VerificarParada()
+    linhaTriagem := LerLinhaComplementarPopup(hwnd
+        , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA)
+    tipoTriagem := ClassificarTipoPopupPelaLinha(linhaTriagem)
+    if (tipoTriagem = "")
+        throw ErroFatal("A triagem OCR nao distinguiu pendencia de setor. Texto lido: "
+            . linhaTriagem ".", "LerMensagemDeErro")
+
+    monocromatico := tipoTriagem = "pendente"
+        ? ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA
+        : ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO
+    Registrar(Configuracao.NivelRegistroEtapa, "Envio: triagem OCR identificou "
+        tipoTriagem " no popup; limiar de confirmacao=" monocromatico ".")
     leituras := []
     Loop 3 {
         VerificarParada()
@@ -446,11 +470,19 @@ LerMensagemDeErro() {
         if !WinExist("ahk_id " hwnd)
             throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
 
-        leituras.Push(LerLinhaComplementarPopup(hwnd))
+        leituras.Push(LerLinhaComplementarPopup(hwnd, monocromatico))
     }
 
     confirmado := ConfirmarLeiturasComplementaresPopup(leituras)
     if IsObject(confirmado) {
+        numeroConfirmado := tipoTriagem = "pendente"
+            ? confirmado["protocoloPendente"]
+            : confirmado["setorRecebido"]
+        if (numeroConfirmado = "")
+            throw ErroFatal("A triagem identificou " tipoTriagem
+                ", mas as tres leituras nao confirmaram numero dessa classe. Triagem=["
+                linhaTriagem "] leituras=[" JoinTextos(leituras, " | ") "]"
+                , "LerMensagemDeErro")
         Registrar(Configuracao.NivelRegistroDetalhe, "Envio: três leituras OCR complementares confirmadas em "
             ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
         return confirmado

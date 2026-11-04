@@ -23,6 +23,7 @@ try {
         || ENVIO_OCR_POPUP_ESQUERDA != 68 || ENVIO_OCR_POPUP_TOPO != 35
         || ENVIO_OCR_POPUP_DIREITA != 351 || ENVIO_OCR_POPUP_BASE != 78
         || ENVIO_OCR_ESCALA_COMPLEMENTAR != 3
+        || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_PENDENCIA != 128
         || ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO != 160)
         throw Error("Regiao OCR do popup diverge da ancora topo Client informada")
     if (ENVIO_PROTOCOLO_X != 60 || ENVIO_PROTOCOLO_Y != 115)
