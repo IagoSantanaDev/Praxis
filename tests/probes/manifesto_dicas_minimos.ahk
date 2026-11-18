@@ -18,6 +18,7 @@
 #Include ..\..\lib\macros\fechar_e_xml\manifesto.ahk
 #Include ..\..\lib\macros\unir_remessas\manifesto.ahk
 #Include ..\..\lib\macros\imprimir_relatorio_remessa\manifesto.ahk
+#Include ..\..\lib\macros\cancelar_abrir_remessa\manifesto.ahk
 
 probe_marcador := A_Temp "\Praxis\manifesto_dicas_minimos-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
@@ -42,6 +43,28 @@ try {
     ConferirDicaConfigurada(
         ManifestoMacroImprimirRelatorioRemessa(), "remessas",
         Configuracao.DigitosRemessaMin, "remessa")
+    manifestoCancelarAbrir := ManifestoMacroCancelarEAbrirRemessa()
+    ConferirDicaConfigurada(
+        manifestoCancelarAbrir, "remessas",
+        Configuracao.DigitosRemessaMin, "remessa")
+    if (JoinTextos(manifestoCancelarAbrir["exige_ao_menos_um"], "|")
+        != "cancelar_xml|abrir_remessa")
+        throw Error("O manifesto de Cancelar & Abrir Remessa perdeu a regra de checkbox.")
+    if !ValidarParametrosMacro(manifestoCancelarAbrir, Map(
+        "remessas", "100001", "cancelar_xml", "true", "abrir_remessa", "false"))
+        throw Error("O host recusou o modo somente cancelamento.")
+    hostRecusouAmbos := false
+    try ValidarParametrosMacro(manifestoCancelarAbrir, Map(
+        "remessas", "100001", "cancelar_xml", "false", "abrir_remessa", "false"))
+    catch ValueError as erro {
+        hostRecusouAmbos := erro.What = "ValidarParametrosMacro"
+    }
+    if !hostRecusouAmbos
+        throw Error("O host aceitou os dois checkboxes desmarcados.")
+    grupoCancelarAbrir := CatalogoParaUI(
+        MontarCatalogo([manifestoCancelarAbrir]))[1]["exige_ao_menos_um"]
+    if (JoinTextos(grupoCancelarAbrir, "|") != "cancelar_xml|abrir_remessa")
+        throw Error("O host nao projetou a regra de checkbox para a UI.")
     ConferirParametrosCompartilhados()
 
     FileAppend("OK: manifesto_dicas_minimos`n", probe_marcador, "UTF-8")
@@ -54,6 +77,10 @@ if (A_Args.Length && A_Args[1] = "--quiet")
 
 MsgBox("OK: manifesto_dicas_minimos")
 ExitApp()
+
+ExecutarMacroCancelarEAbrirRemessa(parametros) {
+    return Map("categoria", "", "resumo", "")
+}
 
 ConferirDicaConfigurada(manifesto, id, minimo, sujeito) {
     macro := CatalogoParaUI(MontarCatalogo([manifesto]))[1]

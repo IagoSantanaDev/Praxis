@@ -46,6 +46,12 @@ try {
         || FFCV_REMESSA_BOTAO_ABRIR_TEXTO != "&4 - Abrir Remessa"
         || FFCV_REMESSA_TITULO_MODAL_ABERTURA != "Sistema de Faturamento de Contas de Convênio")
         throw Error("Contrato do botão/modal de abertura divergiu")
+    fluxo := FileRead(A_ScriptDir "\..\..\lib\telas\ffcv_remessa\fluxo.ahk", "UTF-8")
+    inicioFluxoAbrir := InStr(fluxo, "AbrirRemessaExistente(convenio, competencia, remessa) {")
+    fimFluxoAbrir := InStr(fluxo, "`nInserirContasNaRemessa(", false, inicioFluxoAbrir)
+    corpoFluxoAbrir := SubStr(fluxo, inicioFluxoAbrir, fimFluxoAbrir - inicioFluxoAbrir)
+    if !RegExMatch(corpoFluxoAbrir, "m)^\s*return estado\s*$")
+        throw Error("AbrirRemessaExistente nao devolve o estado retornado pela tela.")
 
     ; Desabilitado significa ja aberta e nao deve executar nenhum clique.
     telaJaAberta := CriarTelaAberturaProbe(false)

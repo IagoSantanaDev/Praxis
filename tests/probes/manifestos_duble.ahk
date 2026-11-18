@@ -1,5 +1,5 @@
 ; Dubles dos manifestos de macro para os probes que incluem partida.ahk.
-; A partida monta o catalogo com os seis manifestos, e estes probes medem a
+; A partida monta o catalogo com os oito manifestos, e estes probes medem a
 ; ponte e o encerramento, nao os manifestos, que tem probes proprios.
 
 ManifestoMacroRemessaProtocolo() {
@@ -18,6 +18,13 @@ ManifestoMacroUnirRemessas() {
 
 ManifestoMacroFecharEGerarXml() {
     return Map("id", "fechar_e_xml", "nome", "Fechar & Gerar XML"
+        , "categoria", "Faturamento", "descricao", "duble"
+        , "entrada", ExecutarMacroRemessaProtocoloProbe
+        , "parametros", [])
+}
+
+ManifestoMacroCancelarEAbrirRemessa() {
+    return Map("id", "cancelar_abrir_remessa", "nome", "Cancelar & Abrir Remessa"
         , "categoria", "Faturamento", "descricao", "duble"
         , "entrada", ExecutarMacroRemessaProtocoloProbe
         , "parametros", [])
