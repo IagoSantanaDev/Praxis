@@ -63,10 +63,11 @@ AbrirRemessaExistente(convenio, competencia, remessa) {
         Registrar(Configuracao.NivelRegistroDetalhe
             , "FFCV: remessa " remessa " já estava aberta; Button4 desabilitado.")
 
+    RegistrarFato("remessa_abertura", Map("remessa", remessa, "estado", estado))
     FecharTelaRemessa(janela, assinaturaAntes)
     RegistrarFimFluxo("Abrir Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF)
         , "remessa=" remessa ", estado=" estado)
-    return true
+    return estado
 }
 
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir

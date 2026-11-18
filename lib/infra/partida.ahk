@@ -63,6 +63,7 @@ IniciarPraxis() {
             , ManifestoMacroRemessaProtocolo()
             , ManifestoMacroUnirRemessas()
             , ManifestoMacroFecharEGerarXml()
+            , ManifestoMacroCancelarEAbrirRemessa()
             , ManifestoMacroImprimirRelatorioRemessa()])
 
         ; A base na conhece envelope nem WebView2: quem entrega o

@@ -104,6 +104,8 @@
 #include macros\fechar_e_xml\regras.ahk
 #include macros\fechar_e_xml\macro.ahk
 #include macros\fechar_e_xml\manifesto.ahk
+#include macros\cancelar_abrir_remessa\macro.ahk
+#include macros\cancelar_abrir_remessa\manifesto.ahk
 #include macros\imprimir_relatorio_remessa\macro.ahk
 #include macros\imprimir_relatorio_remessa\manifesto.ahk
 
