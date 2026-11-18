@@ -39,7 +39,7 @@ ImageSearch/ffcv_competencia_campo.png
 ImageSearch/ffcv_competencia_descricao.png
 ImageSearch/ffcv_competencia_formulario.png
 ImageSearch/mv_consulta_habilitada.png
-ImageSearch/ffcv_consulta_sem_registros.png
+ImageSearch/mv_consulta_sem_registros.png
 ImageSearch/ffcv_dropdown_tipo.png
 ImageSearch/ffcv_f10_sem_alteracao.png
 ImageSearch/ffcv_foco_grid.png
