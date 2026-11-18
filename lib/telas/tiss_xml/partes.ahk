@@ -56,6 +56,187 @@ ConsultarRemessa(janela) {
     return estado
 }
 
+; Trabalha sobre a consulta F8 já concluída. A remessa fica no mesmo resultado
+; que os dados da tela; a saída e o fechamento da TISS continuam com o macro.
+ConsultarEResolverCancelamentoTiss(janela, remessa, estadoConsulta, cancelarXml := true) {
+    if !RemessaValida(remessa)
+        throw ValueError("Remessa inválida para consultar o XML TISS.", "ConsultarEResolverCancelamentoTiss", remessa)
+    if !(estadoConsulta = "com_registros" || estadoConsulta = "sem_registros")
+        throw ErroFatal("A consulta TISS retornou um estado desconhecido: "
+            DescreverValorRecusado(estadoConsulta) ".", "ConsultarEResolverCancelamentoTiss")
+    if !(cancelarXml is Integer) || !(cancelarXml = 0 || cancelarXml = 1)
+        throw ValueError("A opção cancelarXml deve ser booleana."
+            , "ConsultarEResolverCancelamentoTiss", cancelarXml)
+
+    if (estadoConsulta = "sem_registros") {
+        RegistrarFato("tiss_sem_registros", Map("remessa", remessa))
+        return Map("remessa", remessa, "convenio", "", "competencia", ""
+            , "estado_consulta", estadoConsulta
+            , "cancelamento", cancelarXml ? "sem_registros" : "nao_solicitado")
+    }
+
+    convenio := LerCampoResultadoTiss(janela)
+    if !EnviarAtalho(janela, "{Tab 2}")
+        throw ErroFatal("Não consegui enviar exatamente duas Tabs para ler a competência TISS."
+            , "ConsultarEResolverCancelamentoTiss")
+    competencia := LerCampoResultadoTiss(janela)
+    resultado := Map("remessa", remessa, "convenio", convenio
+        , "competencia", competencia, "estado_consulta", estadoConsulta
+        , "cancelamento", "nao_solicitado")
+
+    if cancelarXml
+        resultado["cancelamento"] := CancelarXmlTiss(janela)
+    return resultado
+}
+
+LerCampoResultadoTiss(janela) {
+    try valor := ControlGetText(TISS_CAMPO_REMESSA, janela)
+    catch TargetError
+        throw ErroFatal("Não consegui ler Edit4 na tela TISS.", "LerCampoResultadoTiss")
+    if (Trim(valor) = "")
+        throw ErroFatal("Edit4 está vazio na tela TISS.", "LerCampoResultadoTiss")
+    return valor
+}
+
+CancelarXmlTiss(janela) {
+    ExigirBotaoCancelamentoTiss(janela, TISS_BOTAO_CANCELAR_XML
+        , TISS_ROTULO_CANCELAR_XML, "CancelarXmlTiss")
+    if !ClicarBotao(janela, TISS_BOTAO_CANCELAR_XML)
+        throw ErroFatal("Não consegui acionar &5 Cancelar no TISS.", "CancelarXmlTiss")
+
+    popup := AguardarPopupCancelamentoTiss()
+    tipo := ClassificarPopupCancelamentoTiss(popup)
+    if (tipo = "info") {
+        ExigirBotaoCancelamentoTiss(popup, TISS_BOTAO_CANCELAR_SIM
+            , TISS_ROTULO_CANCELAR_SIM, "CancelarXmlTiss")
+        if (ClassificarPopupCancelamentoTiss(popup) != "info")
+            throw ErroFatal("O popup TISS mudou antes da confirmação de cancelamento."
+                , "CancelarXmlTiss")
+        if !ClicarBotao(popup, TISS_BOTAO_CANCELAR_SIM)
+            throw ErroFatal("Não consegui confirmar Sim no popup de cancelamento TISS."
+                , "CancelarXmlTiss")
+        AguardarPopupCancelamentoTissFechar(popup)
+        return "cancelado"
+    }
+
+    ExigirBotaoCancelamentoTiss(popup, TISS_BOTAO_CANCELAR_NAO
+        , TISS_ROTULO_CANCELAR_NAO, "CancelarXmlTiss")
+    if (ClassificarPopupCancelamentoTiss(popup) != "aviso")
+        throw ErroFatal("O popup TISS mudou antes da resposta Não."
+            , "CancelarXmlTiss")
+    if !ClicarBotao(popup, TISS_BOTAO_CANCELAR_NAO)
+        throw ErroFatal("Não consegui responder Não ao aviso de cancelamento TISS."
+            , "CancelarXmlTiss")
+    AguardarPopupCancelamentoTissFechar(popup)
+
+    popup := AguardarPopupCancelamentoTiss()
+    ClassificarPopupCancelamentoTiss(popup)
+    ExigirBotaoCancelamentoTiss(popup, TISS_BOTAO_CANCELAR_NAO
+        , "", "CancelarXmlTiss")
+    if !ClicarBotao(popup, TISS_BOTAO_CANCELAR_NAO)
+        throw ErroFatal("Não consegui fechar o popup seguinte do cancelamento TISS."
+            , "CancelarXmlTiss")
+    AguardarPopupCancelamentoTissFechar(popup)
+    return "sem_xml"
+}
+
+AguardarPopupCancelamentoTiss() {
+    hwnd := 0
+    inicio := A_TickCount
+    Loop {
+        VerificarParada()
+        hwnd := WinExist(MV_MODAL_MENSAGEM)
+        if hwnd
+            break
+        hwndDesconhecido := ModalDesconhecidoCancelamentoTiss()
+        if hwndDesconhecido
+            throw ErroFatal("Modal desconhecido durante o cancelamento TISS: "
+                WinGetTitle("ahk_id " hwndDesconhecido) ".", "CancelarXmlTiss")
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
+            throw ErroFatal("O MV não abriu a mensagem esperada para cancelar o XML TISS."
+                , "AguardarPopupCancelamentoTiss")
+        Sleep(Configuracao.PollEsperaMs)
+    }
+
+    popup := "ahk_id " hwnd
+    if !EsperarTelaPronta(() => WinExist(popup), popup
+        , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
+        throw ErroFatal("Não consegui estabilizar a mensagem de cancelamento TISS."
+            , "AguardarPopupCancelamentoTiss")
+    ExigirTituloPopupCancelamentoTiss(popup)
+    return popup
+}
+
+ModalDesconhecidoCancelamentoTiss() {
+    conhecido := WinExist(MV_MODAL_MENSAGEM)
+    for hwnd in WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32") {
+        if (hwnd != conhecido)
+            return hwnd
+    }
+    return 0
+}
+
+ExigirTituloPopupCancelamentoTiss(popup) {
+    hwnd := WinExist(popup)
+    if !hwnd || (WinExist(MV_MODAL_MENSAGEM) != hwnd)
+        throw ErroFatal("A mensagem de cancelamento TISS desapareceu.", "CancelarXmlTiss")
+    try titulo := WinGetTitle(popup)
+    catch TargetError
+        throw ErroFatal("Não consegui ler o título da mensagem de cancelamento TISS."
+            , "CancelarXmlTiss")
+    if (titulo != TISS_MODAL_CANCELAR_TITULO)
+        throw ErroFatal("O título da mensagem de cancelamento TISS é desconhecido."
+            , "CancelarXmlTiss")
+    return true
+}
+
+ClassificarPopupCancelamentoTiss(popup, timeoutMs := Configuracao.TimeoutTelaMs) {
+    ExigirTituloPopupCancelamentoTiss(popup)
+    imagemInfo := CaminhoImagemMv("modal_info")
+    imagemAviso := CaminhoImagemMv("modal_aviso")
+    indice := AguardarImagem(popup, [imagemInfo, imagemAviso], timeoutMs)
+    info := AguardarImagem(popup, [imagemInfo], 0) = 1
+    aviso := AguardarImagem(popup, [imagemAviso], 0) = 1
+    if (indice = 0 || info = aviso)
+        throw ErroFatal("A mensagem de cancelamento TISS não tem um único ícone info/aviso conhecido."
+            , "ClassificarPopupCancelamentoTiss")
+    if ((indice = 1) != info || (indice = 2) != aviso)
+        throw ErroFatal("O ícone da mensagem de cancelamento TISS mudou durante a classificação."
+            , "ClassificarPopupCancelamentoTiss")
+    return info ? "info" : "aviso"
+}
+
+ExigirBotaoCancelamentoTiss(janela, classNN, rotuloEsperado, funcao) {
+    try texto := ControlGetText(classNN, janela)
+    catch TargetError
+        throw ErroFatal("O controle " classNN " não existe no popup TISS."
+            , funcao)
+    try habilitado := ControlGetEnabled(classNN, janela)
+    catch TargetError
+        throw ErroFatal("Não consegui verificar se " classNN " está habilitado."
+            , funcao)
+    if !habilitado
+        throw ErroFatal("O controle " classNN " está desabilitado no popup TISS."
+            , funcao)
+    if (rotuloEsperado = "") {
+        if (Trim(texto) = "")
+            throw ErroFatal("O controle " classNN " não tem um rótulo conhecido."
+                , funcao)
+    } else if (StrCompare(StrReplace(texto, "&")
+        , StrReplace(rotuloEsperado, "&"), false) != 0) {
+        throw ErroFatal("O controle " classNN " não tem o rótulo esperado: "
+            rotuloEsperado ".", funcao)
+    }
+    return true
+}
+
+AguardarPopupCancelamentoTissFechar(popup) {
+    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
+        throw ErroFatal("A mensagem de cancelamento TISS não fechou após a resposta."
+            , "CancelarXmlTiss")
+    return true
+}
+
 AbrirPainelXml(janela) {
     inicio := A_TickCount
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: abrindo painel XML.")
