@@ -131,22 +131,43 @@ TextoDaRemessa(texto, pares) {
 IndiceXmlTiss(fatos) {
     if !(fatos is Array)
         throw ValueError("Fatos do XML devem ser lista", "IndiceXmlTiss", fatos)
-    indice := Map("erro", Map(), "regerar", Map())
+    indice := Map("erro", Map(), "regerar", Map(), "sem_registros", Map())
     for fato in fatos {
         tipo := fato["tipo"]
-        if ((tipo = "tiss_log_erro" || tipo = "tiss_regerar_lotes")
+        if ((tipo = "tiss_log_erro" || tipo = "tiss_regerar_lotes"
+            || tipo = "tiss_sem_registros")
             && fato.Has("remessa") && fato["remessa"] != "") {
-            chave := (tipo = "tiss_log_erro") ? "erro" : "regerar"
+            chave := "sem_registros"
+            if (tipo = "tiss_log_erro")
+                chave := "erro"
+            else if (tipo = "tiss_regerar_lotes")
+                chave := "regerar"
             indice[chave][fato["remessa"]] := true
         }
     }
     return indice
 }
 
-AdicionarResultadoXmlTiss(remessa, rotulo, caminho, fatos) {
+AdicionarAvisoTissSemRegistros(rotulo, cancelarXml := false) {
+    mensagem := cancelarXml
+        ? Configuracao.TextoRemessaXmlNaoCanceladoSemRegistros
+        : Configuracao.TextoRemessaXmlSemRegistros
+    for item in ItensDoRotulo(rotulo) {
+        if (item["nivel"] = Configuracao.NivelItemAviso && item["mensagem"] = mensagem)
+            return false
+    }
+    AdicionarItem(Configuracao.NivelItemAviso, rotulo, mensagem)
+    return true
+}
+
+AdicionarResultadoXmlTiss(remessa, rotulo, caminho, fatos, cancelarXml := false) {
     indice := IndiceXmlTiss(fatos)
     temErro := indice["erro"].Has(remessa)
     temRegerar := indice["regerar"].Has(remessa)
+    if indice["sem_registros"].Has(remessa) {
+        AdicionarAvisoTissSemRegistros(rotulo, cancelarXml)
+        return
+    }
 
     if (temErro && temRegerar)
         AdicionarItem(Configuracao.NivelItemExigeAcao, rotulo

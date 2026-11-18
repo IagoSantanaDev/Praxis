@@ -112,6 +112,8 @@ ConverterFatosDoDiarioFecharEXml() {
                     continue
                 AdicionarItem(Configuracao.NivelItemAviso, remessa
                     , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
+            case "tiss_sem_registros":
+                AdicionarAvisoTissSemRegistros(remessa)
             default:
                 continue
         }

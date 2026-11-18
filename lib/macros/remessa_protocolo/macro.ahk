@@ -90,6 +90,8 @@ ConverterFatosDoDiarioRemessaProtocolo() {
                     continue
                 AdicionarItem(Configuracao.NivelItemAviso, remessa " | " protocolo
                     , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
+            case "tiss_sem_registros":
+                AdicionarAvisoTissSemRegistros(remessa " | " protocolo)
             default:
                 continue
         }

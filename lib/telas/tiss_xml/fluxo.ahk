@@ -8,8 +8,7 @@
 ; conhece o número, e é o único que pode dizer qual remessa é esta.
 ;
 ; O fluxo abre a tela TISS e fecha no fim, e devolve o FFCV ao estado em que o
-; pegou. Todo passo é fatal; nenhum item de aviso é emitido aqui, porque quem
-; decide o que fazer com um XML que não saiu é o macro consumidor.
+; pegou. A consulta sem registros é um resultado parcial reconhecido, não falha.
 
 GerarXmlTiss(remessa) {
     inicio := A_TickCount
@@ -25,7 +24,10 @@ GerarXmlTiss(remessa) {
 
     AbrirTelaTiss(janela)
     InformarRemessaTiss(janela, remessa)
-    ConsultarRemessa(janela)
+    estadoConsulta := ConsultarRemessa(janela)
+    if (estadoConsulta = "sem_registros")
+        return EncerrarXmlTissSemRegistros(janela, assinaturaAntes, remessa, inicio)
+
     resultadoPainel := AbrirPainelXml(janela)
     painel := resultadoPainel["janela"]
 

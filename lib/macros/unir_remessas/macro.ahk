@@ -234,6 +234,9 @@ ConverterFatosDoDiarioUnirRemessas(remessas) {
                     AdicionarItem(Configuracao.NivelItemAviso, remessa " | " origens
                         , TextoDaRemessa(Configuracao.TextoRemessaXmlRegerado, ["{caminho}", caminho]))
                 }
+            case "tiss_sem_registros":
+                if (remessa != "")
+                    AdicionarAvisoTissSemRegistros(remessa " | " origens)
             default:
                 continue
         }

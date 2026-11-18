@@ -9,6 +9,7 @@ class Configuracao {
         "envio.campo_conta", ["assets\envio_documentos\envio_campo_conta.png", "ImageSearch\envio_campo_conta.png"],
         "mv.consulta_habilitada", ["assets\mv\mv_consulta_habilitada.png", "ImageSearch\mv_consulta_habilitada.png"],
         "mv.consulta", ["assets\mv\mv_consulta.png", "ImageSearch\mv_consulta.png"],
+        "mv.consulta_sem_registros", ["assets\mv\mv_consulta_sem_registros.png", "ImageSearch\mv_consulta_sem_registros.png"],
         "mv.modal_aviso", ["assets\mv\mv_modal_aviso.png", "ImageSearch\mv_modal_aviso.png"],
         "mv.modal_erro", ["assets\mv\mv_modal_erro.png", "ImageSearch\mv_modal_erro.png"],
         "mv.modal_info", ["assets\mv\mv_modal_info.png", "ImageSearch\mv_modal_info.png"],
@@ -36,7 +37,6 @@ class Configuracao {
         "ffcv_remessa.erro_conta_outra_remessa", ["assets\ffcv_remessa\erro_conta_outra_remessa.png", "ImageSearch\erro_conta_outra_remessa.png"],
         "ffcv_remessa.erro_conta_remessa_conflitante", ["assets\ffcv_remessa\erro_conta_remessa_conflitante.png", "ImageSearch\erro_conta_remessa_conflitante.png"],
         "ffcv_remessa.erro_tipo_diferente_remessa", ["assets\ffcv_remessa\erro_tipo_diferente_remessa.png", "ImageSearch\erro_tipo_diferente_remessa.png"],
-        "ffcv_remessa.consulta_sem_registros", ["assets\ffcv_remessa\ffcv_consulta_sem_registros.png", "ImageSearch\ffcv_consulta_sem_registros.png"],
         "ffcv_remessa.competencia_formulario", ["assets\ffcv_remessa\ffcv_competencia_formulario.png", "ImageSearch\ffcv_competencia_formulario.png"],
         "ffcv_remessa.competencia_descricao", ["assets\ffcv_remessa\ffcv_competencia_descricao.png", "ImageSearch\ffcv_competencia_descricao.png"],
         "ffcv_remessa.competencia_campo", ["assets\ffcv_remessa\ffcv_competencia_campo.png", "ImageSearch\ffcv_competencia_campo.png"],
@@ -65,7 +65,7 @@ class Configuracao {
         "ffcv_foco_grid.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_campo_tipo.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_campo_conta.png", Map("ancora", "base", "altura", 38, "direita", 404),
-        "ffcv_consulta_sem_registros.png", Map("ancora", "base", "altura", 38, "direita", 404),
+        "mv_consulta_sem_registros.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_competencia_formulario.png", Map("ancora", "topo", "topo", 33, "altura", 220, "direita", 989),
         "ffcv_competencia_descricao.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "ffcv_competencia_campo.png", Map("ancora", "base", "altura", 38, "direita", 404),
@@ -193,6 +193,8 @@ class Configuracao {
     static TextoRemessaXmlRegerado => "XML regerado salvo em {caminho}."
     static TextoRemessaXmlErroMv => "Erro no MV; XML salvo em {caminho}."
     static TextoRemessaXmlErroMvRegerado => "Erro no MV; XML regerado salvo em {caminho}."
+    static TextoRemessaXmlSemRegistros => "Consulta TISS sem registros; XML não gerado."
+    static TextoRemessaXmlNaoCanceladoSemRegistros => "Remessa não estava fechada; XML não cancelado."
     static TextoRemessaProtocoloContaConvenioDiferente => "Conta {conta} do convênio {convenio} não segue para a remessa."
     static TextoRemessaProtocoloDevolvidaConta => "Conta {conta} devolvida; não segue para remessa."
     static TextoRemessaProtocoloResumoRemessa => "{quantidade} conta(s) do convênio {convenio}."

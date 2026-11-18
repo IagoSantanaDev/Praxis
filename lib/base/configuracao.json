@@ -42,6 +42,10 @@
                 "distribuicao": "ImageSearch\\mv_consulta.png",
                 "source": "assets\\mv\\mv_consulta.png"
             },
+            "consulta_sem_registros": {
+                "distribuicao": "ImageSearch\\mv_consulta_sem_registros.png",
+                "source": "assets\\mv\\mv_consulta_sem_registros.png"
+            },
             "modal_aviso": {
                 "distribuicao": "ImageSearch\\mv_modal_aviso.png",
                 "source": "assets\\mv\\mv_modal_aviso.png"
@@ -156,10 +160,6 @@
                 "distribuicao": "ImageSearch\\erro_tipo_diferente_remessa.png",
                 "source": "assets\\ffcv_remessa\\erro_tipo_diferente_remessa.png"
             },
-            "consulta_sem_registros": {
-                "distribuicao": "ImageSearch\\ffcv_consulta_sem_registros.png",
-                "source": "assets\\ffcv_remessa\\ffcv_consulta_sem_registros.png"
-            },
             "competencia_formulario": {
                 "distribuicao": "ImageSearch\\ffcv_competencia_formulario.png",
                 "source": "assets\\ffcv_remessa\\ffcv_competencia_formulario.png"
@@ -273,7 +273,7 @@
             "ffcv_foco_grid.png": "faixa_status",
             "ffcv_campo_tipo.png": "faixa_status",
             "ffcv_campo_conta.png": "faixa_status",
-            "ffcv_consulta_sem_registros.png": "faixa_status",
+            "mv_consulta_sem_registros.png": "faixa_status",
             "ffcv_competencia_formulario.png": "area_maior",
             "ffcv_competencia_descricao.png": "faixa_status",
             "ffcv_competencia_campo.png": "faixa_status",
@@ -402,7 +402,9 @@
             "xml_gerado": "XML salvo em {caminho}.",
             "xml_regerado": "XML regerado salvo em {caminho}.",
             "xml_erro_mv": "Erro no MV; XML salvo em {caminho}.",
-            "xml_erro_mv_regerado": "Erro no MV; XML regerado salvo em {caminho}."
+            "xml_erro_mv_regerado": "Erro no MV; XML regerado salvo em {caminho}.",
+            "xml_sem_registros": "Consulta TISS sem registros; XML não gerado.",
+            "xml_nao_cancelado_sem_registros": "Remessa não estava fechada; XML não cancelado."
         }
     },
     "remessa_protocolo": {

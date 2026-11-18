@@ -43,11 +43,17 @@ ConsultarRemessa(janela) {
     if !ClicarBotao(janela, TISS_BOTAO_EXECUTAR)
         throw ErroFatal("Não consegui acionar a consulta da remessa.", "ConsultarRemessa")
 
-    if (AguardarImagem(janela, [CaminhoImagemTiss("codigo_convenio")]
-        , Configuracao.TimeoutTelaMs) = 0)
-        throw ErroFatal("A tela de XML não mostrou o código do convênio depois de consultar a remessa."
+    indice := AguardarImagem(janela, [
+        CaminhoImagemTiss("codigo_convenio"),
+        CaminhoImagemMv("consulta_sem_registros")]
+        , Configuracao.TimeoutTelaMs)
+    if (indice = 0)
+        throw ErroFatal("A tela de XML não mostrou o código do convênio nem o aviso de nenhum registro depois da consulta."
             , "ConsultarRemessa")
-    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+
+    estado := indice = 1 ? "com_registros" : "sem_registros"
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: consulta " estado " concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return estado
 }
 
 AbrirPainelXml(janela) {
@@ -275,4 +281,15 @@ SairDaTelaTiss(janela, assinaturaAntes) {
     Registrar(Configuracao.NivelRegistroEtapa, "TISS: saindo da tela XML.")
     FecharTelaDoMv(janela, TISS_BOTAO_FECHAR, assinaturaAntes, "XML", "SairDaTelaTiss")
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: tela XML fechada em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+}
+
+EncerrarXmlTissSemRegistros(janela, assinaturaAntes, remessa, inicio) {
+    Registrar(Configuracao.NivelRegistroErro
+        , "TISS: remessa " remessa " sem registros; XML não gerado.", false)
+    RegistrarFato("tiss_sem_registros", Map("remessa", remessa))
+    SairDaTelaTiss(janela, assinaturaAntes)
+    Registrar(Configuracao.NivelRegistroDetalhe, "TISS: remessa " remessa " sem registros; fluxo encerrado sem XML.")
+    RegistrarFimFluxo("Gerar XML TISS", ((A_TickCount - inicio) & 0xFFFFFFFF)
+        , "remessa=" remessa ", sem_registros")
+    return ""
 }

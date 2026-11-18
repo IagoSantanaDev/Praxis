@@ -92,7 +92,7 @@ ConsultarCompetencia(janela) {
             , "ConsultarCompetencia")
     indice := AguardarImagem(janela, [
         CaminhoImagemFfcvRemessa("lista_valores"),
-        CaminhoImagemFfcvRemessa("consulta_sem_registros")]
+        CaminhoImagemMv("consulta_sem_registros")]
         , Configuracao.TimeoutTelaMs)
     if (indice = 1) {
         Registrar(Configuracao.NivelRegistroDetalhe, "FFCV: a consulta recuperou registro; concluida em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
@@ -533,7 +533,7 @@ DesvincularContasDaRemessa(janela, remessa := "") {
         ; clique e a leitura da imagem; trazer para a frente de novo evita que a
         ; leitura falhe por foco em vez de por ausencia da imagem.
         TrazerAFrente(janela, Configuracao.TimeoutControleMs)
-        if AguardarImagem(janela, [CaminhoImagemFfcvRemessa("consulta_sem_registros")]
+        if AguardarImagem(janela, [CaminhoImagemMv("consulta_sem_registros")]
             , 0) {
             Registrar(Configuracao.NivelRegistroDetalhe, cliques " conta(s) desvinculada(s).")
             RegistrarFato("contas_desvinculadas", Map(
