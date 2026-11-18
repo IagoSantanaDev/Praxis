@@ -45,6 +45,8 @@ try {
         Fato("tiss_log_erro", "333"),
         Fato("tiss_regerar_lotes", "333"),
         Fato("tiss_log_erro", ""),
+        Fato("tiss_sem_registros", "666"),
+        Fato("tiss_sem_registros", ""),
         Fato("outro_fato", "111")
     ])
     if (!indice["erro"].Has("111") || indice["regerar"].Has("111"))
@@ -55,7 +57,10 @@ try {
         throw Error("IndiceXmlTiss nao acumulou erro e regeracao da mesma remessa")
     if indice["erro"].Has("") || indice["regerar"].Has("")
         throw Error("IndiceXmlTiss aceitou fato sem remessa")
-    if (indice["erro"].Count != 2 || indice["regerar"].Count != 2)
+    if (!indice["sem_registros"].Has("666") || indice["sem_registros"].Has(""))
+        throw Error("IndiceXmlTiss perdeu consulta sem registros ou aceitou remessa vazia")
+    if (indice["erro"].Count != 2 || indice["regerar"].Count != 2
+        || indice["sem_registros"].Count != 1)
         throw Error("IndiceXmlTiss contaminou o indice com fato de outra remessa ou de outro tipo")
     EsperarValueError(() => IndiceXmlTiss("fatos"), "fatos fora de lista")
 
@@ -65,9 +70,14 @@ try {
     AdicionarResultadoXmlTiss("444", "444", "C:\x\444.xml"
         , [Fato("tiss_log_erro", "444"), Fato("tiss_regerar_lotes", "444")])
     AdicionarResultadoXmlTiss("555", "555", "C:\x\555.xml", [Fato("tiss_log_erro", "666")])
+    AdicionarResultadoXmlTiss("666", "666", ""
+        , [Fato("tiss_sem_registros", "666")])
+    AdicionarAvisoTissSemRegistros("666")
+    AdicionarResultadoXmlTiss("777", "777", ""
+        , [Fato("tiss_sem_registros", "777")], true)
 
     itens := ItensAcumulados()
-    if (itens.Length != 5)
+    if (itens.Length != 7)
         throw Error("AdicionarResultadoXmlTiss nao gerou um item por remessa")
     if (itens[1]["nivel"] != Configuracao.NivelItemInformativo
         || itens[1]["mensagem"] != "XML salvo em C:\x\111.xml.")
@@ -84,6 +94,12 @@ try {
     if (itens[5]["nivel"] != Configuracao.NivelItemInformativo
         || itens[5]["mensagem"] != "XML salvo em C:\x\555.xml.")
         throw Error("Fato de outra remessa contaminou o resultado de 555")
+    if (itens[6]["nivel"] != Configuracao.NivelItemAviso
+        || itens[6]["mensagem"] != Configuracao.TextoRemessaXmlSemRegistros)
+        throw Error("Consulta sem registros deveria ser aviso sem declarar XML salvo")
+    if (itens[7]["nivel"] != Configuracao.NivelItemAviso
+        || itens[7]["mensagem"] != Configuracao.TextoRemessaXmlNaoCanceladoSemRegistros)
+        throw Error("Ausencia no cancelamento deveria identificar XML nao cancelado")
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
     FileAppend("OK: xml_tiss_resultado`n", probe_marcador, "UTF-8")

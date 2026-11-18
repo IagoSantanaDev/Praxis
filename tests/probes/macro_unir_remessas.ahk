@@ -442,6 +442,17 @@ try {
     if (ItensAcumulados().Length != 0)
         throw Error("O salvamento foi exibido sem uma exclusao confirmada")
 
+    ZerarDiario()
+    ReiniciarProbe()
+    RegistrarFato("tiss_sem_registros", Map("remessa", "778001"))
+    ConverterFatosDoDiarioUnirRemessas(["518974"])
+    itens := ItensAcumulados()
+    if (itens.Length != 1
+        || itens[1]["rotulo"] != "778001 | 518974"
+        || itens[1]["nivel"] != Configuracao.NivelItemAviso
+        || itens[1]["mensagem"] != Configuracao.TextoRemessaXmlSemRegistros)
+        throw Error("Conversor de falhas perdeu aviso TISS sem registros")
+
     FileAppend("OK: macro_unir_remessas`n", probe_marcador, "UTF-8")
 } catch Any as erro {
     RegistrarFalhaProbe(erro)

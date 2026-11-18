@@ -215,6 +215,7 @@ try {
     ConferirIgual(fatos[2]["protocolo"], "99887766", "fato de salvamento herda protocolo")
     RegistrarFato("remessa_criada", Map("remessa", "552"))
     RegistrarFato("conta_inserida", Map("remessa", "552", "quantidade", 12))
+    RegistrarFato("tiss_sem_registros", Map("remessa", "553", "protocolo", "99887766"))
     ConverterFatosDoDiarioRemessaProtocolo()
     fatosDaRemessaConcluida := 0
     itemParcialCriado := false
@@ -231,6 +232,15 @@ try {
     ConferirIgual(fatosDaRemessaConcluida, 0, "conversor omite fatos da remessa salva")
     ConferirIgual(itemParcialCriado && itemParcialInserido, true
         , "conversor mantém os fatos da remessa que falhou antes de salvar")
+    avisoSemRegistros := false
+    for item in ItensAcumulados() {
+        if (item["rotulo"] = "553 | 99887766"
+            && item["nivel"] = Configuracao.NivelItemAviso
+            && item["mensagem"] = Configuracao.TextoRemessaXmlSemRegistros)
+            avisoSemRegistros := true
+    }
+    ConferirIgual(avisoSemRegistros, true
+        , "conversor mantém aviso TISS sem registros por remessa e protocolo")
     ; A conta inserida e linha de arquivo, e nao item: o probe tem de achar o
     ; texto no log para provar que ela nao sumiu do registro.
     conteudo := FileRead(CaminhoLogAtual())

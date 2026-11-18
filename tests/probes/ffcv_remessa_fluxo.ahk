@@ -42,14 +42,14 @@ DirCreate(A_Temp "\Praxis")
 ; O caminho de runtime da imagem e resolvido sob A_ScriptDir, que aqui e
 ; tests\probes; o asset real e copiado para o lado do probe e apagado no fim.
 pastaImagemProbe := A_ScriptDir "\ImageSearch"
-imagemProbe := pastaImagemProbe "\ffcv_consulta_sem_registros.png"
+imagemProbe := pastaImagemProbe "\mv_consulta_sem_registros.png"
 imagemPopupProbe := pastaImagemProbe "\ffcv_popup_aberto.png"
 imagemCampoContaProbe := pastaImagemProbe "\ffcv_campo_conta.png"
 imagemDropdownTipoProbe := pastaImagemProbe "\ffcv_dropdown_tipo.png"
 imagemConsultaProbe := pastaImagemProbe "\mv_consulta.png"
 imagemConsultaHabilitadaProbe := pastaImagemProbe "\mv_consulta_habilitada.png"
 DirCreate(pastaImagemProbe)
-FileCopy(A_ScriptDir "\..\..\assets\ffcv_remessa\ffcv_consulta_sem_registros.png"
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_sem_registros.png"
     , imagemProbe, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta.png", imagemConsultaProbe, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png", imagemConsultaHabilitadaProbe, 1)

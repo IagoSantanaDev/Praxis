@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova os auxiliares da tela de manutencao de remessa: resolucao das vinte
+; Prova os auxiliares da tela de manutencao de remessa: resolucao das dezenove
 ; imagens, recusa de entrada antes do MV, os quatro ClassNN do campo de conta,
 ; o nome do mes por extenso e o significado dos sete popups de erro.
 ;
@@ -58,7 +58,6 @@ imagensFfcv := Map(
     "erro_conta_outra_remessa", "ffcv_remessa\erro_conta_outra_remessa.png",
     "erro_conta_remessa_conflitante", "ffcv_remessa\erro_conta_remessa_conflitante.png",
     "erro_tipo_diferente_remessa", "ffcv_remessa\erro_tipo_diferente_remessa.png",
-    "ffcv_consulta_sem_registros", "ffcv_remessa\ffcv_consulta_sem_registros.png",
     "ffcv_competencia_formulario", "ffcv_remessa\ffcv_competencia_formulario.png",
     "ffcv_competencia_descricao", "ffcv_remessa\ffcv_competencia_descricao.png",
     "ffcv_competencia_campo", "ffcv_remessa\ffcv_competencia_campo.png",
@@ -83,14 +82,18 @@ try {
         "erro_conta_aberta", "erro_campo_obrigatorio", "erro_conta_ja_inclusa",
         "erro_fora_do_filtro", "erro_conta_outra_remessa",
         "erro_conta_remessa_conflitante", "erro_tipo_diferente_remessa",
-        "consulta_sem_registros", "sinal", "campo_conta", "popup_aberto",
+        "sinal", "campo_conta", "popup_aberto",
         "dropdown_tipo",
         "competencia_formulario", "competencia_descricao", "competencia_campo"
     ]
     FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_habilitada.png"
         , pastaImagemProbe "\mv_consulta_habilitada.png", 1)
+    FileCopy(A_ScriptDir "\..\..\assets\mv\mv_consulta_sem_registros.png"
+        , pastaImagemProbe "\mv_consulta_sem_registros.png", 1)
     if !FileExist(CaminhoImagemMv("consulta_habilitada"))
         throw Error("Imagem compartilhada da consulta habilitada nao resolvida")
+    if !FileExist(CaminhoImagemMv("consulta_sem_registros"))
+        throw Error("Imagem compartilhada de consulta sem registros nao resolvida")
     for chaveImagem in chavesImagem {
         if !FileExist(CaminhoImagemFfcvRemessa(chaveImagem))
             throw Error("Imagem nao resolvida: " chaveImagem)

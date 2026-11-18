@@ -53,6 +53,17 @@ try {
     if (resultado["categoria"] != Configuracao.CategoriaOkComAvisos)
         throw Error("Evento de impressao como aviso deveria elevar a categoria")
 
+    RegistrarFato("tiss_sem_registros", Map("remessa", "777"))
+    ConverterFatosDoDiarioFecharEXml()
+    avisoSemRegistros := false
+    for item in ItensAcumulados() {
+        if (item["rotulo"] = "777" && item["nivel"] = Configuracao.NivelItemAviso
+            && item["mensagem"] = Configuracao.TextoRemessaXmlSemRegistros)
+            avisoSemRegistros := true
+    }
+    if !avisoSemRegistros
+        throw Error("Conversor de falhas nao preservou o aviso TISS sem registros")
+
     EncerrarExecucao("ociosa")
     FileAppend("OK: macro_fechar_e_xml`n", probe_marcador, "UTF-8")
 } catch Any as erro {
