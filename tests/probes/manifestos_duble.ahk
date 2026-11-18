@@ -1,5 +1,5 @@
 ; Dubles dos manifestos de macro para os probes que incluem partida.ahk.
-; A partida monta o catalogo com os oito manifestos, e estes probes medem a
+; A partida monta o catalogo com os sete manifestos, e estes probes medem a
 ; ponte e o encerramento, nao os manifestos, que tem probes proprios.
 
 ManifestoMacroRemessaProtocolo() {
