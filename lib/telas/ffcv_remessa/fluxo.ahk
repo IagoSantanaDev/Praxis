@@ -43,6 +43,32 @@ DesvincularRemessa(convenio, competencia, remessa) {
     return true
 }
 
+; Reabre uma remessa ja existente com os dados capturados na TISS. Button4
+; habilitado significa fechada; desabilitado significa que ela ja esta aberta.
+AbrirRemessaExistente(convenio, competencia, remessa) {
+    ValidarDesvinculacao(convenio, competencia, remessa)
+    inicio := A_TickCount
+    RegistrarInicioFluxo("Abrir Remessa FFCV", "convenio=" convenio
+        ", competencia=" competencia ", remessa=" remessa)
+
+    janela := GarantirJanelaRemessa(&assinaturaAntes)
+    HabilitarConsulta(janela)
+    InformarConvenio(janela, convenio, competencia)
+    ExecutarConsulta(janela)
+    AvancarBloco(janela)
+    SelecionarRemessaExistente(janela, remessa)
+
+    estado := AcionarAberturaRemessa(janela)
+    if (estado = "ja_aberta")
+        Registrar(Configuracao.NivelRegistroDetalhe
+            , "FFCV: remessa " remessa " já estava aberta; Button4 desabilitado.")
+
+    FecharTelaRemessa(janela, assinaturaAntes)
+    RegistrarFimFluxo("Abrir Remessa FFCV", ((A_TickCount - inicio) & 0xFFFFFFFF)
+        , "remessa=" remessa ", estado=" estado)
+    return true
+}
+
 InserirContasNaRemessa(convenio, competencia, remessa, tipo, contas, imprimir
     , podeFechar := "", suprimirImpressao := "") {
     ; A validacao vem antes do log e de qualquer leitura de `contas.Length`:
