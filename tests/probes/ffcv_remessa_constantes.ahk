@@ -22,7 +22,6 @@ try {
         || FFCV_REMESSA_BOTAO_INSERIR != "Button10"
         || FFCV_REMESSA_BOTAO_DESVINCULAR != "Button9"
         || FFCV_REMESSA_BOTAO_CRIAR != "Button8"
-        || FFCV_REMESSA_BOTAO_ABRIR != "Button4"
         || FFCV_REMESSA_BOTAO_ENTREGAR != "Button6"
         || FFCV_REMESSA_BOTAO_RELATORIO != "Button7"
         || FFCV_REMESSA_BOTAO_NOTA_FISCAL != "Button5")

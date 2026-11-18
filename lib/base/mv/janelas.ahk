@@ -59,6 +59,21 @@ AssinaturasIguais(a, b) {
     return true
 }
 
+ModalMvDesconhecido(hwndConhecidos*) {
+    for hwnd in WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32") {
+        conhecido := false
+        for hwndConhecido in hwndConhecidos {
+            if (hwnd = hwndConhecido) {
+                conhecido := true
+                break
+            }
+        }
+        if !conhecido
+            return hwnd
+    }
+    return 0
+}
+
 ; Identidade e assinatura em uma leitura. O campo que nao pode ser lido fica
 ; ausente do Map: nao vira zero nem texto vazio, porque a linha do log nao pode
 ; afirmar o que nao mediu.

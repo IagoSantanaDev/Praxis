@@ -140,64 +140,52 @@ SelecionarRemessaExistente(janela, remessa) {
 }
 
 AcionarAberturaRemessa(janela) {
-    estado := EstadoBotaoAbrirRemessa(janela)
+    estado := EstadoBotaoPorTexto(janela, FFCV_REMESSA_BOTAO_ABRIR_TEXTO)
+    if (estado = "")
+        throw ErroFatal("Não consegui confirmar o estado de Abrir Remessa."
+            , "AcionarAberturaRemessa")
     if (estado = "desabilitado")
         return "ja_aberta"
     if !ClicarBotaoPorTexto(janela, FFCV_REMESSA_BOTAO_ABRIR_TEXTO)
         throw ErroFatal("Não consegui acionar &4 - Abrir Remessa.", "AcionarAberturaRemessa")
-    AguardarDesfechoAberturaRemessa(janela)
+    AguardarConclusaoAberturaRemessa(janela)
     return "aberta"
-}
-
-; O controle precisa existir, conservar o rótulo medido e ter estado legível.
-; Qualquer outra leitura é estado desconhecido, não autorização para clicar.
-EstadoBotaoAbrirRemessa(janela) {
-    try {
-        rotulo := ControlGetText(FFCV_REMESSA_BOTAO_ABRIR, janela)
-        if (StrCompare(StrReplace(rotulo, "&")
-            , StrReplace(FFCV_REMESSA_BOTAO_ABRIR_TEXTO, "&"), false) != 0)
-            throw Error("rótulo inesperado: " rotulo)
-        return ControlGetEnabled(FFCV_REMESSA_BOTAO_ABRIR, janela)
-            ? "habilitado" : "desabilitado"
-    } catch {
-        throw ErroFatal("Não consegui confirmar o estado de Button4 em Abrir Remessa."
-            , "EstadoBotaoAbrirRemessa")
-    }
 }
 
 ; Após o clique, só os dois modais medidos podem avançar o fluxo. Forms pode
 ; repetir; o diálogo do Sistema encerra a tela após o botão &Não.
-AguardarDesfechoAberturaRemessa(janela) {
+AguardarConclusaoAberturaRemessa(janela) {
     inicio := A_TickCount
     Loop {
         VerificarParada()
         hwndForms := WinExist(MV_MODAL_FORMS)
         hwndSistema := WinExist(MV_MODAL_FECHAMENTO)
-        hwndDesconhecido := ModalDesconhecidoAberturaRemessa(hwndForms, hwndSistema)
-        if hwndDesconhecido
+        hwndMensagem := WinExist(MV_MODAL_MENSAGEM)
+        hwndDesconhecido := ModalMvDesconhecido(hwndForms, hwndSistema)
+        if (hwndMensagem || hwndDesconhecido) {
+            hwnd := hwndMensagem ? hwndMensagem : hwndDesconhecido
             throw ErroFatal("Modal desconhecido durante a abertura da remessa: "
-                WinGetTitle("ahk_id " hwndDesconhecido) ".", "AguardarDesfechoAberturaRemessa")
-
+                WinGetTitle("ahk_id " hwnd) ".", "AguardarConclusaoAberturaRemessa")
+        }
         if hwndForms {
-            popup := EsperarTelaPronta(() => WinExist(MV_MODAL_FORMS), MV_MODAL_FORMS
-                , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-            ConfirmarBotaoAberturaRemessa("ahk_id " popup, "OK")
+            if !FecharModal(Configuracao.TimeoutTelaMs)
+                throw ErroFatal("Não consegui fechar o modal Forms durante a abertura."
+                    , "AguardarConclusaoAberturaRemessa")
             continue
         }
 
         if hwndSistema {
-            popup := EsperarTelaPronta(() => WinExist(MV_MODAL_FECHAMENTO)
-                , MV_MODAL_FECHAMENTO, Configuracao.EstabilidadeTelaMs
-                , Configuracao.TimeoutTelaMs)
-            if (StrCompare(WinGetTitle("ahk_id " popup)
-                , FFCV_REMESSA_TITULO_MODAL_ABERTURA, false) != 0)
-                throw ErroFatal("O título do diálogo de abertura não corresponde ao conhecido."
-                    , "AguardarDesfechoAberturaRemessa")
-            ConfirmarBotaoAberturaRemessa("ahk_id " popup, "&Não")
+            popup := "ahk_id " hwndSistema
+            if !ClicarBotaoPorTexto(popup, "&Não")
+                throw ErroFatal("Não consegui responder Não ao diálogo de abertura."
+                    , "AguardarConclusaoAberturaRemessa")
+            if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
+                throw ErroFatal("O diálogo Sistema não fechou após a resposta Não."
+                    , "AguardarConclusaoAberturaRemessa")
             if !AguardarAusenciaEstavel(() => TelaRemessaPresente(janela)
                 , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
                 throw ErroFatal("A tela de remessa não saiu após o diálogo Sistema."
-                    , "AguardarDesfechoAberturaRemessa")
+                    , "AguardarConclusaoAberturaRemessa")
             return true
         }
 
@@ -205,55 +193,15 @@ AguardarDesfechoAberturaRemessa(janela) {
             if !AguardarAusenciaEstavel(() => TelaRemessaPresente(janela)
                 , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
                 throw ErroFatal("A tela de remessa não saiu de forma estável após a abertura."
-                    , "AguardarDesfechoAberturaRemessa")
+                    , "AguardarConclusaoAberturaRemessa")
             return true
         }
 
         if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
             throw ErroFatal("Nenhum modal conhecido nem saída da tela após abrir a remessa."
-                , "AguardarDesfechoAberturaRemessa")
+                , "AguardarConclusaoAberturaRemessa")
         Sleep(Configuracao.PollEsperaMs)
     }
-}
-
-; Não clicar só porque existe um botão. O ClassNN, rótulo e estado habilitado
-; precisam concordar com a resposta observada no FFCV.
-ConfirmarBotaoAberturaRemessa(popup, rotuloEsperado) {
-    try {
-        rotulo := ControlGetText("Button1", popup)
-        if (StrCompare(StrReplace(rotulo, "&")
-            , StrReplace(rotuloEsperado, "&"), false) != 0
-            || !ControlGetEnabled("Button1", popup))
-            throw Error("Button1 ausente, desabilitado ou com outro rótulo.")
-    } catch {
-        throw ErroFatal("O modal de abertura não apresentou o Button1 esperado: "
-            rotuloEsperado ".", "ConfirmarBotaoAberturaRemessa")
-    }
-    if !ClicarBotao(popup, "Button1")
-        throw ErroFatal("Não consegui clicar no Button1 " rotuloEsperado "."
-            , "ConfirmarBotaoAberturaRemessa")
-    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
-        throw ErroFatal("O modal não fechou após Button1 " rotuloEsperado "."
-            , "ConfirmarBotaoAberturaRemessa")
-    return true
-}
-
-; Os modais do Forms compartilham a classe do MV. Uma janela dessa classe que
-; não seja um dos dois títulos conhecidos é sempre fatal e permanece intacta.
-ModalDesconhecidoAberturaRemessa(hwndForms, hwndSistema) {
-    try {
-        for hwnd in WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32") {
-            if (hwnd != hwndForms && hwnd != hwndSistema)
-                return hwnd
-        }
-    } catch {
-        throw ErroFatal("Não consegui enumerar os modais durante a abertura."
-            , "ModalDesconhecidoAberturaRemessa")
-    }
-    hwndMensagem := WinExist(MV_MODAL_MENSAGEM)
-    if (hwndMensagem && hwndMensagem != hwndForms && hwndMensagem != hwndSistema)
-        return hwndMensagem
-    return 0
 }
 
 ; Remessa nova: F6, a data de hoje, três Tabs até o tipo, o tipo, F10.

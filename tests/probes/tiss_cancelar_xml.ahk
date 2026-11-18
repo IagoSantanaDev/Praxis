@@ -30,9 +30,8 @@ probe_modo_popup := ""
 probe_cliques := []
 probe_competencia := "11/2026"
 probe_caso := ""
-probe_janela_popup := TISS_MODAL_CANCELAR_TITULO " ahk_class AutoHotkeyGUI"
+probe_janela_popup := "Mensagem ao Usuário do MV 2000 ahk_class AutoHotkeyGUI"
 MV_MODAL_MENSAGEM := probe_janela_popup
-TISS_MODAL_CANCELAR_TITULO := "Mensagem ao Usuário do MV 2000"
 OnError(RegistrarFalhaProbe)
 OnExit(LimparProbe)
 DirCreate(A_Temp "\Praxis")
@@ -114,8 +113,8 @@ try {
     probe_caso := "titulo desconhecido"
     tituloEsperadoAntes := TISS_MODAL_CANCELAR_TITULO
     TISS_MODAL_CANCELAR_TITULO := tituloEsperadoAntes " diferente"
-    EsperarErroFatal(() => ExigirTituloPopupCancelamentoTiss(popup)
-        , "CancelarXmlTiss")
+    EsperarErroFatal(() => ClassificarPopupCancelamentoTiss(popup)
+        , "ClassificarPopupCancelamentoTiss")
     TISS_MODAL_CANCELAR_TITULO := tituloEsperadoAntes
     probe_popup.Destroy()
 
@@ -188,7 +187,7 @@ AbrirModalCancelamentoProbe(*) {
 
 AbrirPopupProbe(tipo, seguinte := false, rotuloSim := "&Sim") {
     global probe_popup, probe_imagem_info, probe_imagem_aviso
-    titulo := TISS_MODAL_CANCELAR_TITULO
+    titulo := "Mensagem ao Usuário do MV 2000"
     probe_popup := Gui("+ToolWindow", titulo)
     if (tipo = "desconhecido")
         probe_popup.AddText("x10 y10 w120 h25", "Icone nao reconhecido")

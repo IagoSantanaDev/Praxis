@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-; Prova o estado de Button4 e a sequencia dos modais sem iniciar o MV.
+; Prova o estado do botão Abrir Remessa e a sequência dos modais sem iniciar o MV.
 #Include ..\..\lib\base\configuracao.ahk
 #Include ..\..\lib\base\execucao\erros.ahk
 #Include ..\..\lib\base\execucao\estado.ahk
@@ -42,9 +42,7 @@ falhou := false
 try {
     if !IniciarExecucao("ffcv_remessa_abertura")
         throw Error("Nao iniciou execucao de probe")
-    if (FFCV_REMESSA_BOTAO_ABRIR != "Button4"
-        || FFCV_REMESSA_BOTAO_ABRIR_TEXTO != "&4 - Abrir Remessa"
-        || FFCV_REMESSA_TITULO_MODAL_ABERTURA != "Sistema de Faturamento de Contas de Convênio")
+    if (FFCV_REMESSA_BOTAO_ABRIR_TEXTO != "&4 - Abrir Remessa")
         throw Error("Contrato do botão/modal de abertura divergiu")
     fluxo := FileRead(A_ScriptDir "\..\..\lib\telas\ffcv_remessa\fluxo.ahk", "UTF-8")
     inicioFluxoAbrir := InStr(fluxo, "AbrirRemessaExistente(convenio, competencia, remessa) {")
@@ -57,8 +55,8 @@ try {
     telaJaAberta := CriarTelaAberturaProbe(false)
     telaJaAberta.Show("w480 h300")
     janelaJaAberta := "ahk_id " telaJaAberta.Hwnd
-    if (EstadoBotaoAbrirRemessa(janelaJaAberta) != "desabilitado")
-        throw Error("Button4 desabilitado nao foi reconhecido")
+    if (EstadoBotaoPorTexto(janelaJaAberta, FFCV_REMESSA_BOTAO_ABRIR_TEXTO) != "desabilitado")
+        throw Error("Abrir Remessa desabilitado nao foi reconhecido")
     if (AcionarAberturaRemessa(janelaJaAberta) != "ja_aberta")
         throw Error("Remessa aberta recebeu outro desfecho")
     if (cliquesAbrirProbe != 0)
@@ -71,8 +69,8 @@ try {
     telaFechada.Show("w480 h300")
     janelaFechada := "ahk_id " telaFechada.Hwnd
     AbrirProbeBotao.OnEvent("Click", AbrirRemessaAberturaProbe)
-    if (EstadoBotaoAbrirRemessa(janelaFechada) != "habilitado")
-        throw Error("Button4 habilitado nao foi reconhecido")
+    if (EstadoBotaoPorTexto(janelaFechada, FFCV_REMESSA_BOTAO_ABRIR_TEXTO) != "habilitado")
+        throw Error("Abrir Remessa habilitado nao foi reconhecido")
     if (AcionarAberturaRemessa(janelaFechada) != "aberta")
         throw Error("Remessa fechada nao concluiu abertura")
     if (JoinTextos(sequenciaAberturaProbe, "|") != "abrir|OK|OK|Não|saiu")
@@ -85,24 +83,22 @@ try {
     telaSemEstado := CriarTelaAberturaProbe(true, "Abrir")
     telaSemEstado.Show("w480 h300")
     estadoDesconhecido := false
-    try EstadoBotaoAbrirRemessa("ahk_id " telaSemEstado.Hwnd)
-    catch ErroFatal as erro {
-        estadoDesconhecido := erro.What = "EstadoBotaoAbrirRemessa"
-    }
+    estadoDesconhecido := EstadoBotaoPorTexto("ahk_id " telaSemEstado.Hwnd
+        , FFCV_REMESSA_BOTAO_ABRIR_TEXTO) = ""
     if !estadoDesconhecido
-        throw Error("Button4 com rotulo inesperado foi aceito")
+        throw Error("Abrir Remessa com rotulo inesperado foi aceito")
     if (cliquesAbrirProbe != 1)
         throw Error("Button4 desconhecido disparou clique")
     telaSemEstado.Destroy()
 
-    ; Modal não classificado fica aberto e não pode receber clique presumido.
+    ; Modal não classificado fica aberto e o fluxo falha sem presumir um clique.
     telaModalDesconhecido := CriarTelaAberturaProbe(true)
     telaModalDesconhecido.Show("w480 h300")
     AbrirProbeBotao.OnEvent("Click", AbrirModalDesconhecidoAberturaProbe)
     modalDesconhecido := false
     try AcionarAberturaRemessa("ahk_id " telaModalDesconhecido.Hwnd)
     catch ErroFatal as erro {
-        modalDesconhecido := erro.What = "AguardarDesfechoAberturaRemessa"
+        modalDesconhecido := erro.What = "AguardarConclusaoAberturaRemessa"
             && InStr(erro.Message, "Modal desconhecido")
     }
     if !modalDesconhecido || !WinExist(MV_MODAL_MENSAGEM)
