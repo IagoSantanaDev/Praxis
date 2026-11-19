@@ -82,6 +82,10 @@
             }
         },
         "imagens_tiss_xml": {
+            "codigo_cliente": {
+                "distribuicao": "ImageSearch\\tiss_codigo_cliente.png",
+                "source": "assets\\tiss_xml\\tiss_codigo_cliente.png"
+            },
             "codigo_convenio": {
                 "distribuicao": "ImageSearch\\tiss_codigo_convenio.png",
                 "source": "assets\\tiss_xml\\tiss_codigo_convenio.png"
@@ -264,6 +268,7 @@
             }
         },
         "regioes_por_imagem": {
+            "tiss_codigo_cliente.png": "tela_inteira",
             "mv_consulta.png": "faixa_status",
             "mv_salvo.png": "faixa_status",
             "mv_consulta_habilitada.png": "faixa_status",

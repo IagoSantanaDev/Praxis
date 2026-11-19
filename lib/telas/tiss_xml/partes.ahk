@@ -78,6 +78,10 @@ ConsultarEResolverCancelamentoTiss(janela, remessa, estadoConsulta, cancelarXml 
     if !EnviarAtalho(janela, "{Tab 2}")
         throw ErroFatal("Não consegui enviar exatamente duas Tabs para ler a competência TISS."
             , "ConsultarEResolverCancelamentoTiss")
+    if !AguardarImagem(janela, [CaminhoImagemTiss("codigo_cliente")]
+        , Configuracao.TimeoutTelaMs)
+        throw ErroFatal("A tela TISS não mostrou Código do Cliente após as duas Tabs."
+            , "ConsultarEResolverCancelamentoTiss")
     competencia := LerTexto(janela, TISS_CAMPO_REMESSA)
     resultado := Map("remessa", remessa, "convenio", convenio
         , "competencia", competencia, "estado_consulta", estadoConsulta
@@ -98,7 +102,7 @@ CancelarXmlTiss(janela) {
         if (ClassificarPopupCancelamentoTiss(popup) != "info")
             throw ErroFatal("O popup TISS mudou antes da confirmação de cancelamento."
                 , "CancelarXmlTiss")
-        if !ClicarBotaoPorTexto(MV_MODAL_MENSAGEM, TISS_ROTULO_CANCELAR_SIM)
+        if !ClicarBotaoPorTexto(popup, TISS_ROTULO_CANCELAR_SIM)
             throw ErroFatal("Não consegui confirmar Sim no popup de cancelamento TISS."
                 , "CancelarXmlTiss")
         if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
@@ -110,7 +114,7 @@ CancelarXmlTiss(janela) {
     if (ClassificarPopupCancelamentoTiss(popup) != "aviso")
         throw ErroFatal("O popup TISS mudou antes da resposta Não."
             , "CancelarXmlTiss")
-    if !ClicarBotaoPorTexto(MV_MODAL_MENSAGEM, TISS_ROTULO_CANCELAR_NAO)
+    if !ClicarBotaoPorTexto(popup, TISS_ROTULO_CANCELAR_NAO)
         throw ErroFatal("Não consegui responder Não ao aviso de cancelamento TISS."
             , "CancelarXmlTiss")
     if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
@@ -120,8 +124,8 @@ CancelarXmlTiss(janela) {
     popup := AguardarPopupCancelamentoTiss()
     ClassificarPopupCancelamentoTiss(popup)
     try {
-        rotulo := ControlGetText(TISS_BOTAO_CANCELAR_NAO, MV_MODAL_MENSAGEM)
-        habilitado := ControlGetEnabled(TISS_BOTAO_CANCELAR_NAO, MV_MODAL_MENSAGEM)
+        rotulo := ControlGetText(TISS_BOTAO_CANCELAR_NAO, popup)
+        habilitado := ControlGetEnabled(TISS_BOTAO_CANCELAR_NAO, popup)
     } catch TargetError {
         throw ErroFatal("O popup seguinte do cancelamento TISS não apresentou Button1."
             , "CancelarXmlTiss")
@@ -129,7 +133,7 @@ CancelarXmlTiss(janela) {
     if (Trim(rotulo) = "" || !habilitado)
         throw ErroFatal("Button1 do popup seguinte do cancelamento TISS não está habilitado ou rotulado."
             , "CancelarXmlTiss")
-    if !ClicarBotao(MV_MODAL_MENSAGEM, TISS_BOTAO_CANCELAR_NAO)
+    if !ClicarBotao(popup, TISS_BOTAO_CANCELAR_NAO)
         throw ErroFatal("Não consegui fechar o popup seguinte do cancelamento TISS."
             , "CancelarXmlTiss")
     if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
@@ -144,6 +148,8 @@ AguardarPopupCancelamentoTiss() {
     Loop {
         VerificarParada()
         hwnd := WinExist(MV_MODAL_MENSAGEM)
+        if !hwnd
+            hwnd := WinExist(TISS_MODAL_CANCELAR_SELETOR_GENERICO)
         if hwnd
             break
         hwndDesconhecido := ModalMvDesconhecido()
@@ -171,7 +177,9 @@ ClassificarPopupCancelamentoTiss(popup, timeoutMs := Configuracao.TimeoutTelaMs)
     catch TargetError
         throw ErroFatal("Não consegui ler o título da mensagem de cancelamento TISS."
             , "ClassificarPopupCancelamentoTiss")
-    if (titulo != TISS_MODAL_CANCELAR_TITULO)
+    if (titulo !== TISS_MODAL_CANCELAR_TITULO
+        && titulo !== TISS_MODAL_CANCELAR_TITULO_SEM_ESPACO
+        && titulo !== TISS_MODAL_CANCELAR_TITULO_GENERICO)
         throw ErroFatal("O título da mensagem de cancelamento TISS é desconhecido."
             , "ClassificarPopupCancelamentoTiss")
 

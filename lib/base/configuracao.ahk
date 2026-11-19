@@ -18,6 +18,7 @@ class Configuracao {
         "fechamento.data_vencimento", ["assets\fechar_remessa\fechamento_data_vencimento.png", "ImageSearch\fechamento_data_vencimento.png"],
         "fechamento.lote_referencia", ["assets\fechar_remessa\fechamento_lote_referencia.png", "ImageSearch\fechamento_lote_referencia.png"],
         "fechamento.campo_remessa", ["assets\fechar_remessa\fechamento_campo_remessa.png", "ImageSearch\fechamento_campo_remessa.png"],
+        "tiss_xml.codigo_cliente", ["assets\tiss_xml\tiss_codigo_cliente.png", "ImageSearch\tiss_codigo_cliente.png"],
         "tiss_xml.codigo_convenio", ["assets\tiss_xml\tiss_codigo_convenio.png", "ImageSearch\tiss_codigo_convenio.png"],
         "tiss_xml.regerar_lotes", ["assets\tiss_xml\tiss_regerar_lotes.png", "ImageSearch\tiss_regerar_lotes.png"],
         "tiss_xml.tela_tiss", ["assets\tiss_xml\tela_tiss.png", "ImageSearch\tela_tiss.png"],
@@ -56,6 +57,7 @@ class Configuracao {
     ; Regiao de busca de cada imagem, em coordenadas client. "ancora" = base ou
     ; topo monta o retangulo da medida do client; "client" e a area toda.
     static RegiaoImagem := Map(
+        "tiss_codigo_cliente.png", Map("ancora", "client"),
         "mv_consulta.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "mv_salvo.png", Map("ancora", "base", "altura", 38, "direita", 404),
         "mv_consulta_habilitada.png", Map("ancora", "base", "altura", 38, "direita", 404),
