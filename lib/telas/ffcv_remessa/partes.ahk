@@ -140,13 +140,13 @@ SelecionarRemessaExistente(janela, remessa) {
 }
 
 AcionarAberturaRemessa(janela) {
-    estado := EstadoBotaoPorTexto(janela, FFCV_REMESSA_BOTAO_ABRIR_TEXTO)
-    if (estado = "")
-        throw ErroFatal("Não consegui confirmar o estado de Abrir Remessa."
+    try habilitado := ControlGetEnabled(FFCV_REMESSA_BOTAO_ABRIR, janela)
+    catch TargetError
+        throw ErroFatal("Não consegui ler " FFCV_REMESSA_BOTAO_ABRIR " em Abrir Remessa."
             , "AcionarAberturaRemessa")
-    if (estado = "desabilitado")
+    if !habilitado
         return "ja_aberta"
-    if !ClicarBotaoPorTexto(janela, FFCV_REMESSA_BOTAO_ABRIR_TEXTO)
+    if !ClicarBotao(janela, FFCV_REMESSA_BOTAO_ABRIR)
         throw ErroFatal("Não consegui acionar &4 - Abrir Remessa.", "AcionarAberturaRemessa")
     AguardarConclusaoAberturaRemessa(janela)
     return "aberta"
@@ -182,11 +182,7 @@ AguardarConclusaoAberturaRemessa(janela) {
             if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
                 throw ErroFatal("O diálogo Sistema não fechou após a resposta Não."
                     , "AguardarConclusaoAberturaRemessa")
-            if !AguardarAusenciaEstavel(() => TelaRemessaPresente(janela)
-                , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
-                throw ErroFatal("A tela de remessa não saiu após o diálogo Sistema."
-                    , "AguardarConclusaoAberturaRemessa")
-            return true
+            continue
         }
 
         if !TelaRemessaPresente(janela) {

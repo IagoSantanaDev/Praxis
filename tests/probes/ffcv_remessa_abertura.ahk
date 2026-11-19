@@ -42,7 +42,8 @@ falhou := false
 try {
     if !IniciarExecucao("ffcv_remessa_abertura")
         throw Error("Nao iniciou execucao de probe")
-    if (FFCV_REMESSA_BOTAO_ABRIR_TEXTO != "&4 - Abrir Remessa")
+    if (FFCV_REMESSA_BOTAO_ABRIR != "Button4"
+        || FFCV_REMESSA_BOTAO_ABRIR_TEXTO != "&4 - Abrir Remessa")
         throw Error("Contrato do botão/modal de abertura divergiu")
     fluxo := FileRead(A_ScriptDir "\..\..\lib\telas\ffcv_remessa\fluxo.ahk", "UTF-8")
     inicioFluxoAbrir := InStr(fluxo, "AbrirRemessaExistente(convenio, competencia, remessa) {")
@@ -55,8 +56,8 @@ try {
     telaJaAberta := CriarTelaAberturaProbe(false)
     telaJaAberta.Show("w480 h300")
     janelaJaAberta := "ahk_id " telaJaAberta.Hwnd
-    if (EstadoBotaoPorTexto(janelaJaAberta, FFCV_REMESSA_BOTAO_ABRIR_TEXTO) != "desabilitado")
-        throw Error("Abrir Remessa desabilitado nao foi reconhecido")
+    if ControlGetEnabled(FFCV_REMESSA_BOTAO_ABRIR, janelaJaAberta)
+        throw Error("Button4 desabilitado nao foi reconhecido")
     if (AcionarAberturaRemessa(janelaJaAberta) != "ja_aberta")
         throw Error("Remessa aberta recebeu outro desfecho")
     if (cliquesAbrirProbe != 0)
@@ -69,8 +70,8 @@ try {
     telaFechada.Show("w480 h300")
     janelaFechada := "ahk_id " telaFechada.Hwnd
     AbrirProbeBotao.OnEvent("Click", AbrirRemessaAberturaProbe)
-    if (EstadoBotaoPorTexto(janelaFechada, FFCV_REMESSA_BOTAO_ABRIR_TEXTO) != "habilitado")
-        throw Error("Abrir Remessa habilitado nao foi reconhecido")
+    if !ControlGetEnabled(FFCV_REMESSA_BOTAO_ABRIR, janelaFechada)
+        throw Error("Button4 habilitado nao foi reconhecido")
     if (AcionarAberturaRemessa(janelaFechada) != "aberta")
         throw Error("Remessa fechada nao concluiu abertura")
     if (JoinTextos(sequenciaAberturaProbe, "|") != "abrir|OK|OK|Não|saiu")
@@ -79,14 +80,20 @@ try {
         throw Error("Modal conhecido permaneceu aberto")
     telaFechada.Destroy()
 
-    ; Rótulo ausente ou diferente torna o estado desconhecido; não há clique.
-    telaSemEstado := CriarTelaAberturaProbe(true, "Abrir")
+    ; A ausência do ClassNN medido é estado desconhecido; não há clique.
+    telaSemEstado := Gui("+ToolWindow", "Praxis Probe Sem Button4")
+    for numero in [1, 2, 3]
+        telaSemEstado.AddButton(, "Botao " numero)
     telaSemEstado.Show("w480 h300")
-    estadoDesconhecido := false
-    estadoDesconhecido := EstadoBotaoPorTexto("ahk_id " telaSemEstado.Hwnd
-        , FFCV_REMESSA_BOTAO_ABRIR_TEXTO) = ""
-    if !estadoDesconhecido
-        throw Error("Abrir Remessa com rotulo inesperado foi aceito")
+    controleAusente := false
+    try AcionarAberturaRemessa("ahk_id " telaSemEstado.Hwnd)
+    catch TargetError
+        controleAusente := true
+    catch ErroFatal as erro {
+        controleAusente := erro.What = "AcionarAberturaRemessa"
+    }
+    if !controleAusente
+        throw Error("Button4 ausente nao foi reconhecido")
     if (cliquesAbrirProbe != 1)
         throw Error("Button4 desconhecido disparou clique")
     telaSemEstado.Destroy()
