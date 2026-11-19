@@ -74,11 +74,11 @@ ConsultarEResolverCancelamentoTiss(janela, remessa, estadoConsulta, cancelarXml 
             , "cancelamento", cancelarXml ? "sem_registros" : "nao_solicitado")
     }
 
-    convenio := LerCampoResultadoTiss(janela)
+    convenio := LerTexto(janela, TISS_CAMPO_REMESSA)
     if !EnviarAtalho(janela, "{Tab 2}")
         throw ErroFatal("Não consegui enviar exatamente duas Tabs para ler a competência TISS."
             , "ConsultarEResolverCancelamentoTiss")
-    competencia := LerCampoResultadoTiss(janela)
+    competencia := LerTexto(janela, TISS_CAMPO_REMESSA)
     resultado := Map("remessa", remessa, "convenio", convenio
         , "competencia", competencia, "estado_consulta", estadoConsulta
         , "cancelamento", "nao_solicitado")
@@ -86,15 +86,6 @@ ConsultarEResolverCancelamentoTiss(janela, remessa, estadoConsulta, cancelarXml 
     if cancelarXml
         resultado["cancelamento"] := CancelarXmlTiss(janela)
     return resultado
-}
-
-LerCampoResultadoTiss(janela) {
-    try valor := ControlGetText(TISS_CAMPO_REMESSA, janela)
-    catch TargetError
-        throw ErroFatal("Não consegui ler Edit4 na tela TISS.", "LerCampoResultadoTiss")
-    if (Trim(valor) = "")
-        throw ErroFatal("Edit4 está vazio na tela TISS.", "LerCampoResultadoTiss")
-    return valor
 }
 
 CancelarXmlTiss(janela) {
@@ -184,14 +175,11 @@ ClassificarPopupCancelamentoTiss(popup, timeoutMs := Configuracao.TimeoutTelaMs)
         throw ErroFatal("O título da mensagem de cancelamento TISS é desconhecido."
             , "ClassificarPopupCancelamentoTiss")
 
-    indice := AguardarImagem(popup, [
-        CaminhoImagemMv("modal_info"),
-        CaminhoImagemMv("modal_aviso")]
-        , timeoutMs)
-    if (indice = 0)
+    tipo := ClassificarIconeModalMv(popup, ["info", "aviso"], timeoutMs)
+    if (tipo = "")
         throw ErroFatal("A mensagem de cancelamento TISS não tem um ícone info/aviso conhecido."
             , "ClassificarPopupCancelamentoTiss")
-    return indice = 1 ? "info" : "aviso"
+    return tipo
 }
 
 AbrirPainelXml(janela) {
@@ -351,9 +339,7 @@ TratarPopupDoXml(janela) {
     ; "Substitui-lo?" primeiro: quando o arquivo já existe, o MV pergunta antes
     ; de gravar e só depois confirma. Os dois popups podem ter qualquer um dos
     ; dois ícones, então a área é o Client inteiro do modal.
-    resultado := ResultadoPopupXml(AguardarImagem(popup
-        , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
-        , Configuracao.TimeoutTelaMs))
+    resultado := ClassificarPopupXml(popup, Configuracao.TimeoutTelaMs)
     if resultado = ""
         throw ErroFatal("O popup do MV apareceu sem nenhuma das imagens conhecidas de resultado do XML."
             " Hwnd: " hwnd, "TratarPopupDoXml")
@@ -369,9 +355,7 @@ TratarPopupDoXml(janela) {
         popup := "ahk_id " hwnd
         ; O popup reaberto nao pode ser o de substituicao de novo nem um popup
         ; sem as imagens conhecidas: "Nao" so responde ao de sucesso.
-        resultado := ResultadoPopupXml(AguardarImagem(popup
-            , [CaminhoImagemTiss("substituir"), CaminhoImagemTiss("gerado_sucesso")]
-            , Configuracao.TimeoutTelaMs))
+        resultado := ClassificarPopupXml(popup, Configuracao.TimeoutTelaMs)
         ExigirPopupXmlSucesso(resultado)
         Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML anterior substituido.")
     }

@@ -95,6 +95,13 @@ ResultadoPopupXml(indice) {
     }
 }
 
+ClassificarPopupXml(popup, timeoutMs) {
+    return ResultadoPopupXml(AguardarImagem(popup, [
+        CaminhoImagemTiss("substituir"),
+        CaminhoImagemTiss("gerado_sucesso")
+    ], timeoutMs))
+}
+
 ; Depois de "Substituir", o MV abre um segundo popup que precisa ser de sucesso
 ; para a resposta "Não" fazer sentido. Um popup de substituição repetido ou
 ; vazio significa que o roteiro saiu do previsto: parar nomeando o desfecho e

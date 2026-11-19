@@ -363,14 +363,11 @@ ClassificarModalEnvio(timeoutMs) {
     janela := "ahk_id " hwnd
     ; Aviso primeiro, porque os dois ícones convém no mesmo popup e o aviso é
     ; o que não custa OCR.
-    indice := AguardarImagem(janela
-        , [CaminhoImagemMv("modal_aviso"), CaminhoImagemMv("modal_erro")]
+    tipo := ClassificarIconeModalMv(janela, ["aviso", "erro"]
         , Configuracao.TimeoutControleMs)
-    if (indice = 1)
-        return "aviso"
-    if (indice = 2)
-        return "erro"
-    throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
+    if (tipo = "")
+        throw ErroFatal("O popup do MV apareceu sem nenhum dos ícones de aviso ou erro. Hwnd: " hwnd, "ClassificarModalEnvio")
+    return tipo
 }
 
 ; A triagem seleciona o limiar pelo rótulo da mensagem. As leituras finais usam

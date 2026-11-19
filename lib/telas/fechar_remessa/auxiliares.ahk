@@ -39,16 +39,14 @@ TextoPopupFechamento(popup) {
     ; a imagem de varredura unica nao acha um popup que acabou de aparecer.
     EsperarTelaPronta(() => WinExist(popup), popup
         , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
-    aviso := [CaminhoImagemMv("modal_aviso")]
-    info := [CaminhoImagemMv("modal_info")]
-    if !Aguardar(() => AguardarImagem(popup, aviso, 0)
-        || AguardarImagem(popup, info, 0), Configuracao.TimeoutControleMs)
+    tipos := ["aviso", "info"]
+    if !Aguardar(() => ClassificarIconeModalMv(popup, tipos, 0) != ""
+        , Configuracao.TimeoutControleMs)
         throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
-    if AguardarImagem(popup, aviso, 0)
-        return "aviso"
-    if AguardarImagem(popup, info, 0)
-        return "info"
-    throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
+    tipo := ClassificarIconeModalMv(popup, tipos, 0)
+    if (tipo = "")
+        throw ErroFatal("O popup do fechamento apareceu com imagem desconhecida.", "TextoPopupFechamento")
+    return tipo
 }
 
 ; Uma varredura só. O prazo zero do AguardarImagem devolve 0 logo na primeira

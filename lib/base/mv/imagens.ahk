@@ -194,6 +194,20 @@ AguardarImagem(janela, caminhos, timeoutMs) {
     }
 }
 
+; Devolve o primeiro tipo reconhecido na ordem recebida, ou vazio ao vencer o prazo.
+ClassificarIconeModalMv(janela, tipos, timeoutMs) {
+    if !(tipos is Array) || (tipos.Length = 0)
+        throw ValueError("Tipos de ícone do modal devem ser um Array não vazio."
+            , "ClassificarIconeModalMv", tipos)
+
+    caminhos := []
+    for tipo in tipos
+        caminhos.Push(CaminhoImagemMv("modal_" tipo))
+
+    indice := AguardarImagem(janela, caminhos, timeoutMs)
+    return indice ? tipos[indice] : ""
+}
+
 ; Clica uma vez e espera a imagem que confirma o efeito. O prazo é o do
 ; chamador, e a espera por ela é `AguardarImagem`, que varre a região a cada
 ; PollImagem até o fim do prazo. O retorno do clique não substitui a prova
