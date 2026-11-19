@@ -38,7 +38,7 @@ ManifestoMacroProtocolacaoDocumentos() {
                 "id", "quantidade_copias",
                 "tipo", Configuracao.TipoParametroNumeros,
                 "rotulo", "Quantidade de cópias",
-                "dica", "Ex: 1",
+                "dica", "Vazio imprime duas cópias",
                 "obrigatorio", false,
                 "so_quando_marcado", "imprimir"
             ),
