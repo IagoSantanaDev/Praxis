@@ -152,29 +152,37 @@ AcionarAberturaRemessa(janela) {
     return "aberta"
 }
 
-; Após o clique, só os dois modais medidos podem avançar o fluxo. Forms pode
-; repetir; o diálogo do Sistema encerra a tela após o botão &Não.
+; Após o clique, Forms pode repetir; o diálogo do Sistema encerra após &Não.
 AguardarConclusaoAberturaRemessa(janela) {
     inicio := A_TickCount
+    modalReconhecidoObservado := false
     Loop {
         VerificarParada()
         hwndForms := WinExist(MV_MODAL_FORMS)
         hwndSistema := WinExist(MV_MODAL_FECHAMENTO)
         hwndMensagem := WinExist(MV_MODAL_MENSAGEM)
-        hwndDesconhecido := ModalMvDesconhecido(hwndForms, hwndSistema)
+        hwndDesconhecido := ModalMvDesconhecido([
+            "Forms", "Sistema de Faturamento de Contas de Convênio"])
         if (hwndMensagem || hwndDesconhecido) {
             hwnd := hwndMensagem ? hwndMensagem : hwndDesconhecido
+            modais := WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32")
+            Registrar(Configuracao.NivelRegistroDetalhe
+                , "FFCV: modal não tratado. total=" modais.Length " hwnd=" hwnd
+                    " classe=" WinGetClass("ahk_id " hwnd)
+                    " titulo=" WinGetTitle("ahk_id " hwnd) ".")
             throw ErroFatal("Modal desconhecido durante a abertura da remessa: "
                 WinGetTitle("ahk_id " hwnd) ".", "AguardarConclusaoAberturaRemessa")
         }
         if hwndForms {
-            if !FecharModal(Configuracao.TimeoutTelaMs)
+            modalReconhecidoObservado := true
+            if !FecharModalFormsAbertura(hwndForms)
                 throw ErroFatal("Não consegui fechar o modal Forms durante a abertura."
                     , "AguardarConclusaoAberturaRemessa")
             continue
         }
 
         if hwndSistema {
+            modalReconhecidoObservado := true
             popup := "ahk_id " hwndSistema
             if !ClicarBotaoPorTexto(popup, "&Não")
                 throw ErroFatal("Não consegui responder Não ao diálogo de abertura."
@@ -185,19 +193,59 @@ AguardarConclusaoAberturaRemessa(janela) {
             continue
         }
 
-        if !TelaRemessaPresente(janela) {
-            if !AguardarAusenciaEstavel(() => TelaRemessaPresente(janela)
-                , Configuracao.AusenciaEstavelMs, Configuracao.TimeoutTelaMs)
-                throw ErroFatal("A tela de remessa não saiu de forma estável após a abertura."
+        if !modalReconhecidoObservado {
+            if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutControleMs) {
+                Registrar(Configuracao.NivelRegistroDetalhe
+                    , "FFCV: nenhum modal reconhecido após o clique. classe="
+                        WinGetClass(janela) " titulo=" WinGetTitle(janela) ".")
+                throw ErroFatal("Nenhum modal conhecido apareceu após abrir a remessa."
                     , "AguardarConclusaoAberturaRemessa")
-            return true
+            }
+            Sleep(Configuracao.PollEsperaMs)
+            continue
         }
 
-        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutTelaMs)
-            throw ErroFatal("Nenhum modal conhecido nem saída da tela após abrir a remessa."
-                , "AguardarConclusaoAberturaRemessa")
-        Sleep(Configuracao.PollEsperaMs)
+        if !AguardarAusenciaEstavel(() => ModalAberturaPresente()
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutControleMs)
+            continue
+        Registrar(Configuracao.NivelRegistroDetalhe
+            , "FFCV: abertura concluída sem modais por " Configuracao.EstabilidadeTelaMs
+                " ms; tela_remessa_presente=" (TelaRemessaPresente(janela) ? "sim" : "não") ".")
+        return true
     }
+}
+
+ModalAberturaPresente() {
+    return WinExist(MV_MODAL_FORMS) || WinExist(MV_MODAL_FECHAMENTO)
+        || WinExist(MV_MODAL_MENSAGEM)
+        || ModalMvDesconhecido([
+            "Forms", "Sistema de Faturamento de Contas de Convênio"])
+}
+
+FecharModalFormsAbertura(hwndForms) {
+    popup := "ahk_id " hwndForms
+    inicio := A_TickCount
+    for tentativa in [1, 2] {
+        if !WinExist(popup)
+            return true
+        if (WinGetTitle(popup) != "Forms")
+            return false
+        if !ClicarBotaoPorTexto(popup, MV_MODAL_BOTAO_OK)
+            return false
+        if Aguardar(() => !WinExist(popup), 1000) {
+            RegistrarObservacaoTecnica("modal", Map("desfecho", "fechou"
+                , "tentativas", tentativa, "prova", "releitura"), popup, inicio)
+            return true
+        }
+        if (tentativa = 1 && WinExist(popup) && WinGetTitle(popup) = "Forms") {
+            Registrar(Configuracao.NivelRegistroDetalhe
+                , "FFCV: repetindo OK no mesmo Forms. hwnd=" hwndForms " tentativa=2.")
+            continue
+        }
+    }
+    RegistrarObservacaoTecnica("modal", Map("desfecho", "nao_fechou"
+        , "tentativas", 2, "prova", "releitura"), popup, inicio)
+    return false
 }
 
 ; Remessa nova: F6, a data de hoje, três Tabs até o tipo, o tipo, F10.

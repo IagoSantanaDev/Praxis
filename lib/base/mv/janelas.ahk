@@ -59,17 +59,19 @@ AssinaturasIguais(a, b) {
     return true
 }
 
-ModalMvDesconhecido(hwndConhecidos*) {
-    for hwnd in WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32") {
-        conhecido := false
-        for hwndConhecido in hwndConhecidos {
-            if (hwnd = hwndConhecido) {
-                conhecido := true
+ModalMvDesconhecido(titulosConhecidos := [], criterioModal := "ahk_exe ifrun60.EXE ahk_class ui60Modal_W32") {
+    for hwnd in WinGetList(criterioModal) {
+        titulo := WinGetTitle("ahk_id " hwnd)
+        tituloConhecido := false
+        for tituloEsperado in titulosConhecidos {
+            if (StrCompare(titulo, tituloEsperado, false) = 0) {
+                tituloConhecido := true
                 break
             }
         }
-        if !conhecido
-            return hwnd
+        if tituloConhecido
+            continue
+        return hwnd
     }
     return 0
 }
