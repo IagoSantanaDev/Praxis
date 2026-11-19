@@ -23,6 +23,7 @@ probe_marcador := A_Temp "\Praxis\tiss_cancelar_xml-" A_ScriptHwnd ".txt"
 probe_imagem_dir := A_ScriptDir "\ImageSearch"
 probe_imagem_info := probe_imagem_dir "\mv_modal_info.png"
 probe_imagem_aviso := probe_imagem_dir "\mv_modal_aviso.png"
+probe_imagem_erro := probe_imagem_dir "\mv_modal_erro.png"
 probe_tela := 0
 probe_popup := 0
 probe_editar4 := 0
@@ -38,6 +39,7 @@ DirCreate(A_Temp "\Praxis")
 DirCreate(probe_imagem_dir)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_info.png", probe_imagem_info, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_aviso.png", probe_imagem_aviso, 1)
+FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_erro.png", probe_imagem_erro, 1)
 
 try {
     if !IniciarExecucao("tiss_cancelar_xml_probe")
@@ -90,6 +92,26 @@ try {
         || probe_cliques[2] != "seguinte")
         throw Error("O aviso nao respondeu Nao e depois Button1 do popup info")
     probe_tela.Destroy()
+
+    probe_cliques := []
+    CriarTelaProbe("info")
+    probe_editar4.Value := ""
+    AgendarCompetenciaAposDuasTabs()
+    resultado := ConsultarEResolverCancelamentoTiss(probe_tela.Hwnd
+        , "516842", "com_registros")
+    ExigirResultadoProbe(resultado, "516842", "", probe_competencia
+        , "com_registros", "cancelado")
+    if (probe_cliques.Length != 1 || probe_cliques[1] != "sim")
+        throw Error("Campo Edit4 vazio impediu o cancelamento solicitado")
+    probe_tela.Destroy()
+
+    AbrirPopupProbe("erro")
+    popup := "ahk_id " probe_popup.Hwnd
+    if !TrazerAFrente(popup, Configuracao.TimeoutControleMs)
+        throw Error("Nao ativou o popup sintetico com icone de erro")
+    if (ClassificarIconeModalMv(popup, ["erro"], Configuracao.TimeoutControleMs) != "erro")
+        throw Error("ClassificarIconeModalMv nao identificou o icone de erro")
+    probe_popup.Destroy()
 
     probe_cliques := []
     probe_caso := "controle desconhecido"
@@ -180,19 +202,22 @@ AbrirModalCancelamentoProbe(*) {
             AbrirPopupProbe("info", false, "&SIM")
         case "aviso":
             AbrirPopupProbe("aviso")
+        case "erro":
+            AbrirPopupProbe("erro")
         case "info_controle_desconhecido":
             AbrirPopupProbe("info", false, "&Continuar")
     }
 }
 
 AbrirPopupProbe(tipo, seguinte := false, rotuloSim := "&Sim") {
-    global probe_popup, probe_imagem_info, probe_imagem_aviso
+    global probe_popup, probe_imagem_info, probe_imagem_aviso, probe_imagem_erro
     titulo := "Mensagem ao Usuário do MV 2000"
     probe_popup := Gui("+ToolWindow", titulo)
     if (tipo = "desconhecido")
         probe_popup.AddText("x10 y10 w120 h25", "Icone nao reconhecido")
     else {
-        imagem := tipo = "info" ? probe_imagem_info : probe_imagem_aviso
+        imagem := tipo = "info" ? probe_imagem_info
+            : tipo = "aviso" ? probe_imagem_aviso : probe_imagem_erro
         probe_popup.AddPicture("x10 y10", imagem)
     }
     if seguinte {
@@ -279,7 +304,8 @@ RegistrarFalhaProbe(erro, *) {
 }
 
 LimparProbe(*) {
-    global probe_popup, probe_tela, probe_imagem_info, probe_imagem_aviso
+    global probe_popup, probe_tela
+    global probe_imagem_info, probe_imagem_aviso, probe_imagem_erro
     SetTimer(AtualizarCompetenciaNoEdit4, 0)
     if IsObject(probe_popup) {
         try probe_popup.Destroy()
@@ -293,7 +319,7 @@ LimparProbe(*) {
         {
         }
     }
-    for caminho in [probe_imagem_info, probe_imagem_aviso]
+    for caminho in [probe_imagem_info, probe_imagem_aviso, probe_imagem_erro]
         if FileExist(caminho)
             FileDelete(caminho)
 }
