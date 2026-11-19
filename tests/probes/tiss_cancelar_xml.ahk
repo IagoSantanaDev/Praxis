@@ -24,8 +24,10 @@ probe_imagem_dir := A_ScriptDir "\ImageSearch"
 probe_imagem_info := probe_imagem_dir "\mv_modal_info.png"
 probe_imagem_aviso := probe_imagem_dir "\mv_modal_aviso.png"
 probe_imagem_erro := probe_imagem_dir "\mv_modal_erro.png"
+probe_imagem_codigo_cliente := probe_imagem_dir "\tiss_codigo_cliente.png"
 probe_tela := 0
 probe_popup := 0
+probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO
 probe_editar4 := 0
 probe_modo_popup := ""
 probe_cliques := []
@@ -33,6 +35,7 @@ probe_competencia := "11/2026"
 probe_caso := ""
 probe_janela_popup := "Mensagem ao Usuário do MV 2000 ahk_class AutoHotkeyGUI"
 MV_MODAL_MENSAGEM := probe_janela_popup
+TISS_MODAL_CANCELAR_SELETOR_GENERICO := TISS_MODAL_CANCELAR_TITULO_GENERICO " ahk_class AutoHotkeyGUI"
 OnError(RegistrarFalhaProbe)
 OnExit(LimparProbe)
 DirCreate(A_Temp "\Praxis")
@@ -40,6 +43,7 @@ DirCreate(probe_imagem_dir)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_info.png", probe_imagem_info, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_aviso.png", probe_imagem_aviso, 1)
 FileCopy(A_ScriptDir "\..\..\assets\mv\mv_modal_erro.png", probe_imagem_erro, 1)
+FileCopy(A_ScriptDir "\..\..\assets\tiss_xml\tiss_codigo_cliente.png", probe_imagem_codigo_cliente, 1)
 
 try {
     if !IniciarExecucao("tiss_cancelar_xml_probe")
@@ -82,6 +86,32 @@ try {
     probe_tela.Destroy()
 
     probe_cliques := []
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO_GENERICO
+    CriarTelaProbe("info")
+    AgendarCompetenciaAposDuasTabs()
+    resultado := ConsultarEResolverCancelamentoTiss(probe_tela.Hwnd
+        , "516843", "com_registros")
+    ExigirResultadoProbe(resultado, "516843", "930", probe_competencia
+        , "com_registros", "cancelado")
+    if (probe_cliques.Length != 1 || probe_cliques[1] != "sim")
+        throw Error("O titulo generico com icone e controle esperados nao foi aceito")
+    probe_tela.Destroy()
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO
+
+    probe_cliques := []
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO_SEM_ESPACO
+    CriarTelaProbe("info")
+    AgendarCompetenciaAposDuasTabs()
+    resultado := ConsultarEResolverCancelamentoTiss(probe_tela.Hwnd
+        , "516844", "com_registros")
+    ExigirResultadoProbe(resultado, "516844", "930", probe_competencia
+        , "com_registros", "cancelado")
+    if (probe_cliques.Length != 1 || probe_cliques[1] != "sim")
+        throw Error("O titulo confirmado sem espaco nao foi aceito")
+    probe_tela.Destroy()
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO
+
+    probe_cliques := []
     CriarTelaProbe("aviso")
     AgendarCompetenciaAposDuasTabs()
     resultado := ConsultarEResolverCancelamentoTiss(probe_tela.Hwnd
@@ -115,6 +145,7 @@ try {
 
     probe_cliques := []
     probe_caso := "controle desconhecido"
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO_GENERICO
     CriarTelaProbe("info_controle_desconhecido")
     AgendarCompetenciaAposDuasTabs()
     EsperarErroFatal(() => ConsultarEResolverCancelamentoTiss(probe_tela.Hwnd
@@ -123,9 +154,11 @@ try {
         throw Error("Popup com controle desconhecido foi clicado ou fechado")
     probe_popup.Destroy()
     probe_tela.Destroy()
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO
 
     probe_cliques := []
     probe_caso := "icone desconhecido"
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO_GENERICO
     AbrirPopupProbe("desconhecido")
     popup := "ahk_id " probe_popup.Hwnd
     EsperarErroFatal(() => ClassificarPopupCancelamentoTiss(popup, 0)
@@ -133,11 +166,14 @@ try {
     if (probe_cliques.Length != 0 || !WinExist(popup))
         throw Error("Popup com icone desconhecido foi alterado")
     probe_caso := "titulo desconhecido"
-    tituloEsperadoAntes := TISS_MODAL_CANCELAR_TITULO
-    TISS_MODAL_CANCELAR_TITULO := tituloEsperadoAntes " diferente"
+    probe_popup.Destroy()
+    probe_titulo_popup := "Mensagem ao Usuário diferente"
+    AbrirPopupProbe("info")
+    popup := "ahk_id " probe_popup.Hwnd
     EsperarErroFatal(() => ClassificarPopupCancelamentoTiss(popup)
         , "ClassificarPopupCancelamentoTiss")
-    TISS_MODAL_CANCELAR_TITULO := tituloEsperadoAntes
+    probe_titulo_popup := TISS_MODAL_CANCELAR_TITULO
+    MV_MODAL_MENSAGEM := probe_janela_popup
     probe_popup.Destroy()
 
     EncerrarExecucao(Configuracao.EstadoOciosa)
@@ -153,7 +189,7 @@ MsgBox("OK: tiss_cancelar_xml")
 ExitApp()
 
 CriarTelaProbe(modoPopup) {
-    global probe_tela, probe_modo_popup, probe_editar4
+    global probe_tela, probe_modo_popup, probe_editar4, probe_imagem_codigo_cliente
     probe_modo_popup := modoPopup
     probe_tela := Gui("+ToolWindow", "Praxis Probe TISS Cancelamento")
     probe_tela.AddButton("x10 y10 w100 h25", "Consultar")
@@ -181,7 +217,7 @@ AgendarCompetenciaAposDuasTabs() {
 }
 
 AtualizarCompetenciaNoEdit4() {
-    global probe_tela, probe_editar4, probe_competencia
+    global probe_tela, probe_editar4, probe_competencia, probe_imagem_codigo_cliente
     if !IsObject(probe_tela) || !WinExist("ahk_id " probe_tela.Hwnd) {
         SetTimer(AtualizarCompetenciaNoEdit4, 0)
         return
@@ -190,6 +226,7 @@ AtualizarCompetenciaNoEdit4() {
     catch TargetError
         return
     if (ControlGetClassNN(foco) = "Edit6") {
+        probe_tela.AddPicture("x220 y70", probe_imagem_codigo_cliente)
         probe_editar4.Value := probe_competencia
         SetTimer(AtualizarCompetenciaNoEdit4, 0)
     }
@@ -211,7 +248,8 @@ AbrirModalCancelamentoProbe(*) {
 
 AbrirPopupProbe(tipo, seguinte := false, rotuloSim := "&Sim") {
     global probe_popup, probe_imagem_info, probe_imagem_aviso, probe_imagem_erro
-    titulo := "Mensagem ao Usuário do MV 2000"
+    global probe_titulo_popup
+    titulo := probe_titulo_popup
     probe_popup := Gui("+ToolWindow", titulo)
     if (tipo = "desconhecido")
         probe_popup.AddText("x10 y10 w120 h25", "Icone nao reconhecido")
@@ -305,7 +343,7 @@ RegistrarFalhaProbe(erro, *) {
 
 LimparProbe(*) {
     global probe_popup, probe_tela
-    global probe_imagem_info, probe_imagem_aviso, probe_imagem_erro
+    global probe_imagem_info, probe_imagem_aviso, probe_imagem_erro, probe_imagem_codigo_cliente
     SetTimer(AtualizarCompetenciaNoEdit4, 0)
     if IsObject(probe_popup) {
         try probe_popup.Destroy()
@@ -319,7 +357,7 @@ LimparProbe(*) {
         {
         }
     }
-    for caminho in [probe_imagem_info, probe_imagem_aviso, probe_imagem_erro]
+    for caminho in [probe_imagem_info, probe_imagem_aviso, probe_imagem_erro, probe_imagem_codigo_cliente]
         if FileExist(caminho)
             FileDelete(caminho)
 }
