@@ -53,6 +53,7 @@ ImageSearch/mv_modal_erro.png
 ImageSearch/mv_modal_info.png
 ImageSearch/mv_salvo.png
 ImageSearch/tela_tiss.png
+ImageSearch/tiss_codigo_cliente.png
 ImageSearch/tiss_codigo_convenio.png
 ImageSearch/tiss_regerar_lotes.png
 ImageSearch/tiss_xml_gerado.png
@@ -67,7 +68,7 @@ distintas: a primeira pertence ao Fechamento de Remessa e a segunda ao TISS.
 docs/
 ```
 
-São **38 arquivos** de imagem em `ImageSearch/`, de **41 referências** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram em vários commits e o documento nunca acompanhou.
+São **40 arquivos** de imagem em `ImageSearch/`, de **42 referências** de configuração: `mv_consulta.png` e `mv_salvo.png` são reutilizadas por telas diferentes e por isso aparecem uma vez cada. A lista vem dos blocos `arquivos.imagens_*` de `lib/base/configuracao.json`, campo `distribuicao`, e `tests/checks/distribuicao_imagens.py` cobra que ela continue igual — a lista desatualizou uma vez porque as imagens entraram em vários commits e o documento nunca acompanhou.
 
 A versão tem **fonte única**: o parâmetro `-Version` do build. Dele saem as três saídas, sempre com o mesmo valor — o recurso do executável, o artefato embutido `praxis_versao` (que cobre o modo source, onde não há `.exe` para ler) e o `Praxis-build-manifest.json`. Não há `VERSION.txt` no pacote: era uma quarta cópia do mesmo número, sem nenhum consumidor no código.
 
@@ -158,7 +159,7 @@ O build executa esse check e falha se encontrar conteúdo desatualizado.
 
 O `Praxis-build-manifest.json` é gerado e traz, além da lista de arquivos com SHA-256, o bloco `build` com `bitness`, e a versão e o SHA-256 do compilador, do *base* do AutoHotkey e da dependência externa de runtime. A versão do compilador é lida do próprio binário, nunca escrita à mão; `docs/THIRD_PARTY_NOTICES.md` é o documento narrativo e guarda o hash de conferência.
 
-**Cobertura atual da integridade (2026-10-28):** o manifesto embutido no executável verifica os **45 arquivos estáticos** que o build monta no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as 38 imagens em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
+**Cobertura atual da integridade (2026-11-19):** o manifesto embutido no executável verifica os **47 arquivos estáticos** que o build monta no `distribution/`: `COPYRIGHT`, `LICENSE`, `NOTICE.md`, os três documentos de `docs/`, `WebView2Loader/WebView2Loader-x64.dll` e as 40 imagens em `ImageSearch/`. A lista é gerada pelo próprio build a partir do que ele copiou para o pacote, e não escrita à mão.
 
 A verificação **não** cobre `Praxis.exe` (o hash do próprio alvo que o contém seria um ciclo) nem `Praxis-build-manifest.json`, que é gravado *depois* da lista ser calculada e por isso nunca figura nela. O manifesto tem proteção separada por assinatura RSA; a assinatura destacada também fica fora da allowlist. Isso valida origem e integridade dos bytes, não impede rollback para par antigo válido.
 
