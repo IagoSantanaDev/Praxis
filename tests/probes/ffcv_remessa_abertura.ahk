@@ -31,11 +31,12 @@ probe_marcador := A_Temp "\Praxis\ffcv_remessa_abertura-" A_ScriptHwnd ".txt"
 OnError(RegistrarFalhaProbe)
 DirCreate(A_Temp "\Praxis")
 
-MV_MODAL_FORMS := "Praxis Probe Forms Abertura"
+MV_MODAL_FORMS := "Forms"
 MV_MODAL_FECHAMENTO := "Sistema de Faturamento de Contas de Convênio"
 MV_MODAL_MENSAGEM := "Praxis Probe Modal Desconhecido"
 sequenciaAberturaProbe := []
 formulariosConfirmadosProbe := 0
+atrasoFechamentoFormsProbe := 0
 cliquesAbrirProbe := 0
 falhou := false
 
@@ -72,6 +73,7 @@ try {
     AbrirProbeBotao.OnEvent("Click", AbrirRemessaAberturaProbe)
     if !ControlGetEnabled(FFCV_REMESSA_BOTAO_ABRIR, janelaFechada)
         throw Error("Button4 habilitado nao foi reconhecido")
+    SetTimer(DispararAberturaSeCliqueSinteticoNaoAcionar, -100)
     if (AcionarAberturaRemessa(janelaFechada) != "aberta")
         throw Error("Remessa fechada nao concluiu abertura")
     if (JoinTextos(sequenciaAberturaProbe, "|") != "abrir|OK|OK|Não|saiu")
@@ -154,15 +156,27 @@ AbrirRemessaAberturaProbe(*) {
     CriarFormsAberturaProbe()
 }
 
-CriarFormsAberturaProbe(*) {
-    global popupAberturaProbe
-    popupAberturaProbe := Gui("+ToolWindow", MV_MODAL_FORMS)
-    popupAberturaProbe.AddButton(, "&OK").OnEvent("Click", ConfirmarFormsAberturaProbe)
-    popupAberturaProbe.Show("w240 h120")
+DispararAberturaSeCliqueSinteticoNaoAcionar(*) {
+    global cliquesAbrirProbe
+    if (cliquesAbrirProbe = 0)
+        AbrirRemessaAberturaProbe()
 }
 
-ConfirmarFormsAberturaProbe(*) {
+CriarFormsAberturaProbe(*) {
+    global popupAberturaProbe, formulariosConfirmadosProbe, atrasoFechamentoFormsProbe
+    popupAberturaProbe := Gui("+ToolWindow", MV_MODAL_FORMS)
+    hwndForms := popupAberturaProbe.Hwnd
+    popupAberturaProbe.AddButton(, "&OK").OnEvent("Click"
+        , (*) => ConfirmarFormsAberturaProbe(hwndForms))
+    popupAberturaProbe.Show("w240 h120")
+    atraso := formulariosConfirmadosProbe = 0 ? 1500 : 100
+    SetTimer(() => ConfirmarFormsAberturaProbe(hwndForms), -atraso)
+}
+
+ConfirmarFormsAberturaProbe(hwndForms) {
     global popupAberturaProbe, formulariosConfirmadosProbe, sequenciaAberturaProbe
+    if !WinExist("ahk_id " hwndForms)
+        return
     formulariosConfirmadosProbe += 1
     sequenciaAberturaProbe.Push("OK")
     popupAberturaProbe.Destroy()
@@ -175,12 +189,17 @@ ConfirmarFormsAberturaProbe(*) {
 CriarSistemaAberturaProbe(*) {
     global popupAberturaProbe
     popupAberturaProbe := Gui("+ToolWindow", MV_MODAL_FECHAMENTO)
-    popupAberturaProbe.AddButton(, "&Não").OnEvent("Click", ConfirmarSistemaAberturaProbe)
+    hwndSistema := popupAberturaProbe.Hwnd
+    popupAberturaProbe.AddButton(, "&Não").OnEvent("Click"
+        , (*) => ConfirmarSistemaAberturaProbe(hwndSistema))
     popupAberturaProbe.Show("w300 h120")
+    SetTimer(() => ConfirmarSistemaAberturaProbe(hwndSistema), -100)
 }
 
-ConfirmarSistemaAberturaProbe(*) {
+ConfirmarSistemaAberturaProbe(hwndSistema) {
     global popupAberturaProbe, sequenciaAberturaProbe
+    if !WinExist("ahk_id " hwndSistema)
+        return
     sequenciaAberturaProbe.Push("Não")
     popupAberturaProbe.Destroy()
     SetTimer(SairTelaAberturaProbe, -100)
