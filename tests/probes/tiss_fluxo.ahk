@@ -35,18 +35,24 @@ try {
     ; A remessa e recusada antes do FFCV: se a entrada esperasse o modulo, uma
     ; remessa errada so apareceria depois da espera, com o MV ja aberto.
     casosRecusados := [
-        ["remessa vazia", () => GerarXmlTiss("")],
-        ["remessa com letra", () => GerarXmlTiss("516a37")],
-        ["remessa com virgula", () => GerarXmlTiss("516837,516838")],
-        ["remessa com espaco", () => GerarXmlTiss("516837 ")],
-        ["remessa nao textual", () => GerarXmlTiss(516837)]
+        ["remessa vazia", () => GerarXmlTiss(""), "CaminhoXml"],
+        ["remessa com letra", () => GerarXmlTiss("516a37"), "CaminhoXml"],
+        ["remessa com virgula", () => GerarXmlTiss("516837,516838"), "CaminhoXml"],
+        ["remessa com espaco", () => GerarXmlTiss("516837 "), "CaminhoXml"],
+        ["remessa nao textual", () => GerarXmlTiss(516837), "CaminhoXml"],
+        ["cancelamento com remessa vazia", () => ConsultarCancelarXmlTiss(""),
+            "ConsultarCancelarXmlTiss"],
+        ["cancelamento com remessa nao textual", () => ConsultarCancelarXmlTiss(516837),
+            "ConsultarCancelarXmlTiss"],
+        ["opcao de cancelamento nao booleana",
+            () => ConsultarCancelarXmlTiss("516837", "sim"), "ConsultarCancelarXmlTiss"]
     ]
     for caso in casosRecusados {
         recitou := false
         try caso[2]()
         catch ValueError as erro {
             recitou := true
-            if (erro.What != "CaminhoXml")
+            if (erro.What != caso[3])
                 throw Error(caso[1] " foi recusada fora da validacao: " erro.What)
         }
         if !recitou
@@ -67,6 +73,20 @@ try {
     }
     if !moduloAusente
         throw Error("GerarXmlTiss aceitou uma maquina sem FFCV")
+
+    moduloAusente := false
+    try {
+        ConsultarCancelarXmlTiss("516837", false)
+    } catch ErroFatal as erro {
+        moduloAusente := true
+        if (erro.What != "GarantirModulo")
+            throw Error("A consulta TISS parou fora da garantia do modulo: "
+                erro.What " / " erro.Message)
+        if !InStr(erro.Message, "FFCV")
+            throw Error("A falha do modulo nao nomeia o FFCV: " erro.Message)
+    }
+    if !moduloAusente
+        throw Error("ConsultarCancelarXmlTiss aceitou uma maquina sem FFCV")
 
     FileAppend("OK: tiss_fluxo`n", probe_marcador, "UTF-8")
 } catch Any as erro {

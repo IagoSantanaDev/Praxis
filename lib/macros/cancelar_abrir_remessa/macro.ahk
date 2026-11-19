@@ -30,34 +30,8 @@ ExecutarMacroCancelarEAbrirRemessa(parametros) {
             try {
                 Registrar(Configuracao.NivelRegistroEtapa
                     , "Cancelar e Abrir Remessa: consultando TISS da remessa " remessa ".")
-                janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
-                    , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
-                assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
-                AbrirTelaTiss(janela)
-                InformarRemessaTiss(janela, remessa)
-                estadoConsulta := ConsultarRemessa(janela)
-                if !(estadoConsulta = "com_registros" || estadoConsulta = "sem_registros")
-                    throw ErroFatal("A consulta TISS retornou um estado desconhecido para a remessa "
-                        remessa ".", "ExecutarMacroCancelarEAbrirRemessa", estadoConsulta)
-
-                try {
-                    if (estadoConsulta = "sem_registros")
-                        Registrar(Configuracao.NivelRegistroErro
-                            , "TISS: remessa " remessa " sem registros; nenhuma ação TISS executada."
-                            , false)
-                    resultado := ConsultarEResolverCancelamentoTiss(
-                        janela, remessa, estadoConsulta, cancelarXml)
-                    RegistrarFato("resultado_tiss_cancelar_abrir", Map(
-                        "remessa", remessa,
-                        "estado_consulta", resultado["estado_consulta"],
-                        "cancelamento", resultado["cancelamento"],
-                        "convenio", resultado["convenio"],
-                        "competencia", resultado["competencia"]
-                    ))
-                    resultadosTiss.Push(resultado)
-                } finally {
-                    SairDaTelaTiss(janela, assinaturaAntes)
-                }
+                resultado := ConsultarCancelarXmlTiss(remessa, cancelarXml)
+                resultadosTiss.Push(resultado)
                 cursorDiario := ConverterFatosDoDiarioCancelarAbrirRemessa(
                     cursorDiario, cancelarXml)
                 Registrar(Configuracao.NivelRegistroDetalhe

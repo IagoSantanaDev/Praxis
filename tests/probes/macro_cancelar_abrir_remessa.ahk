@@ -245,42 +245,42 @@ AssinaturaTela(*) {
     return Map()
 }
 
-AbrirTelaTiss(*) {
+ConsultarCancelarXmlTiss(remessa, cancelarXml := true) {
+    global probe_cancelamentos, probe_chamadas_tiss, probe_estados
+    global probe_falha_sair
+    EventoCancelarAbrir("modulo")
+    EventoCancelarAbrir("assinatura")
     EventoCancelarAbrir("abrir_tiss")
-}
-
-InformarRemessaTiss(janela, remessa) {
     EventoCancelarAbrir("informar")
-}
-
-ConsultarRemessa(janela) {
-    global probe_estados
-    remessa := ContextoRegistroAtual()["remessa"]
     EventoCancelarAbrir("consultar")
-    return probe_estados.Get(remessa, "com_registros")
-}
-
-ConsultarEResolverCancelamentoTiss(janela, remessa, estadoConsulta, cancelarXml := true) {
-    global probe_cancelamentos, probe_chamadas_tiss
+    estadoConsulta := probe_estados.Get(remessa, "com_registros")
     probe_eventos.Push("resolver:" remessa)
     probe_chamadas_tiss.Push(Map("remessa", remessa, "cancelar", cancelarXml))
     if (estadoConsulta = "sem_registros") {
+        Registrar(Configuracao.NivelRegistroErro
+            , "TISS: remessa " remessa " sem registros; nenhuma ação TISS executada."
+            , false)
         RegistrarFato("tiss_sem_registros", Map("remessa", remessa))
-        return Map("remessa", remessa, "convenio", "", "competencia", ""
+        resultado := Map("remessa", remessa, "convenio", "", "competencia", ""
             , "estado_consulta", estadoConsulta
             , "cancelamento", cancelarXml ? "sem_registros" : "nao_solicitado")
+    } else {
+        resultado := Map("remessa", remessa, "convenio", "C" remessa
+            , "competencia", "K" remessa, "estado_consulta", estadoConsulta
+            , "cancelamento", probe_cancelamentos.Get(remessa
+                , cancelarXml ? "cancelado" : "nao_solicitado"))
     }
-    return Map("remessa", remessa, "convenio", "C" remessa
-        , "competencia", "K" remessa, "estado_consulta", estadoConsulta
-        , "cancelamento", probe_cancelamentos.Get(remessa
-            , cancelarXml ? "cancelado" : "nao_solicitado"))
-}
-
-SairDaTelaTiss(janela, assinaturaAntes) {
-    global probe_falha_sair
+    RegistrarFato("resultado_tiss_cancelar_abrir", Map(
+        "remessa", remessa,
+        "estado_consulta", resultado["estado_consulta"],
+        "cancelamento", resultado["cancelamento"],
+        "convenio", resultado["convenio"],
+        "competencia", resultado["competencia"]
+    ))
     EventoCancelarAbrir("sair")
-    if (ContextoRegistroAtual()["remessa"] = probe_falha_sair)
+    if (remessa = probe_falha_sair)
         throw ErroFatal("Falha de saída TISS simulada.", "SairDaTelaTiss")
+    return resultado
 }
 
 AbrirRemessaExistente(convenio, competencia, remessa) {

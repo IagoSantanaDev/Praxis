@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
 ;
-; Fluxo de tela da geração de XML (FFCV, Monitoração de Faturamento - TISS).
-; Ele consulta a remessa, abre a tela embarcada do XML, grava o arquivo em
-; Documentos\Praxis\XML e devolve o caminho completo.
+; Fluxos de tela da Monitoração de Faturamento - TISS.
+; GerarXmlTiss consulta e grava o XML; ConsultarCancelarXmlTiss consulta e
+; opcionalmente cancela o XML, devolvendo os dados da remessa.
 ;
 ; O número da remessa é do macro, e é também o nome do arquivo: quem chama já
 ; conhece o número, e é o único que pode dizer qual remessa é esta.
 ;
-; O fluxo abre a tela TISS e fecha no fim, e devolve o FFCV ao estado em que o
-; pegou. A consulta sem registros é um resultado parcial reconhecido, não falha.
+; Cada fluxo abre a tela TISS e a fecha no fim, devolvendo o FFCV ao estado em
+; que o pegou. Consulta sem registros é resultado parcial, não falha.
 
 GerarXmlTiss(remessa) {
     inicio := A_TickCount
@@ -47,4 +47,59 @@ GerarXmlTiss(remessa) {
     Registrar(Configuracao.NivelRegistroDetalhe, "TISS: XML da remessa " remessa " concluido em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms. caminho=" caminho ".")
     RegistrarFimFluxo("Gerar XML TISS", ((A_TickCount - inicio) & 0xFFFFFFFF), "remessa=" remessa ", caminho=" caminho)
     return caminho
+}
+
+ConsultarCancelarXmlTiss(remessa, cancelarXml := true) {
+    if !RemessaValida(remessa)
+        throw ValueError("Remessa inválida para consultar o TISS."
+            , "ConsultarCancelarXmlTiss", remessa)
+    if !(cancelarXml is Integer) || !(cancelarXml = 0 || cancelarXml = 1)
+        throw ValueError("A opção cancelarXml deve ser booleana."
+            , "ConsultarCancelarXmlTiss", cancelarXml)
+
+    inicio := A_TickCount
+    fimRegistrado := false
+    RegistrarInicioFluxo("Consultar Remessa TISS"
+        , "remessa=" remessa ", cancelar_xml=" (cancelarXml ? "sim" : "nao"))
+    try {
+        janela := GarantirModulo(MV_JANELA_FFCV, "FFCV"
+            , Configuracao.EstabilidadeTelaMs, Configuracao.TimeoutTelaMs)
+        assinaturaAntes := AssinaturaTela(janela, ["hwnd", "classe", "titulo", "controles"])
+        AbrirTelaTiss(janela)
+
+        try {
+            InformarRemessaTiss(janela, remessa)
+            estadoConsulta := ConsultarRemessa(janela)
+            if !(estadoConsulta = "com_registros" || estadoConsulta = "sem_registros")
+                throw ErroFatal("A consulta TISS retornou um estado desconhecido para a remessa "
+                    remessa ".", "ConsultarCancelarXmlTiss", estadoConsulta)
+            if (estadoConsulta = "sem_registros")
+                Registrar(Configuracao.NivelRegistroErro
+                    , "TISS: remessa " remessa " sem registros; nenhuma ação TISS executada."
+                    , false)
+            resultado := ConsultarEResolverCancelamentoTiss(
+                janela, remessa, estadoConsulta, cancelarXml)
+            RegistrarFato("resultado_tiss_cancelar_abrir", Map(
+                "remessa", remessa,
+                "estado_consulta", resultado["estado_consulta"],
+                "cancelamento", resultado["cancelamento"],
+                "convenio", resultado["convenio"],
+                "competencia", resultado["competencia"]
+            ))
+        } finally {
+            SairDaTelaTiss(janela, assinaturaAntes)
+        }
+
+        RegistrarFimFluxo("Consultar Remessa TISS"
+            , (A_TickCount - inicio) & 0xFFFFFFFF
+            , "remessa=" remessa ", estado=" resultado["estado_consulta"]
+                ", cancelamento=" resultado["cancelamento"])
+        fimRegistrado := true
+        return resultado
+    } finally {
+        if !fimRegistrado
+            RegistrarFimFluxo("Consultar Remessa TISS"
+                , (A_TickCount - inicio) & 0xFFFFFFFF
+                , "remessa=" remessa ", execução interrompida")
+    }
 }

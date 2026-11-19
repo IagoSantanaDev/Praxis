@@ -1,7 +1,6 @@
 ; Copyright (c) 2026 Iago Santana Lima. Todos os direitos reservados.
-; Passos do roteiro de gerar XML: abrir a tela, informar a remessa, consultar,
-; abrir a tela embarcada, gravar o arquivo e sair. Todo passo é fatal: o XML
-; não gravado e a remessa errada não dão nenhum sinal na tela do Praxis.
+; Operacoes de tela da TISS. Falhas de automacao sao fatais; consulta sem
+; registros e resultado conhecido e nao fatal.
 
 ; A tela é um filho MDI do FFCV e o MV troca de tela no mesmo HWND: o que muda
 ; é o título e a contagem de controles, não a existência da janela.
@@ -56,8 +55,8 @@ ConsultarRemessa(janela) {
     return estado
 }
 
-; Trabalha sobre a consulta F8 já concluída. A remessa fica no mesmo resultado
-; que os dados da tela; a saída e o fechamento da TISS continuam com o macro.
+; Resolve os dados e o cancelamento da consulta F8 já concluída. A navegação e
+; o ciclo de vida da tela ficam no fluxo de alto nível.
 ConsultarEResolverCancelamentoTiss(janela, remessa, estadoConsulta, cancelarXml := true) {
     if !RemessaValida(remessa)
         throw ValueError("Remessa inválida para consultar o XML TISS.", "ConsultarEResolverCancelamentoTiss", remessa)
