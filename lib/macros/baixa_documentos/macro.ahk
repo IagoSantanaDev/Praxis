@@ -68,6 +68,10 @@ AdicionarItemDaBaixa(evento) {
         case "contagens":
             AdicionarItem(Configuracao.NivelItemInformativo, rotulo
                 , TextoDasContagensDaBaixa(evento))
+        case "contas_devolvidas":
+            ; O número já sai dentro de "contagens" e a linha de arquivo é gravada
+            ; pela tela; como item ele só derrubaria a categoria sem ação possível.
+            return
         default:
             throw ValueError("Evento de baixa fora do contrato", "AdicionarItemDaBaixa", evento["tipo"])
     }

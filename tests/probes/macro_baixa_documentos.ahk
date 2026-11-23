@@ -95,11 +95,9 @@ try {
     ; `contas_devolvidas` continua no contrato do fluxo e no arquivo, mas nao
     ; vira item: o mesmo numero ja sai dentro de `contagens`, e como aviso ele
     ; derrubar a categoria sem ninguem ter o que fazer.
-    ItemDeDevolvidaRecusado := false
-    try AdicionarItemDaBaixa(Map("tipo", "contas_devolvidas", "protocolo", "1111111", "quantidade", 2))
-    catch ValueError as erro
-        ItemDeDevolvidaRecusado := (erro.What = "AdicionarItemDaBaixa")
-    if !ItemDeDevolvidaRecusado
+    totalAntes := ItensAcumulados().Length
+    AdicionarItemDaBaixa(Map("tipo", "contas_devolvidas", "protocolo", "1111111", "quantidade", 2))
+    if (ItensAcumulados().Length != totalAntes)
         throw Error("Evento contas_devolvidas nao deveria virar item de resultado")
     EventoForaDoContratoRecusado := false
     try AdicionarItemDaBaixa(Map("tipo", "evento_que_nao_existe", "protocolo", "1111111"))
