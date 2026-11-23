@@ -153,6 +153,10 @@ AcionarAberturaRemessa(janela) {
 }
 
 ; Após o clique, Forms pode repetir; o diálogo do Sistema encerra após &Não.
+; Só modal de título conhecido faz parte do fluxo, como em tiss_xml
+; (EhPopupFaturamento). Um modal de outro título, como o "Identificação" do log
+; de 2026-11-23 que o operador nunca viu, é ignorado: a abertura conclui pela
+; ausência estável dos modais conhecidos.
 AguardarConclusaoAberturaRemessa(janela) {
     inicio := A_TickCount
     modalReconhecidoObservado := false
@@ -161,17 +165,10 @@ AguardarConclusaoAberturaRemessa(janela) {
         hwndForms := WinExist(MV_MODAL_FORMS)
         hwndSistema := WinExist(MV_MODAL_FECHAMENTO)
         hwndMensagem := WinExist(MV_MODAL_MENSAGEM)
-        hwndDesconhecido := ModalMvDesconhecido([
-            "Forms", "Sistema de Faturamento de Contas de Convênio"])
-        if (hwndMensagem || hwndDesconhecido) {
-            hwnd := hwndMensagem ? hwndMensagem : hwndDesconhecido
-            modais := WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32")
-            Registrar(Configuracao.NivelRegistroDetalhe
-                , "FFCV: modal não tratado. total=" modais.Length " hwnd=" hwnd
-                    " classe=" WinGetClass("ahk_id " hwnd)
-                    " titulo=" WinGetTitle("ahk_id " hwnd) ".")
+        if hwndMensagem {
+            RegistrarModalNaoTratadoAbertura(hwndMensagem)
             throw ErroFatal("Modal desconhecido durante a abertura da remessa: "
-                WinGetTitle("ahk_id " hwnd) ".", "AguardarConclusaoAberturaRemessa")
+                WinGetTitle("ahk_id " hwndMensagem) ".", "AguardarConclusaoAberturaRemessa")
         }
         if hwndForms {
             modalReconhecidoObservado := true
@@ -215,11 +212,26 @@ AguardarConclusaoAberturaRemessa(janela) {
     }
 }
 
+; Posição e tamanho entram no log porque o modal "Identificação" foi visto pelo
+; AutoHotkey sem aparecer na tela; sem esses campos o próximo log não diz se
+; ele estava fora da tela, sem tamanho ou minimizado.
+RegistrarModalNaoTratadoAbertura(hwnd) {
+    janela := "ahk_id " hwnd
+    modais := WinGetList("ahk_exe ifrun60.EXE ahk_class ui60Modal_W32")
+    geometria := ""
+    try {
+        WinGetPos(&x, &y, &largura, &altura, janela)
+        geometria := " pos=" x "," y " tam=" largura "x" altura " minmax=" WinGetMinMax(janela) " controles=" WinGetControlsHwnd(janela).Length
+    } catch {
+    }
+    Registrar(Configuracao.NivelRegistroDetalhe
+        , "FFCV: modal não tratado. total=" modais.Length " hwnd=" hwnd
+            " classe=" WinGetClass(janela) " titulo=" WinGetTitle(janela) geometria ".")
+}
+
 ModalAberturaPresente() {
     return WinExist(MV_MODAL_FORMS) || WinExist(MV_MODAL_FECHAMENTO)
         || WinExist(MV_MODAL_MENSAGEM)
-        || ModalMvDesconhecido([
-            "Forms", "Sistema de Faturamento de Contas de Convênio"])
 }
 
 FecharModalFormsAbertura(hwndForms) {
