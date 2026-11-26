@@ -1882,13 +1882,11 @@ ReplicaDoPdf(caminho, op, impressora) {
     Etapa("Lendo o PDF de Contas Parciais…")
     dados := PdfExtrair(caminho)
     RegistrarOcorrencia("PDF", "Contas Parciais: " dados.linhas.Length " linha(s), " dados.titulos.Length " título(s)")
-    apagou := ApagarPdf(caminho, false)
-    aviso := apagou ? "" : "`nAviso: não foi possível apagar " caminho " (contém dados de pacientes). Apague manualmente."
     linhas := FiltrarEOrdenar(dados.linhas, op.codigos)
     if !linhas.Length
-        return "Contas Parciais: nenhuma conta para os códigos " Juntar(op.codigos, ", ") ". Nada foi impresso." aviso
+        return "Contas Parciais: nenhuma conta para os códigos " Juntar(op.codigos, ", ") ". Nada foi impresso."
     paginas := ImprimirReplica(impressora, dados, linhas)
-    return "Contas Parciais: " linhas.Length " linha(s) em " paginas " página(s) impressa(s)." aviso
+    return "Contas Parciais: " linhas.Length " linha(s) em " paginas " página(s) impressa(s)."
 }
 
 ReplicaAltasDoPdf(caminho, impressora) {
