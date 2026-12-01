@@ -436,8 +436,40 @@ ConfirmarTamanhoPopupParaOcr(hwnd) {
             . dimensoesCliente[3] "x" dimensoesCliente[4] ".", "ConfirmarTamanhoPopupParaOcr")
 }
 
-; A triagem usa apenas o rotulo da linha para selecionar o limiar; seus digitos
-; nunca entram no resultado. As tres leituras seguintes confirmam classe e numero.
+; Limiares da confirmacao na ordem em que sao tentados. Pendencia so tem o 128;
+; setor tenta o 160 e, se ele nao confirmar numero, o 128.
+LimiaresConfirmacaoPopup(tipoTriagem) {
+    if (tipoTriagem = "pendente")
+        return [ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA]
+    return [ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR
+        , ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_ALTERNATIVO]
+}
+
+NumeroConfirmadoDaClasse(confirmado, tipoTriagem) {
+    if !IsObject(confirmado)
+        return ""
+    return tipoTriagem = "pendente"
+        ? confirmado["protocoloPendente"]
+        : confirmado["setorRecebido"]
+}
+
+LerTresLeiturasPopup(hwnd, monocromatico) {
+    leituras := []
+    Loop 3 {
+        VerificarParada()
+        if (leituras.Length)
+            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
+        if !WinExist("ahk_id " hwnd)
+            throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
+
+        leituras.Push(LerLinhaComplementarPopup(hwnd, monocromatico))
+    }
+    return leituras
+}
+
+; A triagem usa apenas o rotulo da linha para selecionar os limiares; seus digitos
+; nunca entram no resultado. As tres leituras de cada limiar confirmam classe e
+; numero; o limiar seguinte so e tentado quando o anterior nao confirma numero.
 LerMensagemDeErro() {
     inicio := A_TickCount
     hwnd := WinExist(MV_MODAL_MENSAGEM)
@@ -454,37 +486,29 @@ LerMensagemDeErro() {
         throw ErroFatal("A triagem OCR nao distinguiu pendencia de setor. Texto lido: "
             . linhaTriagem ".", "LerMensagemDeErro")
 
-    monocromatico := tipoTriagem = "pendente"
-        ? ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA
-        : ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR
+    limiares := LimiaresConfirmacaoPopup(tipoTriagem)
     Registrar(Configuracao.NivelRegistroEtapa, "Envio: triagem OCR identificou "
-        tipoTriagem " no popup; limiar de confirmacao=" monocromatico ".")
-    leituras := []
-    Loop 3 {
-        VerificarParada()
-        if (leituras.Length)
-            Sleep(ENVIO_OCR_INTERVALO_CONFIRMACAO_MS)
-        if !WinExist("ahk_id " hwnd)
-            throw ErroFatal("O popup de erro do MV saiu durante a leitura.", "LerMensagemDeErro")
-
-        leituras.Push(LerLinhaComplementarPopup(hwnd, monocromatico))
+        tipoTriagem " no popup; limiares de confirmacao=" JoinTextos(limiares, ", ") ".")
+    todasLeituras := []
+    confirmouSemNumero := false
+    for monocromatico in limiares {
+        leituras := LerTresLeiturasPopup(hwnd, monocromatico)
+        for leitura in leituras
+            todasLeituras.Push(leitura)
+        confirmado := ConfirmarLeiturasComplementaresPopup(leituras)
+        if (NumeroConfirmadoDaClasse(confirmado, tipoTriagem) != "") {
+            Registrar(Configuracao.NivelRegistroDetalhe, "Envio: três leituras OCR complementares confirmadas"
+                " com limiar " monocromatico " em " ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
+            return confirmado
+        }
+        confirmouSemNumero := confirmouSemNumero || IsObject(confirmado)
     }
 
-    confirmado := ConfirmarLeiturasComplementaresPopup(leituras)
-    if IsObject(confirmado) {
-        numeroConfirmado := tipoTriagem = "pendente"
-            ? confirmado["protocoloPendente"]
-            : confirmado["setorRecebido"]
-        if (numeroConfirmado = "")
-            throw ErroFatal("A triagem identificou " tipoTriagem
-                ", mas as tres leituras nao confirmaram numero dessa classe. Triagem=["
-                linhaTriagem "] leituras=[" JoinTextos(leituras, " | ") "]"
-                , "LerMensagemDeErro")
-        Registrar(Configuracao.NivelRegistroDetalhe, "Envio: três leituras OCR complementares confirmadas em "
-            ((A_TickCount - inicio) & 0xFFFFFFFF) "ms.")
-        return confirmado
-    }
-
+    if confirmouSemNumero
+        throw ErroFatal("A triagem identificou " tipoTriagem
+            ", mas as leituras nao confirmaram numero dessa classe. Triagem=["
+            linhaTriagem "] leituras=[" JoinTextos(todasLeituras, " | ") "]"
+            , "LerMensagemDeErro")
     throw ErroFatal("As três leituras OCR complementares divergiram. "
-        . JoinTextos(leituras, " | "), "LerMensagemDeErro")
+        . JoinTextos(todasLeituras, " | "), "LerMensagemDeErro")
 }

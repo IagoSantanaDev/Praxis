@@ -227,6 +227,29 @@ try {
         [linha, "355 para conta: 13273872"]))
         falhas.Push("Setores complementares divergentes foram aceitos")
 
+    ; Medido em 2026-11-26: a triagem em 128 leu "392 para canta: 13374439" e o 160
+    ; leu tres vezes "para conta: 1 33744-39", sem setor. O 160 sozinho nao confirma
+    ; numero; a cascata tenta o 128 depois dele e so no setor.
+    linhaSemSetor160 := "para conta: 1 33744-39"
+    leituraSemSetor160 := ConfirmarLeiturasComplementaresPopup(
+        [linhaSemSetor160, linhaSemSetor160, linhaSemSetor160])
+    if (NumeroConfirmadoDaClasse(leituraSemSetor160, "setor") != "")
+        falhas.Push("O 160 sem setor produziu numero de setor")
+    leituraSetor128 := ConfirmarLeiturasComplementaresPopup([
+        "392 para canta: 13374439", "392 para canta: 13374439", "392 para canta: 13374439"])
+    if (NumeroConfirmadoDaClasse(leituraSetor128, "setor") != "392")
+        falhas.Push("As tres leituras em 128 nao confirmaram o setor 392")
+    if (NumeroConfirmadoDaClasse(leituraSetor128, "pendente") != "")
+        falhas.Push("Setor confirmado virou protocolo pendente")
+    if (NumeroConfirmadoDaClasse("", "setor") != "")
+        falhas.Push("Leitura nao confirmada produziu numero")
+    limiaresSetor := LimiaresConfirmacaoPopup("setor")
+    if (limiaresSetor.Length != 2 || limiaresSetor[1] != 160 || limiaresSetor[2] != 128)
+        falhas.Push("Setor deveria tentar 160 e depois 128")
+    limiaresPendente := LimiaresConfirmacaoPopup("pendente")
+    if (limiaresPendente.Length != 1 || limiaresPendente[1] != 128)
+        falhas.Push("Pendencia deveria tentar so o 128")
+
     if (falhas.Length)
         throw Error(JoinTextos(falhas, "`n"))
     FileAppend("OK: envio_ocr_parser`n", probe_marcador, "UTF-8")

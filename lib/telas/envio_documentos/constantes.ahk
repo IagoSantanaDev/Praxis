@@ -32,9 +32,13 @@ ENVIO_OCR_POPUP_BASE := 78
 ; No popup medido em 2026-10-19, escala 2 perdeu um digito do protocolo;
 ; escala 3 recuperou o numero, sem alterar a escala da leitura principal.
 ENVIO_OCR_ESCALA_COMPLEMENTAR := 3
-; A triagem e a confirmacao de pendencia usam 128; setor usa 160.
+; A triagem e a confirmacao de pendencia usam 128; setor usa 160 e, quando o 160
+; nao confirma numero, 128.
 ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_PENDENCIA := 128
 ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR := 160
+; Em 2026-11-04 o 160 leu o setor 1016 e o 128 nao; em 2026-11-26 o 160 perdeu o
+; setor 392 que o 128 leu. Nenhum limiar unico cobre os dois popups medidos.
+ENVIO_OCR_COMPLEMENTAR_MONOCROMATICO_SETOR_ALTERNATIVO := 128
 
 ; Tentativas de correção do popup de erro para a mesma conta. Sem teto, o laço
 ; de erro nunca termina: cada volta reenvia a conta e cria protocolo de verdade
