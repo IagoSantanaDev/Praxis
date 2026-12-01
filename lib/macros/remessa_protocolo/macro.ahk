@@ -12,6 +12,8 @@ ExecutarMacroRemessaProtocolo(parametros) {
     RegistrarInicioFluxo("Remessa por protocolo", "protocolos=" protocolos.Length)
     tipo := ChaveTipoContaRemessa(ParametroRemessa(parametros, "tipo"))
     umaPorProtocolo := ParametroRemessa(parametros, "uma_por_protocolo") = "true"
+    umaPorConta := ParametroRemessa(parametros, "uma_por_conta") = "true"
+    umaRemessaPorGrupo := umaPorProtocolo || umaPorConta
     imprimir := ParametroRemessa(parametros, "imprimir") = "true"
     remessa := ValidarRemessaUnica(ParametroRemessa(parametros, "remessa"))
     competencia := ValidarCompetenciaRemessa(ParametroRemessa(parametros, "competencia"))
@@ -19,11 +21,12 @@ ExecutarMacroRemessaProtocolo(parametros) {
         ParametroRemessa(parametros, "data_entrega"),
         ParametroRemessa(parametros, "data_vencimento"))
 
-    ; Com o checkbox marcado a remessa e sempre nova e sempre sem competencia
-    ; (Para macro de remessa_protocolo.txt:17). O formulario ja desliga os dois
-    ; campos nesse caso; repetir aqui e o que impede que uma chamada fora da tela
-    ; peca para o FFCV uma remessa que o operador nao pode escolher.
-    if umaPorProtocolo {
+    ; Com qualquer um dos checkboxes marcado a remessa e sempre nova e sempre sem
+    ; competencia (Para macro de remessa_protocolo.txt:17). O formulario ja
+    ; desliga os dois campos nesse caso; repetir aqui e o que impede que uma
+    ; chamada fora da tela peca para o FFCV uma remessa que o operador nao pode
+    ; escolher. "Uma conta" prevalece sobre "um protocolo" em GruposDeEnvio.
+    if umaRemessaPorGrupo {
         remessa := ""
         competencia := ""
     }
@@ -31,8 +34,8 @@ ExecutarMacroRemessaProtocolo(parametros) {
     try {
         porProtocolo := ColetarContasPorProtocolo(protocolos)
         remessas := []
-        for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo)
-            remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocolo))
+        for grupo in GruposDeEnvio(porProtocolo, umaPorProtocolo, umaPorConta)
+            remessas.Push(MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaRemessaPorGrupo))
 
         FecharRemessasElegiveis(remessas, datas)
         GerarXmlsDasRemessasFechadas(remessas)
@@ -190,7 +193,7 @@ AvisoDaDevolvida(conta) {
 ; O numero da remessa e o primeiro rotulo das linhas: enquanto ele nao existe,
 ; nenhum item desta remessa pode ser escrito.
 
-MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocolo := false) {
+MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaRemessaPorGrupo := false) {
     selecao := ContasDaRemessa(grupo["linhas"])
     if !selecao["contas"].Length
         return Map("protocolos", grupo["protocolos"], "fechada", false, "itens", 0)
@@ -202,7 +205,7 @@ MontarRemessa(grupo, remessa, competencia, tipo, imprimir, datas, umaPorProtocol
     DefinirContextoRegistro(remessa, JoinTextos(grupo["protocolos"], ", "))
     try {
         podeFechar := (resultado) => DeveFecharTelaDaRemessa(
-            umaPorProtocolo, datas, resultado)
+            umaRemessaPorGrupo, datas, resultado)
         suprimirImpressao := (resultado) => FechamentoComDatasPermitido(datas, resultado)
         resultado := InserirContasNaRemessa(selecao["convenio"], competencia, remessa
             , tipo, contas, imprimir, podeFechar, suprimirImpressao)

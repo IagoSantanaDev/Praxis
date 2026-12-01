@@ -157,6 +157,27 @@ try {
     ConferirIgual(umAUm[1]["linhas"].Length, 2, "o primeiro grupo traz as linhas do primeiro")
     ConferirIgual(umAUm[2]["protocolos"][1], "44556677", "grupo indica o protocolo")
 
+    ; Uma remessa por conta: um grupo por conta, com a conta repetida na grade e a
+    ; devolvida de fora; os avisos do protocolo ficam so no primeiro grupo dele.
+    porConta := GruposDeEnvio([
+        Map("protocolo", "99887766", "linhas", [Linha("99887766", "1", "7788")
+            , Linha("99887766", "1", "7788"), Linha("99887766", "2", "9900")
+            , Linha("99887766", "9", "7788", 1)], "devolvidas", ["9"], "eventos", []),
+        Map("protocolo", "44556677", "linhas", [Linha("44556677", "1", "7788")]
+            , "devolvidas", [], "eventos", [])
+    ], false, true)
+    ConferirIgual(porConta.Length, 3, "uma por conta: a repetida e a devolvida nao viram grupo")
+    ConferirIgual(porConta[2]["linhas"][1]["convenio"], "9900", "o grupo leva o convenio da propria conta")
+    ConferirIgual(porConta[1]["protocolosInfo"].Length, 1, "o primeiro grupo do protocolo leva os avisos")
+    ConferirIgual(porConta[2]["protocolosInfo"].Length, 0, "o segundo grupo do mesmo protocolo nao repete os avisos")
+    ConferirIgual(porConta[3]["protocolosInfo"].Length, 1, "o outro protocolo leva os proprios avisos")
+    ConferirIgual(porConta[3]["linhas"][1]["conta"], "1"
+        , "a mesma conta em outro protocolo segue o caminho normal")
+    ConferirIgual(GruposDeEnvio(porProtocolo, true, true).Length, 3
+        , "uma conta prevalece sobre um protocolo")
+    ConferirIgual(DeveFecharTelaDaRemessa(true, Map("fechar", false), Map("recusadas", [])), true
+        , "um grupo por remessa fecha a tela sempre")
+
     junto := GruposDeEnvio(porProtocolo, false)
     ConferirIgual(junto.Length, 1, "tudo junto da um grupo so")
     ConferirIgual(junto[1]["linhas"].Length, 3, "tudo junto junta as linhas de todos")

@@ -196,7 +196,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes.Length, 1, "uma chamada de insercao")
@@ -268,7 +269,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "false",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
@@ -302,7 +304,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ; A recusa "ja inclusa" fica no grupo da remessa, como o aviso de convenio.
@@ -336,7 +339,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_fechamentos.Length, 1, "remessa limpa fecha")
@@ -372,7 +376,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "true"
+        "uma_por_protocolo", "true",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_ordem, [
@@ -396,7 +401,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "true"
+        "uma_por_protocolo", "true",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_ordem, [
@@ -421,7 +427,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "true"
+        "uma_por_protocolo", "true",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes.Length, 2, "uma remessa por protocolo sao duas chamadas")
@@ -431,6 +438,80 @@ try {
         , "sem datas, o checkbox de impressao continua valendo")
     ConferirIgual(itensComRotulo("551 | 99887766").Length, 1, "uma remessa por protocolo: so o resumo, a conta inserida foi para o arquivo")
     ConferirIgual(itensComRotulo("552 | 44556677").Length, 1, "a segunda tambem")
+
+    ; ─── Uma conta = uma remessa ────────────────────────────────────────────
+    ; Cada conta vira uma chamada, no convenio dela, sempre com remessa nova e sem
+    ; competencia. A conta repetida na grade e a devolvida nao viram chamada, e o
+    ; aviso da devolvida aparece uma vez, no primeiro grupo do protocolo.
+    PrepararColeta(Map(
+        "99887766", [
+            Linha("99887766", "55667788", "7788"),
+            Linha("99887766", "55667788", "7788"),
+            Linha("99887766", "55667789", "9900"),
+            Linha("99887766", "95667788", "7788", 1)
+        ],
+        "44556677", [Linha("44556677", "55667800", "7788")]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766,44556677",
+        "tipo", "Ambulatório",
+        "remessa", "518974",
+        "competencia", "10/2026",
+        "data_entrega", "",
+        "data_vencimento", "",
+        "imprimir", "true",
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "true"
+    ))
+
+    ConferirIgual(probe_insercoes.Length, 3, "uma chamada por conta")
+    ConferirIgual([probe_insercoes[1]["convenio"], probe_insercoes[2]["convenio"]
+        , probe_insercoes[3]["convenio"]], ["7788", "9900", "7788"]
+        , "cada conta vai no convenio dela")
+    ConferirIgual([probe_insercoes[1]["contas"], probe_insercoes[2]["contas"]
+        , probe_insercoes[3]["contas"]], [["55667788"], ["55667789"], ["55667800"]]
+        , "uma conta por remessa, sem repeticao")
+    ConferirIgual(probe_insercoes[1]["remessa"] . probe_insercoes[2]["remessa"], ""
+        , "remessa nova ignora a remessa informada")
+    ConferirIgual(probe_insercoes[1]["competencia"] . probe_insercoes[3]["competencia"], ""
+        , "sem competencia no modo uma conta")
+    ConferirIgual(probe_ordem, [
+        "baixa:99887766", "baixa:44556677", "montar:551", "montar:552", "montar:553"
+    ], "baixa de todos os protocolos e depois uma remessa por conta")
+    itensPrimeiro := itensComRotulo("551 | 99887766")
+    ConferirIgual(itensPrimeiro.Length, 2, "o primeiro grupo leva o aviso da devolvida e o resumo")
+    ConferirIgual(itensPrimeiro[1]["mensagem"]
+        , "Conta 95667788 devolvida; não segue para remessa."
+        , "a devolvida avisa uma vez")
+    ConferirIgual(itensComRotulo("552 | 99887766").Length, 1
+        , "o segundo grupo do protocolo so tem o resumo")
+
+    ; Com os dois checkboxes marcados a conta prevalece, e as datas fecham e geram
+    ; o XML de cada remessa em fases.
+    PrepararColeta(Map(
+        "99887766", [
+            Linha("99887766", "55667788", "7788"),
+            Linha("99887766", "55667789", "7788")
+        ]
+    ))
+
+    ExecutarMacroRemessaProtocolo(Map(
+        "protocolos", "99887766",
+        "tipo", "Ambulatório",
+        "remessa", "",
+        "competencia", "",
+        "data_entrega", "01/02/2026",
+        "data_vencimento", "10/02/2026",
+        "imprimir", "true",
+        "uma_por_protocolo", "true",
+        "uma_por_conta", "true"
+    ))
+
+    ConferirIgual(probe_ordem, [
+        "baixa:99887766", "montar:551", "montar:552",
+        "fechar:551", "fechar:552", "xml:551", "xml:552"
+    ], "uma conta prevalece sobre um protocolo e fecha e gera XML por remessa")
 
     ; ─── Tudo junto ─────────────────────────────────────────────────────────
     ; Sem o checkbox uma unica chamada leva as contas de todos os protocolos, na
@@ -448,7 +529,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes.Length, 1, "tudo junto e uma chamada so")
@@ -474,7 +556,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ; A conta recusada mantém o protocolo de origem, mas fica sob o grupo da
@@ -515,7 +598,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes[1]["contas"], ["55667788"]
@@ -546,7 +630,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes.Length, 0, "protocolo vazio nao monta remessa")
@@ -571,7 +656,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ConferirIgual(probe_insercoes.Length, 0, "protocolo so com devolvida nao monta remessa")
@@ -602,7 +688,8 @@ try {
         "data_entrega", "01/02/2026",
         "data_vencimento", "10/02/2026",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     ; O aviso de salvamento agora usa o rotulo "-- | protocolo", enquanto resumo,
@@ -637,7 +724,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     itens := itensComRotulo("551 | 99887766")
@@ -660,7 +748,8 @@ try {
         "data_entrega", "",
         "data_vencimento", "",
         "imprimir", "true",
-        "uma_por_protocolo", "false"
+        "uma_por_protocolo", "false",
+        "uma_por_conta", "false"
     ))
 
     itens := itensComRotulo("551 | 99887766")

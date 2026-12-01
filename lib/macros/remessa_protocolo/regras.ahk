@@ -101,13 +101,18 @@ ContasDaRemessa(linhas) {
     )
 }
 
-; Uma remessa por protocolo ou todas juntas: o que muda e quantas chamadas a
-; tela da manutencao de remessa recebem, e nao o conteudo de cada uma. Com o
-; checkbox marcado cada protocolo e um grupo; sem ele, todos os protocolos viram
-; um grupo so, na ordem digitada. O grupo e a unidade de tudo que vem depois:
-; o convenio predominante e a remessa sao do grupo, nunca do macro inteiro.
+; Uma remessa por conta, por protocolo ou todas juntas: o que muda e quantas
+; chamadas a tela da manutencao de remessa recebem, e nao o conteudo de cada uma.
+; Com "uma por conta" cada conta e um grupo, e o convenio predominante do grupo
+; e o da propria conta; com "uma por protocolo" cada protocolo e um grupo; sem
+; nenhum, todos os protocolos viram um grupo so, na ordem digitada. O grupo e a
+; unidade de tudo que vem depois: o convenio predominante e a remessa sao do
+; grupo, nunca do macro inteiro.
 
-GruposDeEnvio(porProtocolo, umaPorProtocolo) {
+GruposDeEnvio(porProtocolo, umaPorProtocolo, umaPorConta := false) {
+    if umaPorConta
+        return GruposPorConta(porProtocolo)
+
     if !umaPorProtocolo {
         protocolos := []
         linhas := []
@@ -131,12 +136,38 @@ GruposDeEnvio(porProtocolo, umaPorProtocolo) {
     return grupos
 }
 
+; A grade pode repetir a conta em mais de uma linha, e cada conta vale uma
+; remessa so; a repeticao vale dentro do protocolo, porque a mesma conta em dois
+; protocolos digitados segue o caminho normal e a recusa dela vira item. Os avisos
+; do protocolo (devolvidas e eventos) ficam no primeiro grupo dele, para nao se
+; repetirem a cada conta.
+GruposPorConta(porProtocolo) {
+    grupos := []
+    for grupo in porProtocolo {
+        vistas := Map()
+        primeiroDoProtocolo := true
+        for linha in grupo["linhas"] {
+            if (linha["devolvido"] != 0 || vistas.Has(linha["conta"]))
+                continue
+            vistas[linha["conta"]] := true
+            info := primeiroDoProtocolo
+                ? [Map("protocolo", grupo["protocolo"]
+                    , "devolvidas", grupo["devolvidas"], "eventos", grupo["eventos"])]
+                : []
+            primeiroDoProtocolo := false
+            grupos.Push(Map("protocolos", [grupo["protocolo"]], "linhas", [linha]
+                , "protocolosInfo", info))
+        }
+    }
+    return grupos
+}
+
 ; ─── Política de fechamento da tela ─────────────────────────────────────────
-; Fecha sempre com "um protocolo = uma remessa"; sem o checkbox, fecha só sem
-; recusa que exige ação e com datas. A conta com exige ação barra o fechamento
-; porque o operador precisa conferir a tela.
-DeveFecharTelaDaRemessa(umaPorProtocolo, datas, resultado) {
-    if umaPorProtocolo
+; Fecha sempre com "um protocolo = uma remessa" ou "uma conta = uma remessa";
+; sem os checkboxes, fecha só sem recusa que exige ação e com datas. A conta com
+; exige ação barra o fechamento porque o operador precisa conferir a tela.
+DeveFecharTelaDaRemessa(umaRemessaPorGrupo, datas, resultado) {
+    if umaRemessaPorGrupo
         return true
     return FechamentoComDatasPermitido(datas, resultado)
 }

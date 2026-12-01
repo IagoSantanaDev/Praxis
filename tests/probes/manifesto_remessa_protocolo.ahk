@@ -167,7 +167,7 @@ try {
         if (campo(manifesto, id)["mesma_linha"] != true)
             throw Error("mesma_linha de " id " ausente: o par so junta com a chave nos dois campos")
     }
-    for id in ["imprimir", "uma_por_protocolo"] {
+    for id in ["imprimir", "uma_por_protocolo", "uma_por_conta"] {
         if campo(manifesto, id).Has("mesma_linha")
             throw Error(id " nao precisa de mesma_linha: a tela agrupa checkbox por conta propria")
     }
@@ -180,19 +180,29 @@ try {
         , "o imprimir vem ativo por padrao")
     ConferirIgual(campo(manifesto, "uma_por_protocolo")["padrao"], 0
         , "uma remessa por protocolo continua desligado por padrao")
+    ConferirIgual(campo(manifesto, "uma_por_conta")["padrao"], 0
+        , "uma remessa por conta vem desligado por padrao")
+    ConferirIgual(campo(manifesto, "uma_por_conta")["rotulo"], "Uma conta = uma remessa"
+        , "o rotulo do terceiro checkbox")
+
+    ; ─── "Uma conta" trava "Um protocolo" ───────────────────────────────────
+    ConferirIgual(campo(manifesto, "uma_por_protocolo")["ligado_quando"], ["uma_por_conta"]
+        , "marcar uma conta marca e trava um protocolo")
+    if campo(manifesto, "uma_por_conta").Has("ligado_quando")
+        throw Error("uma conta e o regente: nao pode ser travada por outro checkbox")
 
     ; ─── O Imprimir: forcado por qualquer um dos tres regentes ──────────────
     imprimir := campo(manifesto, "imprimir")
     ConferirIgual(imprimir["ligado_quando"]
-        , ["uma_por_protocolo", "data_entrega", "data_vencimento"]
-        , "qualquer um dos tres regentes marca e trava o imprimir")
+        , ["uma_por_protocolo", "uma_por_conta", "data_entrega", "data_vencimento"]
+        , "qualquer um dos regentes marca e trava o imprimir")
     if imprimir.Has("desligado_quando")
         throw Error("o imprimir nao pode ser desligado: checkbox usa ligado_quando")
 
     ; ─── Remessa e Competencia somem com o checkbox ────────────────────────
     for id in ["remessa", "competencia"]
-        ConferirIgual(campo(manifesto, id)["desligado_quando"], ["uma_por_protocolo"]
-            , id " desliga com uma remessa por protocolo")
+        ConferirIgual(campo(manifesto, id)["desligado_quando"], ["uma_por_protocolo", "uma_por_conta"]
+            , id " desliga com uma remessa por protocolo ou por conta")
 
     ; ─── O que a tela recebe ────────────────────────────────────────────────
     ; `mesma_linha` e `padrao` sao declarados em AHK e a tela so aceita boolean
@@ -201,14 +211,14 @@ try {
     ; `true`, e por isso a comparacao e contra ele. O cabecalho do registro
     ; atravessa a mesma ponte.
     paraTela := MacroDaTela(CatalogoParaUI(MontarCatalogo([manifesto])), "remessa_protocolo")
-    ConferirIgual(paraTela["parametros"].Length, 8, "oito campos para a tela")
+    ConferirIgual(paraTela["parametros"].Length, 9, "nove campos para a tela")
     ConferirIgual(paraTela["cabecalho"], "Remessa | Protocolo | Descrição"
         , "o cabecalho do registro chega a tela")
     for id in ["remessa", "competencia", "data_entrega", "data_vencimento"] {
         if (CampoDaTela(paraTela, id)["mesma_linha"] != JSON.true)
             throw Error("mesma_linha de " id " nao chegou serializada como JSON.true")
     }
-    for id in ["imprimir", "uma_por_protocolo"] {
+    for id in ["imprimir", "uma_por_protocolo", "uma_por_conta"] {
         if CampoDaTela(paraTela, id).Has("mesma_linha")
             throw Error(id " nao deveria levar mesma_linha para a tela")
     }
