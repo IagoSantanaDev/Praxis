@@ -37,11 +37,13 @@ $AccessPolicyPublicKeyPath = Join-Path $ProjectRoot 'lib\infra\partida.ahk'
 . $SigningHelpersPath
 
 if ([string]::IsNullOrWhiteSpace($TagName)) {
-    $TagName = "v$Version"
+    $TagName = 'portable'
 }
 if ([string]::IsNullOrWhiteSpace($ReleaseName)) {
-    $ReleaseName = "Praxis v$Version"
+    $ReleaseName = 'Praxis Portátil'
 }
+$ReleaseAssetName = 'Praxis-Portable.zip'
+$ReleaseNotes = 'Pacote portátil do Praxis. O mesmo release é atualizado a cada versão: baixe sempre o arquivo Praxis-Portable.zip.'
 
 if (-not $SkipBuild) {
     $buildArguments = @('-Version', $Version, '-Release')
@@ -250,18 +252,43 @@ if (-not $gh -and -not $DryRun) {
     throw 'GitHub CLI (gh) não está instalado ou não está no PATH.'
 }
 
-$arguments = @(
-    'release', 'create', $TagName,
-    '--title', $ReleaseName,
-    '--target', $sourceCommit
-)
-if ($Draft) {
-    $arguments += '--draft'
+$UploadPath = Join-Path (Join-Path $ProjectRoot 'dist') $ReleaseAssetName
+if (-not [string]::Equals($AssetPath, $UploadPath, [StringComparison]::OrdinalIgnoreCase)) {
+    Copy-Item -LiteralPath $AssetPath -Destination $UploadPath -Force
+    $UploadPath = (Resolve-Path -LiteralPath $UploadPath).Path
 }
-if ($Prerelease) {
-    $arguments += '--prerelease'
+
+$releaseExists = $false
+if ($gh) {
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $gh.Source release view $TagName --json tagName *> $null
+        $releaseExists = ($LASTEXITCODE -eq 0)
+    }
+    finally {
+        $ErrorActionPreference = $previousPreference
+    }
 }
-$arguments += $AssetPath
+
+if ($releaseExists) {
+    $arguments = @('release', 'upload', $TagName, $UploadPath, '--clobber')
+}
+else {
+    $arguments = @(
+        'release', 'create', $TagName,
+        '--title', $ReleaseName,
+        '--target', $sourceCommit,
+        '--notes', $ReleaseNotes
+    )
+    if ($Draft) {
+        $arguments += '--draft'
+    }
+    if ($Prerelease) {
+        $arguments += '--prerelease'
+    }
+    $arguments += $UploadPath
+}
 
 if ($DryRun) {
     Write-Host "==> Dry run: gh $($arguments -join ' ')" -ForegroundColor Yellow
@@ -279,7 +306,7 @@ finally {
     $ErrorActionPreference = $previousPreference
 }
 if ($exitCode -ne 0) {
-    throw "gh release create falhou com exit code $exitCode`: $($output -join [Environment]::NewLine)"
+    throw "gh $($arguments[1]) falhou com exit code $exitCode`: $($output -join [Environment]::NewLine)"
 }
 
 Write-Host "==> Release publicada com sucesso." -ForegroundColor Green
