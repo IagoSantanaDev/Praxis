@@ -84,13 +84,13 @@ O `Ahk2Exe.exe` deste repositório reporta sucesso mesmo quando descarta um lite
 
 ## 2. Release manual
 
-Os releases devem ser feitos manualmente por versão e não por "acumulação" automática de artefatos antigos.
+Existe **um único release fixo**, `portable` ("Praxis Portátil"), que é atualizado a cada versão. A versão fica registrada no `Praxis-build-manifest.json` dentro do ZIP; o nome do arquivo publicado é sempre `Praxis-Portable.zip`.
 
 Recomendação:
 - gerar artefatos locais sem publicar com `tools/build-praxis.ps1 -Version X.Y.Z`;
 - publicar com `tools/publish-release.ps1 -Version X.Y.Z`, que executa o build, após autenticar a GitHub CLI (`gh auth login`);
 - para publicar um ZIP já gerado, usar `tools/publish-release.ps1 -Version X.Y.Z -SkipBuild -AssetPath <arquivo.zip>`. O script confere o `Praxis-build-manifest.json` na raiz do ZIP: a versão deve corresponder ao parâmetro, o commit de origem ao `HEAD` e `sourceDirty` deve ser `false`;
-- usar uma tag por versão (`vX.Y.Z`) e não reaproveitar a release para acumular zips antigos.
+- o script cria o release `portable` na primeira publicação e, nas seguintes, substitui o asset com `gh release upload --clobber`. Não crie um release novo por versão.
 
 O build gera `dist/Praxis-X.Y.Z/distribution/`, `Praxis-build-manifest.json` e `Praxis-Portable-X.Y.Z.zip`. O executável contém a versão do build e o ícone de `assets/icon.ico`. A assinatura Authenticode do executável é opcional; para ela, informe `-CertificateThumbprint` e, se necessário, `-SignToolPath` ao build ou ao script de publicação. A assinatura RSA da política sempre é obrigatória. Builds de release exigem uma árvore Git limpa.
 
