@@ -17,6 +17,9 @@ FECHAMENTO_CAMPO_DATA := "Edit1"
 ; Button10; no estado seguinte, Button3 e Atendimentos da Remessa.
 FECHAMENTO_CHECK_SEM_FATURAS := "Button3"
 FECHAMENTO_BOTAO_CONFIRMAR := "Button10"
+; Aviso de ano divergente, que chega depois do Enter de uma data e antes de
+; Button10. Neste estado o OK é Button1 (Window Spy de 2026-12-04).
+FECHAMENTO_BOTAO_AVISO_ANO := "Button1"
 FECHAMENTO_BOTAO_ATENDIMENTOS := "Button3"
 FECHAMENTO_ROTULO_ATENDIMENTOS := "&4 - Atendimentos da Remessa"
 FECHAMENTO_BOTAO_RETORNA := "Button1"

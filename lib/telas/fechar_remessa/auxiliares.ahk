@@ -21,6 +21,60 @@ ValidarFechamento(remessa, dataEntrega, dataVencimento) {
     return true
 }
 
+; O aviso do MV compara a data com o ano vigente. As duas datas chegam aqui
+; validadas por ValidarFechamento, então o recorte do ano é seguro.
+DataForaDoAnoVigente(data) {
+    return SubStr(data, 7, 4) != FormatTime(, "yyyy")
+}
+
+; O aviso de ano tem o mesmo título do popup final do fechamento, mas aparece
+; antes do Button10, quando nenhum outro popup desse título está em jogo. O OK
+; é Button1 neste estado (Window Spy de 2026-12-04).
+FecharAvisoAnoFechamento(hwnd, nomeFuncao) {
+    popup := "ahk_id " hwnd
+    inicio := A_TickCount
+    if !ClicarBotao(popup, FECHAMENTO_BOTAO_AVISO_ANO)
+        throw ErroFatal("Não consegui clicar em OK no aviso de ano divergente do fechamento."
+            , nomeFuncao)
+    if !Aguardar(() => !WinExist(popup), Configuracao.TimeoutControleMs)
+        throw ErroFatal("O aviso de ano divergente do fechamento não fechou."
+            , nomeFuncao)
+    Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: aviso de ano divergente fechado em "
+        ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
+    return true
+}
+
+; A espera pelo próximo campo acontece depois do Enter de cada data. Quando a
+; data é de outro ano, o aviso chega antes da imagem; fechá-lo primeiro evita
+; que o modal bloqueie a varredura do campo.
+AguardarCampoFechamento(janela, imagem, tratarAvisoAno, nomeFuncao) {
+    if !tratarAvisoAno
+        return AguardarImagem(janela, [imagem], Configuracao.TimeoutControleMs) != 0
+
+    inicio := A_TickCount
+    Loop {
+        VerificarParada()
+        hwndAviso := WinExist(MV_MODAL_FECHAMENTO)
+        if hwndAviso {
+            FecharAvisoAnoFechamento(hwndAviso, nomeFuncao)
+            continue
+        }
+        ; A varredura curta limita o tempo com o popup aberto e dá foco para a
+        ; tela antes da próxima tentativa. O catch só absorve a perda de foco
+        ; enquanto o aviso existe; qualquer outra falha sobe.
+        try {
+            if AguardarImagem(janela, [imagem], Configuracao.VerificacaoControleMs)
+                return true
+        } catch ErroFatal as erro {
+            if !WinExist(MV_MODAL_FECHAMENTO)
+                throw erro
+            continue
+        }
+        if (((A_TickCount - inicio) & 0xFFFFFFFF) >= Configuracao.TimeoutControleMs)
+            return false
+    }
+}
+
 ; ValidarDatasFechamento mora em base/execucao/identificadores.ahk (mesma regra,
 ; mais de um consumidor). Aqui ficou apenas o chamador ValidarFechamento.
 

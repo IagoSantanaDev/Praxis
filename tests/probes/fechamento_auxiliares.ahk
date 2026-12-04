@@ -37,6 +37,14 @@ try {
         if DataFechamentoValida(data)
             throw Error("Data nao textual foi aceita: " DescreverValorRecusado(data))
 
+    anoAtual := FormatTime(, "yyyy")
+    if DataForaDoAnoVigente("01/01/" anoAtual)
+        throw Error("Data do ano vigente foi tratada como de outro ano")
+    if !DataForaDoAnoVigente("01/01/" (anoAtual - 1))
+        throw Error("Data do ano anterior nao foi tratada como de outro ano")
+    if !DataForaDoAnoVigente("31/12/" (anoAtual + 1))
+        throw Error("Data do ano seguinte nao foi tratada como de outro ano")
+
     for remessa in ["516837", "000123"]
         if !RemessaValida(remessa)
             throw Error("Remessa valida foi recusada: " remessa)

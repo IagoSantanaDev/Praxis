@@ -50,16 +50,16 @@ InformarDatas(janela, dataEntrega, dataVencimento) {
             " na tela de fechamento.", "InformarDatas")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a data de entrega com Enter.", "InformarDatas")
-    if !AguardarImagem(janela, [CaminhoImagemFechamento("data_vencimento")]
-        , Configuracao.TimeoutControleMs)
+    if !AguardarCampoFechamento(janela, CaminhoImagemFechamento("data_vencimento")
+        , DataForaDoAnoVigente(dataEntrega), "InformarDatas")
         throw ErroFatal("A tela de fechamento não mostrou o campo de data de vencimento.", "InformarDatas")
     if !EscreverTexto(janela, FECHAMENTO_CAMPO_DATA, dataVencimento)
         throw ErroFatal("Não consegui escrever a data de vencimento " dataVencimento
             " na tela de fechamento.", "InformarDatas")
     if !EnviarAtalho(janela, "{Enter}")
         throw ErroFatal("Não consegui confirmar a data de vencimento com Enter.", "InformarDatas")
-    if !AguardarImagem(janela, [CaminhoImagemFechamento("lote_referencia")]
-        , Configuracao.TimeoutControleMs)
+    if !AguardarCampoFechamento(janela, CaminhoImagemFechamento("lote_referencia")
+        , DataForaDoAnoVigente(dataVencimento), "InformarDatas")
         throw ErroFatal("A tela de fechamento não mostrou o campo de lote da remessa em referência.", "InformarDatas")
     Registrar(Configuracao.NivelRegistroDetalhe, "Fechamento: datas informadas em " ((A_TickCount - inicio) & 0xFFFFFFFF) " ms.")
 }

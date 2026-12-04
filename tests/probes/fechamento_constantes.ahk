@@ -23,6 +23,7 @@ try {
 
     if (FECHAMENTO_CHECK_SEM_FATURAS != "Button3"
         || FECHAMENTO_BOTAO_CONFIRMAR != "Button10"
+        || FECHAMENTO_BOTAO_AVISO_ANO != "Button1"
         || FECHAMENTO_BOTAO_ATENDIMENTOS != "Button3"
         || FECHAMENTO_ROTULO_ATENDIMENTOS != "&4 - Atendimentos da Remessa"
         || FECHAMENTO_BOTAO_RETORNA != "Button1"
