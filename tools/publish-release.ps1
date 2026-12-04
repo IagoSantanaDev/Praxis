@@ -46,7 +46,12 @@ $ReleaseAssetName = 'Praxis-Portable.zip'
 $ReleaseNotes = 'Pacote portátil do Praxis. O mesmo release é atualizado a cada versão: baixe sempre o arquivo Praxis-Portable.zip.'
 
 if (-not $SkipBuild) {
-    $buildArguments = @('-Version', $Version, '-Release')
+    # Splat de array entrega os itens por posicao; '-Version' e '-Release'
+    # chegariam como valores. O splat de hashtable liga cada nome ao parametro.
+    $buildArguments = [ordered]@{
+        Version = $Version
+        Release = $true
+    }
     $forwardedArguments = [ordered]@{
         Ahk2ExePath = $Ahk2ExePath
         AutoHotkeyBasePath = $AutoHotkeyBasePath
@@ -58,7 +63,7 @@ if (-not $SkipBuild) {
     }
     foreach ($entry in $forwardedArguments.GetEnumerator()) {
         if (-not [string]::IsNullOrWhiteSpace($entry.Value)) {
-            $buildArguments += @("-$($entry.Key)", $entry.Value)
+            $buildArguments[$entry.Key] = $entry.Value
         }
     }
 

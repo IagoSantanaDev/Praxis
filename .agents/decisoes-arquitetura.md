@@ -531,6 +531,7 @@ Quatro achados do PRD eram premissas erradas. Medidos em AutoHotkey v2.0.30 com 
 
 - **[você, decisão em 2026-10-12]** Antes de publicar qualquer ZIP, exigir um único `Praxis-build-manifest.json` na raiz, com `version` igual ao parâmetro `-Version`, `sourceCommit` igual ao `HEAD` e `sourceDirty` booleano `false`. Isso também valida o ZIP produzido pelo próprio fluxo de build, não apenas `-SkipBuild`.
 - **[código, medido em 2026-10-12]** `publish-release.ps1` lê o manifesto pelo `System.IO.Compression` e rejeita ZIP sem manifesto único na raiz, JSON inválido, versão ou commit divergentes, e origem suja/ausente. `-DryRun` foi exercitado com manifesto válido e com divergências de versão, commit e `sourceDirty`.
+- **[código, causa-raiz corrigida em 2026-12-04]** O repasse do build usava splat de **array** (`@('-Version', $Version, '-Release')`). Medido em PowerShell 5.1: splat de array entrega os itens por posição, então `'-Version'` virava o **valor** de `Version` e o `ValidatePattern` reprovava o release antes do build. O repasse agora é splat de **hashtable ordenada**, que liga cada nome ao parâmetro; os encaminhamentos opcionais entram por chave. Evitar array quando o item começa com `-`.
 
 ### 1.18 ICO multi-tamanho — O2/H2 (2026-10-12)
 
